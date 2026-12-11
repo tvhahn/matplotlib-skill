@@ -1,0 +1,36 @@
+# Draft catalog entry for demo/catalog.yaml (branch demo/pyodide).
+# The adapter writes data.csv in the template's wide format: item, start, end.
+  - id: P10-gapminder-dumbbell
+    pattern: P10
+    label: Dumbbell
+    pattern_file: P10-slope-dumbbell.md
+    block: 1
+    dataset: gapminder
+    data_as: data.csv
+    # Twelve most populous countries in 2007 with a value in both years. Russia is in
+    # the top twelve by population but has no 1952 value, so incomplete rows go first.
+    adapter: |
+      g = pd.read_csv("data.csv")
+      w = g[g["year"].isin([1952, 2007])].pivot(index="country", columns="year", values="lifeExp")
+      w = w.dropna(subset=[1952, 2007])
+      pop = g[g["year"] == 2007].set_index("country")["pop"]
+      top = pop[pop.index.isin(w.index)].nlargest(12).index
+      df = w.loc[top].reset_index()
+      df.columns = ["item", "start", "end"]
+      df.to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Life Expectancy Gains, 1952 to 2007"'
+        count: 1
+        note: title from catalog
+      - old: 'start_name, end_name = "Start", "End"'
+        new: 'start_name, end_name = "1952", "2007"'
+        count: 1
+        note: period names
+      - old: '"Value (units)"'
+        new: '"Life expectancy (years)"'
+        count: 1
+        note: axis label
+    before: before/P10-1.py
+# Subtitle the template computes on this data (with the period substitution):
+#   Vietnam changed most (+33.8), United States least (+9.8); median +24.7 from 1952 to 2007

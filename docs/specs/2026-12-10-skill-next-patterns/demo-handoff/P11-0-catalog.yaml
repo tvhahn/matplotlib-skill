@@ -1,0 +1,38 @@
+# Draft catalog entry for demo/catalog.yaml (branch demo/pyodide).
+# The adapter writes data.csv in the template's long format: category, segment, value
+# (counts; the template converts them to shares). Months as Jan..Dec in calendar order.
+  - id: P11-seattle-stacked
+    pattern: P11
+    label: Stacked bar
+    pattern_file: P11-stacked-bar.md
+    block: 0
+    dataset: seattle_weather
+    data_as: data.csv
+    adapter: |
+      d = pd.read_csv("data.csv", parse_dates=["date"]).dropna(subset=["date", "weather"])
+      df = d.groupby([d["date"].dt.month, "weather"]).size().rename("value").reset_index()
+      df["category"] = pd.to_datetime(df["date"].astype(str), format="%m").dt.strftime("%b")
+      df = df.rename(columns={"weather": "segment"})[["category", "segment", "value"]]
+      df.to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Seattle Days by Weather Type, 2012 to 2015"'
+        count: 1
+        note: title from catalog
+    before: before/P11-0.py
+    presets:
+      - id: focus-sun
+        label: Put sun on the baseline
+        hint: One line changes the story; the subtitle follows the focus segment.
+        edits:
+          - old: 'focus = shares.mean().idxmax()'
+            new: 'focus = "sun"  # edited'
+            count: 1
+# Subtitle the template computes on this data:
+#   Rain is 66% of the total in Feb and 13% in Jul
+# With the focus-sun preset:
+#   Sun is 73% of the total in Jul and 23% in Jan
+# Note: the plan text describes the sun story; the template's generic rule (largest
+# average share) picks rain (0.44 vs 0.44, rain marginally larger). Either is a valid
+# takeaway; a substitution 'focus = shares.mean().idxmax()' -> 'focus = "sun"' (count 1)
+# makes sun the default for the demo if preferred.

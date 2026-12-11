@@ -1,0 +1,27 @@
+# Draft catalog entry for demo/catalog.yaml (branch demo/pyodide).
+# The adapter reads the raw dataset (copied in as data.csv) and rewrites data.csv
+# in the template's generic long format: item, period, value.
+  - id: P10-healthexp-slope
+    pattern: P10
+    label: Slope chart
+    pattern_file: P10-slope-dumbbell.md
+    block: 0
+    dataset: healthexp                    # name in data/datasets.yaml
+    data_as: data.csv
+    # 1980, not 1970: Canada has no 1970 value.
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df = df[df["Year"].isin([1980, 2020])].dropna(subset=["Life_Expectancy"])
+      df = df.rename(columns={"Country": "item", "Year": "period", "Life_Expectancy": "value"})
+      df[["item", "period", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Life Expectancy, 1980 vs 2020"'
+        count: 1
+        note: title from catalog
+    before: before/P10-0.py
+# Subtitle the template computes on this data:
+#   USA: +3.3 from 1980 to 2020; the other 5 changed by +6.5 to +8.6
+# Preset ideas: 'highlight = wide["change"].idxmin()' -> 'highlight = "Japan"' (count 1, edit the
+# exact text 'highlight = wide["change"].idxmin()'); 'FS = 10' -> 'FS = 4' shows the dodge collapsing
+# into the tiny-text warning.
