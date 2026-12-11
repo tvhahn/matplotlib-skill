@@ -1,0 +1,70 @@
+// Page-wide behaviour that needs no Python: the no-js switch, the Copy buttons and
+// the blog's pageswap guard.
+//
+// Copy buttons (plan 6.6): <button class="copy" data-copy-target="<id>"> anywhere on the
+// page, including ones added later (the gallery dialog), via one delegated listener.
+// The label lives in a .copy-label child when there is one, else the button itself.
+// Clipboard API first; when it is missing (plain http) or rejects, the block's text is
+// selected so Ctrl+C / Cmd+C copies it.
+(function () {
+  "use strict";
+  document.documentElement.classList.remove("no-js");
+
+  var RESET_MS = 2000;
+
+  function labelOf(btn) {
+    return btn.querySelector(".copy-label") || btn;
+  }
+
+  function show(btn, text) {
+    var label = labelOf(btn);
+    if (!btn.dataset.copyIdle) btn.dataset.copyIdle = label.textContent;
+    label.textContent = text;
+    btn.classList.add("copied");
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function () {
+      label.textContent = btn.dataset.copyIdle;
+      btn.classList.remove("copied");
+    }, RESET_MS);
+  }
+
+  function selectText(el) {
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  function fallback(btn, el) {
+    selectText(el);
+    show(btn, "Selected");
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest && ev.target.closest("button.copy[data-copy-target]");
+    if (!btn) return;
+    var el = document.getElementById(btn.dataset.copyTarget);
+    if (!el) return;
+    var text = el.textContent;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(
+        function () { show(btn, "Copied"); },
+        function () { fallback(btn, el); }
+      );
+    } else {
+      fallback(btn, el);
+    }
+  });
+
+  // The blog's pageswap guard, copied from the site: a navigation to the home page
+  // skips the cross-document view transition, as it does on the blog.
+  window.addEventListener("pageswap", function (e) {
+    var vt = e.viewTransition;
+    if (!vt || !e.activation) return;
+    if (new URL(e.activation.entry.url).pathname !== "/") return;
+    vt.skipTransition();
+    vt.ready.catch(function () {});
+    vt.finished.catch(function () {});
+  });
+})();

@@ -1,6 +1,6 @@
 {
- "build_id": "d2c1682-f196ef8b47",
- "skill_commit": "d2c16820c3a5eb0e3c540f882dbe60fab2b084a6",
+ "build_id": "b63d8ec-0245addebc",
+ "skill_commit": "b63d8ec6c7dd713f48b746cc5fa2bc4c7a854b4a",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
  "native_versions": {
@@ -20,12 +20,21 @@
    "id": "P1-femto",
    "pattern": "P1",
    "hero": true,
+   "label": "FEMTO loss functions",
+   "pattern_file": "P1-horizontal-bar.md",
+   "group": "P1-horizontal-bar",
+   "block": 0,
    "dataset": "weibull_loss_func_pct",
    "data": "data/P1-femto/data.csv",
    "data_as": "data.csv",
+   "data_kind": "csv",
    "source": "weibull-knowledge-informed-ml (Tim's PhD research)",
    "license": "author",
    "description": "Loss function usage percentages across FEMTO bearing experiments",
+   "playground": true,
+   "gallery": true,
+   "featured": true,
+   "new": false,
    "variants": {
     "before": {
      "script": "py/before/P1-femto.py",
@@ -36,10 +45,18 @@
      ],
      "counts": {
       "ERROR": 0,
-      "WARN": 0,
+      "WARN": 2,
       "STYLE": 2
      },
      "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'Percent' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
       {
        "severity": "STYLE",
        "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
@@ -67,8 +84,12 @@
      "alt": "Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined"
     }
    },
-   "label": "Ranked bars",
-   "pattern_file": "P1-horizontal-bar.md",
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P1-femto.png",
+   "tile_size": [
+    797,
+    575
+   ],
    "presets": [
     {
      "id": "spines",
@@ -137,15 +158,288 @@
    ]
   },
   {
+   "id": "P1-ims",
+   "pattern": "P1",
+   "hero": false,
+   "label": "IMS loss functions",
+   "pattern_file": "P1-horizontal-bar.md",
+   "group": "P1-horizontal-bar",
+   "block": 0,
+   "dataset": "weibull_loss_func_pct_ims",
+   "data": "data/P1-ims/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "weibull-knowledge-informed-ml (Tim's PhD research)",
+   "license": "author",
+   "description": "Loss function usage percentages across IMS bearing experiments",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P1-ims.py",
+     "prerender": "img/prerender/P1-ims-skill.svg",
+     "size_px": [
+      1196,
+      672
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Loss Function Usage Across IMS Experiments. Weibull-RMSLE Combined is 4.3x Weibull-RMSE Combined"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P1-ims.png",
+   "tile_size": [
+    797,
+    448
+   ],
+   "presets": []
+  },
+  {
+   "id": "P1-crashes",
+   "pattern": "P1",
+   "hero": false,
+   "label": "Fatal collisions, top 10 states",
+   "pattern_file": "P1-horizontal-bar.md",
+   "group": "P1-horizontal-bar",
+   "block": 0,
+   "dataset": "car_crashes",
+   "data": "data/P1-crashes/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://fivethirtyeight.com/",
+   "license": "CC-BY-4.0",
+   "description": "US state-level bad driver statistics",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P1-crashes.py",
+     "prerender": "img/prerender/P1-crashes-skill.svg",
+     "size_px": [
+      1014,
+      926
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Drivers in Fatal Collisions per Billion Miles: Top 10 States. ND is 1.2x SD"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P1-crashes.png",
+   "tile_size": [
+    676,
+    617
+   ],
+   "presets": []
+  },
+  {
+   "id": "P1-titanic",
+   "pattern": "P1",
+   "hero": false,
+   "label": "Titanic survival by class and passenger",
+   "pattern_file": "P1-horizontal-bar.md",
+   "group": "P1-horizontal-bar",
+   "block": 0,
+   "dataset": "titanic",
+   "data": "data/P1-titanic/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Titanic passenger survival data with demographics",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P1-titanic.py",
+     "prerender": "img/prerender/P1-titanic-skill.svg",
+     "size_px": [
+      1166,
+      862
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Titanic Survival Rate by Class and Passenger. Second class, child is 12.4x Second class, man"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P1-titanic.png",
+   "tile_size": [
+    777,
+    575
+   ],
+   "presets": []
+  },
+  {
+   "id": "P2-mpg",
+   "pattern": "P2",
+   "hero": false,
+   "label": "Horsepower by cylinder count",
+   "pattern_file": "P2-vertical-bar.md",
+   "group": "P2-vertical-bar",
+   "block": 0,
+   "dataset": "mpg",
+   "data": "data/P2-mpg/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Auto fuel efficiency with engine and origin attributes",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P2-mpg.py",
+     "prerender": "img/prerender/P2-mpg-skill.svg",
+     "size_px": [
+      1018,
+      871
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Average Horsepower by Number of Cylinders. 8.0 averages 2.0x 4.0"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P2-mpg.png",
+   "tile_size": [
+    678,
+    585
+   ],
+   "presets": []
+  },
+  {
+   "id": "P2-diamonds",
+   "pattern": "P2",
+   "hero": false,
+   "label": "Diamond carat by clarity",
+   "pattern_file": "P2-vertical-bar.md",
+   "group": "P2-vertical-bar",
+   "block": 0,
+   "dataset": "diamonds",
+   "data": "data/P2-diamonds/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Diamond prices and quality attributes (subsetted)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P2-diamonds.py",
+     "prerender": "img/prerender/P2-diamonds-skill.svg",
+     "size_px": [
+      1331,
+      871
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Average Diamond Weight (carat) by Clarity Grade. I1 averages 3.0x VVS1"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P2-diamonds.png",
+   "tile_size": [
+    887,
+    585
+   ],
+   "presets": []
+  },
+  {
+   "id": "P2-iowa",
+   "pattern": "P2",
+   "hero": false,
+   "label": "Iowa electricity by source",
+   "pattern_file": "P2-vertical-bar.md",
+   "group": "P2-vertical-bar",
+   "block": 0,
+   "dataset": "iowa_electricity",
+   "data": "data/P2-iowa/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://www.eia.gov/",
+   "license": "public-domain",
+   "description": "Iowa electricity generation by source type",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P2-iowa.py",
+     "prerender": "img/prerender/P2-iowa-skill.svg",
+     "size_px": [
+      1215,
+      871
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Iowa Net Electricity Generation per Year by Source, 2001 to 2017 (GWh). Fossil Fuels averages 7.7x Nuclear Energy"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P2-iowa.png",
+   "tile_size": [
+    814,
+    585
+   ],
+   "presets": []
+  },
+  {
    "id": "P3-temp",
    "pattern": "P3",
    "hero": false,
+   "label": "Global temperature",
+   "pattern_file": "P3-time-series.md",
+   "group": "P3-time-series",
+   "block": 0,
    "dataset": "precomputed_p3_global_temp",
    "data": "data/P3-temp/data.csv",
    "data_as": "data.csv",
+   "data_kind": "csv",
    "source": "derived from public/global_temp.csv",
    "license": "public-domain",
    "description": "Annual temperature anomalies with 10-year rolling mean",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
    "variants": {
     "before": {
      "script": "py/before/P3-temp.py",
@@ -156,10 +450,18 @@
      ],
      "counts": {
       "ERROR": 0,
-      "WARN": 0,
+      "WARN": 2,
       "STYLE": 2
      },
      "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Global Surface Temperature Anomaly, 188…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'Anomaly (°C)' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
       {
        "severity": "STYLE",
        "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
@@ -187,8 +489,12 @@
      "alt": "Global Surface Temperature Anomaly, 1880 to 2025"
     }
    },
-   "label": "Time series",
-   "pattern_file": "P3-time-series.md",
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P3-temp.png",
+   "tile_size": [
+    1030,
+    555
+   ],
    "presets": [
     {
      "id": "spines",
@@ -225,15 +531,253 @@
    ]
   },
   {
+   "id": "P3-dow",
+   "pattern": "P3",
+   "hero": false,
+   "label": "Dow Jones average",
+   "pattern_file": "P3-time-series.md",
+   "group": "P3-time-series",
+   "block": 0,
+   "dataset": "precomputed_p3_dowjones",
+   "data": "data/P3-dow/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/dowjones.csv",
+   "license": "public-domain",
+   "description": "Annual Dow Jones closing price with rolling mean",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P3-dow.py",
+     "prerender": "img/prerender/P3-dow-skill.svg",
+     "size_px": [
+      1518,
+      830
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Dow Jones Industrial Average, 1915 to 1968"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P3-dow.png",
+   "tile_size": [
+    1014,
+    555
+   ],
+   "presets": []
+  },
+  {
+   "id": "P3-co2",
+   "pattern": "P3",
+   "hero": false,
+   "label": "Atmospheric CO2",
+   "pattern_file": "P3-time-series.md",
+   "group": "P3-time-series",
+   "block": 0,
+   "dataset": "precomputed_p3_co2_concentration",
+   "data": "data/P3-co2/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/co2_concentration.csv",
+   "license": "public-domain",
+   "description": "Annual CO2 concentration with rolling mean",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P3-co2.py",
+     "prerender": "img/prerender/P3-co2-skill.svg",
+     "size_px": [
+      1516,
+      830
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Atmospheric CO2 Concentration, 1958 to 2019"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P3-co2.png",
+   "tile_size": [
+    1012,
+    555
+   ],
+   "presets": []
+  },
+  {
+   "id": "P4-penguins",
+   "pattern": "P4",
+   "hero": false,
+   "label": "Penguin body mass",
+   "pattern_file": "P4-violin-strip.md",
+   "group": "P4-violin-strip",
+   "block": 0,
+   "dataset": "penguins",
+   "data": "data/P4-penguins/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/allisonhorst/palmerpenguins",
+   "license": "CC-0",
+   "description": "Body measurements of 3 penguin species from Palmer Station",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P4-penguins.py",
+     "prerender": "img/prerender/P4-penguins-skill.svg",
+     "size_px": [
+      1426,
+      839
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "annotation '3,700' sits on 1 data points in panel 0 — offset it or use ax.annotate() with an arrow"
+      },
+      {
+       "severity": "WARN",
+       "message": "annotation '3,700' sits on 1 data points in panel 0 — offset it or use ax.annotate() with an arrow"
+      }
+     ],
+     "alt": "Penguin Body Mass by Species. Gentoo median is 1,300 g above Chinstrap"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P4-penguins.png",
+   "tile_size": [
+    950,
+    561
+   ],
+   "presets": []
+  },
+  {
+   "id": "P4-diamonds",
+   "pattern": "P4",
+   "hero": false,
+   "label": "Diamond price by colour",
+   "pattern_file": "P4-violin-strip.md",
+   "group": "P4-violin-strip",
+   "block": 0,
+   "dataset": "diamonds",
+   "data": "data/P2-diamonds/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Diamond prices and quality attributes (subsetted)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P4-diamonds.py",
+     "prerender": "img/tiles/P4-diamonds.png",
+     "size_px": [
+      1333,
+      1440
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Diamond Price by Colour Grade. I median is 1,412 USD above E"
+    }
+   },
+   "prerender_kind": "png",
+   "tile": "img/tiles/P4-diamonds.png",
+   "tile_size": [
+    889,
+    962
+   ],
+   "presets": []
+  },
+  {
+   "id": "P4-tips",
+   "pattern": "P4",
+   "hero": false,
+   "label": "Restaurant tips by day",
+   "pattern_file": "P4-violin-strip.md",
+   "group": "P4-violin-strip",
+   "block": 0,
+   "dataset": "tips",
+   "data": "data/P4-tips/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Restaurant tip amounts with meal context",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P4-tips.py",
+     "prerender": "img/prerender/P4-tips-skill.svg",
+     "size_px": [
+      1368,
+      989
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Restaurant Bill by Day of the Week. Sun median is 4 USD above Fri"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P4-tips.png",
+   "tile_size": [
+    912,
+    661
+   ],
+   "presets": []
+  },
+  {
    "id": "P5-classifiers",
    "pattern": "P5",
    "hero": false,
+   "label": "Classifier AUC",
+   "pattern_file": "P5-lollipop.md",
+   "group": "P5-lollipop",
+   "block": 0,
    "dataset": "precomputed_p5_best_results",
    "data": "data/P5-classifiers/data.csv",
    "data_as": "data.csv",
+   "data_kind": "csv",
    "source": "derived from beautiful-plots/best_results.csv",
    "license": "author",
    "description": "Classifier AUC min/avg/max range",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
    "variants": {
     "before": {
      "script": "py/before/P5-classifiers.py",
@@ -244,10 +788,18 @@
      ],
      "counts": {
       "ERROR": 0,
-      "WARN": 0,
+      "WARN": 2,
       "STYLE": 2
      },
      "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'AUC by Classifier: Min, Average and Max' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'AUC' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
       {
        "severity": "STYLE",
        "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
@@ -275,13 +827,17 @@
      "alt": "AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max)"
     }
    },
-   "label": "Lollipop",
-   "pattern_file": "P5-lollipop.md",
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P5-classifiers.png",
+   "tile_size": [
+    1005,
+    679
+   ],
    "presets": [
     {
      "id": "pad",
-     "label": "Squeeze the title onto the subtitle",
-     "hint": "Drops the title padding; the checker catches the text collision.",
+     "label": "Drop the title onto the legend",
+     "hint": "Cuts the title padding from 46 to 4 points; the title lands on the legend and the checker reports the collision.",
      "edits": [
       {
        "old": "weight=\"semibold\", pad=46)",
@@ -313,15 +869,500 @@
    ]
   },
   {
+   "id": "P5-health",
+   "pattern": "P5",
+   "hero": false,
+   "label": "Health spending by country",
+   "pattern_file": "P5-lollipop.md",
+   "group": "P5-lollipop",
+   "block": 0,
+   "dataset": "precomputed_p5_healthexp",
+   "data": "data/P5-health/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/healthexp.csv",
+   "license": "public-domain",
+   "description": "Health spending min/avg/max range by country",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P5-health.py",
+     "prerender": "img/prerender/P5-health-skill.svg",
+     "size_px": [
+      1345,
+      1015
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Health Spending per Person, 1970 to 2020: Min, Average and Max. USA has the best average; USA varies most (11,532 from min to max)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P5-health.png",
+   "tile_size": [
+    897,
+    679
+   ],
+   "presets": []
+  },
+  {
+   "id": "P5-glue",
+   "pattern": "P5",
+   "hero": false,
+   "label": "GLUE scores by model",
+   "pattern_file": "P5-lollipop.md",
+   "group": "P5-lollipop",
+   "block": 0,
+   "dataset": "precomputed_p5_glue",
+   "data": "data/P5-glue/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/glue.csv",
+   "license": "public-domain",
+   "description": "Model score min/avg/max range across NLP tasks",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P5-glue.py",
+     "prerender": "img/prerender/P5-glue-skill.svg",
+     "size_px": [
+      1363,
+      1212
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "GLUE Benchmark Scores Across Tasks, by Model. ERNIE has the best average; BiLSTM varies most (71.2 from min to max)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P5-glue.png",
+   "tile_size": [
+    908,
+    810
+   ],
+   "presets": []
+  },
+  {
+   "id": "P5-diamonds",
+   "pattern": "P5",
+   "hero": false,
+   "label": "Diamond price by colour",
+   "pattern_file": "P5-lollipop.md",
+   "group": "P5-lollipop",
+   "block": 0,
+   "dataset": "precomputed_p5_diamonds",
+   "data": "data/P5-diamonds/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/diamonds.csv",
+   "license": "public-domain",
+   "description": "Diamond price min/avg/max range by color grade",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P5-diamonds.py",
+     "prerender": "img/prerender/P5-diamonds-skill.svg",
+     "size_px": [
+      1247,
+      1113
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone. I has the best average; I varies most (18,401 from min to max)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P5-diamonds.png",
+   "tile_size": [
+    831,
+    744
+   ],
+   "presets": []
+  },
+  {
+   "id": "P6-penguins",
+   "pattern": "P6",
+   "hero": false,
+   "label": "Penguin species",
+   "pattern_file": "P6-decision-boundary.md",
+   "group": "P6-decision-boundary",
+   "block": 0,
+   "dataset": "precomputed_p6_penguins",
+   "data": "data/P6-penguins/data.npz",
+   "data_as": "data.npz",
+   "data_kind": "npz",
+   "source": "derived from public/penguins.csv (KNN k=15)",
+   "license": "CC0",
+   "description": "KNN decision boundary for penguin species (bill length vs depth)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P6-penguins.py",
+     "prerender": "img/tiles/P6-penguins.png",
+     "size_px": [
+      2740,
+      937
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "annotation '12 of 342 points (circled) fall in anot…' sits on 10 data points in panel 0 — offset it or use ax.annotate() with an arrow"
+      }
+     ],
+     "alt": "KNN Decision Boundary: Penguin Species"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "mesh_x0",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "mesh_x1",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_hat",
+     "dtype": "<i8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_prob",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "X",
+     "dtype": "<f8",
+     "shape": [
+      342,
+      2
+     ]
+    },
+    {
+     "name": "y",
+     "dtype": "<i8",
+     "shape": [
+      342
+     ]
+    },
+    {
+     "name": "class_names",
+     "dtype": "<U9",
+     "shape": [
+      3
+     ]
+    },
+    {
+     "name": "feature_names",
+     "dtype": "<U14",
+     "shape": [
+      2
+     ]
+    }
+   ],
+   "prerender_kind": "png",
+   "tile": "img/tiles/P6-penguins.png",
+   "tile_size": [
+    1828,
+    627
+   ],
+   "presets": []
+  },
+  {
+   "id": "P6-iris",
+   "pattern": "P6",
+   "hero": false,
+   "label": "Iris species",
+   "pattern_file": "P6-decision-boundary.md",
+   "group": "P6-decision-boundary",
+   "block": 0,
+   "dataset": "precomputed_p6_iris",
+   "data": "data/P6-iris/data.npz",
+   "data_as": "data.npz",
+   "data_kind": "npz",
+   "source": "derived from public/iris.csv (KNN k=15)",
+   "license": "public-domain",
+   "description": "KNN decision boundary for iris species (petal length vs width)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P6-iris.py",
+     "prerender": "img/tiles/P6-iris.png",
+     "size_px": [
+      1896,
+      937
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 9 data points in panel 0 — move it to an empty region or outside the axes"
+      },
+      {
+       "severity": "WARN",
+       "message": "annotation '5 of 150 points (circled) fall in anoth…' sits on 15 data points in panel 0 — offset it or use ax.annotate() with an arrow"
+      }
+     ],
+     "alt": "KNN Decision Boundary: Iris Species"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "mesh_x0",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "mesh_x1",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_hat",
+     "dtype": "<i8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_prob",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "X",
+     "dtype": "<f8",
+     "shape": [
+      150,
+      2
+     ]
+    },
+    {
+     "name": "y",
+     "dtype": "<i8",
+     "shape": [
+      150
+     ]
+    },
+    {
+     "name": "class_names",
+     "dtype": "<U10",
+     "shape": [
+      3
+     ]
+    },
+    {
+     "name": "feature_names",
+     "dtype": "<U17",
+     "shape": [
+      2
+     ]
+    }
+   ],
+   "prerender_kind": "png",
+   "tile": "img/tiles/P6-iris.png",
+   "tile_size": [
+    1266,
+    627
+   ],
+   "presets": []
+  },
+  {
+   "id": "P6-cancer",
+   "pattern": "P6",
+   "hero": false,
+   "label": "Breast cancer diagnosis",
+   "pattern_file": "P6-decision-boundary.md",
+   "group": "P6-decision-boundary",
+   "block": 0,
+   "dataset": "precomputed_p6_breast_cancer",
+   "data": "data/P6-cancer/data.npz",
+   "data_as": "data.npz",
+   "data_kind": "npz",
+   "source": "derived from public/breast_cancer.csv (KNN k=15)",
+   "license": "CC-BY-4.0",
+   "description": "KNN decision boundary for breast cancer (mean radius vs mean texture)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P6-cancer.py",
+     "prerender": "img/tiles/P6-cancer.png",
+     "size_px": [
+      1026,
+      1260
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 12 data points in panel 0 — move it to an empty region or outside the axes"
+      },
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 21 data points in panel 0 — move it to an empty region or outside the axes"
+      }
+     ],
+     "alt": "KNN Decision Boundary: Breast Mass Diagnosis"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "mesh_x0",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "mesh_x1",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_hat",
+     "dtype": "<i8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "yy_prob",
+     "dtype": "<f8",
+     "shape": [
+      50,
+      50
+     ]
+    },
+    {
+     "name": "X",
+     "dtype": "<f8",
+     "shape": [
+      569,
+      2
+     ]
+    },
+    {
+     "name": "y",
+     "dtype": "<i8",
+     "shape": [
+      569
+     ]
+    },
+    {
+     "name": "class_names",
+     "dtype": "<U9",
+     "shape": [
+      2
+     ]
+    },
+    {
+     "name": "feature_names",
+     "dtype": "<U12",
+     "shape": [
+      2
+     ]
+    }
+   ],
+   "prerender_kind": "png",
+   "tile": "img/tiles/P6-cancer.png",
+   "tile_size": [
+    686,
+    842
+   ],
+   "presets": []
+  },
+  {
    "id": "P7-penguins",
    "pattern": "P7",
    "hero": false,
+   "label": "Penguin measurements",
+   "pattern_file": "P7-heatmap.md",
+   "group": "P7-heatmap",
+   "block": 0,
    "dataset": "precomputed_p7_penguins",
    "data": "data/P7-penguins/data.csv",
    "data_as": "data.csv",
+   "data_kind": "csv",
    "source": "derived from public/penguins.csv",
    "license": "CC0",
    "description": "4x4 correlation matrix of penguin measurements",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
    "variants": {
     "before": {
      "script": "py/before/P7-penguins.py",
@@ -332,13 +1373,17 @@
      ],
      "counts": {
       "ERROR": 1,
-      "WARN": 0,
+      "WARN": 1,
       "STYLE": 2
      },
      "issues": [
       {
        "severity": "ERROR",
        "message": "4 x tick labels collide in panel 0 (e.g. 'bill_length_mm'/'bill_depth_mm', 'bill_depth_mm'/'flipper_length…') — rotate, abbreviate, thin the ticks, or widen the figure"
+      },
+      {
+       "severity": "WARN",
+       "message": "title 'How Penguin Measurements Correlate' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
       },
       {
        "severity": "STYLE",
@@ -367,8 +1412,12 @@
      "alt": "How Penguin Measurements Correlate. bill_length_mm is most strongly related to flipper_length_mm (r = 0.66)"
     }
    },
-   "label": "Heatmap",
-   "pattern_file": "P7-heatmap.md",
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P7-penguins.png",
+   "tile_size": [
+    695,
+    533
+   ],
    "presets": [
     {
      "id": "cmap",
@@ -403,36 +1452,2514 @@
      }
     }
    ]
+  },
+  {
+   "id": "P7-mpg",
+   "pattern": "P7",
+   "hero": false,
+   "label": "Car features",
+   "pattern_file": "P7-heatmap.md",
+   "group": "P7-heatmap",
+   "block": 0,
+   "dataset": "precomputed_p7_mpg",
+   "data": "data/P7-mpg/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/mpg.csv",
+   "license": "public-domain",
+   "description": "5x5 correlation matrix of mpg features",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P7-mpg.py",
+     "prerender": "img/prerender/P7-mpg-skill.svg",
+     "size_px": [
+      996,
+      788
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "How Fuel Economy Relates to Engine and Weight. mpg is most strongly related to weight (r = -0.83)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P7-mpg.png",
+   "tile_size": [
+    666,
+    525
+   ],
+   "presets": []
+  },
+  {
+   "id": "P7-diamonds",
+   "pattern": "P7",
+   "hero": false,
+   "label": "Diamond attributes",
+   "pattern_file": "P7-heatmap.md",
+   "group": "P7-heatmap",
+   "block": 0,
+   "dataset": "precomputed_p7_diamonds",
+   "data": "data/P7-diamonds/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/diamonds.csv",
+   "license": "public-domain",
+   "description": "7x7 correlation matrix of diamond attributes",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P7-diamonds.py",
+     "prerender": "img/prerender/P7-diamonds-skill.svg",
+     "size_px": [
+      1062,
+      975
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "How Diamond Attributes Correlate. carat is most strongly related to x (r = 0.97)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P7-diamonds.png",
+   "tile_size": [
+    709,
+    650
+   ],
+   "presets": []
+  },
+  {
+   "id": "P7-wine",
+   "pattern": "P7",
+   "hero": false,
+   "label": "Wine chemistry",
+   "pattern_file": "P7-heatmap.md",
+   "group": "P7-heatmap",
+   "block": 0,
+   "dataset": "precomputed_p7_wine",
+   "data": "data/P7-wine/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/wine.csv",
+   "license": "CC-BY-4.0",
+   "description": "13x13 correlation matrix of wine chemical features",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P7-wine.py",
+     "prerender": "img/prerender/P7-wine-skill.svg",
+     "size_px": [
+      2153,
+      1811
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "How the Chemistry of 178 Italian Wines Correlates. alcohol is most strongly related to proline (r = 0.64)"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P7-wine.png",
+   "tile_size": [
+    1437,
+    1208
+   ],
+   "presets": []
+  },
+  {
+   "id": "P8-health",
+   "pattern": "P8",
+   "hero": false,
+   "label": "Health spending, six countries",
+   "pattern_file": "P8-multi-panel.md",
+   "group": "P8-multi-panel",
+   "block": 0,
+   "dataset": "healthexp",
+   "data": "data/P8-health/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://data.oecd.org/",
+   "license": "CC-BY",
+   "description": "Health expenditure per capita by country and year",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P8-health.py",
+     "prerender": "img/prerender/P8-health-skill.svg",
+     "size_px": [
+      2052,
+      1340
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Health Spending per Person, 1970 to 2020. $\\bf{(a)}$ USA. $\\bf{(b)}$ Germany. $\\bf{(c)}$ Canada. $\\bf{(d)}$ France. $\\bf{(e)}$ Great Britain. $\\bf{(f)}$ Japan"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P8-health.png",
+   "tile_size": [
+    1368,
+    893
+   ],
+   "presets": []
+  },
+  {
+   "id": "P8-chicks",
+   "pattern": "P8",
+   "hero": false,
+   "label": "Chick weight by diet",
+   "pattern_file": "P8-multi-panel.md",
+   "group": "P8-multi-panel",
+   "block": 0,
+   "dataset": "chickweight",
+   "data": "data/P8-chicks/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://vincentarelbundock.github.io/Rdatasets/",
+   "license": "public-domain",
+   "description": "Chick weight growth by diet over time",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P8-chicks.py",
+     "prerender": "img/prerender/P8-chicks-skill.svg",
+     "size_px": [
+      1477,
+      1201
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Average Chick Weight by Diet, First 21 Days. $\\bf{(a)}$ Diet 1. $\\bf{(b)}$ Diet 2. $\\bf{(c)}$ Diet 3. $\\bf{(d)}$ Diet 4"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P8-chicks.png",
+   "tile_size": [
+    985,
+    801
+   ],
+   "presets": []
+  },
+  {
+   "id": "P9-cancer",
+   "pattern": "P9",
+   "hero": false,
+   "label": "Breast cancer classifier",
+   "pattern_file": "P9-pr-roc.md",
+   "group": "P9-pr-roc",
+   "block": 0,
+   "dataset": "precomputed_p9_breast_cancer",
+   "data": "data/P9-cancer/dataset.npz",
+   "data_as": "data/raw/precomputed/p9/dataset.npz",
+   "data_kind": "npz",
+   "source": "derived from public/breast_cancer.csv (5-fold Logistic Regression)",
+   "license": "CC-BY-4.0",
+   "description": "5-fold PR/ROC curves for breast cancer classification",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P9-cancer.py",
+     "prerender": "img/prerender/P9-cancer-skill.svg",
+     "size_px": [
+      1776,
+      874
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 2802 data points in panel 0 — move it to an empty region or outside the axes"
+      }
+     ],
+     "alt": "Breast Cancer Diagnosis: 5-Fold Cross-Validation. $\\bf{(a)}$ Precision-Recall Curve. $\\bf{(b)}$ ROC Curve"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "precision_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "recall_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "tpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "fpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "precision_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "recall_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "tpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "fpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "baseline",
+     "dtype": "<f8",
+     "shape": [
+      1
+     ]
+    }
+   ],
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P9-cancer.png",
+   "tile_size": [
+    1185,
+    583
+   ],
+   "presets": []
+  },
+  {
+   "id": "P9-titanic",
+   "pattern": "P9",
+   "hero": false,
+   "label": "Titanic survival classifier",
+   "pattern_file": "P9-pr-roc.md",
+   "group": "P9-pr-roc",
+   "block": 0,
+   "dataset": "precomputed_p9_titanic",
+   "data": "data/P9-titanic/dataset.npz",
+   "data_as": "data/raw/precomputed/p9/dataset.npz",
+   "data_kind": "npz",
+   "source": "derived from public/titanic.csv (5-fold Logistic Regression)",
+   "license": "public-domain",
+   "description": "5-fold PR/ROC curves for Titanic survival prediction",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P9-titanic.py",
+     "prerender": "img/prerender/P9-titanic-skill.svg",
+     "size_px": [
+      1776,
+      874
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 158 data points in panel 0 — move it to an empty region or outside the axes"
+      }
+     ],
+     "alt": "Titanic Survival: 5-Fold Cross-Validation. $\\bf{(a)}$ Precision-Recall Curve. $\\bf{(b)}$ ROC Curve"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "precision_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "recall_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "tpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "fpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "precision_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "recall_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "tpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "fpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "baseline",
+     "dtype": "<f8",
+     "shape": [
+      1
+     ]
+    }
+   ],
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P9-titanic.png",
+   "tile_size": [
+    1185,
+    583
+   ],
+   "presets": []
+  },
+  {
+   "id": "P9-penguins",
+   "pattern": "P9",
+   "hero": false,
+   "label": "Adelie penguin classifier",
+   "pattern_file": "P9-pr-roc.md",
+   "group": "P9-pr-roc",
+   "block": 0,
+   "dataset": "precomputed_p9_penguins",
+   "data": "data/P9-penguins/dataset.npz",
+   "data_as": "data/raw/precomputed/p9/dataset.npz",
+   "data_kind": "npz",
+   "source": "derived from public/penguins.csv (5-fold Logistic Regression)",
+   "license": "CC0",
+   "description": "5-fold PR/ROC curves for penguin species (Adelie vs others)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/P9-penguins.py",
+     "prerender": "img/prerender/P9-penguins-skill.svg",
+     "size_px": [
+      1776,
+      874
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 2802 data points in panel 0 — move it to an empty region or outside the axes"
+      }
+     ],
+     "alt": "Adelie Penguin vs. Others: 5-Fold Cross-Validation. $\\bf{(a)}$ Precision-Recall Curve. $\\bf{(b)}$ ROC Curve"
+    }
+   },
+   "npz_listing": [
+    {
+     "name": "precision_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "recall_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "tpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "fpr_array",
+     "dtype": "<f8",
+     "shape": [
+      5,
+      100
+     ]
+    },
+    {
+     "name": "precision_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "recall_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "tpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "fpr_avg",
+     "dtype": "<f8",
+     "shape": [
+      100
+     ]
+    },
+    {
+     "name": "baseline",
+     "dtype": "<f8",
+     "shape": [
+      1
+     ]
+    }
+   ],
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P9-penguins.png",
+   "tile_size": [
+    1185,
+    583
+   ],
+   "presets": []
+  },
+  {
+   "id": "P10-health-slope",
+   "pattern": "P10",
+   "hero": false,
+   "label": "Life expectancy, 1980 vs 2020",
+   "pattern_file": "P10-slope-dumbbell.md",
+   "group": "P10-slope-dumbbell",
+   "block": 0,
+   "dataset": "healthexp",
+   "data": "data/P8-health/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://data.oecd.org/",
+   "license": "CC-BY",
+   "description": "Health expenditure per capita by country and year",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P10-health-slope.py",
+     "prerender": "img/prerender/P10-health-slope-before.svg",
+     "size_px": [
+      913,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Life Expectancy, 1980 vs 2020' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'value' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Life Expectancy, 1980 vs 2020"
+    },
+    "skill": {
+     "script": "py/charts/P10-health-slope.py",
+     "prerender": "img/prerender/P10-health-slope-skill.svg",
+     "size_px": [
+      1229,
+      799
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Life Expectancy at Birth, 1980 vs 2020. USA: +3.3 from 1980 to 2020; the other 5 changed by +6.5 to +8.6"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P10-health-slope.png",
+   "tile_size": [
+    819,
+    533
+   ],
+   "presets": [
+    {
+     "id": "highlight",
+     "label": "Highlight Japan instead",
+     "hint": "The accent and the subtitle follow one variable.",
+     "edits": [
+      {
+       "old": "highlight = wide[\"change\"].idxmin()",
+       "new": "highlight = \"Japan\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "P10-gapminder-dumbbell",
+   "pattern": "P10",
+   "hero": false,
+   "label": "Life expectancy gains, 12 largest countries",
+   "pattern_file": "P10-slope-dumbbell.md",
+   "group": "P10-slope-dumbbell",
+   "block": 1,
+   "dataset": "gapminder",
+   "data": "data/P10-gapminder-dumbbell/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://www.gapminder.org/",
+   "license": "CC-BY-4.0",
+   "description": "Life expectancy, population, and GDP per capita by country and year",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P10-gapminder-dumbbell.py",
+     "prerender": "img/prerender/P10-gapminder-dumbbell-before.svg",
+     "size_px": [
+      1348,
+      996
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Life Expectancy Gains, 1952 to 2007' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Life Expectancy Gains, 1952 to 2007"
+    },
+    "skill": {
+     "script": "py/charts/P10-gapminder-dumbbell.py",
+     "prerender": "img/prerender/P10-gapminder-dumbbell-skill.svg",
+     "size_px": [
+      1384,
+      1078
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Life Expectancy Gains in the 12 Most Populous Countries, 1952 to 2007. Vietnam changed most (+33.8), United States least (+9.8); median +24.7 from 1952 to 2007"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P10-gapminder-dumbbell.png",
+   "tile_size": [
+    923,
+    720
+   ],
+   "presets": []
+  },
+  {
+   "id": "P11-seattle-stacked",
+   "pattern": "P11",
+   "hero": false,
+   "label": "Seattle weather by month",
+   "pattern_file": "P11-stacked-bar.md",
+   "group": "P11-stacked-bar",
+   "block": 0,
+   "dataset": "seattle_weather",
+   "data": "data/P11-seattle-stacked/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/vega/vega-datasets",
+   "license": "BSD-3",
+   "description": "Seattle daily weather observations (2012-2015)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P11-seattle-stacked.py",
+     "prerender": "img/prerender/P11-seattle-stacked-before.svg",
+     "size_px": [
+      1263,
+      840
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "legend (panel 0) covers 2 bars in panel 0 — move it to an empty region or outside the axes"
+      },
+      {
+       "severity": "WARN",
+       "message": "title 'Seattle Days by Weather Type, 2012 to 2…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'category' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Seattle Days by Weather Type, 2012 to 2015"
+    },
+    "skill": {
+     "script": "py/charts/P11-seattle-stacked.py",
+     "prerender": "img/prerender/P11-seattle-stacked-skill.svg",
+     "size_px": [
+      1282,
+      829
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Seattle Days by Weather Type, 2012 to 2015. Rain is 66% of the total in Feb and 13% in Jul"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P11-seattle-stacked.png",
+   "tile_size": [
+    854,
+    552
+   ],
+   "presets": [
+    {
+     "id": "focus-sun",
+     "label": "Put sun on the baseline",
+     "hint": "One line changes the story; the subtitle follows the focus segment.",
+     "edits": [
+      {
+       "old": "focus = shares.mean().idxmax()",
+       "new": "focus = \"sun\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "P12-fmri",
+   "pattern": "P12",
+   "hero": false,
+   "label": "fMRI signal, parietal region",
+   "pattern_file": "P12-area-band.md",
+   "group": "P12-area-band",
+   "block": 0,
+   "dataset": "fmri",
+   "data": "data/P12-fmri/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "fMRI brain signal measurements by region and event",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P12-fmri.py",
+     "prerender": "img/prerender/P12-fmri-before.svg",
+     "size_px": [
+      1402,
+      817
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Parietal BOLD Signal After Stimulus and…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'x' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'value' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Parietal BOLD Signal After Stimulus and Cue"
+    },
+    "skill": {
+     "script": "py/charts/P12-fmri.py",
+     "prerender": "img/prerender/P12-fmri-skill.svg",
+     "size_px": [
+      1482,
+      870
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (x = 6); bands = 95% CI of the mean across 14 subjects"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P12-fmri.png",
+   "tile_size": [
+    990,
+    582
+   ],
+   "presets": []
+  },
+  {
+   "id": "P12-iowa",
+   "pattern": "P12",
+   "hero": false,
+   "label": "Iowa electricity, stacked",
+   "pattern_file": "P12-area-band.md",
+   "group": "P12-area-band",
+   "block": 1,
+   "dataset": "iowa_electricity",
+   "data": "data/P2-iowa/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://www.eia.gov/",
+   "license": "public-domain",
+   "description": "Iowa electricity generation by source type",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P12-iowa.py",
+     "prerender": "img/prerender/P12-iowa-before.svg",
+     "size_px": [
+      1389,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Iowa Net Electricity Generation by Sour…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Iowa Net Electricity Generation by Source"
+    },
+    "skill": {
+     "script": "py/charts/P12-iowa.py",
+     "prerender": "img/prerender/P12-iowa-skill.svg",
+     "size_px": [
+      1687,
+      829
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Iowa Net Electricity Generation by Source, 2001 to 2017. Renewables grew from 3.5% to 38.8% of the total between 2001 and 2017"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P12-iowa.png",
+   "tile_size": [
+    1127,
+    552
+   ],
+   "presets": []
+  },
+  {
+   "id": "P13-penguins",
+   "pattern": "P13",
+   "hero": false,
+   "label": "Penguin species, confusion matrix",
+   "pattern_file": "P13-confusion-calibration.md",
+   "group": "P13-confusion-calibration",
+   "block": 0,
+   "dataset": "precomputed_p13_penguins_predictions",
+   "data": "data/P13-penguins/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/penguins.csv (Gaussian naive Bayes on flipper_length_mm, body_mass_g)",
+   "license": "CC0",
+   "description": "Out-of-fold species predictions (y_true, y_pred) for a confusion matrix; Chinstrap is mostly predicted as Adelie",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P13-penguins.py",
+     "prerender": "img/prerender/P13-penguins-before.svg",
+     "size_px": [
+      821,
+      760
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 1
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Penguin Species: Naive Bayes Confusion …' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'y_pred' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'y_true' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Penguin Species: Naive Bayes Confusion Matrix"
+    },
+    "skill": {
+     "script": "py/charts/P13-penguins.py",
+     "prerender": "img/prerender/P13-penguins-skill.svg",
+     "size_px": [
+      1134,
+      812
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Penguin Species: Naive Bayes Confusion Matrix. Accuracy 80% on 342 predictions; 71% of Chinstrap (48 of 68) are predicted as Adelie"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P13-penguins.png",
+   "tile_size": [
+    758,
+    543
+   ],
+   "presets": []
+  },
+  {
+   "id": "P13-cancer",
+   "pattern": "P13",
+   "hero": false,
+   "label": "Breast cancer, calibration",
+   "pattern_file": "P13-confusion-calibration.md",
+   "group": "P13-confusion-calibration",
+   "block": 1,
+   "dataset": "precomputed_p13_breast_cancer_predictions",
+   "data": "data/P13-cancer/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "derived from public/breast_cancer.csv (Gaussian naive Bayes on mean texture, mean smoothness)",
+   "license": "CC-BY-4.0",
+   "description": "Out-of-fold P(malignant) (y_true 1 = malignant, y_prob) for a calibration curve; note the source target column uses 0 = malignant",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/P13-cancer.py",
+     "prerender": "img/prerender/P13-cancer-before.svg",
+     "size_px": [
+      861,
+      817
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Breast Cancer: Calibration of P(maligna…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'Mean predicted probability' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'Fraction of positives' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Breast Cancer: Calibration of P(malignant)"
+    },
+    "skill": {
+     "script": "py/charts/P13-cancer.py",
+     "prerender": "img/prerender/P13-cancer-skill.svg",
+     "size_px": [
+      1004,
+      1147
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Breast Cancer: Calibration of P(malignant). Scores of 0.40–0.50 (mean 0.44) are positive 57% of the time: predicted too low"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/P13-cancer.png",
+   "tile_size": [
+    668,
+    766
+   ],
+   "presets": [
+    {
+     "id": "bins",
+     "label": "Use 15 bins instead of 10",
+     "hint": "The calibration error depends on the binning, which is why the metric box names the bin count.",
+     "edits": [
+      {
+       "old": "n_bins = 10",
+       "new": "n_bins = 15  # edited"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "other-stocks",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Tech stock prices",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 0,
+   "dataset": "stocks",
+   "data": "data/other-stocks/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/vega/vega-datasets",
+   "license": "BSD-3",
+   "description": "Stock prices for 5 tech companies over time",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/other-stocks.py",
+     "prerender": "img/prerender/other-stocks-skill.svg",
+     "size_px": [
+      1424,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Monthly Share Price of Five Tech Stocks, 2000 to 2010"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-stocks.png",
+   "tile_size": [
+    951,
+    526
+   ],
+   "presets": []
+  },
+  {
+   "id": "other-iowa",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Iowa electricity over time",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 0,
+   "dataset": "iowa_electricity",
+   "data": "data/P2-iowa/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://www.eia.gov/",
+   "license": "public-domain",
+   "description": "Iowa electricity generation by source type",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/other-iowa.py",
+     "prerender": "img/prerender/other-iowa-skill.svg",
+     "size_px": [
+      1563,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Iowa Net Electricity Generation by Source, 2001 to 2017"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-iowa.png",
+   "tile_size": [
+    1044,
+    526
+   ],
+   "presets": []
+  },
+  {
+   "id": "other-penguins",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Penguin flippers and mass",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 1,
+   "dataset": "penguins",
+   "data": "data/P4-penguins/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/allisonhorst/palmerpenguins",
+   "license": "CC-0",
+   "description": "Body measurements of 3 penguin species from Palmer Station",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/other-penguins.py",
+     "prerender": "img/prerender/other-penguins-skill.svg",
+     "size_px": [
+      1298,
+      888
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Penguin Body Mass Against Flipper Length"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-penguins.png",
+   "tile_size": [
+    867,
+    594
+   ],
+   "presets": []
+  },
+  {
+   "id": "other-diamonds",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Diamond prices",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 2,
+   "dataset": "diamonds",
+   "data": "data/P2-diamonds/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Diamond prices and quality attributes (subsetted)",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/other-diamonds.py",
+     "prerender": "img/prerender/other-diamonds-skill.svg",
+     "size_px": [
+      1284,
+      772
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Distribution of Diamond Prices, 2,000 Stones"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-diamonds.png",
+   "tile_size": [
+    857,
+    517
+   ],
+   "presets": []
+  },
+  {
+   "id": "other-titanic",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Titanic survival by class and sex",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 3,
+   "dataset": "titanic",
+   "data": "data/P1-titanic/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Titanic passenger survival data with demographics",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": false,
+   "variants": {
+    "skill": {
+     "script": "py/charts/other-titanic.py",
+     "prerender": "img/prerender/other-titanic-skill.svg",
+     "size_px": [
+      1116,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Titanic Survival Rate by Class and Sex"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-titanic.png",
+   "tile_size": [
+    746,
+    526
+   ],
+   "presets": []
+  },
+  {
+   "id": "other-mpg-fit",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Fuel economy against horsepower",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 4,
+   "dataset": "mpg",
+   "data": "data/P2-mpg/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/mwaskom/seaborn-data",
+   "license": "BSD",
+   "description": "Auto fuel efficiency with engine and origin attributes",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/other-mpg-fit.py",
+     "prerender": "img/prerender/other-mpg-fit-before.svg",
+     "size_px": [
+      1261,
+      875
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Fuel Economy Falls as Horsepower Rises' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "x label 'horsepower' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'mpg' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Fuel Economy Falls as Horsepower Rises"
+    },
+    "skill": {
+     "script": "py/charts/other-mpg-fit.py",
+     "prerender": "img/prerender/other-mpg-fit-skill.svg",
+     "size_px": [
+      1269,
+      888
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Fuel Economy Falls as Horsepower Rises"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-mpg-fit.png",
+   "tile_size": [
+    848,
+    594
+   ],
+   "presets": [
+    {
+     "id": "pale",
+     "label": "Draw the points in pale yellow",
+     "hint": "The checker measures contrast against the white ground.",
+     "edits": [
+      {
+       "old": "\"#bdbdbd\"",
+       "new": "\"#fee090\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "other-penguins-interval",
+   "pattern": "Other",
+   "hero": false,
+   "label": "Penguin body mass by species and sex",
+   "pattern_file": "other-charts.md",
+   "group": "other-charts",
+   "block": 5,
+   "dataset": "penguins",
+   "data": "data/P4-penguins/data.csv",
+   "data_as": "data.csv",
+   "data_kind": "csv",
+   "source": "https://github.com/allisonhorst/palmerpenguins",
+   "license": "CC-0",
+   "description": "Body measurements of 3 penguin species from Palmer Station",
+   "playground": true,
+   "gallery": true,
+   "featured": false,
+   "new": true,
+   "variants": {
+    "before": {
+     "script": "py/before/other-penguins-interval.py",
+     "prerender": "img/prerender/other-penguins-interval-before.svg",
+     "size_px": [
+      1173,
+      806
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "WARN",
+       "message": "title 'Penguin Body Mass by Species and Sex' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "WARN",
+       "message": "y label 'body_mass_g' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Penguin Body Mass by Species and Sex"
+    },
+    "skill": {
+     "script": "py/charts/other-penguins-interval.py",
+     "prerender": "img/prerender/other-penguins-interval-skill.svg",
+     "size_px": [
+      1304,
+      796
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Penguin Body Mass by Species and Sex. Dot = mean; line = 95% confidence interval; n = 34 to 73 per group"
+    }
+   },
+   "prerender_kind": "svg",
+   "tile": "img/tiles/other-penguins-interval.png",
+   "tile_size": [
+    869,
+    533
+   ],
+   "presets": []
   }
  ],
+ "evidence": {
+  "pairs": [
+   {
+    "id": "p3",
+    "chip": "Time series",
+    "no_skill": {
+     "file": "docs/gallery/comparisons/p3-no-skill_1.png",
+     "path": "img/claude/p3-no-skill_1.png",
+     "sha256": "6fccef6c71b5bb2c73a8b5ece1ec491439e976159ff0c18a79572d1f2dd5e80e",
+     "width": 2085,
+     "height": 883,
+     "label": "CLAUDE CODE, NO SKILL",
+     "caption": "Dow Jones Industrial Average, 1915 to 1968. Axis lines and tick marks, rotated year labels, and a red rolling mean with a dot at every year from 1920 to 1964."
+    },
+    "skill": {
+     "file": "docs/gallery/comparisons/p3-skill_1.png",
+     "path": "img/claude/p3-skill_1.png",
+     "sha256": "1d4d9d22c236690accea3a43c7a49cbe8eb174d737f522a3a7f1a3afe2cc0fd0",
+     "width": 1917,
+     "height": 849,
+     "label": "CLAUDE CODE + SKILL",
+     "caption": "Same data, same prompt. Bars are coloured by whether they sit above or below the average, and the 1929 peak is labelled where it happened."
+    }
+   },
+   {
+    "id": "p1",
+    "chip": "Ranked bars",
+    "no_skill": {
+     "file": "docs/gallery/comparisons/p1-no-skill_1.png",
+     "path": "img/claude/p1-no-skill_1.png",
+     "sha256": "90080d3d61ff5bfabf5630f025b36f7469dee37ccd96c6167f73e7173da801a2",
+     "width": 556,
+     "height": 382,
+     "label": "CLAUDE CODE, NO SKILL",
+     "caption": "Collision rate by state, top ten. Ten bars in one saturated red, read off the axis below them."
+    },
+    "skill": {
+     "file": "docs/gallery/comparisons/p1-skill_1.png",
+     "path": "img/claude/p1-skill_1.png",
+     "sha256": "d464fbd573ebfd3d7350a2e4dcc45883881fa07083604721a4866891ef09ae82",
+     "width": 738,
+     "height": 819,
+     "label": "CLAUDE CODE + SKILL",
+     "caption": "Same data, same prompt. Shades of one blue, the value printed on every bar, so the value axis could go."
+    }
+   },
+   {
+    "id": "p4",
+    "chip": "Distributions",
+    "no_skill": {
+     "file": "docs/gallery/comparisons/p4-no-skill_1.png",
+     "path": "img/claude/p4-no-skill_1.png",
+     "sha256": "06c7ff915ccdb0bcd12d52512abb1146392d5be1d01e775723c6e03865950c5a",
+     "width": 700,
+     "height": 500,
+     "label": "CLAUDE CODE, NO SKILL",
+     "caption": "Penguin body mass by species. Three colours, a light grey ground, a dashed grid."
+    },
+    "skill": {
+     "file": "docs/gallery/comparisons/p4-skill_1.png",
+     "path": "img/claude/p4-skill_1.png",
+     "sha256": "ce2f5c8ffc1f7dce87b7e78f911db05031792ef849f16ec566b7a8b47a678ff1",
+     "width": 1542,
+     "height": 789,
+     "label": "CLAUDE CODE + SKILL",
+     "caption": "Same data, same prompt. Each bird drawn as a grey point over its violin, with the median marked and printed above it."
+    }
+   }
+  ],
+  "skill_files": [
+   {
+    "file": "SKILL.md",
+    "lines": 187
+   },
+   {
+    "file": "style-reference.md",
+    "lines": 218
+   },
+   {
+    "file": "patterns/P1-horizontal-bar.md",
+    "lines": 56
+   },
+   {
+    "file": "patterns/P2-vertical-bar.md",
+    "lines": 56
+   },
+   {
+    "file": "patterns/P3-time-series.md",
+    "lines": 64
+   },
+   {
+    "file": "patterns/P4-violin-strip.md",
+    "lines": 59
+   },
+   {
+    "file": "patterns/P5-lollipop.md",
+    "lines": 68
+   },
+   {
+    "file": "patterns/P6-decision-boundary.md",
+    "lines": 103
+   },
+   {
+    "file": "patterns/P7-heatmap.md",
+    "lines": 84
+   },
+   {
+    "file": "patterns/P8-multi-panel.md",
+    "lines": 106
+   },
+   {
+    "file": "patterns/P9-pr-roc.md",
+    "lines": 113
+   },
+   {
+    "file": "patterns/P10-slope-dumbbell.md",
+    "lines": 164
+   },
+   {
+    "file": "patterns/P11-stacked-bar.md",
+    "lines": 96
+   },
+   {
+    "file": "patterns/P12-area-band.md",
+    "lines": 146
+   },
+   {
+    "file": "patterns/P13-confusion-calibration.md",
+    "lines": 136
+   },
+   {
+    "file": "patterns/other-charts.md",
+    "lines": 239
+   },
+   {
+    "file": "scripts/check_figure.py",
+    "lines": 858
+   }
+  ],
+  "og_image": "img/og.png"
+ },
+ "steps": {
+  "entry": "P1-femto",
+  "pattern": "P1",
+  "min_pixel_change": 0.01,
+  "steps": [
+   {
+    "n": 0,
+    "title": "Matplotlib's defaults",
+    "why": "Matplotlib's own bar chart: a box around the plot, tick marks, a centred title, and the rows in file order, so the largest bar sits at the bottom.",
+    "script": "py/steps/P1/0.py",
+    "img": "img/steps/P1-0.svg",
+    "size_px": [
+     1124,
+     852
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 2
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #000000 — titles and axis labels are color='dimgrey'"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: tick marks visible — tick_params(length=0)"
+     }
+    ],
+    "pixel_change": null,
+    "added_lines": 0
+   },
+   {
+    "n": 1,
+    "title": "Set the theme once",
+    "why": "One line sets the white grid, the font and the font sizes. Every template starts with it.",
+    "script": "py/steps/P1/1.py",
+    "img": "img/steps/P1-1.svg",
+    "size_px": [
+     1156,
+     860
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 1
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #262626 — titles and axis labels are color='dimgrey'"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+     }
+    ],
+    "pixel_change": 0.2397,
+    "added_lines": 1
+   },
+   {
+    "n": 2,
+    "title": "Sort it",
+    "why": "Categories with no natural order go largest first, on top, so rank is read by position.",
+    "script": "py/steps/P1/2.py",
+    "img": "img/steps/P1-2.svg",
+    "size_px": [
+     1156,
+     860
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 1
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #262626 — titles and axis labels are color='dimgrey'"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+     }
+    ],
+    "pixel_change": 0.2958,
+    "added_lines": 6
+   },
+   {
+    "n": 3,
+    "title": "One colour, and one darker bar",
+    "why": "Colour that repeats bar length adds nothing, so every bar gets one shade. The darker one marks the bar the takeaway is about.",
+    "script": "py/steps/P1/3.py",
+    "img": "img/steps/P1-3.svg",
+    "size_px": [
+     1156,
+     860
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 1
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #262626 — titles and axis labels are color='dimgrey'"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+     }
+    ],
+    "pixel_change": 0.179,
+    "added_lines": 6
+   },
+   {
+    "n": 4,
+    "title": "Print the values, drop the axis",
+    "why": "With the number printed on each bar, the reader no longer traces a gridline down to an axis, so the axis and the grid go.",
+    "script": "py/steps/P1/4.py",
+    "img": "img/steps/P1-4.svg",
+    "size_px": [
+     1208,
+     818
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 1
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #262626 — titles and axis labels are color='dimgrey'"
+     },
+     {
+      "severity": "STYLE",
+      "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+     }
+    ],
+    "pixel_change": 0.017,
+    "added_lines": 7,
+    "principle": 2
+   },
+   {
+    "n": 5,
+    "title": "Remove the frame",
+    "why": "The box around the plot goes and the tick labels turn dimgrey, so the bars carry the contrast. The checker's one remaining note is the near-black title.",
+    "script": "py/steps/P1/5.py",
+    "img": "img/steps/P1-5.svg",
+    "size_px": [
+     1196,
+     818
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 1,
+     "STYLE": 0
+    },
+    "issues": [
+     {
+      "severity": "WARN",
+      "message": "title 'Loss Function Usage Across FEMTO Experi…' (panel 0) is #262626 — titles and axis labels are color='dimgrey'"
+     }
+    ],
+    "pixel_change": 0.0492,
+    "added_lines": 2,
+    "principle": 5
+   },
+   {
+    "n": 6,
+    "title": "Say what it shows",
+    "why": "The title moves to the left edge where reading starts, in dimgrey, and the subtitle states the takeaway. It is computed from the data, so it stays true when the data changes.",
+    "script": "py/steps/P1/6.py",
+    "img": "img/steps/P1-6.svg",
+    "size_px": [
+     1196,
+     862
+    ],
+    "counts": {
+     "ERROR": 0,
+     "WARN": 0,
+     "STYLE": 0
+    },
+    "issues": [],
+    "pixel_change": 0.1909,
+    "added_lines": 7,
+    "principle": 6
+   }
+  ]
+ },
+ "critic": [
+  {
+   "entry": "P5-classifiers",
+   "preset": "pad",
+   "title": "Title dropped onto the legend",
+   "img": "img/checker/P5-classifiers-pad.svg",
+   "clean_img": "img/prerender/P5-classifiers-skill.svg",
+   "size_px": [
+    1503,
+    977
+   ],
+   "counts": {
+    "ERROR": 1,
+    "WARN": 0,
+    "STYLE": 0
+   },
+   "issues": [
+    {
+     "severity": "ERROR",
+     "message": "legend (panel 0) overlaps title 'AUC by Classifier: Min, Average and Max'"
+    }
+   ],
+   "diff": [
+    {
+     "sign": "-",
+     "line": "             weight=\"semibold\", pad=46)"
+    },
+    {
+     "sign": "+",
+     "line": "             weight=\"semibold\", pad=4)  # edited"
+    }
+   ]
+  },
+  {
+   "entry": "P3-temp",
+   "preset": "legend",
+   "title": "Legend moved onto the data",
+   "img": "img/checker/P3-temp-legend.svg",
+   "clean_img": "img/prerender/P3-temp-skill.svg",
+   "size_px": [
+    1543,
+    830
+   ],
+   "counts": {
+    "ERROR": 1,
+    "WARN": 1,
+    "STYLE": 0
+   },
+   "issues": [
+    {
+     "severity": "ERROR",
+     "message": "legend (panel 0) overlaps annotation 'Record: +1.28 (2024)'"
+    },
+    {
+     "severity": "WARN",
+     "message": "legend (panel 0) covers 1 bars in panel 0 — move it to an empty region or outside the axes"
+    }
+   ],
+   "diff": [
+    {
+     "sign": "-",
+     "line": "ax.legend(handles=legend_handles, loc=\"upper left\", fontsize=10, frameon=True,"
+    },
+    {
+     "sign": "+",
+     "line": "ax.legend(handles=legend_handles, loc=\"upper right\", fontsize=10, frameon=True,"
+    }
+   ]
+  },
+  {
+   "entry": "P1-femto",
+   "preset": "tiny",
+   "title": "Value labels at 5 pt",
+   "img": "img/checker/P1-femto-tiny.svg",
+   "clean_img": "img/prerender/P1-femto-skill.svg",
+   "size_px": [
+    1152,
+    862
+   ],
+   "counts": {
+    "ERROR": 0,
+    "WARN": 1,
+    "STYLE": 0
+   },
+   "issues": [
+    {
+     "severity": "WARN",
+     "message": "text at [5.0] pt is below 6.5 pt — hard to read"
+    }
+   ],
+   "diff": [
+    {
+     "sign": "-",
+     "line": "            ha=\"left\", va=\"center\", weight=\"semibold\", size=11, color=\"dimgrey\")"
+    },
+    {
+     "sign": "+",
+     "line": "            ha=\"left\", va=\"center\", weight=\"semibold\", size=5, color=\"dimgrey\")"
+    }
+   ]
+  }
+ ],
+ "gallery": {
+  "groups": [
+   {
+    "id": "P1-horizontal-bar",
+    "pid": "P1",
+    "name": "Horizontal Bar Chart",
+    "use_for": "one value per category, ranked — percentages, counts, scores; long category names.",
+    "entries": [
+     "P1-femto",
+     "P1-ims",
+     "P1-crashes",
+     "P1-titanic"
+    ],
+    "real": [
+     {
+      "src": "img/claude/p1-skill_1.png",
+      "size": [
+       738,
+       819
+      ],
+      "caption": "Collision rate for the ten worst states, sorted, with the value printed on every bar.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P2-vertical-bar",
+    "pid": "P2",
+    "name": "Vertical Bar Chart",
+    "use_for": "one value per category with few, short category names, or categories with a natural order (years, sizes, ratings).",
+    "entries": [
+     "P2-mpg",
+     "P2-diamonds",
+     "P2-iowa"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P2-vertical-bar.png",
+      "size": [
+       1136,
+       789
+      ],
+      "caption": "Average taxi fare by pickup borough, sorted, with the lead over the next borough stated.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P3-time-series",
+    "pid": "P3",
+    "name": "Time Series: Bars with Rolling Mean",
+    "use_for": "periodic values (annual, monthly) shown as bars above/below a reference, with a smoothing trend line. For plain line charts over time use other-charts.md.",
+    "entries": [
+     "P3-temp",
+     "P3-dow",
+     "P3-co2"
+    ],
+    "real": [
+     {
+      "src": "img/claude/p3-skill_1.png",
+      "size": [
+       1917,
+       849
+      ],
+      "caption": "Dow Jones Industrial Average, 1915 to 1968, with the 1929 peak labelled.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P4-violin-strip",
+    "pid": "P4",
+    "name": "Violin + Strip Plot",
+    "use_for": "comparing distributions across categories while showing every observation.",
+    "entries": [
+     "P4-penguins",
+     "P4-diamonds",
+     "P4-tips"
+    ],
+    "real": [
+     {
+      "src": "img/claude/p4-skill_1.png",
+      "size": [
+       1542,
+       789
+      ],
+      "caption": "Penguin body mass by species, every bird drawn over its violin and the median printed.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P5-lollipop",
+    "pid": "P5",
+    "name": "Lollipop / Dumbbell Chart",
+    "use_for": "min/avg/max ranges per item — model scores across folds or tasks, price ranges by grade.",
+    "entries": [
+     "P5-classifiers",
+     "P5-health",
+     "P5-glue",
+     "P5-diamonds"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P5-lollipop.png",
+      "size": [
+       1483,
+       1136
+      ],
+      "caption": "GLUE benchmark scores by model, minimum, average and maximum.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P6-decision-boundary",
+    "pid": "P6",
+    "name": "Decision Boundary",
+    "use_for": "a classifier's decision regions and confidence over two features. For an ordinary scatter plot use other-charts.md.",
+    "entries": [
+     "P6-penguins",
+     "P6-iris",
+     "P6-cancer"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P6-decision-boundary.png",
+      "size": [
+       1708,
+       888
+      ],
+      "caption": "Decision regions for Old Faithful eruptions, long or short, by duration and waiting time.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P7-heatmap",
+    "pid": "P7",
+    "name": "Heatmap / Spectrogram",
+    "use_for": "correlation matrices, pivot tables (e.g. month × year), spectrograms and other pcolormesh grids.",
+    "entries": [
+     "P7-penguins",
+     "P7-mpg",
+     "P7-diamonds",
+     "P7-wine"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P7-heatmap.png",
+      "size": [
+       1166,
+       900
+      ],
+      "caption": "Correlations between car features, lower triangle, with the strongest pair stated.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P8-multi-panel",
+    "pid": "P8",
+    "name": "Multi-Panel Grid (GridSpec)",
+    "use_for": "small multiples — the same metric across groups or conditions (2x2, 3x2, 3x3), or related views of the same data.",
+    "entries": [
+     "P8-health",
+     "P8-chicks"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P8-multi-panel.png",
+      "size": [
+       2292,
+       3060
+      ],
+      "caption": "Happiness score by contributing factor, one panel per region.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P9-pr-roc",
+    "pid": "P9",
+    "name": "PR/ROC Curves",
+    "use_for": "evaluating a classifier, usually across cross-validation folds. Panel (a) precision-recall, panel (b) ROC.",
+    "entries": [
+     "P9-cancer",
+     "P9-titanic",
+     "P9-penguins"
+    ],
+    "real": [
+     {
+      "src": "img/claude/P9-pr-roc.png",
+      "size": [
+       1774,
+       947
+      ],
+      "caption": "Precision-recall and ROC curves for breast cancer classification, five folds.",
+      "label": "CLAUDE CODE + SKILL"
+     }
+    ]
+   },
+   {
+    "id": "P10-slope-dumbbell",
+    "pid": "P10",
+    "name": "Change Between Two Points: Slope Chart and Dumbbell",
+    "use_for": "the same items measured at two points — before/after, first year/last year, model A/model B. Slope chart for eight items or fewer, dumbbell for more. Min/avg/max ranges are P5, not this.",
+    "entries": [
+     "P10-health-slope",
+     "P10-gapminder-dumbbell"
+    ],
+    "real": []
+   },
+   {
+    "id": "P11-stacked-bar",
+    "pid": "P11",
+    "name": "Stacked Bar (Composition)",
+    "use_for": "parts of a whole across categories or periods — 100% stacked shares, counts split by a second variable. A single 100% bar is the answer to a pie-chart request.",
+    "entries": [
+     "P11-seattle-stacked"
+    ],
+    "real": []
+   },
+   {
+    "id": "P12-area-band",
+    "pid": "P12",
+    "name": "Area and Uncertainty Band",
+    "use_for": "a line with a confidence or min–max band (mean across subjects, learning curves across seeds, forecasts with an interval); stacked area for the composition of a total over continuous time.",
+    "entries": [
+     "P12-fmri",
+     "P12-iowa"
+    ],
+    "real": []
+   },
+   {
+    "id": "P13-confusion-calibration",
+    "pid": "P13",
+    "name": "Confusion Matrix and Calibration Curve",
+    "use_for": "confusion matrices of a classifier's predictions; calibration (reliability) curves of predicted probabilities. For PR/ROC curves use P9; for correlation or pivot heatmaps use P7.",
+    "entries": [
+     "P13-penguins",
+     "P13-cancer"
+    ],
+    "real": []
+   },
+   {
+    "id": "other-charts",
+    "pid": "Other",
+    "name": "Other Charts: Line, Scatter, Histogram, Grouped Bar, Fit Line, Dot and Interval",
+    "use_for": "Use this file when no numbered pattern fits. These charts get the same style-reference invariants. Each section names its Signature (keep) and Guidance (adapt to the data).",
+    "entries": [
+     "other-stocks",
+     "other-iowa",
+     "other-penguins",
+     "other-diamonds",
+     "other-titanic",
+     "other-mpg-fit",
+     "other-penguins-interval"
+    ],
+    "real": []
+   }
+  ],
+  "new": [
+   "P10-health-slope",
+   "P10-gapminder-dumbbell",
+   "P11-seattle-stacked",
+   "P12-fmri",
+   "P12-iowa",
+   "P13-penguins",
+   "P13-cancer",
+   "other-mpg-fit",
+   "other-penguins-interval"
+  ],
+  "new_label": "New in this version",
+  "counts": {
+   "templates": 43,
+   "real": 9,
+   "charts": 52,
+   "pattern_files": 14,
+   "new": 9
+  }
+ },
  "files": {
-  "app.js": "1fa16c0e678730b7f32be060d517b1e330a69a2f9770af4f92da9ac5417f5e03",
+  "app.js": "2c6d66e2ceadd13d9b9b5e63b06751d6be70ffeb7d60703094d45a853e098f7e",
+  "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
+  "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
+  "data/P1-titanic/data.csv": "81787d320d7f7b03df935e91de8bd19e11d45c5bbcab86ef4d4a76dc91b7d4f2",
+  "data/P10-gapminder-dumbbell/data.csv": "0ea7a7e38c62bf5c7bd3a313b0f8a0d9bed8c22f8a6b15a9b6242130ecff1e77",
+  "data/P11-seattle-stacked/data.csv": "0845078a290b48e3149ab8639966824110a251db4e06fc144c06ebb534af23be",
+  "data/P12-fmri/data.csv": "7bf95de1205bbac2d0877ee87ff76e4fec293088eeaaf594643d5059c826198f",
+  "data/P13-cancer/data.csv": "bc5b760241f9c2ff72023ef7b51793ed2f6417719a5e76069711741601b79b9a",
+  "data/P13-penguins/data.csv": "4639e54c6393dfe741070a544fc649247664683c0f091c743c79c715cca799f9",
+  "data/P2-diamonds/data.csv": "7ec5abc33e67fbc45045b94f80ae490aefc327a0088e27816d826634785643e8",
+  "data/P2-iowa/data.csv": "6071c2e657d91509885a1f3eec0884b2854d66990b5c556dbead15e263f9506b",
+  "data/P2-mpg/data.csv": "a87ff270d85fecf689f9ecbdf0edca3baa29da9dc15b36d3a7ef20bdc0cd2344",
+  "data/P3-co2/data.csv": "72d3c57f46f4c349c900c79607ad5e5549a34fc79e412f8b1c6a81096311eeb7",
+  "data/P3-dow/data.csv": "34d2b0f2df14922887efa989f7a6b8ddaf68927c7cfaec3cbcbef4b10151bc86",
   "data/P3-temp/data.csv": "309a38f5993bc9ec7b5d637bf06034379ff15426f72be0d29794052c2c7c592b",
+  "data/P4-penguins/data.csv": "f2d6493fc64ad958edbabd55eb0fc989af2c5a0458a2c79ccffe7985606feb60",
+  "data/P4-tips/data.csv": "22415aaf1e56e675b9a0983cb0d321697dad51f6060a44fb8ecaad7a00de9a09",
   "data/P5-classifiers/data.csv": "bade2f598acdfbbad23f15b82df529cf7bbd91832d1731b562a034ef9431c6d9",
+  "data/P5-diamonds/data.csv": "c346a72b725ac3d9fab02401985a376cb2338d113ba03e482ae6b825f0dd4fd4",
+  "data/P5-glue/data.csv": "d748881b24ee6d7d4a46727d7448513bef1e72e8d5afe6764f2a5a6a4dac1cf0",
+  "data/P5-health/data.csv": "f4f00d7656f497b3c7a6f9039bfe0ffb9b37a85a7f386e35e8e379fba7b14030",
+  "data/P6-cancer/data.npz": "17f879a1e76e3d69bf69cfab56c986864d52663f792e84693baa8068c97a99a5",
+  "data/P6-iris/data.npz": "7b8660a33e7255db9f18942f09a4d6185ed1e15b2dab4709ef2c8f64062e5788",
+  "data/P6-penguins/data.npz": "ce83470e1a4e8f7bd756d4395f80227608a5d89539f53823bb764e229a4d5e75",
+  "data/P7-diamonds/data.csv": "e7cad5266bde0ccdaee74901a23c00a4b154a45308347896f84df8bf9f4b6a05",
+  "data/P7-mpg/data.csv": "107d089937654a0c8d8fabe2a32dd5b12d629b2f6c6b2ffdb5f7739ce187b8ef",
   "data/P7-penguins/data.csv": "3a8d4d216b349b2fcd75e24b19592ce72395ffc5de7f65c7d8c6e3227758493d",
-  "editor.js": "d23aff4f1a7202e0356d511d3c11e90b97badf92f7244d55cba225990be9dad6",
+  "data/P7-wine/data.csv": "1509a0da1d02ddb953cbe9ee22ab2e947f627e943001694d743ef5ec5096317d",
+  "data/P8-chicks/data.csv": "0261fbb1bef5982aae8a5bbdaf5ec769e55e46bb6b3126b4f7e19bebb292ec8b",
+  "data/P8-health/data.csv": "ba4178979b7b0c0f0f793fe7999b3e2303cd6e47a545b1957a2501cbc2ca2b62",
+  "data/P9-cancer/dataset.npz": "c3b82a164b03f4dd5d44f5c0f7336ec8f9db6a138612e06d1c224b05ea31c93e",
+  "data/P9-penguins/dataset.npz": "7fd9c29d2d400b855522f62e491ae19bc5484d68dee512e0b08b37da2de05a97",
+  "data/P9-titanic/dataset.npz": "e8b08861b8f311e33d8c1085cb459ca53df7b5bfca9d303395ebd9c5037724c7",
+  "data/other-stocks/data.csv": "1977e5125c12c0611a61f364b51c1904976a820751e061097af837c357e83cfb",
+  "editor.js": "384f07cb32293a3f5d3a1dc2d6357c072d9c8ec196e47247145a3e28d1c7040a",
+  "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+  "fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+  "fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+  "fonts/jetbrains-mono-latin-wght-normal.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+  "gallery.js": "b9db77361ae5d56b3095b9cfd762c6ad0ce4ecae420f6bd5a89cbff3bd2203fe",
+  "img/checker/P1-femto-tiny.svg": "3cf0b5a72b93f55f15d4d2fc1e74177f56df9f7d8981ef9d2a29533e563888ea",
+  "img/checker/P3-temp-legend.svg": "77584208303cbc6cfe3297813e07c578ff68f2b3c4c32aa97e254111f533a575",
+  "img/checker/P5-classifiers-pad.svg": "2c01437639b19f1e1f13f78563ac605f9e0b814d849977f4e6b99d4ffa22fda2",
+  "img/claude/P2-vertical-bar.png": "acc1b3559490f45d899523b5f2b41ef6d38c4b34f858decd8ab7d04fdb411d6a",
+  "img/claude/P5-lollipop.png": "a8524403fbabb964c22e4a90f25be31a0685c6c475181b61999cffd15114400c",
+  "img/claude/P6-decision-boundary.png": "04bb90615b9d036a78195b3735c831996115fdeb582a207e394f60ef09090dc3",
+  "img/claude/P7-heatmap.png": "d14382ec09419d395a61067749aaa16d7f8deddb4c8c5a0f6626cf1d31d8971c",
+  "img/claude/P8-multi-panel.png": "a60cf342902d6455d929bec4fdcacb8245f834db4407d9c295bf3b3fada49d98",
+  "img/claude/P9-pr-roc.png": "2aeec5991ae819e73ac640487798955b463be07180a478d57c02d86a5311e238",
+  "img/claude/p1-no-skill_1.png": "90080d3d61ff5bfabf5630f025b36f7469dee37ccd96c6167f73e7173da801a2",
+  "img/claude/p1-skill_1.png": "d464fbd573ebfd3d7350a2e4dcc45883881fa07083604721a4866891ef09ae82",
+  "img/claude/p3-no-skill_1.png": "6fccef6c71b5bb2c73a8b5ece1ec491439e976159ff0c18a79572d1f2dd5e80e",
+  "img/claude/p3-skill_1.png": "1d4d9d22c236690accea3a43c7a49cbe8eb174d737f522a3a7f1a3afe2cc0fd0",
+  "img/claude/p4-no-skill_1.png": "06c7ff915ccdb0bcd12d52512abb1146392d5be1d01e775723c6e03865950c5a",
+  "img/claude/p4-skill_1.png": "ce2f5c8ffc1f7dce87b7e78f911db05031792ef849f16ec566b7a8b47a678ff1",
+  "img/og.png": "4c3f6f22bd94b6897cd8a58cc1bcf273d8b3ef74091a8a04a1e8ab9d2bbadd7f",
+  "img/prerender/P1-crashes-skill.svg": "d4fdd255f5d410382910e9f73076b84b18c0d3438e2c27805193351341e5b0c3",
   "img/prerender/P1-femto-before.svg": "a1c2961dcff8333928876291e0d0cde38a0c0e31611451c43cfbf42532f96255",
   "img/prerender/P1-femto-skill.svg": "e97c9099732e5d3095c37fb664e93c90f9d357b70586deacae8d8ce5afc9e5e0",
+  "img/prerender/P1-ims-skill.svg": "c1d7f8dc68239b70ac99673c7c785a5fe77336cc3c0954d213076dc1c82fc7ac",
+  "img/prerender/P1-titanic-skill.svg": "ef756a0c49be141e3bf2e6bd31d711f1a15b16ead9fa3f9eb3ecd18dfb70a138",
+  "img/prerender/P10-gapminder-dumbbell-before.svg": "49e830cfcc1f3c845c3b1bc7c01e1c241a2f48c52c121713baf559d27d94e76c",
+  "img/prerender/P10-gapminder-dumbbell-skill.svg": "28f4b5598b6710f933c0b23707fdc9ca1d685157313344f44a42ef13392bd88f",
+  "img/prerender/P10-health-slope-before.svg": "78bcd6f35ddf4f95912082a01efa893dfef8d6b071261217afefcea71620d972",
+  "img/prerender/P10-health-slope-skill.svg": "a33cc38e9371c0e3010db17d1597d24a70171905ab0549b954db9f0e2057a2cf",
+  "img/prerender/P11-seattle-stacked-before.svg": "b1094368941e7d27fb948f47da01589e7c3721ecefa8ddcbfcc27d56b2ddc020",
+  "img/prerender/P11-seattle-stacked-skill.svg": "eef802f0f4cf46b1fc370dcb7ea44d6e59b2cc9c4f1457a1bdff92f98dfdc059",
+  "img/prerender/P12-fmri-before.svg": "6d574e0a32f3d031989fa5ad8f5cfe798d815b90741ea0cb65037bc1f26a0e74",
+  "img/prerender/P12-fmri-skill.svg": "6ea970150433adc18b5dc92bf7ca4958cecfbe87235a455313d5da3ce6110b15",
+  "img/prerender/P12-iowa-before.svg": "46873ef2af636eb4e62d51455492e70d49f3445ba46fcb2be036617089f91ea1",
+  "img/prerender/P12-iowa-skill.svg": "b2c200b90f0ec24c97665a350325033507dafb096fc1143d47bf9d6abae51f49",
+  "img/prerender/P13-cancer-before.svg": "90be0ae66207e025ff1b99a85bec96600a77d9cd00218d13ab7437a89f88fd1f",
+  "img/prerender/P13-cancer-skill.svg": "af2dbd3830db8053dce9a2600a4dfbeb8d100fed1318ee11ac987906f0e7996e",
+  "img/prerender/P13-penguins-before.svg": "86f838fecaa9f8b72061f9726b9b6eff6d594dd7ee9f5edef581b5068df6f462",
+  "img/prerender/P13-penguins-skill.svg": "5db8b160c10fc8a7d7a250a7519daba88296f034e92fa79b3dcd5761fab11f30",
+  "img/prerender/P2-diamonds-skill.svg": "922a84f59518d438c62c989755d9ff84dec755e44b57f127c0d1e25b540ce0c7",
+  "img/prerender/P2-iowa-skill.svg": "7adeb931003b4d7cb613e41c825cd091d0ba3ea8539511a09dc2a3e3b5d227e8",
+  "img/prerender/P2-mpg-skill.svg": "829c03600c78bae4f65f8755fb2e79303b2b7621492ae9ddb1485d2ca81263ca",
+  "img/prerender/P3-co2-skill.svg": "51e80efac4558ea27037fa47708979f7cb6a015a1af4a298955316b759d9fc5d",
+  "img/prerender/P3-dow-skill.svg": "e6379b096d3dad8d6b8f877c228410326cede2c6a661342387916ea12950cdcc",
   "img/prerender/P3-temp-before.svg": "d3f20b42f6f48a03853b73eb813ec75953118d567ae0e64d798514ce81ef5db7",
   "img/prerender/P3-temp-skill.svg": "7fbda9a76068d0aa9a8394167a6580e0d87f79ebfe9820f100a372e122f41660",
+  "img/prerender/P4-penguins-skill.svg": "d6e7cdde8ea3b263713f0686fa5437c0f631f5c17d8dbd76ab194e1b522412b3",
+  "img/prerender/P4-tips-skill.svg": "213de86d4adffa7b9a1081b3d7165147ada9b2180c250228949033755d6a2ad0",
   "img/prerender/P5-classifiers-before.svg": "ad561426145de3214aa588f19a2b2ab5bb1c989a766953468b40261e0a9a7717",
   "img/prerender/P5-classifiers-skill.svg": "b1662888e88b623082df424759d3e2ee3f91239774d9d933a9c1dcc3722dbe75",
+  "img/prerender/P5-diamonds-skill.svg": "fc594d9eca3164a4f9a252e0fc13e67bdefd026c4072eee3b0984b66b6dbf5c5",
+  "img/prerender/P5-glue-skill.svg": "cc0000b31b9e2943a69f3d941bc66c26ed987fbf5420c037b553e8cd312d72dc",
+  "img/prerender/P5-health-skill.svg": "2b11169893d47b5e542166bfba6a2ab7e970935d2bfe980a22912ea4febb3dcc",
+  "img/prerender/P7-diamonds-skill.svg": "bfee0d96b7529e8d214ac2551beb17a5e653e55fae643895622670837b9ef93c",
+  "img/prerender/P7-mpg-skill.svg": "07f69480e91409357f398b53cd5989683d2969fa6d15fdc9a2e216b33bd34947",
   "img/prerender/P7-penguins-before.svg": "0269d839c00d28bd326c7bda3254c6538981f7fe390178564d4d84fa60a76f2e",
   "img/prerender/P7-penguins-skill.svg": "6b2cb51899cc97067b3f599035507bb85a7ed31eb13da03d744a7d95d41b6061",
-  "index.html": "e9c0d4be3e413a1a104ee5acef75cf30529cb683624fc3548fd233dd9bb07e88",
+  "img/prerender/P7-wine-skill.svg": "29e8b3d3b172fc4dd2fbb6a6c65aac91cf829d5d2867f07cab52ea026d7aab4f",
+  "img/prerender/P8-chicks-skill.svg": "71b62b116e723c7b0c411edb83f9844469f61a8137d61cd53171216d74f83a4a",
+  "img/prerender/P8-health-skill.svg": "bffafd8ef66f0873131347023c92254752a10437709a5d46f7471d7f4b6ada04",
+  "img/prerender/P9-cancer-skill.svg": "6b55a0591f3187b5eb1b872e2f45b84b2e729a3f576235d50d54c5167c7bbcf3",
+  "img/prerender/P9-penguins-skill.svg": "d96920cdb53b997282d814676fb5647fe2d58b07c59e0eb2c43be6ea7823c41e",
+  "img/prerender/P9-titanic-skill.svg": "5d269465f5b3d1afd3565d3b7183d0b52aa8d5fb50408e2c9ccd397f14716ffd",
+  "img/prerender/other-diamonds-skill.svg": "d8c80467433c33cdef645598d089da21416be1fff2e2f130e8c841f9a7df5e8d",
+  "img/prerender/other-iowa-skill.svg": "8c0cbd5eaaaa1398d1ced96dbe90755d7ebaf83a5b118eec653735f4fffbf5b9",
+  "img/prerender/other-mpg-fit-before.svg": "e0a0c651d677aa1bed2e6b5d02255690b2a1f34b06a03c23d295078edba9febf",
+  "img/prerender/other-mpg-fit-skill.svg": "f96a8133ad70e0270c798b3682f49cba9b19e19a50a28e2f0b476cc3bf22b8d6",
+  "img/prerender/other-penguins-interval-before.svg": "f4631dec0a6f9cce2b7ecaf95eb2eaf13e68fc5ab1b0c908f567ad9e4848e3c8",
+  "img/prerender/other-penguins-interval-skill.svg": "1c21291962f5178bd8b7888179efe0392001b47f11d10bdc1b13fdf176aceb5d",
+  "img/prerender/other-penguins-skill.svg": "1ac71a8ff7900c857c5ea6dc3458e39e901a25e047a764ff5352a7d07bd4b022",
+  "img/prerender/other-stocks-skill.svg": "f9ee0558f7c1be5ca1fbb9a7fcb826e9643c0b05671bf5231f7d09a3383334f6",
+  "img/prerender/other-titanic-skill.svg": "865d2ef9ec78d829189d67dd332e1583285a432d815bbe0b5b666d4aa29cf88f",
+  "img/steps/P1-0.svg": "0a4114a692f45319a74757dd63936e81f675b0803dcbd96592e9e18c2da29521",
+  "img/steps/P1-1.svg": "a17eb19e5dfa60d5376b345e81a3600a59e80ce4e349e51054365f84924235ce",
+  "img/steps/P1-2.svg": "e58fc2e9c736ba0a61c76c5bb14eaedd4b648e0479fd7552b962f341ecada6fa",
+  "img/steps/P1-3.svg": "fc7b4579986685511294ab9d269a6843442f5c372857ab1be64a7e27dfb01016",
+  "img/steps/P1-4.svg": "ddeaa545e277102750a9cf5e5ed2228c167c390c25715fc5f46d5f87f85752c4",
+  "img/steps/P1-5.svg": "e92955edf4b59ff4e4c5c26ca5e2a6e152f0694db63e4d7ac14f2edd6808114d",
+  "img/steps/P1-6.svg": "e97c9099732e5d3095c37fb664e93c90f9d357b70586deacae8d8ce5afc9e5e0",
+  "img/tiles/P1-crashes.png": "eaa16890f827639397e71e4ab68f5f089bd5873c19ff3006f434fa5d7b6d9655",
+  "img/tiles/P1-femto.png": "d921d23b97d15f9f6bfbf84d81e2a4abcadf26f3b58ea2658d8d221c27d5c6be",
+  "img/tiles/P1-ims.png": "9edf2872bf3e7128ceff444db728412e93224a38f04c278af3ee38d263fe1396",
+  "img/tiles/P1-titanic.png": "839666932d5f09275f7b1a78056f4d77f4aa87ec81744c68f9b3f5c341085ac9",
+  "img/tiles/P10-gapminder-dumbbell.png": "b5d4528eb9a8188b336f24ac66d00d381bc3b74b2fc9c990624fef5d4e0bb9ea",
+  "img/tiles/P10-health-slope.png": "88b179abaab3b5dc6db676a23c27d321396aa07902c50a7dd52d896ee5cf3c78",
+  "img/tiles/P11-seattle-stacked.png": "658a2c38e5710f430972db2a68cff2e7ecabbc6cdc43a7791e3c6cbc2c77742b",
+  "img/tiles/P12-fmri.png": "51a291c0953a8a97b0b606070ae50e1c1a9a8ce7781a123943db402ea87c6c24",
+  "img/tiles/P12-iowa.png": "99ea36516d9b1f9517d3bf2c5fc20e68f2b5aa9bd7e6c466b3e4c3e6f1cdb3fe",
+  "img/tiles/P13-cancer.png": "6f9bea6688251b79c14e4bf4549f6c8ee2223538c67abd9f25e816f4c518bff0",
+  "img/tiles/P13-penguins.png": "8868976b4282b2cae15eb3fb72b32813bd78c3bd00379127a95dd5f04740a82b",
+  "img/tiles/P2-diamonds.png": "2edacfc59fd85844af9389e5a7569a1e57c4c485188fe12e2fd70489d0662d2a",
+  "img/tiles/P2-iowa.png": "c5853f51e0e564ab93e91b502c9401a05afc4247e7dccc5f464ce2ce9e25871f",
+  "img/tiles/P2-mpg.png": "8958114c4af6151fc7acaf35d348a7e4df832aedb3f3b39b68f9c21e14c411e5",
+  "img/tiles/P3-co2.png": "8f757b48814ff6917c0c3137a510551702961b2d6583a36ded7f1009bf8bdddd",
+  "img/tiles/P3-dow.png": "d1eb62fa7587a29c8de8681903a0799022aec68d87fe278ce456b556bc128f36",
+  "img/tiles/P3-temp.png": "b8d690f4739f1757b06ff2ad94a334926d413a4877985906ebfa3ea26573f36b",
+  "img/tiles/P4-diamonds.png": "e5728c98e36388ef9e7e7cb587606376f5da724f81583784c454128645d4ff6e",
+  "img/tiles/P4-penguins.png": "8ffb714a56524179d2e223c24a46eaac7b808173df68ba7b63a41e3e942fe6c3",
+  "img/tiles/P4-tips.png": "fbcf460dcd9e2f38cd4d45a99197f3d51a004e9a28f5b87e116aea21c8008003",
+  "img/tiles/P5-classifiers.png": "51180491f55b47ea57662c434924e624aafc1266f8087b0f4a8b764580a12ea5",
+  "img/tiles/P5-diamonds.png": "62c804d48b092f7e5f59d34b2c120193ac6f3c0704ea67840adf55e62b9f5061",
+  "img/tiles/P5-glue.png": "f7c321d79c982975c05a48d66fd86e74e6de7a50142c8164d00bc6cccb0ee422",
+  "img/tiles/P5-health.png": "d0358f7d771d365c9ee34d7e7c43c9c1067d50973697e378db77ff0d83507882",
+  "img/tiles/P6-cancer.png": "50c7f595c63436fb16ff402a0658c3a0fe4023a7f987d1c2fc270acdb2828f72",
+  "img/tiles/P6-iris.png": "011758eb0453da2d521f53fd55cf9064f967b8bcea28901f5a15a4e69c0ccea0",
+  "img/tiles/P6-penguins.png": "2dac720cd4d1eaddee8b6439e90c986a819882ac827802e25240ce8ed7ae5e27",
+  "img/tiles/P7-diamonds.png": "5f10dfb77f99778742f720acb4751ef2c0540bef00aab82783277e59148707f1",
+  "img/tiles/P7-mpg.png": "e5182e87ed1dbc60a019e095a4d6a98283a72937cf224f3cdc88f8c29383d63e",
+  "img/tiles/P7-penguins.png": "157b9c988a70aa31ed1d665a6144b8d377f964b0aa30d36a6b9eae173c1b4f85",
+  "img/tiles/P7-wine.png": "06dc9a7a92aca4e59143e1652b4c6e4eba8f6cc0d2a7b2042da053a5fad95fac",
+  "img/tiles/P8-chicks.png": "b8a07d40826b352174d1621d3fb37d1a42e71108a5c599a5ef02d6e6db367b88",
+  "img/tiles/P8-health.png": "1144999af38ee0678d0a64b8ddea763a11900fbab7a1030a68c97c94f2b31ca0",
+  "img/tiles/P9-cancer.png": "972fd94ead7ec4c68c50919dd7f931974fa97721c35f9a1156b2d1bedf017309",
+  "img/tiles/P9-penguins.png": "6ed6a79dc76ef7699d5b3411078bee83a99ba9122e7556f697829d019b3add61",
+  "img/tiles/P9-titanic.png": "feddb2519c4313df3f26da83a2b096259a7e255dbeec19ddc9b25c870de47a97",
+  "img/tiles/other-diamonds.png": "d6c213fb7094b6a5d9e608e8c95645279418c23b1ae638401fd63d86b8ccbc8f",
+  "img/tiles/other-iowa.png": "3e035bba4575560cc9b1a1e279e97a4db5877a90203b8171cfa9de227e21c2d7",
+  "img/tiles/other-mpg-fit.png": "bef33b78c1ca73853130273f673fd6aa5d1c47ef01949b5a38d44a6d00ba7d19",
+  "img/tiles/other-penguins-interval.png": "74ed83a8df80b70cd00c47be5ea8b2c9fd7207bdcad82067db397c02bc245b52",
+  "img/tiles/other-penguins.png": "19ed41db4315bd993d82b10b013eefc69bc974f34db89e2d56f38c6cd8e4ceb1",
+  "img/tiles/other-stocks.png": "2c1471e66506d68797ceea7315d8264523fb494103e02a20e30cf8c13c0729f7",
+  "img/tiles/other-titanic.png": "5b21e68b6f335fe93bc9a6b31dd71ca32994360dcef8921c89baa1641442137a",
+  "index.html": "5535507ab2c2d5cdefb865d232f1a98f4ddbd26e0721fd420e378648cf603b2d",
+  "page.js": "3ecbfb8c2c43ceb43b70239cb32daa00eff78daa11f3d500355fe00e2fc7aee0",
   "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
+  "py/before/P10-gapminder-dumbbell.py": "3e921bf1ffc91b60d8d226a81801a04c60d4b7b69c384a6dfc20f52021b30b4c",
+  "py/before/P10-health-slope.py": "eb5f0ad9954612d988a4eb5c9083e33bd972a269c715981cb1079c153c67040a",
+  "py/before/P11-seattle-stacked.py": "b9c71c61c799041108f836666cd8d971521e2ab87e0be6f33d44ba8ad7fd3ca6",
+  "py/before/P12-fmri.py": "93ce09a4f4e96af4b70385934f5ce04d2a3ba706e1ad7a32b59a6980755f2546",
+  "py/before/P12-iowa.py": "1793d7c875258570c6607f75de9a8562b2408d8bc988b4a53ccc01fbbd333589",
+  "py/before/P13-cancer.py": "f9de2e54dc939bb9f9b1b58b41833a8ee3144194a94d6c2ef01f1e74a5eb143d",
+  "py/before/P13-penguins.py": "c94e61a4e0ceef1af2f037a3b48618b89b10cbdc2c1275fcac572617f54e774d",
   "py/before/P3-temp.py": "f4e8a836d932df62b2193faaa661c16bd195270bf38ad88609456c65f000dc8f",
   "py/before/P5-classifiers.py": "6a8fd425eb5fbf8a59c44ec3b0e9003b67d5dfdbecb4248e5da58666b4aa163c",
   "py/before/P7-penguins.py": "a0c2ab824537f81a28350577fc4db2b3fdf4eb280a2fe3cb397a2c63db24d50e",
+  "py/before/other-mpg-fit.py": "21d0c62ede372defccee9a24e25597cbfdc5731fbbe77dae5c59517d42b80012",
+  "py/before/other-penguins-interval.py": "50acb4669885bb457aaf5245b1654c556c60f1f5f835c4e34a4f9290c0c5c1b6",
+  "py/charts/P1-crashes.py": "505643a281d4ff50b0722407038e18daac1bd2d6f660e87f296819498e407da1",
   "py/charts/P1-femto.py": "a0b0de49351fcd799fcfd8b0cf2a0652ca7774df2b05185aa33397817f5d9d19",
+  "py/charts/P1-ims.py": "28c7681b6819e43ee2bcc4bcd6b33d6f8c14fa25e920ef6bf5e23ddb7d4e89dd",
+  "py/charts/P1-titanic.py": "4ff7284f622cb9832dd097d5dfc6f4396ffe5e355887ea3d312fc0c08da7d32f",
+  "py/charts/P10-gapminder-dumbbell.py": "586841ad375c97a6a85d230c19ba5fb6bb7b410816230ad2641e5963575814a6",
+  "py/charts/P10-health-slope.py": "df9300469c7ed5b2f1017a3b9c7525833f3309806eaa0547fc2a4c3f33fcee47",
+  "py/charts/P11-seattle-stacked.py": "e5449571db3fd649bf7bc6c6410c7b157c158cd8b1a9b3a1cee1f4f4fb09261b",
+  "py/charts/P12-fmri.py": "91b31899875aa20a631a60db3afb533182a1140e35fb2b8462898b6eee2c8f40",
+  "py/charts/P12-iowa.py": "41df0d896eefa9b148e4cd9880fa179a98c00d2baf0c0d7cb398377c2deabab0",
+  "py/charts/P13-cancer.py": "aac404bd0fcab0048ce593fac2253d325337aee288f5b1b48f0b832cbbedb1d6",
+  "py/charts/P13-penguins.py": "7f02147963cad6b9b5f2ce6558de8ffcd181b6d752d815a6de6aaf606176786c",
+  "py/charts/P2-diamonds.py": "12892071a9d6d3993d8f6a39268517f6afc030f81fab62c8fde56f4de3a73f63",
+  "py/charts/P2-iowa.py": "9c9ed34e32a7a3b487a7403e5258182ba6ccb7fe7de0efbdf981c228da12f355",
+  "py/charts/P2-mpg.py": "0bc99f310532014f085fb71a572dd34775e461953d9eaff3b6b3f51bc626f510",
+  "py/charts/P3-co2.py": "5a502d0438585c8680e2baecee0f9c29ba68dce9a4d0c0884191f7589632c280",
+  "py/charts/P3-dow.py": "429ec01a06f8ca6e69da79d5cdedad5bb5912adcb69207ef01ac764bcebfc536",
   "py/charts/P3-temp.py": "e6830c281bf17f958af87549cb89cf655f5d4938e702cc99a72fbbf06ccd81e9",
+  "py/charts/P4-diamonds.py": "fd8080b5a0bde1d7004c9eaaa60b60262ac103d85d28f2f3790524eccc9ad26f",
+  "py/charts/P4-penguins.py": "3e6d5f761c40224303b8a95efe629969d69876138bcda0791082b4786c812964",
+  "py/charts/P4-tips.py": "2c474ca168e1e5b486952ce6600c920ea9762334900d93833b0973c90129c412",
   "py/charts/P5-classifiers.py": "48858c01637751e085902a92b5ea4a65591206533e7d0b2608821ef25b4df8c7",
+  "py/charts/P5-diamonds.py": "c6e65e0b372a1de320eb8d4a4ef73cd2ed0afe6791204d86b0f69f6a0bc8fd4b",
+  "py/charts/P5-glue.py": "db7ca58136461747f641c5875ded762d7e71ca576256066ce76d60268a932098",
+  "py/charts/P5-health.py": "7c4abdd7c477a005c6d8ae7b9469bd3102c0609612a09f7ab53628a173d66434",
+  "py/charts/P6-cancer.py": "e140811b32a109b7c4290fdb539c93b8d827b7f7d2685f7bac99b7077d734baf",
+  "py/charts/P6-iris.py": "ac5fa787347263b8fafe42a26c8d15676a9010b62f15f2a7704f7a830e8081ad",
+  "py/charts/P6-penguins.py": "29cf597f959172b86a09d263b8f4c6a883addda8838c3a15bab7d7994ddaced2",
+  "py/charts/P7-diamonds.py": "2b99eb83add41827b433dc3a81d3b5fc28bd630c0f6bdf933e94bb8ac4323745",
+  "py/charts/P7-mpg.py": "beb472c0adf3c7fdd0ae088c2d697b3d4be84905177b756db10f5942fe0350f9",
   "py/charts/P7-penguins.py": "e13893e872dde34fa85d0594d3244ebf75e76b156bfd7ea67c84483e5d26de78",
-  "py/check_figure.py": "2bd41976215a5675302fa1ae1a7c2cbf25e51e3c366bc3bc474ee7c3c3b7673c",
-  "py/runtime.py": "90659bcd74ae6b022b02ca676ccfadf5f119636f3b6de5601039ca6d70d7c523",
-  "site.css": "509a804fca54684d082c470a8835da6769412935d4ae12f856a0da43e670c82b",
+  "py/charts/P7-wine.py": "108b25dc444d19b9dba819a9f4a36aa371106e273c269677f9362922e8735dba",
+  "py/charts/P8-chicks.py": "8d56d653be1196512157d6defbe18be795ee2b221f18a360d2c567f38a576051",
+  "py/charts/P8-health.py": "d8abf08a159215c0ba4ad4c1e5ac93b0748003c51e27bef3fdc1425842e27403",
+  "py/charts/P9-cancer.py": "0be5f851a32c7c9e17bc320ef88573cd9170eaea0366d9be72ae4124bf580cf9",
+  "py/charts/P9-penguins.py": "a55b47443227b16fb0ceaa84268723f7d83abbe9c7eeb17d734c25f3187b9745",
+  "py/charts/P9-titanic.py": "1a539bf401fd4010d10e93387a476703c9a6ba00016a66816ed0f934ea03b719",
+  "py/charts/other-diamonds.py": "6d5bbb1332b553b02dd4cee0706ab0e4145a3eb66e14b22648edc977f0836208",
+  "py/charts/other-iowa.py": "2a1428d4d24b4f87f16424e6414725ef409236a31f511e15ca2d47bd7261c3be",
+  "py/charts/other-mpg-fit.py": "8f829bf492b83f2e53eaa9d86479f7e97dc6d4f25b5ee7a319948487b51734bb",
+  "py/charts/other-penguins-interval.py": "3fca6193448c3a53ffed0c60f12de9e24dee0d1c068cec078dcc51aaa61dc94d",
+  "py/charts/other-penguins.py": "af4d3c0bad50369890211a74607c60106e6cbd02e560540dbfe7968649d906bd",
+  "py/charts/other-stocks.py": "5f483a2cea65f2bbb9df4e3dac97fb345e8f24e92b328f775ee86267b2f5b371",
+  "py/charts/other-titanic.py": "67b22630c5813bdd44e387a8c6b811847cab6bb861e5e95fd6f2c550bc32b85a",
+  "py/check_figure.py": "3af3791d7e7ac2613bf9997cd0e1386043baf92d0132255a9017ccbcada8f5ef",
+  "py/runtime.py": "b9eb96a0d3b51a4971c110a3fec49e501893d65768d6c07bbd77e72d38cede70",
+  "py/steps/P1/0.py": "6ff2824c5ba231903a25a2826fc9cb276f7db0e74e134d25773a91b0ca81052a",
+  "py/steps/P1/1.py": "2bb9a6925f907ff8b2ed6c803c8b1347ab47c949313d57e562abc18dc0da76da",
+  "py/steps/P1/2.py": "1032e048cba89b62e1ebcec989ee5b48a178bfa63ed764ea5515b120d83c0356",
+  "py/steps/P1/3.py": "a2cc0496f13ac5186811376d16df9efeff2e36ce07cb57a7d417b4b7c407c26c",
+  "py/steps/P1/4.py": "6d1e74d33962693186dba3ba0700aa56699d6eed00be64905238fa76963f40c5",
+  "py/steps/P1/5.py": "8d7618e3a4223e5977990d0296152fa9d62dce2a368a62517ccf897c822f2209",
+  "py/steps/P1/6.py": "a0b0de49351fcd799fcfd8b0cf2a0652ca7774df2b05185aa33397817f5d9d19",
+  "site.css": "3e2440dfbf2249aaa00d3c5243f18420e9da5c6ed6acd8491d15bc10591ad048",
+  "steps.js": "6012fd32c3b633cd67d3abe1c8e9cdc2247bdb1f4a3010353e1976e4e7f98b57",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "1ef50be492df8282377c3a6640f2ee8e0e6e57dd8e8defea13f7471e6d293fb8"
+  "worker.js": "85132646115390bbdea71e0b9f528d4b726b96590e6dc943e01d3d903b9e35f0"
  }
 }

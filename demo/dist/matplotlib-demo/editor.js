@@ -1,6 +1,8 @@
 // A small code editor: a plain <textarea> over a syntax-highlighted <pre>.
 // No library and no injected styles, so it works under the page's CSP
-// (style-src 'self'); every colour lives in style.css as a .tok-* class.
+// (style-src 'self'); every colour lives in playground.css as a .tok-* class.
+// Languages: "python", "csv", and "text" (no highlighting; used for the read-only
+// listing of an .npz file).
 "use strict";
 
 window.DemoEditor = (() => {
@@ -94,14 +96,16 @@ window.DemoEditor = (() => {
     return n - 1;
   }
 
-  function create({ textarea, hl, gutter, onRun, onChange }) {
+  function create({ textarea, hl, gutter, onRun, onChange, onLines }) {
     let lang = "python";
     let marks = {};
     let tabReleased = false;
 
     function render() {
       const src = textarea.value;
-      const count = paint(hl, lang === "python" ? pyTokens(src) : csvTokens(src), marks);
+      const tokens = lang === "python" ? pyTokens(src) : lang === "csv" ? csvTokens(src) : [[null, src]];
+      const count = paint(hl, tokens, marks);
+      if (onLines) onLines(src.replace(/\n+$/, "").split("\n").length);
       const nums = [];
       for (let k = 1; k <= count; k++) nums.push(String(k));
       gutter.textContent = nums.join("\n") + "\n";
@@ -118,7 +122,7 @@ window.DemoEditor = (() => {
     textarea.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
       if (e.key === "Escape") { tabReleased = true; return; }
-      if (e.key === "Tab" && !tabReleased && !e.shiftKey) {
+      if (e.key === "Tab" && !tabReleased && !e.shiftKey && !textarea.readOnly) {
         e.preventDefault();
         // execCommand keeps the browser's undo history; fall back to a direct edit.
         if (!document.execCommand || !document.execCommand("insertText", false, "    ")) {
@@ -135,9 +139,10 @@ window.DemoEditor = (() => {
 
     return {
       get value() { return textarea.value; },
-      set(value, language) {
+      set(value, language, opts = {}) {
         lang = language || "python";
         marks = {};
+        textarea.readOnly = !!opts.readOnly;
         textarea.value = value;
         textarea.scrollTop = 0;
         textarea.scrollLeft = 0;
