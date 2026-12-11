@@ -1,6 +1,5 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 0),
 # run on raw/public/iowa_electricity.csv. Lines marked '# demo:' are the only changes.
-# Data: https://www.eia.gov/ (licence: public-domain).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 df = pd.read_csv("data.csv", parse_dates=["year"]).rename(columns={"year": "date", "source": "series", "net_generation": "value"}).dropna(subset=["date", "value", "series"])  # demo: column names from catalog

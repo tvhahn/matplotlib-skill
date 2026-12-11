@@ -1,6 +1,5 @@
 # P10 template from skills/matplotlib/patterns/P10-slope-dumbbell.md (block 1),
 # run on raw/public/gapminder.csv. Lines marked '# demo:' are the only changes.
-# Data: https://www.gapminder.org/ (licence: CC-BY-4.0).
 # --- demo: data adapter (from catalog.yaml) ---
 g = pd.read_csv("data.csv")
 w = g[g["year"].isin([1952, 2007])].pivot(index="country", columns="year", values="lifeExp")

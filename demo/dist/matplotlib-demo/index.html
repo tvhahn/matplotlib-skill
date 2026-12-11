@@ -8,7 +8,7 @@
 <meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="b63d8ec-b85823b0a5">
+<meta name="build-id" content="b63d8ec-2cd755746e">
 <meta property="og:title" content="A playground for matplotlib">
 <meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
@@ -91,9 +91,6 @@
     </select>
   </div>
 
-  <div id="start" class="start" hidden>
-    <button type="button" id="start-btn" class="ps-btn start-btn">Start Python · 30 MB</button>
-  </div>
 
   <div class="bench" id="bench">
     <div class="code-block pg-code">
@@ -115,7 +112,6 @@
           <pre class="hl" id="hl" aria-hidden="true"></pre>
           <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/weibull/femto_count_results.csv. Lines marked &#x27;# demo:&#x27; are the only changes.
-# Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (licence: author).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv(&quot;data.csv&quot;)
 df[&quot;loss_func&quot;] = df[&quot;loss_func&quot;].str.replace(&quot;\n&quot;, &quot; &quot;)
@@ -228,7 +224,7 @@ sns.despine(left=True, bottom=True)
 mkdir -p ~/.claude/skills
 ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit b63d8ec. Build b63d8ec-b85823b0a5.</p>
+  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit b63d8ec. Build b63d8ec-2cd755746e.</p>
 </section>
 </main>
 <footer class="site-footer">

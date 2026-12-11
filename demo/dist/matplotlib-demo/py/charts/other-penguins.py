@@ -1,6 +1,5 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 1),
 # run on raw/public/penguins.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/allisonhorst/palmerpenguins (licence: CC-0).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 df = pd.read_csv("data.csv").rename(columns={"flipper_length_mm": "x", "body_mass_g": "y", "species": "group"}).dropna(subset=["x", "y", "group"])  # demo: column names from catalog

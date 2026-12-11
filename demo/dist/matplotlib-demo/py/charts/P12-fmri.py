@@ -1,6 +1,5 @@
 # P12 template from skills/matplotlib/patterns/P12-area-band.md (block 0),
 # run on raw/public/fmri.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df = df[df["region"] == "parietal"]

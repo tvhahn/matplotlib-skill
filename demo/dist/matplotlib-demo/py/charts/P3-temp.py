@@ -1,6 +1,5 @@
 # P3 template from skills/matplotlib/patterns/P3-time-series.md (block 0),
 # run on raw/precomputed/p3/global_temp.csv. Lines marked '# demo:' are the only changes.
-# Data: derived from public/global_temp.csv (licence: public-domain).
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 

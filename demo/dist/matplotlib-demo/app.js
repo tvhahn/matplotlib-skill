@@ -60,6 +60,7 @@
       const t = texts();
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
+      if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
     },
   });
   editor.set($("code").value, "python");
@@ -559,6 +560,7 @@
   // ------------------------------------------------------------------ start Python
   window.__demo = { results: {} };
   let livePromise = null;
+  let onDemandEdit = false;
 
   // Start Python once, whoever asks first (the observer, Start, Run).
   function ensureLive(reason) {
@@ -570,7 +572,6 @@
   }
 
   async function goLive() {
-    $("start").hidden = true;
     showLoader();
     try { info = await startWorker(); } catch (err) { fail(String(err.message || err)); return; }
     hideLoader();
@@ -630,21 +631,13 @@
   }
 
   {
-    $("run").disabled = false; // Run before Python is up starts it
+    // Python (about 30 MB on a first visit) loads only when the visitor asks for it:
+    // Run, a "Try" edit, or typing in the editor. Nobody who only looks pays for it.
+    $("run").disabled = false;
+    runState("Run loads Python · 30 MB", "idle");
     const saveData = navigator.connection && navigator.connection.saveData;
     const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
-    if (saveData || reducedData || window.matchMedia("(max-width: 599px)").matches) {
-      // Phones, Save-Data and reduced-data: only on request.
-      $("start").hidden = false;
-      $("start-btn").addEventListener("click", () => ensureLive("button"), { once: true });
-    } else if ("IntersectionObserver" in window) {
-      // Desktop: when the playground comes within one viewport height.
-      const io = new IntersectionObserver((items) => {
-        if (items.some((i) => i.isIntersecting)) { io.disconnect(); ensureLive("near"); }
-      }, { rootMargin: "100% 0px 100% 0px" });
-      io.observe(section);
-    } else {
-      ensureLive("no-observer");
-    }
+    // On phones, Save-Data and reduced-data a keystroke is not consent; Run and Try still are.
+    onDemandEdit = !(saveData || reducedData || window.matchMedia("(max-width: 599px)").matches);
   }
 })();

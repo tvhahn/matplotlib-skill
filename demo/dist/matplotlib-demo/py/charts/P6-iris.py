@@ -1,6 +1,5 @@
 # P6 template from skills/matplotlib/patterns/P6-decision-boundary.md (block 0),
 # run on raw/precomputed/p6/iris.npz. Lines marked '# demo:' are the only changes.
-# Data: derived from public/iris.csv (KNN k=15) (licence: public-domain).
 from matplotlib.lines import Line2D
 
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")

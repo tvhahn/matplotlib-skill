@@ -1,5 +1,4 @@
 # Plain matplotlib defaults on raw/public/gapminder.csv.
-# Data: https://www.gapminder.org/ (licence: CC-BY-4.0).
 # --- demo: data adapter (from catalog.yaml) ---
 g = pd.read_csv("data.csv")
 w = g[g["year"].isin([1952, 2007])].pivot(index="country", columns="year", values="lifeExp")

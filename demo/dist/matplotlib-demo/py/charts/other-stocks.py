@@ -1,6 +1,5 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 0),
 # run on raw/public/stocks.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/vega/vega-datasets (licence: BSD-3).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 df = pd.read_csv("data.csv").rename(columns={"symbol": "series", "price": "value"}).assign(date=lambda d: pd.to_datetime(d["date"], format="%b %d %Y")).dropna(subset=["date", "value", "series"])  # demo: column names and date format from catalog

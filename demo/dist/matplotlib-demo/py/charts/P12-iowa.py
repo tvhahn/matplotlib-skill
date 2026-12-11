@@ -1,6 +1,5 @@
 # P12 template from skills/matplotlib/patterns/P12-area-band.md (block 1),
 # run on raw/public/iowa_electricity.csv. Lines marked '# demo:' are the only changes.
-# Data: https://www.eia.gov/ (licence: public-domain).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df["x"] = pd.to_datetime(df["year"]).dt.year

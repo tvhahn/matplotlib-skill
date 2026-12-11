@@ -1,5 +1,4 @@
 # Plain matplotlib defaults on raw/public/iowa_electricity.csv.
-# Data: https://www.eia.gov/ (licence: public-domain).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df["x"] = pd.to_datetime(df["year"]).dt.year

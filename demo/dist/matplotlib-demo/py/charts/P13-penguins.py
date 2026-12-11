@@ -1,6 +1,5 @@
 # P13 template from skills/matplotlib/patterns/P13-confusion-calibration.md (block 0),
 # run on raw/precomputed/p13/penguins_predictions.csv. Lines marked '# demo:' are the only changes.
-# Data: derived from public/penguins.csv (Gaussian naive Bayes on flipper_length_mm, body_mass_g) (licence: CC0).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data: one row per prediction; rows of the matrix are true classes ---

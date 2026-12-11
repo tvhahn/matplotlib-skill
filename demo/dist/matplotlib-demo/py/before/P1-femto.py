@@ -1,5 +1,4 @@
 # Plain matplotlib defaults on raw/weibull/femto_count_results.csv.
-# Data: weibull-knowledge-informed-ml (Tim's PhD research) (licence: author).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df["loss_func"] = df["loss_func"].str.replace("\n", " ")

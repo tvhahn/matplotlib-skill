@@ -1,6 +1,5 @@
 # P10 template from skills/matplotlib/patterns/P10-slope-dumbbell.md (block 0),
 # run on raw/public/healthexp.csv. Lines marked '# demo:' are the only changes.
-# Data: https://data.oecd.org/ (licence: CC-BY).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df = df[df["Year"].isin([1980, 2020])].dropna(subset=["Life_Expectancy"])

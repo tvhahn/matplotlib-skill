@@ -1,5 +1,4 @@
 # Plain matplotlib defaults on raw/precomputed/p13/breast_cancer_predictions.csv.
-# Data: derived from public/breast_cancer.csv (Gaussian naive Bayes on mean texture, mean smoothness) (licence: CC-BY-4.0).
 # The "before" side: a calibration curve with matplotlib defaults (bins with pandas, no sklearn).
 # One default-blue line, a dashed diagonal and a legend in the plot area; no ECE, and no
 # histogram to show how few predictions sit in the high-probability bins.

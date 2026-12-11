@@ -1,6 +1,5 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 4),
 # run on raw/public/mpg.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df = df.rename(columns={"horsepower": "x", "mpg": "y"})

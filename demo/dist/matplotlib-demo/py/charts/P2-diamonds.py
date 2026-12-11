@@ -1,6 +1,5 @@
 # P2 template from skills/matplotlib/patterns/P2-vertical-bar.md (block 0),
 # run on raw/public/diamonds.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 raw = pd.read_csv("data.csv").rename(columns={"clarity": "category", "carat": "value"})
 

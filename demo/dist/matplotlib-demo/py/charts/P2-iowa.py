@@ -1,6 +1,5 @@
 # P2 template from skills/matplotlib/patterns/P2-vertical-bar.md (block 0),
 # run on raw/public/iowa_electricity.csv. Lines marked '# demo:' are the only changes.
-# Data: https://www.eia.gov/ (licence: public-domain).
 # --- demo: data adapter (from catalog.yaml) ---
 raw = pd.read_csv("data.csv").rename(columns={"source": "category", "net_generation": "value"})
 

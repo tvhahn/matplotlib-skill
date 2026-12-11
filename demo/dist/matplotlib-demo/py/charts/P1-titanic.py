@@ -1,6 +1,5 @@
 # P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/public/titanic.csv. Lines marked '# demo:' are the only changes.
-# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 d = pd.read_csv("data.csv").dropna(subset=["class", "who", "survived"])
 df = d.groupby(["class", "who"], as_index=False)["survived"].mean()

@@ -1,6 +1,5 @@
 # P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/public/car_crashes.csv. Lines marked '# demo:' are the only changes.
-# Data: https://fivethirtyeight.com/ (licence: CC-BY-4.0).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv").nlargest(10, "total")
 df = df.rename(columns={"abbrev": "category", "total": "value"})[["category", "value"]]
