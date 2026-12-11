@@ -1,5 +1,6 @@
 # P13 template from skills/matplotlib/patterns/P13-confusion-calibration.md (block 1),
 # run on raw/precomputed/p13/breast_cancer_predictions.csv. Lines marked '# demo:' are the only changes.
+# Data: derived from public/breast_cancer.csv (Gaussian naive Bayes on mean texture, mean smoothness) (licence: CC-BY-4.0).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data: true label (1 = positive) and predicted probability of the positive class ---

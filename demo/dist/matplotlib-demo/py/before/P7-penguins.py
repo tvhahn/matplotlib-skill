@@ -1,4 +1,5 @@
 # Plain matplotlib defaults on raw/precomputed/p7/penguins.csv.
+# Data: derived from public/penguins.csv (licence: CC0).
 # The "before" side: the same correlation matrix with plain matplotlib defaults.
 # No seaborn, no mask, no diverging map centred at zero, no cell values.
 corr = pd.read_csv("data.csv", index_col=0)

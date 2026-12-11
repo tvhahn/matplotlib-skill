@@ -1,5 +1,6 @@
 # P7 template from skills/matplotlib/patterns/P7-heatmap.md (block 0),
 # run on raw/precomputed/p7/diamonds.csv. Lines marked '# demo:' are the only changes.
+# Data: derived from public/diamonds.csv (licence: public-domain).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 corr = pd.read_csv("data.csv", index_col=0)

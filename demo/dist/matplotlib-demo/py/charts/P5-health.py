@@ -1,5 +1,6 @@
 # P5 template from skills/matplotlib/patterns/P5-lollipop.md (block 0),
 # run on raw/precomputed/p5/healthexp.csv. Lines marked '# demo:' are the only changes.
+# Data: derived from public/healthexp.csv (licence: public-domain).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data: best average on top ---

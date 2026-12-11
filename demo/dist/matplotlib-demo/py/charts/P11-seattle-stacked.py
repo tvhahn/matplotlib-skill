@@ -1,5 +1,6 @@
 # P11 template from skills/matplotlib/patterns/P11-stacked-bar.md (block 0),
 # run on raw/public/seattle_weather.csv. Lines marked '# demo:' are the only changes.
+# Data: https://github.com/vega/vega-datasets (licence: BSD-3).
 # --- demo: data adapter (from catalog.yaml) ---
 d = pd.read_csv("data.csv", parse_dates=["date"]).dropna(subset=["date", "weather"])
 df = d.groupby([d["date"].dt.month, "weather"]).size().rename("value").reset_index()

@@ -1,5 +1,6 @@
 # P8 template from skills/matplotlib/patterns/P8-multi-panel.md (block 0),
 # run on raw/public/healthexp.csv. Lines marked '# demo:' are the only changes.
+# Data: https://data.oecd.org/ (licence: CC-BY).
 from matplotlib import gridspec
 
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")

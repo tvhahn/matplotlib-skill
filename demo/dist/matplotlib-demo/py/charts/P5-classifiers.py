@@ -1,5 +1,6 @@
 # P5 template from skills/matplotlib/patterns/P5-lollipop.md (block 0),
 # run on raw/precomputed/p5/best_results.csv. Lines marked '# demo:' are the only changes.
+# Data: derived from beautiful-plots/best_results.csv (licence: author).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data: best average on top ---

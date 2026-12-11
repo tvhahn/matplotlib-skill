@@ -1,5 +1,6 @@
 # P4 template from skills/matplotlib/patterns/P4-violin-strip.md (block 0),
 # run on raw/public/penguins.csv. Lines marked '# demo:' are the only changes.
+# Data: https://github.com/allisonhorst/palmerpenguins (licence: CC-0).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data ---

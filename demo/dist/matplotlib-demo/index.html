@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>The matplotlib skill for Claude Code: charts you don't have to fix</title>
-<meta name="description" content="An open-source Claude Code skill that makes Claude's matplotlib and seaborn charts look hand-made: sorted, labelled, despined, with the takeaway in the subtitle. See real before and after output, every template, and run them in your browser.">
+<title>A playground for matplotlib</title>
+<meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="b63d8ec-0245addebc">
-<meta property="og:title" content="The matplotlib skill for Claude Code: charts you don't have to fix">
-<meta property="og:description" content="An open-source Claude Code skill that makes Claude's matplotlib and seaborn charts look hand-made: sorted, labelled, despined, with the takeaway in the subtitle. See real before and after output, every template, and run them in your browser.">
+<meta name="build-id" content="b63d8ec-8deb92653e">
+<meta property="og:title" content="A playground for matplotlib">
+<meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
 <meta property="og:site_name" content="Tim von Hahn">
 <meta property="og:type" content="website">
@@ -21,9 +21,7 @@
 <meta name="twitter:image" content="https://www.tvhahn.com/matplotlib-demo/img/og.png">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<script src="gallery.js" defer></script>
 <script src="page.js" defer></script>
-<script src="steps.js" defer></script>
 <script src="editor.js" defer></script>
 <script src="app.js" defer></script>
 </head>
@@ -61,1234 +59,63 @@
 </header>
 
 <main>
-<section id="top" class="hero" aria-labelledby="top-h">
-  <div class="hero-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">Open source · Claude Code skill</p>
-    <h1 id="top-h" class="ps-title">Claude drew both of these charts. The second one used the skill.</h1>
-    <p class="ps-lede">The matplotlib skill is a folder of Markdown: a style reference, thirteen chart templates, a page of other charts, and a checker. It gives Claude Code my taste in charts, so a one-line request comes back sorted, labelled and annotated, without the fixing-up afterwards. Same data and same prompt for both charts below.</p>
-    <p class="hero-links"><a class="ps-link" href="#install">Install the skill</a> <a class="ps-link" href="#gallery">See every template</a></p>
-  </div>
-<fieldset class="pairs">
-<legend class="pair-legend">Choose a pair of charts</legend>
-<input type="radio" class="pair-radio" name="pair" id="pair-p3" checked>
-<input type="radio" class="pair-radio" name="pair" id="pair-p1">
-<input type="radio" class="pair-radio" name="pair" id="pair-p4">
-<div class="pair" id="pair-fig-p3" role="group" aria-label="Time series: Claude Code without the skill, then with it">
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p3-no-skill_1.png" width="2085" height="883" loading="eager" fetchpriority="high" decoding="async" alt="Claude Code without the skill: Dow Jones Industrial Average 1915 to 1968 as blue bars with a red five-year rolling mean, a boxed legend, rotated year labels and a dashed grid."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE, NO SKILL</span> Dow Jones Industrial Average, 1915 to 1968. Axis lines and tick marks, rotated year labels, and a red rolling mean with a dot at every year from 1920 to 1964.</figcaption>
-</figure>
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p3-skill_1.png" width="1917" height="849" loading="eager" fetchpriority="high" decoding="async" alt="Claude Code with the skill: the same Dow Jones bars coloured red above the average line and blue below it, a dark rolling mean, no axis lines, and a label on the 1929 peak of about 307."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE + SKILL</span> Same data, same prompt. Bars are coloured by whether they sit above or below the average, and the 1929 peak is labelled where it happened.</figcaption>
-</figure>
-</div>
-<div class="pair" id="pair-fig-p1" role="group" aria-label="Ranked bars: Claude Code without the skill, then with it">
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p1-no-skill_1.png" width="556" height="382" loading="lazy" decoding="async" alt="Claude Code without the skill: top 10 states by total collision rate as horizontal bars, all in the same bright red, read against a numbered axis."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE, NO SKILL</span> Collision rate by state, top ten. Ten bars in one saturated red, read off the axis below them.</figcaption>
-</figure>
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p1-skill_1.png" width="738" height="819" loading="lazy" decoding="async" alt="Claude Code with the skill: the same ten states as horizontal bars in shades of one blue, each with its value printed at the end, no value axis, and a note that SC and ND tie for highest at 23.9."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE + SKILL</span> Same data, same prompt. Shades of one blue, the value printed on every bar, so the value axis could go.</figcaption>
-</figure>
-</div>
-<div class="pair" id="pair-fig-p4" role="group" aria-label="Distributions: Claude Code without the skill, then with it">
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p4-no-skill_1.png" width="700" height="500" loading="lazy" decoding="async" alt="Claude Code without the skill: vertical violins of penguin body mass for Adelie, Chinstrap and Gentoo in blue, orange and green on a light grey ground with a dashed grid."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE, NO SKILL</span> Penguin body mass by species. Three colours, a light grey ground, a dashed grid.</figcaption>
-</figure>
-<figure class="fig pair-fig">
-  <div class="fig-matte"><img src="img/claude/p4-skill_1.png" width="1542" height="789" loading="lazy" decoding="async" alt="Claude Code with the skill: horizontal grey violin outlines for the three species with every bird drawn as a grey point, a dark median mark in each, and the medians 3,700 g, 3,700 g and 5,000 g printed above."></div>
-  <figcaption><span class="fig-label">CLAUDE CODE + SKILL</span> Same data, same prompt. Each bird drawn as a grey point over its violin, with the median marked and printed above it.</figcaption>
-</figure>
-</div>
-<div class="pair-chips">
-<span class="ps-meta pair-chips-head">More pairs</span>
-<label class="ps-chip pair-chip" for="pair-p3">Time series</label>
-<label class="ps-chip pair-chip" for="pair-p1">Ranked bars</label>
-<label class="ps-chip pair-chip" for="pair-p4">Distributions</label>
-</div>
-</fieldset>
+<section id="top" class="intro" aria-labelledby="top-h">
+  <h1 id="top-h" class="ps-title intro-title">A playground for matplotlib.</h1>
+  <p class="intro-line">Pick a chart, change the code, press Run. Every chart starts from my matplotlib skill for Claude Code. <a class="intro-link" href="#install">Get the skill</a></p>
 </section>
-<section id="steps" class="steps section section--rule" aria-labelledby="steps-h">
-  <div class="container">
-  <div class="section-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">What the skill changes</p>
-    <h2 id="steps-h" class="ps-h2">One chart, six decisions</h2>
-    <p class="ps-lede steps-intro">This is a chart of my PhD results with matplotlib's defaults, and then the same chart after each thing the template does to it. The last step is the template, unchanged.</p>
-  </div>
-  <div class="steps-stage" id="steps-stage" data-w="1208" data-h="862" hidden>
-    <div class="steps-view">
-      <figure class="fig steps-figure">
-        <div class="fig-matte"><div class="steps-frame" id="steps-fig"><img class="steps-img is-front" src="img/steps/P1-0.svg" alt="Step 1 of 7, Matplotlib&#x27;s defaults: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1208" height="862" loading="lazy" decoding="async"><img class="steps-img" alt="" width="1208" height="862" decoding="async"></div></div>
-        <figcaption><span class="fig-label" id="steps-label"></span> <span id="steps-caption"></span></figcaption>
-      </figure>
-      <div class="steps-controls">
-        <label class="visually-hidden" for="steps-range">Step</label>
-        <input type="range" id="steps-range" class="steps-range" min="0" max="6" step="1" value="0">
-        <div class="steps-buttons">
-          <button type="button" class="ps-btn steps-btn" id="steps-prev">Previous</button>
-          <button type="button" class="ps-btn steps-btn" id="steps-next">Next</button>
-          <button type="button" class="ps-btn steps-btn" id="steps-play" aria-pressed="false">Play</button>
-        </div>
-      </div>
-    </div>
-    <div class="steps-side">
-      <div class="steps-live" aria-live="polite">
-        <p class="step-n ps-meta" id="steps-n">Step 1 of 7</p>
-        <h3 class="step-title" id="steps-title"></h3>
-        <p class="step-why" id="steps-why"></p>
-        <p class="step-principle" id="steps-principle" hidden></p>
-      </div>
-      <div class="step-check" id="steps-check"></div>
-      <div id="steps-code"></div>
-      <p class="step-run"><a class="ps-link" id="steps-run" href="#playground" data-run="P1-femto" data-step="0">Open this step in the playground</a></p>
-    </div>
-  </div>
-  <ol class="steps-list" id="steps-list">
-<li class="step" id="step-0" data-step="0">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-0.svg" alt="Step 1 of 7, Matplotlib&#x27;s defaults: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1124" height="852" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 1 of 7: Matplotlib&#x27;s defaults.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 1 of 7</p>
-    <h3 class="step-title">Matplotlib&#x27;s defaults</h3>
-    <p class="step-why">Matplotlib&#x27;s own bar chart: a box around the plot, tick marks, a centred title, and the rows in file order, so the largest bar sits at the bottom.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning, 2 style issues</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #000000 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: tick marks visible — tick_params(length=0)</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">The script, matplotlib's defaults</span></div>
-      <pre tabindex="0" aria-label="Lines step 1 adds"><code><span class="tok-comment"># --- demo: data adapter (from catalog.yaml) ---</span>
-df = <span class="tok-mod">pd</span>.<span class="tok-call">read_csv</span>(<span class="tok-string">&quot;data.csv&quot;</span>)
-df[<span class="tok-string">&quot;loss_func&quot;</span>] = df[<span class="tok-string">&quot;loss_func&quot;</span>].<span class="tok-builtin">str</span>.<span class="tok-call">replace</span>(<span class="tok-string">&quot;\n&quot;</span>, <span class="tok-string">&quot; &quot;</span>)
-df = df.<span class="tok-call">rename</span>(<span class="tok-kwarg">columns</span>={<span class="tok-string">&quot;loss_func&quot;</span>: <span class="tok-string">&quot;category&quot;</span>, <span class="tok-string">&quot;percent&quot;</span>: <span class="tok-string">&quot;value&quot;</span>})[[<span class="tok-string">&quot;category&quot;</span>, <span class="tok-string">&quot;value&quot;</span>]]
-
-n = <span class="tok-builtin">len</span>(df)
-fig, ax = <span class="tok-mod">plt</span>.<span class="tok-call">subplots</span>(<span class="tok-kwarg">figsize</span>=(<span class="tok-number">7</span>, <span class="tok-number">0.55</span> * n + <span class="tok-number">1.6</span>), <span class="tok-kwarg">dpi</span>=<span class="tok-number">150</span>)
-ax.<span class="tok-call">barh</span>(df[<span class="tok-string">&quot;category&quot;</span>], df[<span class="tok-string">&quot;value&quot;</span>])
-
-ax.<span class="tok-call">set_title</span>(<span class="tok-string">&quot;Loss Function Usage Across FEMTO Experiments&quot;</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="0">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-1" data-step="1">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-1.svg" alt="Step 2 of 7, Set the theme once: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1156" height="860" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 2 of 7: Set the theme once.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 2 of 7</p>
-    <h3 class="step-title">Set the theme once</h3>
-    <p class="step-why">One line sets the white grid, the font and the font sizes. Every template starts with it.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning, 1 style issue</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #262626 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 1 line</span></div>
-      <pre tabindex="0" aria-label="Lines step 2 adds"><code><span class="tok-mod">sns</span>.<span class="tok-call">set_theme</span>(<span class="tok-kwarg">font_scale</span>=<span class="tok-number">1.0</span>, <span class="tok-kwarg">style</span>=<span class="tok-string">&quot;whitegrid&quot;</span>, <span class="tok-kwarg">font</span>=<span class="tok-string">&quot;DejaVu Sans&quot;</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="1">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-2" data-step="2">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-2.svg" alt="Step 3 of 7, Sort it: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1156" height="860" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 3 of 7: Sort it.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 3 of 7</p>
-    <h3 class="step-title">Sort it</h3>
-    <p class="step-why">Categories with no natural order go largest first, on top, so rank is read by position.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning, 1 style issue</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #262626 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 6 lines</span></div>
-      <pre tabindex="0" aria-label="Lines step 3 adds"><code><span class="tok-comment"># --- Data: nominal categories sorted so the largest is on top ---</span>
-df = df.<span class="tok-call">sort_values</span>(<span class="tok-string">&quot;value&quot;</span>, <span class="tok-kwarg">ascending</span>=<span class="tok-kw">False</span>)
-order = df[<span class="tok-string">&quot;category&quot;</span>].<span class="tok-call">tolist</span>()
-<span class="step-gap" aria-hidden="true">⋮</span>
-<span class="tok-mod">sns</span>.<span class="tok-call">barplot</span>(<span class="tok-kwarg">data</span>=df, <span class="tok-kwarg">x</span>=<span class="tok-string">&quot;value&quot;</span>, <span class="tok-kwarg">y</span>=<span class="tok-string">&quot;category&quot;</span>, <span class="tok-kwarg">order</span>=order, <span class="tok-kwarg">ax</span>=ax)
-<span class="step-gap" aria-hidden="true">⋮</span>
-ax.<span class="tok-call">set_xlabel</span>(<span class="tok-string">&quot;&quot;</span>)
-ax.<span class="tok-call">set_ylabel</span>(<span class="tok-string">&quot;&quot;</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="2">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-3" data-step="3">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-3.svg" alt="Step 4 of 7, One colour, and one darker bar: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1156" height="860" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 4 of 7: One colour, and one darker bar.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 4 of 7</p>
-    <h3 class="step-title">One colour, and one darker bar</h3>
-    <p class="step-why">Colour that repeats bar length adds nothing, so every bar gets one shade. The darker one marks the bar the takeaway is about.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning, 1 style issue</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #262626 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 6 lines</span></div>
-      <pre tabindex="0" aria-label="Lines step 4 adds"><code><span class="tok-comment"># --- Colour: one Blues_d shade; a darker shade marks the item(s) the takeaway is about ---</span>
-blues = <span class="tok-mod">sns</span>.<span class="tok-call">color_palette</span>(<span class="tok-string">&quot;Blues_d&quot;</span>, <span class="tok-number">6</span>)
-highlight = {order[<span class="tok-number">0</span>]}
-colors = {c: (blues[<span class="tok-number">5</span>] <span class="tok-kw">if</span> c <span class="tok-kw">in</span> highlight <span class="tok-kw">else</span> blues[<span class="tok-number">2</span>]) <span class="tok-kw">for</span> c <span class="tok-kw">in</span> order}
-<span class="step-gap" aria-hidden="true">⋮</span>
-<span class="tok-mod">sns</span>.<span class="tok-call">barplot</span>(<span class="tok-kwarg">data</span>=df, <span class="tok-kwarg">x</span>=<span class="tok-string">&quot;value&quot;</span>, <span class="tok-kwarg">y</span>=<span class="tok-string">&quot;category&quot;</span>, <span class="tok-kwarg">hue</span>=<span class="tok-string">&quot;category&quot;</span>, <span class="tok-kwarg">order</span>=order,
-            <span class="tok-kwarg">palette</span>=colors, <span class="tok-kwarg">legend</span>=<span class="tok-kw">False</span>, <span class="tok-kwarg">ax</span>=ax)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="3">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-4" data-step="4">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-4.svg" alt="Step 5 of 7, Print the values, drop the axis: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1208" height="818" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 5 of 7: Print the values, drop the axis.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 5 of 7</p>
-    <h3 class="step-title">Print the values, drop the axis</h3>
-    <p class="step-why">With the number printed on each bar, the reader no longer traces a gridline down to an axis, so the axis and the grid go.</p>
-    <p class="step-principle">Principle 2: Every element earns its ink.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning, 1 style issue</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #262626 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-<li><span class="chk-sev chk-sev-style">STYLE</span> <span class="chk-msg">panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 7 lines</span></div>
-      <pre tabindex="0" aria-label="Lines step 5 adds"><code>pad = df[<span class="tok-string">&quot;value&quot;</span>].<span class="tok-builtin">max</span>() * <span class="tok-number">0.015</span>
-<span class="tok-kw">for</span> p <span class="tok-kw">in</span> ax.patches:
-    ax.<span class="tok-call">text</span>(p.<span class="tok-call">get_width</span>() + pad, p.<span class="tok-call">get_y</span>() + p.<span class="tok-call">get_height</span>() / <span class="tok-number">2</span>, <span class="tok-string">f&quot;{p.get_width():.1f}%&quot;</span>,
-            <span class="tok-kwarg">ha</span>=<span class="tok-string">&quot;left&quot;</span>, <span class="tok-kwarg">va</span>=<span class="tok-string">&quot;center&quot;</span>, <span class="tok-kwarg">weight</span>=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">size</span>=<span class="tok-number">11</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;dimgrey&quot;</span>)
-<span class="step-gap" aria-hidden="true">⋮</span>
-ax.<span class="tok-call">set_xticks</span>([])
-ax.<span class="tok-call">axvline</span>(<span class="tok-kwarg">x</span>=<span class="tok-number">0</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;lightgrey&quot;</span>, <span class="tok-kwarg">linewidth</span>=<span class="tok-number">0.8</span>, <span class="tok-kwarg">zorder</span>=<span class="tok-number">0</span>)
-ax.<span class="tok-call">grid</span>(<span class="tok-kw">False</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="4">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-5" data-step="5">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-5.svg" alt="Step 6 of 7, Remove the frame: horizontal bar chart, Loss Function Usage Across FEMTO Experiments." width="1196" height="818" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label"></span> Step 6 of 7: Remove the frame.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 6 of 7</p>
-    <h3 class="step-title">Remove the frame</h3>
-    <p class="step-why">The box around the plot goes and the tick labels turn dimgrey, so the bars carry the contrast. The checker&#x27;s one remaining note is the near-black title.</p>
-    <p class="step-principle">Principle 5: Despine, degrid, then add back only what the reader needs.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: 1 warning</p>
-      <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">title &#x27;Loss Function Usage Across FEMTO Experi…&#x27; (panel 0) is #262626 — titles and axis labels are color=&#x27;dimgrey&#x27;</span></li>
-</ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 2 lines</span></div>
-      <pre tabindex="0" aria-label="Lines step 6 adds"><code>ax.<span class="tok-call">tick_params</span>(<span class="tok-kwarg">axis</span>=<span class="tok-string">&quot;both&quot;</span>, <span class="tok-kwarg">which</span>=<span class="tok-string">&quot;both&quot;</span>, <span class="tok-kwarg">length</span>=<span class="tok-number">0</span>, <span class="tok-kwarg">labelcolor</span>=<span class="tok-string">&quot;dimgrey&quot;</span>, <span class="tok-kwarg">labelsize</span>=<span class="tok-number">11</span>)
-<span class="tok-mod">sns</span>.<span class="tok-call">despine</span>(<span class="tok-kwarg">left</span>=<span class="tok-kw">True</span>, <span class="tok-kwarg">bottom</span>=<span class="tok-kw">True</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="5">Open this step in the playground</a></p>
-  </div>
-</li>
-<li class="step" id="step-6" data-step="6">
-  <figure class="fig step-fig">
-    <div class="fig-matte"><img src="img/steps/P1-6.svg" alt="Step 7 of 7, Say what it shows: horizontal bar chart, Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined." width="1196" height="862" loading="lazy" decoding="async"></div>
-    <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> Step 7 of 7: Say what it shows. This is the P1 template, unchanged.</figcaption>
-  </figure>
-  <div class="step-text">
-    <p class="step-n ps-meta">Step 7 of 7</p>
-    <h3 class="step-title">Say what it shows</h3>
-    <p class="step-why">The title moves to the left edge where reading starts, in dimgrey, and the subtitle states the takeaway. It is computed from the data, so it stays true when the data changes.</p>
-    <p class="step-principle">Principle 6: Annotate the insight, not just the axis.</p>
-    <div class="step-check">
-      <p class="chk-line">Checker: clean</p>
-      <ul class="chk-issues"><li class="chk-none">No issues.</li></ul>
-    </div>
-    <div class="code-block step-code">
-      <div class="code-strip"><span class="code-strip-label">Added in this step · 7 lines</span></div>
-      <pre tabindex="0" aria-label="Lines step 7 adds"><code><span class="tok-comment"># --- Title + takeaway subtitle (computed from the data) ---</span>
-top, last = df.iloc[<span class="tok-number">0</span>], df.iloc[-<span class="tok-number">1</span>]
-ax.<span class="tok-call">set_title</span>(<span class="tok-string">&quot;Loss Function Usage Across FEMTO Experiments&quot;</span>, <span class="tok-kwarg">loc</span>=<span class="tok-string">&quot;left&quot;</span>, <span class="tok-kwarg">fontsize</span>=<span class="tok-number">14</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;dimgrey&quot;</span>,  <span class="tok-comment"># demo: title from catalog</span>
-             <span class="tok-kwarg">weight</span>=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">pad</span>=<span class="tok-number">26</span>)
-ax.<span class="tok-call">annotate</span>(<span class="tok-string">f&#x27;{top[&quot;category&quot;]} is {top[&quot;value&quot;] / last[&quot;value&quot;]:.1f}x {last[&quot;category&quot;]}&#x27;</span>,
-            <span class="tok-kwarg">xy</span>=(<span class="tok-number">0</span>, <span class="tok-number">1</span>), <span class="tok-kwarg">xycoords</span>=<span class="tok-string">&quot;axes fraction&quot;</span>, <span class="tok-kwarg">xytext</span>=(<span class="tok-number">0</span>, <span class="tok-number">8</span>), <span class="tok-kwarg">textcoords</span>=<span class="tok-string">&quot;offset points&quot;</span>,
-            <span class="tok-kwarg">ha</span>=<span class="tok-string">&quot;left&quot;</span>, <span class="tok-kwarg">va</span>=<span class="tok-string">&quot;bottom&quot;</span>, <span class="tok-kwarg">fontsize</span>=<span class="tok-number">10.5</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;dimgrey&quot;</span>)
-</code></pre>
-    </div>
-    <p class="step-run"><a class="ps-link" href="#playground" data-run="P1-femto" data-step="6">Open this step in the playground</a></p>
-  </div>
-</li>
-  </ol>
-  </div>
-</section>
-<section id="checker" class="checker section section--rule" aria-labelledby="checker-h">
-  <div class="container">
-  <div class="section-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">The checker</p>
-    <h2 id="checker-h" class="ps-h2">It measures the figure, not the code</h2>
-    <p class="ps-lede checker-intro">The skill ships a script that runs your chart and inspects what was drawn: text that collides, a legend sitting on data, labels too small to read, spines and tick marks that crept back. Claude runs it on every chart, fixes each error, and only then looks at the image. Here are three one-line mistakes and what it says about them.</p>
-  </div>
-  <div class="cases">
-<article class="case" aria-labelledby="case-p5-classifiers-pad-h">
-  <fieldset class="case-set">
-    <legend class="visually-hidden">Title dropped onto the legend: which figure to show</legend>
-    <input class="case-radio case-radio-edit" type="radio" name="case-p5-classifiers-pad" id="case-p5-classifiers-pad-edit" checked>
-    <input class="case-radio case-radio-clean" type="radio" name="case-p5-classifiers-pad" id="case-p5-classifiers-pad-clean">
-    <div class="case-media">
-      <div class="case-switch">
-        <label class="ps-chip case-chip case-chip-edit" for="case-p5-classifiers-pad-edit">With the edit</label>
-        <label class="ps-chip case-chip case-chip-clean" for="case-p5-classifiers-pad-clean">As the template writes it</label>
-      </div>
-      <figure class="fig case-fig case-fig-edit">
-        <div class="fig-matte"><img src="img/checker/P5-classifiers-pad.svg" alt="AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max), with the edit (title dropped onto the legend)." width="1503" height="977" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> With the one-line edit.</figcaption>
-      </figure>
-      <figure class="fig case-fig case-fig-clean">
-        <div class="fig-matte"><img src="img/prerender/P5-classifiers-skill.svg" alt="AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max), as the template writes it." width="1503" height="1015" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> As the template writes it.</figcaption>
-      </figure>
-    </div>
-    <div class="case-text">
-      <h3 class="case-title" id="case-p5-classifiers-pad-h">Title dropped onto the legend</h3>
-      <p class="case-meta ps-meta">P5 · Classifier AUC</p>
-      <div class="code-block case-diff">
-        <div class="code-strip"><span class="code-strip-label">The edit · P5-classifiers.py</span></div>
-        <pre tabindex="0" aria-label="The one-line edit"><code><span class="diff-line diff-del"><span class="diff-sign" aria-label="removed">-</span> weight=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">pad</span>=<span class="tok-number">46</span>)</span><span class="diff-line diff-add"><span class="diff-sign" aria-label="added">+</span> weight=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">pad</span>=<span class="tok-number">4</span>)  <span class="tok-comment"># edited</span></span></code></pre>
-      </div>
-      <div class="case-report case-report-edit">
-        <p class="chk-line">Checker: 1 error</p>
-        <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-error">ERROR</span> <span class="chk-msg">legend (panel 0) overlaps title &#x27;AUC by Classifier: Min, Average and Max&#x27;</span></li>
-</ul>
-      </div>
-      <div class="case-report case-report-clean">
-        <p class="chk-line">Checker: clean</p>
-        <ul class="chk-issues"><li class="chk-none">No issues.</li></ul>
-      </div>
-      <p class="case-run"><a class="ps-link" href="#playground" data-run="P5-classifiers:pad">Run this in the playground</a></p>
-    </div>
-  </fieldset>
-</article>
-<article class="case" aria-labelledby="case-p3-temp-legend-h">
-  <fieldset class="case-set">
-    <legend class="visually-hidden">Legend moved onto the data: which figure to show</legend>
-    <input class="case-radio case-radio-edit" type="radio" name="case-p3-temp-legend" id="case-p3-temp-legend-edit" checked>
-    <input class="case-radio case-radio-clean" type="radio" name="case-p3-temp-legend" id="case-p3-temp-legend-clean">
-    <div class="case-media">
-      <div class="case-switch">
-        <label class="ps-chip case-chip case-chip-edit" for="case-p3-temp-legend-edit">With the edit</label>
-        <label class="ps-chip case-chip case-chip-clean" for="case-p3-temp-legend-clean">As the template writes it</label>
-      </div>
-      <figure class="fig case-fig case-fig-edit">
-        <div class="fig-matte"><img src="img/checker/P3-temp-legend.svg" alt="Global Surface Temperature Anomaly, 1880 to 2025, with the edit (legend moved onto the data)." width="1543" height="830" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> With the one-line edit.</figcaption>
-      </figure>
-      <figure class="fig case-fig case-fig-clean">
-        <div class="fig-matte"><img src="img/prerender/P3-temp-skill.svg" alt="Global Surface Temperature Anomaly, 1880 to 2025, as the template writes it." width="1543" height="830" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> As the template writes it.</figcaption>
-      </figure>
-    </div>
-    <div class="case-text">
-      <h3 class="case-title" id="case-p3-temp-legend-h">Legend moved onto the data</h3>
-      <p class="case-meta ps-meta">P3 · Global temperature</p>
-      <div class="code-block case-diff">
-        <div class="code-strip"><span class="code-strip-label">The edit · P3-temp.py</span></div>
-        <pre tabindex="0" aria-label="The one-line edit"><code><span class="diff-line diff-del"><span class="diff-sign" aria-label="removed">-</span> ax.<span class="tok-call">legend</span>(<span class="tok-kwarg">handles</span>=legend_handles, <span class="tok-kwarg">loc</span>=<span class="tok-string">&quot;upper left&quot;</span>, <span class="tok-kwarg">fontsize</span>=<span class="tok-number">10</span>, <span class="tok-kwarg">frameon</span>=<span class="tok-kw">True</span>,</span><span class="diff-line diff-add"><span class="diff-sign" aria-label="added">+</span> ax.<span class="tok-call">legend</span>(<span class="tok-kwarg">handles</span>=legend_handles, <span class="tok-kwarg">loc</span>=<span class="tok-string">&quot;upper right&quot;</span>, <span class="tok-kwarg">fontsize</span>=<span class="tok-number">10</span>, <span class="tok-kwarg">frameon</span>=<span class="tok-kw">True</span>,</span></code></pre>
-      </div>
-      <div class="case-report case-report-edit">
-        <p class="chk-line">Checker: 1 error, 1 warning</p>
-        <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-error">ERROR</span> <span class="chk-msg">legend (panel 0) overlaps annotation &#x27;Record: +1.28 (2024)&#x27;</span></li>
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">legend (panel 0) covers 1 bars in panel 0 — move it to an empty region or outside the axes</span></li>
-</ul>
-      </div>
-      <div class="case-report case-report-clean">
-        <p class="chk-line">Checker: clean</p>
-        <ul class="chk-issues"><li class="chk-none">No issues.</li></ul>
-      </div>
-      <p class="case-run"><a class="ps-link" href="#playground" data-run="P3-temp:legend">Run this in the playground</a></p>
-    </div>
-  </fieldset>
-</article>
-<article class="case" aria-labelledby="case-p1-femto-tiny-h">
-  <fieldset class="case-set">
-    <legend class="visually-hidden">Value labels at 5 pt: which figure to show</legend>
-    <input class="case-radio case-radio-edit" type="radio" name="case-p1-femto-tiny" id="case-p1-femto-tiny-edit" checked>
-    <input class="case-radio case-radio-clean" type="radio" name="case-p1-femto-tiny" id="case-p1-femto-tiny-clean">
-    <div class="case-media">
-      <div class="case-switch">
-        <label class="ps-chip case-chip case-chip-edit" for="case-p1-femto-tiny-edit">With the edit</label>
-        <label class="ps-chip case-chip case-chip-clean" for="case-p1-femto-tiny-clean">As the template writes it</label>
-      </div>
-      <figure class="fig case-fig case-fig-edit">
-        <div class="fig-matte"><img src="img/checker/P1-femto-tiny.svg" alt="Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined, with the edit (value labels at 5 pt)." width="1152" height="862" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> With the one-line edit.</figcaption>
-      </figure>
-      <figure class="fig case-fig case-fig-clean">
-        <div class="fig-matte"><img src="img/prerender/P1-femto-skill.svg" alt="Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined, as the template writes it." width="1196" height="862" loading="lazy" decoding="async"></div>
-        <figcaption><span class="fig-label">TEMPLATE, RENDERED BY THIS BUILD</span> As the template writes it.</figcaption>
-      </figure>
-    </div>
-    <div class="case-text">
-      <h3 class="case-title" id="case-p1-femto-tiny-h">Value labels at 5 pt</h3>
-      <p class="case-meta ps-meta">P1 · FEMTO loss functions</p>
-      <div class="code-block case-diff">
-        <div class="code-strip"><span class="code-strip-label">The edit · P1-femto.py</span></div>
-        <pre tabindex="0" aria-label="The one-line edit"><code><span class="diff-line diff-del"><span class="diff-sign" aria-label="removed">-</span> ha=<span class="tok-string">&quot;left&quot;</span>, <span class="tok-kwarg">va</span>=<span class="tok-string">&quot;center&quot;</span>, <span class="tok-kwarg">weight</span>=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">size</span>=<span class="tok-number">11</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;dimgrey&quot;</span>)</span><span class="diff-line diff-add"><span class="diff-sign" aria-label="added">+</span> ha=<span class="tok-string">&quot;left&quot;</span>, <span class="tok-kwarg">va</span>=<span class="tok-string">&quot;center&quot;</span>, <span class="tok-kwarg">weight</span>=<span class="tok-string">&quot;semibold&quot;</span>, <span class="tok-kwarg">size</span>=<span class="tok-number">5</span>, <span class="tok-kwarg">color</span>=<span class="tok-string">&quot;dimgrey&quot;</span>)</span></code></pre>
-      </div>
-      <div class="case-report case-report-edit">
-        <p class="chk-line">Checker: 1 warning</p>
-        <ul class="chk-issues">
-<li><span class="chk-sev chk-sev-warn">WARN</span> <span class="chk-msg">text at [5.0] pt is below 6.5 pt — hard to read</span></li>
-</ul>
-      </div>
-      <div class="case-report case-report-clean">
-        <p class="chk-line">Checker: clean</p>
-        <ul class="chk-issues"><li class="chk-none">No issues.</li></ul>
-      </div>
-      <p class="case-run"><a class="ps-link" href="#playground" data-run="P1-femto:tiny">Run this in the playground</a></p>
-    </div>
-  </fieldset>
-</article>
-  </div>
-  </div>
-</section>
-<section id="gallery" class="section section--rule gal" aria-labelledby="gal-h">
-<div class="container">
-  <div class="section-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">The templates · 52 charts from 14 pattern files</p>
-    <span class="ps-rule" aria-hidden="true"></span>
-    <h2 id="gal-h" class="ps-h2">Every pattern, on real data</h2>
-    <p class="ps-lede">Each chart marked TEMPLATE was drawn by this page's build from the skill's own template text. A short data adapter puts each dataset into the columns the template reads, and every template line the page changed carries a <code># demo:</code> note (titles, axis labels, column names, and a few lines that fit the template to the data). Charts marked CLAUDE CODE + SKILL are output Claude produced with the skill installed. Open one to read its script.</p>
-  </div>
-  <nav id="gal-filter" class="gal-filter" aria-label="Gallery patterns">
-<a class="ps-chip gal-chip" href="#gallery" data-filter="all">All</a>
-<a class="ps-chip gal-chip" href="#gal-new" data-filter="new">New</a>
-<a class="ps-chip gal-chip" href="#gal-P1-horizontal-bar" data-filter="P1-horizontal-bar">P1</a>
-<a class="ps-chip gal-chip" href="#gal-P2-vertical-bar" data-filter="P2-vertical-bar">P2</a>
-<a class="ps-chip gal-chip" href="#gal-P3-time-series" data-filter="P3-time-series">P3</a>
-<a class="ps-chip gal-chip" href="#gal-P4-violin-strip" data-filter="P4-violin-strip">P4</a>
-<a class="ps-chip gal-chip" href="#gal-P5-lollipop" data-filter="P5-lollipop">P5</a>
-<a class="ps-chip gal-chip" href="#gal-P6-decision-boundary" data-filter="P6-decision-boundary">P6</a>
-<a class="ps-chip gal-chip" href="#gal-P7-heatmap" data-filter="P7-heatmap">P7</a>
-<a class="ps-chip gal-chip" href="#gal-P8-multi-panel" data-filter="P8-multi-panel">P8</a>
-<a class="ps-chip gal-chip" href="#gal-P9-pr-roc" data-filter="P9-pr-roc">P9</a>
-<a class="ps-chip gal-chip" href="#gal-P10-slope-dumbbell" data-filter="P10-slope-dumbbell">P10</a>
-<a class="ps-chip gal-chip" href="#gal-P11-stacked-bar" data-filter="P11-stacked-bar">P11</a>
-<a class="ps-chip gal-chip" href="#gal-P12-area-band" data-filter="P12-area-band">P12</a>
-<a class="ps-chip gal-chip" href="#gal-P13-confusion-calibration" data-filter="P13-confusion-calibration">P13</a>
-<a class="ps-chip gal-chip" href="#gal-other-charts" data-filter="other-charts">Other</a>
-  </nav>
-  <p id="gal-status" class="visually-hidden" aria-live="polite"></p>
-<section class="gal-group gal-group--new" id="gal-new" data-group="new" aria-labelledby="gal-h-new">
-<div class="gal-head"><h3 id="gal-h-new" class="gal-name"><span class="gal-pid">NEW</span> New in this version</h3></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="P10-health-slope">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P10-health-slope-skill.svg" data-entry="P10-health-slope"><img src="img/tiles/P10-health-slope.png" width="819" height="533" loading="lazy" decoding="async" alt="Life Expectancy at Birth, 1980 vs 2020. USA: +3.3 from 1980 to 2020; the other 5 changed by +6.5 to +8.6"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Life expectancy, 1980 vs 2020</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P10-health-slope">Runs live<span class="visually-hidden">: Life expectancy, 1980 vs 2020</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P10-gapminder-dumbbell">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P10-gapminder-dumbbell-skill.svg" data-entry="P10-gapminder-dumbbell"><img src="img/tiles/P10-gapminder-dumbbell.png" width="923" height="720" loading="lazy" decoding="async" alt="Life Expectancy Gains in the 12 Most Populous Countries, 1952 to 2007. Vietnam changed most (+33.8), United States least (+9.8); median +24.7 from 1952 to 2007"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Life expectancy gains, 12 largest countries</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P10-gapminder-dumbbell">Runs live<span class="visually-hidden">: Life expectancy gains, 12 largest countries</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P11-seattle-stacked">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P11-seattle-stacked-skill.svg" data-entry="P11-seattle-stacked"><img src="img/tiles/P11-seattle-stacked.png" width="854" height="552" loading="lazy" decoding="async" alt="Seattle Days by Weather Type, 2012 to 2015. Rain is 66% of the total in Feb and 13% in Jul"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Seattle weather by month</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P11-seattle-stacked">Runs live<span class="visually-hidden">: Seattle weather by month</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P12-fmri">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P12-fmri-skill.svg" data-entry="P12-fmri"><img src="img/tiles/P12-fmri.png" width="990" height="582" loading="lazy" decoding="async" alt="Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (x = 6); bands = 95% CI of the mean across 14 subjects"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">fMRI signal, parietal region</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P12-fmri">Runs live<span class="visually-hidden">: fMRI signal, parietal region</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P12-iowa">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P12-iowa-skill.svg" data-entry="P12-iowa"><img src="img/tiles/P12-iowa.png" width="1127" height="552" loading="lazy" decoding="async" alt="Iowa Net Electricity Generation by Source, 2001 to 2017. Renewables grew from 3.5% to 38.8% of the total between 2001 and 2017"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Iowa electricity, stacked</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P12-iowa">Runs live<span class="visually-hidden">: Iowa electricity, stacked</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P13-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P13-penguins-skill.svg" data-entry="P13-penguins"><img src="img/tiles/P13-penguins.png" width="758" height="543" loading="lazy" decoding="async" alt="Penguin Species: Naive Bayes Confusion Matrix. Accuracy 80% on 342 predictions; 71% of Chinstrap (48 of 68) are predicted as Adelie"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin species, confusion matrix</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P13-penguins">Runs live<span class="visually-hidden">: Penguin species, confusion matrix</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P13-cancer">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P13-cancer-skill.svg" data-entry="P13-cancer"><img src="img/tiles/P13-cancer.png" width="668" height="766" loading="lazy" decoding="async" alt="Breast Cancer: Calibration of P(malignant). Scores of 0.40–0.50 (mean 0.44) are positive 57% of the time: predicted too low"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Breast cancer, calibration</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P13-cancer">Runs live<span class="visually-hidden">: Breast cancer, calibration</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-mpg-fit">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-mpg-fit-skill.svg" data-entry="other-mpg-fit"><img src="img/tiles/other-mpg-fit.png" width="848" height="594" loading="lazy" decoding="async" alt="Fuel Economy Falls as Horsepower Rises"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Fuel economy against horsepower</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-mpg-fit">Runs live<span class="visually-hidden">: Fuel economy against horsepower</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-penguins-interval">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-penguins-interval-skill.svg" data-entry="other-penguins-interval"><img src="img/tiles/other-penguins-interval.png" width="869" height="533" loading="lazy" decoding="async" alt="Penguin Body Mass by Species and Sex. Dot = mean; line = 95% confidence interval; n = 34 to 73 per group"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin body mass by species and sex</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-penguins-interval">Runs live<span class="visually-hidden">: Penguin body mass by species and sex</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P1-horizontal-bar" data-group="P1-horizontal-bar" aria-labelledby="gal-h-P1-horizontal-bar">
-<div class="gal-head"><h3 id="gal-h-P1-horizontal-bar" class="gal-name"><span class="gal-pid">P1</span> Horizontal Bar Chart</h3>
-<p class="gal-use">Use for: one value per category, ranked — percentages, counts, scores; long category names.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/p1-skill_1.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/p1-skill_1.png" data-real="img/claude/p1-skill_1.png"><img src="img/claude/p1-skill_1.png" width="738" height="819" loading="lazy" decoding="async" alt="Collision rate for the ten worst states, sorted, with the value printed on every bar."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Collision rate for the ten worst states, sorted, with the value printed on every bar.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P1-femto">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P1-femto-skill.svg" data-entry="P1-femto"><img src="img/tiles/P1-femto.png" width="797" height="575" loading="lazy" decoding="async" alt="Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">FEMTO loss functions</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P1-femto">Runs live<span class="visually-hidden">: FEMTO loss functions</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P1-ims">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P1-ims-skill.svg" data-entry="P1-ims"><img src="img/tiles/P1-ims.png" width="797" height="448" loading="lazy" decoding="async" alt="Loss Function Usage Across IMS Experiments. Weibull-RMSLE Combined is 4.3x Weibull-RMSE Combined"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">IMS loss functions</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P1-ims">Runs live<span class="visually-hidden">: IMS loss functions</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P1-crashes">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P1-crashes-skill.svg" data-entry="P1-crashes"><img src="img/tiles/P1-crashes.png" width="676" height="617" loading="lazy" decoding="async" alt="Drivers in Fatal Collisions per Billion Miles: Top 10 States. ND is 1.2x SD"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Fatal collisions, top 10 states</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P1-crashes">Runs live<span class="visually-hidden">: Fatal collisions, top 10 states</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P1-titanic">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P1-titanic-skill.svg" data-entry="P1-titanic"><img src="img/tiles/P1-titanic.png" width="777" height="575" loading="lazy" decoding="async" alt="Titanic Survival Rate by Class and Passenger. Second class, child is 12.4x Second class, man"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Titanic survival by class and passenger</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P1-titanic">Runs live<span class="visually-hidden">: Titanic survival by class and passenger</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P2-vertical-bar" data-group="P2-vertical-bar" aria-labelledby="gal-h-P2-vertical-bar">
-<div class="gal-head"><h3 id="gal-h-P2-vertical-bar" class="gal-name"><span class="gal-pid">P2</span> Vertical Bar Chart</h3>
-<p class="gal-use">Use for: one value per category with few, short category names, or categories with a natural order (years, sizes, ratings).</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P2-vertical-bar.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P2-vertical-bar.png" data-real="img/claude/P2-vertical-bar.png"><img src="img/claude/P2-vertical-bar.png" width="1136" height="789" loading="lazy" decoding="async" alt="Average taxi fare by pickup borough, sorted, with the lead over the next borough stated."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Average taxi fare by pickup borough, sorted, with the lead over the next borough stated.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P2-mpg">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P2-mpg-skill.svg" data-entry="P2-mpg"><img src="img/tiles/P2-mpg.png" width="678" height="585" loading="lazy" decoding="async" alt="Average Horsepower by Number of Cylinders. 8.0 averages 2.0x 4.0"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Horsepower by cylinder count</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P2-mpg">Runs live<span class="visually-hidden">: Horsepower by cylinder count</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P2-diamonds">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P2-diamonds-skill.svg" data-entry="P2-diamonds"><img src="img/tiles/P2-diamonds.png" width="887" height="585" loading="lazy" decoding="async" alt="Average Diamond Weight (carat) by Clarity Grade. I1 averages 3.0x VVS1"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Diamond carat by clarity</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P2-diamonds">Runs live<span class="visually-hidden">: Diamond carat by clarity</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P2-iowa">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P2-iowa-skill.svg" data-entry="P2-iowa"><img src="img/tiles/P2-iowa.png" width="814" height="585" loading="lazy" decoding="async" alt="Iowa Net Electricity Generation per Year by Source, 2001 to 2017 (GWh). Fossil Fuels averages 7.7x Nuclear Energy"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Iowa electricity by source</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P2-iowa">Runs live<span class="visually-hidden">: Iowa electricity by source</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P3-time-series" data-group="P3-time-series" aria-labelledby="gal-h-P3-time-series">
-<div class="gal-head"><h3 id="gal-h-P3-time-series" class="gal-name"><span class="gal-pid">P3</span> Time Series: Bars with Rolling Mean</h3>
-<p class="gal-use">Use for: periodic values (annual, monthly) shown as bars above/below a reference, with a smoothing trend line. For plain line charts over time use other-charts.md.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/p3-skill_1.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/p3-skill_1.png" data-real="img/claude/p3-skill_1.png"><img src="img/claude/p3-skill_1.png" width="1917" height="849" loading="lazy" decoding="async" alt="Dow Jones Industrial Average, 1915 to 1968, with the 1929 peak labelled."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Dow Jones Industrial Average, 1915 to 1968, with the 1929 peak labelled.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P3-temp">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P3-temp-skill.svg" data-entry="P3-temp"><img src="img/tiles/P3-temp.png" width="1030" height="555" loading="lazy" decoding="async" alt="Global Surface Temperature Anomaly, 1880 to 2025"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Global temperature</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P3-temp">Runs live<span class="visually-hidden">: Global temperature</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P3-dow">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P3-dow-skill.svg" data-entry="P3-dow"><img src="img/tiles/P3-dow.png" width="1014" height="555" loading="lazy" decoding="async" alt="Dow Jones Industrial Average, 1915 to 1968"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Dow Jones average</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P3-dow">Runs live<span class="visually-hidden">: Dow Jones average</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P3-co2">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P3-co2-skill.svg" data-entry="P3-co2"><img src="img/tiles/P3-co2.png" width="1012" height="555" loading="lazy" decoding="async" alt="Atmospheric CO2 Concentration, 1958 to 2019"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Atmospheric CO2</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P3-co2">Runs live<span class="visually-hidden">: Atmospheric CO2</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P4-violin-strip" data-group="P4-violin-strip" aria-labelledby="gal-h-P4-violin-strip">
-<div class="gal-head"><h3 id="gal-h-P4-violin-strip" class="gal-name"><span class="gal-pid">P4</span> Violin + Strip Plot</h3>
-<p class="gal-use">Use for: comparing distributions across categories while showing every observation.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/p4-skill_1.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/p4-skill_1.png" data-real="img/claude/p4-skill_1.png"><img src="img/claude/p4-skill_1.png" width="1542" height="789" loading="lazy" decoding="async" alt="Penguin body mass by species, every bird drawn over its violin and the median printed."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Penguin body mass by species, every bird drawn over its violin and the median printed.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P4-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P4-penguins-skill.svg" data-entry="P4-penguins"><img src="img/tiles/P4-penguins.png" width="950" height="561" loading="lazy" decoding="async" alt="Penguin Body Mass by Species. Gentoo median is 1,300 g above Chinstrap"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin body mass</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 2 WARN</span><a class="gal-run" href="#playground" data-run="P4-penguins">Runs live<span class="visually-hidden">: Penguin body mass</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P4-diamonds">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/tiles/P4-diamonds.png" data-entry="P4-diamonds"><img src="img/tiles/P4-diamonds.png" width="889" height="962" loading="lazy" decoding="async" alt="Diamond Price by Colour Grade. I median is 1,412 USD above E"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Diamond price by colour</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P4-diamonds">Runs live<span class="visually-hidden">: Diamond price by colour</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P4-tips">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P4-tips-skill.svg" data-entry="P4-tips"><img src="img/tiles/P4-tips.png" width="912" height="661" loading="lazy" decoding="async" alt="Restaurant Bill by Day of the Week. Sun median is 4 USD above Fri"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Restaurant tips by day</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P4-tips">Runs live<span class="visually-hidden">: Restaurant tips by day</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P5-lollipop" data-group="P5-lollipop" aria-labelledby="gal-h-P5-lollipop">
-<div class="gal-head"><h3 id="gal-h-P5-lollipop" class="gal-name"><span class="gal-pid">P5</span> Lollipop / Dumbbell Chart</h3>
-<p class="gal-use">Use for: min/avg/max ranges per item — model scores across folds or tasks, price ranges by grade.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P5-lollipop.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P5-lollipop.png" data-real="img/claude/P5-lollipop.png"><img src="img/claude/P5-lollipop.png" width="1483" height="1136" loading="lazy" decoding="async" alt="GLUE benchmark scores by model, minimum, average and maximum."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">GLUE benchmark scores by model, minimum, average and maximum.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P5-classifiers">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P5-classifiers-skill.svg" data-entry="P5-classifiers"><img src="img/tiles/P5-classifiers.png" width="1005" height="679" loading="lazy" decoding="async" alt="AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Classifier AUC</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P5-classifiers">Runs live<span class="visually-hidden">: Classifier AUC</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P5-health">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P5-health-skill.svg" data-entry="P5-health"><img src="img/tiles/P5-health.png" width="897" height="679" loading="lazy" decoding="async" alt="Health Spending per Person, 1970 to 2020: Min, Average and Max. USA has the best average; USA varies most (11,532 from min to max)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Health spending by country</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P5-health">Runs live<span class="visually-hidden">: Health spending by country</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P5-glue">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P5-glue-skill.svg" data-entry="P5-glue"><img src="img/tiles/P5-glue.png" width="908" height="810" loading="lazy" decoding="async" alt="GLUE Benchmark Scores Across Tasks, by Model. ERNIE has the best average; BiLSTM varies most (71.2 from min to max)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">GLUE scores by model</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P5-glue">Runs live<span class="visually-hidden">: GLUE scores by model</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P5-diamonds">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P5-diamonds-skill.svg" data-entry="P5-diamonds"><img src="img/tiles/P5-diamonds.png" width="831" height="744" loading="lazy" decoding="async" alt="Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone. I has the best average; I varies most (18,401 from min to max)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Diamond price by colour</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P5-diamonds">Runs live<span class="visually-hidden">: Diamond price by colour</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P6-decision-boundary" data-group="P6-decision-boundary" aria-labelledby="gal-h-P6-decision-boundary">
-<div class="gal-head"><h3 id="gal-h-P6-decision-boundary" class="gal-name"><span class="gal-pid">P6</span> Decision Boundary</h3>
-<p class="gal-use">Use for: a classifier&#x27;s decision regions and confidence over two features. For an ordinary scatter plot use other-charts.md.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P6-decision-boundary.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P6-decision-boundary.png" data-real="img/claude/P6-decision-boundary.png"><img src="img/claude/P6-decision-boundary.png" width="1708" height="888" loading="lazy" decoding="async" alt="Decision regions for Old Faithful eruptions, long or short, by duration and waiting time."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Decision regions for Old Faithful eruptions, long or short, by duration and waiting time.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile gal-tile--wide" data-entry="P6-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/tiles/P6-penguins.png" data-entry="P6-penguins"><img src="img/tiles/P6-penguins.png" width="1828" height="627" loading="lazy" decoding="async" alt="KNN Decision Boundary: Penguin Species"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin species</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 1 WARN</span><a class="gal-run" href="#playground" data-run="P6-penguins">Runs live<span class="visually-hidden">: Penguin species</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P6-iris">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/tiles/P6-iris.png" data-entry="P6-iris"><img src="img/tiles/P6-iris.png" width="1266" height="627" loading="lazy" decoding="async" alt="KNN Decision Boundary: Iris Species"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Iris species</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 2 WARN</span><a class="gal-run" href="#playground" data-run="P6-iris">Runs live<span class="visually-hidden">: Iris species</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P6-cancer">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/tiles/P6-cancer.png" data-entry="P6-cancer"><img src="img/tiles/P6-cancer.png" width="686" height="842" loading="lazy" decoding="async" alt="KNN Decision Boundary: Breast Mass Diagnosis"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Breast cancer diagnosis</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 2 WARN</span><a class="gal-run" href="#playground" data-run="P6-cancer">Runs live<span class="visually-hidden">: Breast cancer diagnosis</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P7-heatmap" data-group="P7-heatmap" aria-labelledby="gal-h-P7-heatmap">
-<div class="gal-head"><h3 id="gal-h-P7-heatmap" class="gal-name"><span class="gal-pid">P7</span> Heatmap / Spectrogram</h3>
-<p class="gal-use">Use for: correlation matrices, pivot tables (e.g. month × year), spectrograms and other pcolormesh grids.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P7-heatmap.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P7-heatmap.png" data-real="img/claude/P7-heatmap.png"><img src="img/claude/P7-heatmap.png" width="1166" height="900" loading="lazy" decoding="async" alt="Correlations between car features, lower triangle, with the strongest pair stated."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Correlations between car features, lower triangle, with the strongest pair stated.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P7-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P7-penguins-skill.svg" data-entry="P7-penguins"><img src="img/tiles/P7-penguins.png" width="695" height="533" loading="lazy" decoding="async" alt="How Penguin Measurements Correlate. bill_length_mm is most strongly related to flipper_length_mm (r = 0.66)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin measurements</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P7-penguins">Runs live<span class="visually-hidden">: Penguin measurements</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P7-mpg">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P7-mpg-skill.svg" data-entry="P7-mpg"><img src="img/tiles/P7-mpg.png" width="666" height="525" loading="lazy" decoding="async" alt="How Fuel Economy Relates to Engine and Weight. mpg is most strongly related to weight (r = -0.83)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Car features</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P7-mpg">Runs live<span class="visually-hidden">: Car features</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P7-diamonds">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P7-diamonds-skill.svg" data-entry="P7-diamonds"><img src="img/tiles/P7-diamonds.png" width="709" height="650" loading="lazy" decoding="async" alt="How Diamond Attributes Correlate. carat is most strongly related to x (r = 0.97)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Diamond attributes</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P7-diamonds">Runs live<span class="visually-hidden">: Diamond attributes</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P7-wine">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P7-wine-skill.svg" data-entry="P7-wine"><img src="img/tiles/P7-wine.png" width="1437" height="1208" loading="lazy" decoding="async" alt="How the Chemistry of 178 Italian Wines Correlates. alcohol is most strongly related to proline (r = 0.64)"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Wine chemistry</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P7-wine">Runs live<span class="visually-hidden">: Wine chemistry</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P8-multi-panel" data-group="P8-multi-panel" aria-labelledby="gal-h-P8-multi-panel">
-<div class="gal-head"><h3 id="gal-h-P8-multi-panel" class="gal-name"><span class="gal-pid">P8</span> Multi-Panel Grid (GridSpec)</h3>
-<p class="gal-use">Use for: small multiples — the same metric across groups or conditions (2x2, 3x2, 3x3), or related views of the same data.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P8-multi-panel.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P8-multi-panel.png" data-real="img/claude/P8-multi-panel.png"><img src="img/claude/P8-multi-panel.png" width="2292" height="3060" loading="lazy" decoding="async" alt="Happiness score by contributing factor, one panel per region."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Happiness score by contributing factor, one panel per region.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P8-health">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P8-health-skill.svg" data-entry="P8-health"><img src="img/tiles/P8-health.png" width="1368" height="893" loading="lazy" decoding="async" alt="Health Spending per Person, 1970 to 2020. $\bf{(a)}$ USA. $\bf{(b)}$ Germany. $\bf{(c)}$ Canada. $\bf{(d)}$ France. $\bf{(e)}$ Great Britain. $\bf{(f)}$ Japan"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Health spending, six countries</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P8-health">Runs live<span class="visually-hidden">: Health spending, six countries</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P8-chicks">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P8-chicks-skill.svg" data-entry="P8-chicks"><img src="img/tiles/P8-chicks.png" width="985" height="801" loading="lazy" decoding="async" alt="Average Chick Weight by Diet, First 21 Days. $\bf{(a)}$ Diet 1. $\bf{(b)}$ Diet 2. $\bf{(c)}$ Diet 3. $\bf{(d)}$ Diet 4"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Chick weight by diet</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P8-chicks">Runs live<span class="visually-hidden">: Chick weight by diet</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P9-pr-roc" data-group="P9-pr-roc" aria-labelledby="gal-h-P9-pr-roc">
-<div class="gal-head"><h3 id="gal-h-P9-pr-roc" class="gal-name"><span class="gal-pid">P9</span> PR/ROC Curves</h3>
-<p class="gal-use">Use for: evaluating a classifier, usually across cross-validation folds. Panel (a) precision-recall, panel (b) ROC.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile gal-tile--real" data-real="img/claude/P9-pr-roc.png">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/claude/P9-pr-roc.png" data-real="img/claude/P9-pr-roc.png"><img src="img/claude/P9-pr-roc.png" width="1774" height="947" loading="lazy" decoding="async" alt="Precision-recall and ROC curves for breast cancer classification, five folds."></a>
-    <figcaption>
-      <span class="gal-src gal-src--claude">CLAUDE CODE + SKILL</span>
-      <span class="gal-ds">Precision-recall and ROC curves for breast cancer classification, five folds.</span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P9-cancer">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P9-cancer-skill.svg" data-entry="P9-cancer"><img src="img/tiles/P9-cancer.png" width="1185" height="583" loading="lazy" decoding="async" alt="Breast Cancer Diagnosis: 5-Fold Cross-Validation. $\bf{(a)}$ Precision-Recall Curve. $\bf{(b)}$ ROC Curve"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Breast cancer classifier</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 1 WARN</span><a class="gal-run" href="#playground" data-run="P9-cancer">Runs live<span class="visually-hidden">: Breast cancer classifier</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P9-titanic">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P9-titanic-skill.svg" data-entry="P9-titanic"><img src="img/tiles/P9-titanic.png" width="1185" height="583" loading="lazy" decoding="async" alt="Titanic Survival: 5-Fold Cross-Validation. $\bf{(a)}$ Precision-Recall Curve. $\bf{(b)}$ ROC Curve"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Titanic survival classifier</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 1 WARN</span><a class="gal-run" href="#playground" data-run="P9-titanic">Runs live<span class="visually-hidden">: Titanic survival classifier</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P9-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P9-penguins-skill.svg" data-entry="P9-penguins"><img src="img/tiles/P9-penguins.png" width="1185" height="583" loading="lazy" decoding="async" alt="Adelie Penguin vs. Others: 5-Fold Cross-Validation. $\bf{(a)}$ Precision-Recall Curve. $\bf{(b)}$ ROC Curve"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Adelie penguin classifier</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: 1 WARN</span><a class="gal-run" href="#playground" data-run="P9-penguins">Runs live<span class="visually-hidden">: Adelie penguin classifier</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P10-slope-dumbbell" data-group="P10-slope-dumbbell" aria-labelledby="gal-h-P10-slope-dumbbell">
-<div class="gal-head"><h3 id="gal-h-P10-slope-dumbbell" class="gal-name"><span class="gal-pid">P10</span> Change Between Two Points: Slope Chart and Dumbbell</h3>
-<p class="gal-use">Use for: the same items measured at two points — before/after, first year/last year, model A/model B. Slope chart for eight items or fewer, dumbbell for more. Min/avg/max ranges are P5, not this.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="P10-health-slope">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P10-health-slope-skill.svg" data-entry="P10-health-slope"><img src="img/tiles/P10-health-slope.png" width="819" height="533" loading="lazy" decoding="async" alt="Life Expectancy at Birth, 1980 vs 2020. USA: +3.3 from 1980 to 2020; the other 5 changed by +6.5 to +8.6"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Life expectancy, 1980 vs 2020</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P10-health-slope">Runs live<span class="visually-hidden">: Life expectancy, 1980 vs 2020</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P10-gapminder-dumbbell">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P10-gapminder-dumbbell-skill.svg" data-entry="P10-gapminder-dumbbell"><img src="img/tiles/P10-gapminder-dumbbell.png" width="923" height="720" loading="lazy" decoding="async" alt="Life Expectancy Gains in the 12 Most Populous Countries, 1952 to 2007. Vietnam changed most (+33.8), United States least (+9.8); median +24.7 from 1952 to 2007"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Life expectancy gains, 12 largest countries</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P10-gapminder-dumbbell">Runs live<span class="visually-hidden">: Life expectancy gains, 12 largest countries</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P11-stacked-bar" data-group="P11-stacked-bar" aria-labelledby="gal-h-P11-stacked-bar">
-<div class="gal-head"><h3 id="gal-h-P11-stacked-bar" class="gal-name"><span class="gal-pid">P11</span> Stacked Bar (Composition)</h3>
-<p class="gal-use">Use for: parts of a whole across categories or periods — 100% stacked shares, counts split by a second variable. A single 100% bar is the answer to a pie-chart request.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="P11-seattle-stacked">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P11-seattle-stacked-skill.svg" data-entry="P11-seattle-stacked"><img src="img/tiles/P11-seattle-stacked.png" width="854" height="552" loading="lazy" decoding="async" alt="Seattle Days by Weather Type, 2012 to 2015. Rain is 66% of the total in Feb and 13% in Jul"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Seattle weather by month</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P11-seattle-stacked">Runs live<span class="visually-hidden">: Seattle weather by month</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P12-area-band" data-group="P12-area-band" aria-labelledby="gal-h-P12-area-band">
-<div class="gal-head"><h3 id="gal-h-P12-area-band" class="gal-name"><span class="gal-pid">P12</span> Area and Uncertainty Band</h3>
-<p class="gal-use">Use for: a line with a confidence or min–max band (mean across subjects, learning curves across seeds, forecasts with an interval); stacked area for the composition of a total over continuous time.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="P12-fmri">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P12-fmri-skill.svg" data-entry="P12-fmri"><img src="img/tiles/P12-fmri.png" width="990" height="582" loading="lazy" decoding="async" alt="Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (x = 6); bands = 95% CI of the mean across 14 subjects"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">fMRI signal, parietal region</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P12-fmri">Runs live<span class="visually-hidden">: fMRI signal, parietal region</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P12-iowa">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P12-iowa-skill.svg" data-entry="P12-iowa"><img src="img/tiles/P12-iowa.png" width="1127" height="552" loading="lazy" decoding="async" alt="Iowa Net Electricity Generation by Source, 2001 to 2017. Renewables grew from 3.5% to 38.8% of the total between 2001 and 2017"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Iowa electricity, stacked</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P12-iowa">Runs live<span class="visually-hidden">: Iowa electricity, stacked</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-P13-confusion-calibration" data-group="P13-confusion-calibration" aria-labelledby="gal-h-P13-confusion-calibration">
-<div class="gal-head"><h3 id="gal-h-P13-confusion-calibration" class="gal-name"><span class="gal-pid">P13</span> Confusion Matrix and Calibration Curve</h3>
-<p class="gal-use">Use for: confusion matrices of a classifier&#x27;s predictions; calibration (reliability) curves of predicted probabilities. For PR/ROC curves use P9; for correlation or pivot heatmaps use P7.</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="P13-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P13-penguins-skill.svg" data-entry="P13-penguins"><img src="img/tiles/P13-penguins.png" width="758" height="543" loading="lazy" decoding="async" alt="Penguin Species: Naive Bayes Confusion Matrix. Accuracy 80% on 342 predictions; 71% of Chinstrap (48 of 68) are predicted as Adelie"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin species, confusion matrix</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P13-penguins">Runs live<span class="visually-hidden">: Penguin species, confusion matrix</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="P13-cancer">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/P13-cancer-skill.svg" data-entry="P13-cancer"><img src="img/tiles/P13-cancer.png" width="668" height="766" loading="lazy" decoding="async" alt="Breast Cancer: Calibration of P(malignant). Scores of 0.40–0.50 (mean 0.44) are positive 57% of the time: predicted too low"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Breast cancer, calibration</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="P13-cancer">Runs live<span class="visually-hidden">: Breast cancer, calibration</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-<section class="gal-group" id="gal-other-charts" data-group="other-charts" aria-labelledby="gal-h-other-charts">
-<div class="gal-head"><h3 id="gal-h-other-charts" class="gal-name"><span class="gal-pid">Other</span> Other Charts: Line, Scatter, Histogram, Grouped Bar, Fit Line, Dot and Interval</h3>
-<p class="gal-use">Use for: Use this file when no numbered pattern fits. These charts get the same style-reference invariants. Each section names its Signature (keep) and Guidance (adapt to the data).</p></div>
-<ul class="gal-grid" role="list">
-<li class="gal-tile" data-entry="other-stocks">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-stocks-skill.svg" data-entry="other-stocks"><img src="img/tiles/other-stocks.png" width="951" height="526" loading="lazy" decoding="async" alt="Monthly Share Price of Five Tech Stocks, 2000 to 2010"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Tech stock prices</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-stocks">Runs live<span class="visually-hidden">: Tech stock prices</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-iowa">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-iowa-skill.svg" data-entry="other-iowa"><img src="img/tiles/other-iowa.png" width="1044" height="526" loading="lazy" decoding="async" alt="Iowa Net Electricity Generation by Source, 2001 to 2017"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Iowa electricity over time</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-iowa">Runs live<span class="visually-hidden">: Iowa electricity over time</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-penguins">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-penguins-skill.svg" data-entry="other-penguins"><img src="img/tiles/other-penguins.png" width="867" height="594" loading="lazy" decoding="async" alt="Penguin Body Mass Against Flipper Length"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin flippers and mass</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-penguins">Runs live<span class="visually-hidden">: Penguin flippers and mass</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-diamonds">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-diamonds-skill.svg" data-entry="other-diamonds"><img src="img/tiles/other-diamonds.png" width="857" height="517" loading="lazy" decoding="async" alt="Distribution of Diamond Prices, 2,000 Stones"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Diamond prices</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-diamonds">Runs live<span class="visually-hidden">: Diamond prices</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-titanic">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-titanic-skill.svg" data-entry="other-titanic"><img src="img/tiles/other-titanic.png" width="746" height="526" loading="lazy" decoding="async" alt="Titanic Survival Rate by Class and Sex"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Titanic survival by class and sex</span>
-      <span class="gal-badges"><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-titanic">Runs live<span class="visually-hidden">: Titanic survival by class and sex</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-mpg-fit">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-mpg-fit-skill.svg" data-entry="other-mpg-fit"><img src="img/tiles/other-mpg-fit.png" width="848" height="594" loading="lazy" decoding="async" alt="Fuel Economy Falls as Horsepower Rises"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Fuel economy against horsepower</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-mpg-fit">Runs live<span class="visually-hidden">: Fuel economy against horsepower</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-<li class="gal-tile" data-entry="other-penguins-interval">
-  <figure class="fig gal-fig">
-    <a class="gal-open fig-matte" href="img/prerender/other-penguins-interval-skill.svg" data-entry="other-penguins-interval"><img src="img/tiles/other-penguins-interval.png" width="869" height="533" loading="lazy" decoding="async" alt="Penguin Body Mass by Species and Sex. Dot = mean; line = 95% confidence interval; n = 34 to 73 per group"></a>
-    <figcaption>
-      <span class="gal-src">TEMPLATE, RENDERED BY THIS BUILD</span>
-      <span class="gal-ds">Penguin body mass by species and sex</span>
-      <span class="gal-badges"><span class="gal-badge gal-badge--new">New</span><span class="gal-badge">CHECKER: CLEAN</span><a class="gal-run" href="#playground" data-run="other-penguins-interval">Runs live<span class="visually-hidden">: Penguin body mass by species and sex</span></a></span>
-    </figcaption>
-  </figure>
-</li>
-</ul>
-</section>
-</div>
-<dialog id="gal-dialog" class="gal-dialog" aria-labelledby="gal-d-title">
-  <div class="gal-d-bar">
-    <p id="gal-d-kicker" class="gal-d-kicker"></p>
-    <button type="button" class="gal-d-btn" id="gal-d-close">Close</button>
-  </div>
-  <h3 id="gal-d-title" class="gal-d-title"></h3>
-  <div class="gal-d-body">
-    <figure class="fig gal-d-fig">
-      <div class="fig-matte"><img id="gal-d-img" src="data:," alt="" width="1" height="1"></div>
-      <figcaption id="gal-d-cap"></figcaption>
-    </figure>
-    <div class="gal-d-side">
-      <p id="gal-d-data" class="gal-d-data"></p>
-      <div id="gal-d-check" class="gal-d-check"></div>
-      <a id="gal-d-run" class="ps-btn gal-d-run" href="#playground" data-run="">Open in the playground</a>
-    </div>
-  </div>
-  <div id="gal-d-codewrap" class="code-block gal-d-code">
-    <div class="code-strip"><span class="code-strip-label" id="gal-d-codelabel">Script</span><button type="button" class="code-strip-btn copy" data-copy-target="gal-d-code"><span class="copy-label" aria-live="polite">Copy</span></button></div>
-    <pre id="gal-d-code" tabindex="0" aria-label="Script"><code></code></pre>
-  </div>
-  <div class="gal-d-nav">
-    <button type="button" class="ps-btn gal-d-step" id="gal-d-prev">Previous</button>
-    <span id="gal-d-pos" class="ps-meta"></span>
-    <button type="button" class="ps-btn gal-d-step" id="gal-d-next">Next</button>
-  </div>
-</dialog>
-</section>
-<section id="playground" class="pg" aria-labelledby="pg-h">
-  <div class="pg-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">Run it</p>
-    <h2 id="pg-h" class="ps-h2">Change a line and run it</h2>
-    <p class="ps-lede pg-intro">Python, matplotlib and the skill's checker run in your browser. Nothing you type leaves the page. Pick a chart, edit the script, and press Run (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>).</p>
-    <p id="status" class="pg-status" role="status" aria-live="polite">Pre-rendered</p>
-  </div>
+<section id="playground" class="pg" aria-label="Playground">
+  <p id="status" class="visually-hidden" role="status" aria-live="polite">Pre-rendered</p>
 
   <div class="pg-picker">
-    <div id="pg-pattern" class="pg-pattern" role="group" aria-label="Pattern">
-<button type="button" class="ps-chip pg-chip" data-group="P1-horizontal-bar" aria-pressed="true" title="Horizontal Bar Chart"><span class="pid">P1</span> Horizontal Bar Chart</button>
-<button type="button" class="ps-chip pg-chip" data-group="P2-vertical-bar" aria-pressed="false" title="Vertical Bar Chart"><span class="pid">P2</span> Vertical Bar Chart</button>
-<button type="button" class="ps-chip pg-chip" data-group="P3-time-series" aria-pressed="false" title="Time Series: Bars with Rolling Mean"><span class="pid">P3</span> Time Series</button>
-<button type="button" class="ps-chip pg-chip" data-group="P4-violin-strip" aria-pressed="false" title="Violin + Strip Plot"><span class="pid">P4</span> Violin + Strip Plot</button>
-<button type="button" class="ps-chip pg-chip" data-group="P5-lollipop" aria-pressed="false" title="Lollipop / Dumbbell Chart"><span class="pid">P5</span> Lollipop / Dumbbell Chart</button>
-<button type="button" class="ps-chip pg-chip" data-group="P6-decision-boundary" aria-pressed="false" title="Decision Boundary"><span class="pid">P6</span> Decision Boundary</button>
-<button type="button" class="ps-chip pg-chip" data-group="P7-heatmap" aria-pressed="false" title="Heatmap / Spectrogram"><span class="pid">P7</span> Heatmap / Spectrogram</button>
-<button type="button" class="ps-chip pg-chip" data-group="P8-multi-panel" aria-pressed="false" title="Multi-Panel Grid (GridSpec)"><span class="pid">P8</span> Multi-Panel Grid (GridSpec)</button>
-<button type="button" class="ps-chip pg-chip" data-group="P9-pr-roc" aria-pressed="false" title="PR/ROC Curves"><span class="pid">P9</span> PR/ROC Curves</button>
-<button type="button" class="ps-chip pg-chip" data-group="P10-slope-dumbbell" aria-pressed="false" title="Change Between Two Points: Slope Chart and Dumbbell"><span class="pid">P10</span> Change Between Two Points</button>
-<button type="button" class="ps-chip pg-chip" data-group="P11-stacked-bar" aria-pressed="false" title="Stacked Bar (Composition)"><span class="pid">P11</span> Stacked Bar (Composition)</button>
-<button type="button" class="ps-chip pg-chip" data-group="P12-area-band" aria-pressed="false" title="Area and Uncertainty Band"><span class="pid">P12</span> Area and Uncertainty Band</button>
-<button type="button" class="ps-chip pg-chip" data-group="P13-confusion-calibration" aria-pressed="false" title="Confusion Matrix and Calibration Curve"><span class="pid">P13</span> Confusion Matrix and Calibration Curve</button>
-<button type="button" class="ps-chip pg-chip" data-group="other-charts" aria-pressed="false" title="Other Charts: Line, Scatter, Histogram, Grouped Bar, Fit Line, Dot and Interval">Other Charts</button>
+    <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
+<button type="button" class="thumb" data-group="P1-horizontal-bar" aria-pressed="true"><span class="thumb-img"><img src="img/thumbs/P1-horizontal-bar.png" width="208" height="150" alt="" decoding="async"></span><span class="thumb-label">Ranked bars</span></button>
+<button type="button" class="thumb" data-group="P2-vertical-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P2-vertical-bar.png" width="175" height="150" alt="" decoding="async"></span><span class="thumb-label">Columns</span></button>
+<button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" decoding="async"></span><span class="thumb-label">Time series</span></button>
+<button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" decoding="async"></span><span class="thumb-label">Violins</span></button>
+<button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
+<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" decoding="async"></span><span class="thumb-label">Boundary</span></button>
+<button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
+<button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" decoding="async"></span><span class="thumb-label">Multiples</span></button>
+<button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
+<button type="button" class="thumb" data-group="P10-slope-dumbbell" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P10-slope-dumbbell.png" width="231" height="150" alt="" decoding="async"></span><span class="thumb-label">Slope</span></button>
+<button type="button" class="thumb" data-group="P11-stacked-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P11-stacked-bar.png" width="232" height="150" alt="" decoding="async"></span><span class="thumb-label">Stacked</span></button>
+<button type="button" class="thumb" data-group="P12-area-band" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P12-area-band.png" width="240" height="141" alt="" decoding="async"></span><span class="thumb-label">Bands</span></button>
+<button type="button" class="thumb" data-group="P13-confusion-calibration" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P13-confusion-calibration.png" width="209" height="150" alt="" decoding="async"></span><span class="thumb-label">Confusion</span></button>
+<button type="button" class="thumb" data-group="other-charts" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/other-charts.png" width="240" height="133" alt="" decoding="async"></span><span class="thumb-label">Other charts</span></button>
     </div>
-    <label class="pg-entry-field"><span class="pg-entry-label">Dataset</span>
-      <select id="pg-entry" class="pg-entry">
+    <select id="pg-entry" class="pg-entry" aria-label="Dataset">
 <option value="P1-femto" selected>FEMTO loss functions</option>
 <option value="P1-ims">IMS loss functions</option>
 <option value="P1-crashes">Fatal collisions, top 10 states</option>
 <option value="P1-titanic">Titanic survival by class and passenger</option>
-      </select>
-    </label>
+    </select>
+  </div>
+
+  <div id="start" class="start" hidden>
+    <button type="button" id="start-btn" class="ps-btn start-btn">Start Python · 30 MB</button>
   </div>
 
   <div class="bench" id="bench">
-    <div class="pane code-pane">
-      <div class="code-block pg-code">
-        <div class="code-strip pg-strip">
-          <div class="tabs" role="tablist" aria-label="Files">
-            <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
-            <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1">plain.py</button>
-            <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">data.csv</button>
-          </div>
-          <span class="strip-actions">
-            <span id="pg-lines" class="code-strip-label pg-lines">43 lines</span>
-            <span id="dirty" class="dirty" hidden>edited</span>
-            <button type="button" id="reset" class="code-strip-btn strip-btn">Reset</button>
-            <button type="button" id="run" class="code-strip-btn strip-btn strip-run" disabled>▶ Run <span class="kbd-hint">Ctrl + Enter</span></button>
-          </span>
+    <div class="code-block pg-code">
+      <div class="code-strip pg-strip">
+        <div class="tabs" role="tablist" aria-label="Files">
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
+          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1">plain.py</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">data.csv</button>
         </div>
-        <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
-          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
-          <div class="ed-wrap">
-            <pre class="hl" id="hl" aria-hidden="true"></pre>
-            <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
+        <span class="strip-actions">
+          <span id="dirty" class="dirty" hidden>edited</span>
+          <button type="button" id="reset" class="code-strip-btn strip-btn">Reset</button>
+          <button type="button" id="run" class="code-strip-btn strip-btn strip-run" title="Run (Ctrl + Enter)" disabled>▶ Run</button>
+        </span>
+      </div>
+      <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <div class="ed-wrap">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/weibull/femto_count_results.csv. Lines marked &#x27;# demo:&#x27; are the only changes.
+# Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (licence: author).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv(&quot;data.csv&quot;)
 df[&quot;loss_func&quot;] = df[&quot;loss_func&quot;].str.replace(&quot;\n&quot;, &quot; &quot;)
@@ -1331,136 +158,77 @@ ax.grid(False)
 ax.tick_params(axis=&quot;both&quot;, which=&quot;both&quot;, length=0, labelcolor=&quot;dimgrey&quot;, labelsize=11)
 sns.despine(left=True, bottom=True)
 </textarea>
-          </div>
         </div>
       </div>
-      <p id="run-state" class="run-state" aria-live="polite">Python starts when you reach this section.</p>
-
-      <div id="start" class="start" hidden>
-        <button type="button" id="start-btn" class="ps-btn start-btn">Start Python (about 30 MB, first visit only)</button>
-        <p class="note">The chart is pre-rendered. This downloads Python so you can edit and run the code.</p>
-      </div>
-
+    </div>
+    <div class="code-foot">
+      <p id="run-state" class="run-state" aria-live="polite"></p>
       <div class="presets">
-        <p class="presets-head"><span class="ps-meta">Try an edit</span> <span class="note">changes <code>skill.py</code> and re-runs</span></p>
+        <span class="presets-head">Try</span>
         <div id="preset-list" class="preset-list">
-<button type="button" class="ps-chip preset" data-preset="spines">Put the spines back</button>
-<button type="button" class="ps-chip preset" data-preset="highlight">Highlight the smallest bar</button>
-<button type="button" class="ps-chip preset" data-preset="palette">Swap Blues_d for rocket</button>
-<button type="button" class="ps-chip preset" data-preset="tiny">Shrink the labels to 5 pt</button>
+<button type="button" class="ps-chip preset" data-preset="spines" title="Comments out sns.despine(); the checker flags the visible spines.">Put the spines back</button>
+<button type="button" class="ps-chip preset" data-preset="highlight" title="The takeaway follows the highlight; change one index.">Highlight the smallest bar</button>
+<button type="button" class="ps-chip preset" data-preset="palette" title="One palette name; the highlight logic still works.">Swap Blues_d for rocket</button>
+<button type="button" class="ps-chip preset" data-preset="tiny" title="The checker warns about text too small to read.">Shrink the labels to 5 pt</button>
         </div>
-        <p id="preset-hint" class="note" aria-live="polite"></p>
       </div>
     </div>
 
-    <div class="pane out-pane">
-      <figure class="fig pg-fig out" id="out">
-        <div class="fig-matte pg-matte">
-          <img id="out-img" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined" loading="lazy">
+    <figure class="pg-fig out" id="out">
+      <div class="pg-matte">
+        <img id="out-img" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined" fetchpriority="high">
+      </div>
+      <figcaption class="visually-hidden">Output of <span id="out-label">skill.py</span></figcaption>
+    </figure>
+    <div class="out-foot">
+      <div class="out-row">
+        <div id="switch" class="switch" role="group" aria-label="Show">
+          <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
+          <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
         </div>
-        <figcaption class="pg-caption"><span class="fig-label pg-fig-label">Output of <code id="out-label">skill.py</code> <span id="live-chip" class="live-chip" hidden>live ✓</span></span>
-          <span id="timing" class="timing">Pre-rendered at build time by CPython 3.14.10 and matplotlib 3.10.8. Live Python replaces it as soon as it loads.</span></figcaption>
-      </figure>
+        <span id="check-count" class="count" title="Result of the skill's check_figure.py">✓ clean</span>
+        <span class="downloads" role="group" aria-label="Download">
+          <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
+          <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled>svg</button>
+          <button type="button" id="dl-py" class="dl" title="Download the script">py</button>
+          <button type="button" id="dl-data" class="dl" title="Download the data">data.csv</button>
+        </span>
+      </div>
+      <ul class="issues" id="issues" hidden></ul>
+      <p id="timing" class="timing"><span id="live-chip" class="live-chip" hidden>live</span><span id="timing-ms"></span></p>
       <div id="run-error" class="run-error" role="alert" hidden>
         <p class="err-head" id="err-head"></p>
         <pre id="err-tb" class="err-tb"></pre>
-        <p class="note">The last good chart stays above, dimmed. Fix the line and run again, or press Reset.</p>
       </div>
       <details id="stdout-box" class="stdout" hidden>
         <summary>Printed output</summary>
         <pre id="stdout"></pre>
       </details>
-
-      <section class="pg-checker" aria-labelledby="pg-check-h">
-        <h3 id="pg-check-h" class="pg-check-h"><span class="ps-meta">Checker</span> <span id="check-count" class="count">✓ 0 errors · 0 style</span></h3>
-        <ul class="issues" id="issues"><li class="none">No issues.</li></ul>
-        <p class="note">From the skill's own <code>check_figure.py</code>: it measures text collisions, legends and labels on data, tiny text and style drift in the rendered figure.</p>
-      </section>
-
-      <div class="versus" aria-label="Skill and plain matplotlib, side by side">
-        <button type="button" class="vs" data-file="skill">
-          <img id="vs-skill" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="" loading="lazy">
-          <span>skill.py <span id="vs-skill-count" class="vs-count clean">✓ clean</span></span>
-        </button>
-        <button type="button" class="vs" data-file="before">
-          <img id="vs-before" src="img/prerender/P1-femto-before.svg" width="1124" height="880" alt="" loading="lazy">
-          <span>plain.py <span id="vs-before-count" class="vs-count">2 issues</span></span>
-        </button>
-      </div>
-
-      <p class="downloads"><span class="ps-meta">Download</span>
-        <button type="button" id="dl-png" class="dl" disabled>PNG</button>
-        <button type="button" id="dl-svg" class="dl" disabled>SVG</button>
-        <button type="button" id="dl-py" class="dl">script</button>
-        <button type="button" id="dl-data" class="dl">data.csv</button>
-      </p>
     </div>
   </div>
 
-  <div id="loader" class="loader" hidden>
-    <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
-    <progress id="loader-bar" max="5" value="0"></progress>
-    <ol id="loader-stages" class="stages"></ol>
-    <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
+  <div id="loader" class="loader" role="status" hidden>
+    <p class="loader-head"><span id="loader-label">Loading Python</span> <span id="loader-time"></span></p>
+    <progress id="loader-bar" max="5" value="0" aria-label="Loading Python"></progress>
   </div>
 
   <p id="failed" class="failed" role="alert" hidden></p>
 
-  <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
-
-  <div class="pg-about">
-    <p><code>skill.py</code> is a pattern template from <code>skills/matplotlib/patterns/</code> (commit <code>b63d8ec</code>), taken verbatim, after a short data adapter where the dataset needs one; the lines marked <code># demo:</code> fit it to the data and give it a title. <code>plain.py</code>, where there is one, draws the same data with matplotlib's defaults.</p>
-    <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> 314.0.8, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you type is sent anywhere. Code that runs longer than 20 seconds is stopped and Python restarts.</p>
-    <p class="attrib" id="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>b63d8ec-0245addebc</code>.</p>
-  </div>
+  <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
   <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"P1-femto"}</script>
 </section>
 <section id="install" class="install" aria-labelledby="install-h">
-  <p class="ps-eyebrow ps-eyebrow--lamp">Install</p>
-  <h2 id="install-h" class="ps-h2">Three commands</h2>
+  <div class="install-row">
+    <h2 id="install-h" class="install-h">Install the skill</h2>
+    <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">GitHub</a> <a class="ps-link" href="https://www.tvhahn.com/posts/building-a-claude-code-skill/">How it was built</a></p>
+  </div>
   <div class="code-block install-code">
-    <div class="code-strip"><span class="code-strip-label">Shell</span><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
+    <div class="code-strip"><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
     <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git ~/matplotlib-skill
 mkdir -p ~/.claude/skills
 ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-then">Open Claude Code in any project and ask for a chart:</p>
-  <div class="code-block install-code">
-    <div class="code-strip"><span class="code-strip-label">Claude Code</span><button type="button" class="code-strip-btn copy" data-copy-target="install-prompt"><span class="copy-label" aria-live="polite">Copy</span></button></div>
-    <pre id="install-prompt" tabindex="0" aria-label="A prompt to try"><code>make a chart of collision rates by state using the matplotlib skill</code></pre>
-  </div>
-  <p class="install-then">It picks the chart type, writes a script you keep, runs the checker, and saves a PDF and a PNG to <code>./figures/</code>.</p>
-  <h3 class="install-h3">What is in the folder</h3>
-  <p class="ps-meta install-total">skills/matplotlib/ · 17 files · 2,753 lines</p>
-<ul class="listing" aria-label="Files in skills/matplotlib">
-<li><span class="listing-file">SKILL.md</span><span class="listing-lines">187 lines</span></li>
-<li><span class="listing-file">style-reference.md</span><span class="listing-lines">218 lines</span></li>
-<li><span class="listing-file">patterns/P1-horizontal-bar.md</span><span class="listing-lines">56 lines</span></li>
-<li><span class="listing-file">patterns/P2-vertical-bar.md</span><span class="listing-lines">56 lines</span></li>
-<li><span class="listing-file">patterns/P3-time-series.md</span><span class="listing-lines">64 lines</span></li>
-<li><span class="listing-file">patterns/P4-violin-strip.md</span><span class="listing-lines">59 lines</span></li>
-<li><span class="listing-file">patterns/P5-lollipop.md</span><span class="listing-lines">68 lines</span></li>
-<li><span class="listing-file">patterns/P6-decision-boundary.md</span><span class="listing-lines">103 lines</span></li>
-<li><span class="listing-file">patterns/P7-heatmap.md</span><span class="listing-lines">84 lines</span></li>
-<li><span class="listing-file">patterns/P8-multi-panel.md</span><span class="listing-lines">106 lines</span></li>
-<li><span class="listing-file">patterns/P9-pr-roc.md</span><span class="listing-lines">113 lines</span></li>
-<li><span class="listing-file">patterns/P10-slope-dumbbell.md</span><span class="listing-lines">164 lines</span></li>
-<li><span class="listing-file">patterns/P11-stacked-bar.md</span><span class="listing-lines">96 lines</span></li>
-<li><span class="listing-file">patterns/P12-area-band.md</span><span class="listing-lines">146 lines</span></li>
-<li><span class="listing-file">patterns/P13-confusion-calibration.md</span><span class="listing-lines">136 lines</span></li>
-<li><span class="listing-file">patterns/other-charts.md</span><span class="listing-lines">239 lines</span></li>
-<li><span class="listing-file">scripts/check_figure.py</span><span class="listing-lines">858 lines</span></li>
-</ul>
-  <p class="install-then">It needs matplotlib, seaborn, numpy and pandas. MIT licence.</p>
-  <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">Source on GitHub</a></p>
-  <p class="install-then">Try it for one session only: <code>claude --add-dir ~/matplotlib-skill</code></p>
-</section>
-<section id="story" class="story" aria-labelledby="story-h">
-  <p class="ps-eyebrow ps-eyebrow--lamp">How it was built</p>
-  <h2 id="story-h" class="ps-h2">Fifty iterations, and one wrong turn</h2>
-  <p class="story-body">I built the skill from charts I had made by hand over four projects, then let an automated loop improve it overnight. The scores went up and the charts got worse. The essay is about why.</p>
-  <p class="story-links"><a class="ps-link" href="https://www.tvhahn.com/posts/building-a-claude-code-skill/">Read: I Taught Claude to Make Beautiful Charts. Then It Forgot How.</a> <a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">The repository</a></p>
-  <p class="ps-meta story-build">Skill at commit b63d8ec. Build b63d8ec-0245addebc. No server, no analytics.</p>
+  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit b63d8ec. Build b63d8ec-8deb92653e.</p>
 </section>
 </main>
 <footer class="site-footer">

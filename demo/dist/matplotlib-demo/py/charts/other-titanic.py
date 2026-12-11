@@ -1,5 +1,6 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 3),
 # run on raw/public/titanic.csv. Lines marked '# demo:' are the only changes.
+# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 df = pd.read_csv("data.csv").rename(columns={"class": "group", "sex": "subgroup", "survived": "value"}).dropna(subset=["group", "subgroup", "value"])  # demo: column names from catalog

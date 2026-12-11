@@ -1,4 +1,5 @@
 # Plain matplotlib defaults on raw/public/mpg.csv.
+# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df = df.rename(columns={"horsepower": "x", "mpg": "y"})

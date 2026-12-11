@@ -1,5 +1,6 @@
 # P9 template from skills/matplotlib/patterns/P9-pr-roc.md (block 0),
 # run on raw/precomputed/p9/penguins.npz. Lines marked '# demo:' are the only changes.
+# Data: derived from public/penguins.csv (5-fold Logistic Regression) (licence: CC0).
 import numpy as np
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 

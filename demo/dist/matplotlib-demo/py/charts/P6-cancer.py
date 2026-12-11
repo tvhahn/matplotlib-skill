@@ -1,5 +1,6 @@
 # P6 template from skills/matplotlib/patterns/P6-decision-boundary.md (block 0),
 # run on raw/precomputed/p6/breast_cancer.npz. Lines marked '# demo:' are the only changes.
+# Data: derived from public/breast_cancer.csv (KNN k=15) (licence: CC-BY-4.0).
 from matplotlib.lines import Line2D
 
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")

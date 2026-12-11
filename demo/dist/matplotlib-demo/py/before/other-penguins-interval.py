@@ -1,4 +1,5 @@
 # Plain matplotlib defaults on raw/public/penguins.csv.
+# Data: https://github.com/allisonhorst/palmerpenguins (licence: CC-0).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv").dropna(subset=["sex", "body_mass_g"])
 df["group"] = df["species"] + " " + df["sex"]

@@ -1,5 +1,6 @@
 # Other template from skills/matplotlib/patterns/other-charts.md (block 5),
 # run on raw/public/penguins.csv. Lines marked '# demo:' are the only changes.
+# Data: https://github.com/allisonhorst/palmerpenguins (licence: CC-0).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv").dropna(subset=["sex", "body_mass_g"])
 df["group"] = df["species"] + " " + df["sex"]

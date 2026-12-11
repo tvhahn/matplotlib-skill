@@ -1,4 +1,5 @@
 # Plain matplotlib defaults on raw/public/fmri.csv.
+# Data: https://github.com/mwaskom/seaborn-data (licence: BSD).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df = df[df["region"] == "parietal"]

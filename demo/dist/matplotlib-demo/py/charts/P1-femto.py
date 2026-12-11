@@ -1,5 +1,6 @@
 # P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/weibull/femto_count_results.csv. Lines marked '# demo:' are the only changes.
+# Data: weibull-knowledge-informed-ml (Tim's PhD research) (licence: author).
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv("data.csv")
 df["loss_func"] = df["loss_func"].str.replace("\n", " ")
