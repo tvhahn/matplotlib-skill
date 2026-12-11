@@ -25,9 +25,11 @@ const MAX_MEAN_ABS_DIFF = 2.0; // 0-255 scale, mean over all pixels and channels
 // difference is compared on the overlapping area.
 const MAX_PIXELS_DIFFERING = 0.06; // fraction of pixels with any channel difference
 const SLOW_MS = 5000;
-// Measured Dec 10, 2026: P9's figure (mathtext panel titles, fig.tight_layout) comes out
-// 0.09 pt narrower in Pyodide, so its SVG is not byte-identical and the legend covers a
-// few points fewer (2796 vs 2802). Counts and severities match; the raster rule holds
+// Measured Dec 10, 2026: P9's figure comes out 0.09 pt narrower in Pyodide, so its SVG is
+// not byte-identical and the legend covers a few points fewer (2796 vs 2802). It does so
+// also as the first render of a fresh Pyodide session, so it is not state left by other
+// runs; the cause is not isolated (P9 is the only entry using fig.tight_layout with
+// mathtext panel titles, but that is a correlation, not a test). Counts and severities match; the raster rule holds
 // (mean <= 0.52, <= 2.8 % of pixels). These entries are held to the raster rule and to
 // issue messages equal up to the numbers in them; every other SVG pre-render must be
 // byte-identical.

@@ -220,6 +220,17 @@ test("[data-run]: a click far from the playground scrolls, starts Python, opens 
     await expect(page.locator("#check-count")).toHaveText(badgeText(pr.counts));
     await expect(page.locator(".hl .ln.changed")).toHaveCount(pr.edits.length);
   }
+  // "Open this step in the playground": the step's script loads as an edited skill.py,
+  // runs, and gives the checker counts the ladder shows for that step.
+  const st = manifest.steps.steps[2];
+  await page.locator("#steps").scrollIntoViewIfNeeded();
+  await page.locator("#steps-next").click();
+  await page.locator("#steps-next").click();
+  await expect(page.locator("#steps-run")).toHaveAttribute("data-step", "2");
+  await runAndWait(page, () => page.locator("#steps-run").click());
+  await expect(page.locator("#code")).toHaveValue(readFileSync(join(OUT, "matplotlib-demo", st.script), "utf8"));
+  await expect(page.locator("#dirty")).toBeVisible();
+  await expect(page.locator("#check-count")).toHaveText(badgeText(st.counts));
   record("data_run_csp", w.csp);
   expect(w.csp).toEqual([]);
   expect(w.errors).toEqual([]);
