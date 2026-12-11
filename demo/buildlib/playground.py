@@ -81,7 +81,7 @@ def og_image(ctx, hero):
     aspect = h / w * 12 / 6.3  # axes height per unit of axes width, in figure fractions
     ax_w = min(0.46, 0.84 / aspect)
     ax_h = ax_w * aspect
-    ax = fig.add_axes((0.5, 0.5 - ax_h / 2, ax_w, ax_h))
+    ax = fig.add_axes((0.5, 0.5 - ax_h / 2, ax_w, ax_h), zorder=2)  # above the matte
     ax.imshow(img, interpolation="antialiased")
     ax.set_axis_off()
     pad = 0.012
