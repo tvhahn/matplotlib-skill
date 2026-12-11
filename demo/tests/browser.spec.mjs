@@ -90,11 +90,13 @@ function visibleWords(page) {
 }
 const rect = (page, sel) => page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
 
-test("desktop: instant first paint, live at load, edit and run, switch, every entry, CSP", async ({ browser }) => {
+test("desktop: instant first paint, Python only on Run, edit and run, switch, every entry, CSP", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP); // fresh = cold cache
   const page = await ctx.newPage();
   const w = watch(page);
   const t0 = Date.now();
+  const reqs = [];
+  page.on("request", (r) => reqs.push(r.url()));
   await page.goto(PATH);
 
   // Static first paint: the pre-rendered chart, the code and the checker result, from the HTML.
@@ -105,9 +107,22 @@ test("desktop: instant first paint, live at load, edit and run, switch, every en
   await expect(page.locator("#issues")).toBeHidden(); // nothing to report
   await expect(page.locator("#timing-ms")).toHaveText("");
 
-  // Live: the playground is at the top, so Python starts at load on a desktop.
+  // Nothing loads Python until the visitor asks: not the manifest, not the worker, not the CDN.
+  await expect(page.locator("#run-state")).toHaveText("Run loads Python · 30 MB");
+  await page.waitForTimeout(1500);
+  expect(pyRequests(reqs)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBeUndefined();
+  // Picking a chart and flipping the switch are free too.
+  await page.locator('#switch [data-file="before"]').click();
+  await expect(page.locator("#out-label")).toHaveText("plain.py");
+  await page.locator('#switch [data-file="skill"]').click();
+  await page.waitForTimeout(500);
+  expect(pyRequests(reqs)).toEqual([]);
+
+  // Run is the ask.
+  await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
-  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("near");
+  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("run");
   const liveMs = Date.now() - t0;
   record("cold_live_ms", liveMs);
   expect(liveMs).toBeLessThanOrEqual(LIVE_BUDGET_MS);
@@ -242,6 +257,7 @@ test("runaway code: the watchdog stops it, Python restarts, Run works again", as
   const page = await ctx.newPage();
   const w = watch(page);
   await page.goto(PATH);
+  await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await page.locator("#code").fill("while True:\n    pass\n");
   const t = Date.now();
@@ -256,24 +272,34 @@ test("runaway code: the watchdog stops it, Python restarts, Run works again", as
   await ctx.close();
 });
 
-test("phone: Start Python button, then live", async ({ browser }) => {
+test("phone: nothing loads until Run; typing alone does not start Python", async ({ browser }) => {
   const ctx = await browser.newContext(PHONE);
   const page = await ctx.newPage();
   const w = watch(page);
   const reqs = [];
   page.on("request", (r) => reqs.push(r.url()));
   await page.goto(PATH);
-  await expect(page.locator("#start-btn")).toBeVisible();
-  await expect(page.locator("#start-btn")).toHaveText("Start Python · 30 MB");
-  await page.waitForTimeout(1500);
-  expect(pyRequests(reqs)).toEqual([]); // phones wait for the button, even in view
   await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
-  await page.locator("#start-btn").tap();
+  await page.locator("#code").focus();
+  await page.keyboard.type("# a note\n");
+  await page.waitForTimeout(1500);
+  expect(pyRequests(reqs).filter((u) => !u.includes("manifest.json"))).toEqual([]);
+  await page.locator("#run").tap();
   await expect(page.locator("#live-chip")).toBeVisible({ timeout: LIVE_BUDGET_MS });
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
-  await expect(page.locator("#start")).toBeHidden();
   expect(w.errors).toEqual([]);
   expect(w.csp).toEqual([]);
+  await ctx.close();
+});
+
+test("desktop: the first edit starts Python", async ({ browser }) => {
+  const ctx = await browser.newContext(DESKTOP);
+  const page = await ctx.newPage();
+  await page.goto(PATH);
+  await page.locator("#code").focus();
+  await page.keyboard.type("# a note\n");
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
+  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("edit");
   await ctx.close();
 });
 
@@ -282,6 +308,7 @@ test("failure: CDN unreachable keeps the static page and says so", async ({ brow
   await ctx.route(/cdn\.jsdelivr\.net/, (r) => r.abort());
   const page = await ctx.newPage();
   await page.goto(PATH);
+  await page.locator("#run").click();
   await expect(page.locator("#failed")).toBeVisible({ timeout: 60000 });
   await expect(page.locator("#failed")).toContainText("pre-rendered");
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "failed");
@@ -383,6 +410,7 @@ test("words after Python is live stay under the limit", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   await page.goto(PATH);
+  await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
   const words = await visibleWords(page);
@@ -427,6 +455,7 @@ test("accessibility: axe-core, no serious or critical violations, live at 1440",
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   await page.goto(PATH);
+  await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await page.locator("#show-before").click(); // the issues list is on screen too
   await expect(page.locator("#issues")).toBeVisible();
@@ -441,7 +470,6 @@ test("phone at 390x844: first viewport, axe, no sideways page scroll", async ({ 
   const page = await ctx.newPage();
   const w = watch(page);
   await page.goto(PATH);
-  await expect(page.locator("#start-btn")).toBeVisible();
   const h1 = await rect(page, "#top-h");
   const strip = await rect(page, "#pg-pattern");
   const editor = await rect(page, "#editor");

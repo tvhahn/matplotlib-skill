@@ -81,16 +81,6 @@ def test_generated_script_is_template_plus_marked_substitutions(entry_id):
 PRESETS = [(e["id"], p["id"]) for e in MANIFEST["entries"] for p in e.get("presets", [])]
 
 
-@pytest.mark.parametrize("entry_id", list(ENTRIES))
-def test_scripts_credit_their_data(entry_id):
-    """The page shows no attribution line; each script's header carries it instead."""
-    ds = DATASETS[ENTRIES[entry_id]["dataset"]]
-    rec = next(e for e in MANIFEST["entries"] if e["id"] == entry_id)
-    for v in rec["variants"].values():
-        head = (SHIP / v["script"]).read_text().split("\n", 4)[:4]
-        assert f"# Data: {ds['source']} (licence: {ds['license']})." in head
-
-
 @pytest.mark.parametrize("entry_id,preset_id", PRESETS)
 def test_preset_counts_match_manifest(entry_id, preset_id, tmp_path):
     """Every preset's edit, applied to the shipped skill script, gives the recorded counts."""

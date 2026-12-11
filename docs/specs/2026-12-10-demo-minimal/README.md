@@ -56,3 +56,7 @@ G5 counts the words a visitor sees in `<main>`, between the blog's header and fo
 - At 1440 the strip shows about 10 of 14 thumbnails beside the dataset select; the rest scroll sideways behind a fade.
 - The word limit counts `<main>` only (see above).
 - The 10x sections' modules, partials, CSS and JS are still in `demo/` as source. Deleting them is a separate, easy commit if the cut is final.
+
+## Follow-up, same day: Python on demand, licence lines out
+
+Tim asked what Pyodide adds and whether it is worth it. Answer given: it is what makes Run, edits, "Try" and the live checker work, but most visitors only look, so it should not download for everyone. Changes: Python (about 30 MB on a first visit) now starts only on the first Run or "Try" click, or on the first keystroke in the editor on desktop; on phones, Save-Data and reduced-data typing alone does not start it. The "Start Python" button is gone; the status line under the code reads "Run loads Python · 30 MB" until then. Picking a chart and the skill/plain switch never load Python. Tim also asked for the data licence lines to go (the disclaimers are on GitHub): the `# Data: ... (licence: ...)` header line is removed from every shipped script, with its G2 test. This supersedes the "Data credit" notes above. Gates on build `b63d8ec-2cd755746e`: G2 119 passed, G3 PASS, G4 PASS, G5 10 passed, `--check` byte-identical.

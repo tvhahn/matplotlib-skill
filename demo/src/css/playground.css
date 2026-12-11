@@ -149,8 +149,6 @@
 }
 #playground .live-chip { color: var(--pg-ok); }
 
-#playground .start { margin: 0 0 1rem; }
-#playground .start-btn { background: transparent; }
 
 #playground .presets {
   display: flex; align-items: center; gap: 0.75rem; margin-top: 0.625rem;

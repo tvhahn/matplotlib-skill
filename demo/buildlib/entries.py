@@ -14,8 +14,6 @@ Catalog schema v2 (demo/catalog.yaml) and the build rules enforced here:
 * Images: each variant ships one pre-render: the SVG when the skill SVG is at most
   SVG_MAX bytes, otherwise a palette-quantized PNG at TILE_DPI. (The playground's strip
   thumbnails are made by buildlib.playground from the native PNGs.)
-* Each script's header names the data's source and licence, so the credit travels
-  with the code and the download.
 * Data ships as the file it is (.csv or .npz), once per distinct file; `data_as` is the
   path the template reads, relative to the working directory (it may have folders).
 """
@@ -92,17 +90,12 @@ def chart_script(entry, dataset):
         f"# {entry['pattern']} template from skills/matplotlib/patterns/{entry['pattern_file']}"
         f" (block {entry['block']}),\n"
         f"# run on {dataset['file']}. Lines marked '# demo:' are the only changes.\n"
-        f"{credit(dataset)}"
     )
     return head + adapter_block(entry) + body
 
 
-def credit(dataset):
-    return f"# Data: {dataset['source']} (licence: {dataset['license']}).\n"
-
-
 def before_script(entry, dataset):
-    head = f"# Plain matplotlib defaults on {dataset['file']}.\n{credit(dataset)}"
+    head = f"# Plain matplotlib defaults on {dataset['file']}.\n"
     return head + adapter_block(entry) + (SRC / entry["before"]).read_text()
 
 
