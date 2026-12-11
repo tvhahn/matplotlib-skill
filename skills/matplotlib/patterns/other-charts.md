@@ -29,12 +29,16 @@ for name in series:
 ends = df.sort_values("date").groupby("series").tail(1).set_index("series")
 min_gap = (df["value"].max() - df["value"].min()) * 0.05
 label_y = {}
-for name, y in ends["value"].sort_values().items():
-    prev = max(label_y.values(), default=-np.inf)
-    label_y[name] = max(y, prev + min_gap)
+for name, y in ends["value"].sort_values().items():  # push up from the bottom ...
+    label_y[name] = max(y, max(label_y.values(), default=-np.inf) + min_gap)
+cap = ax.get_ylim()[1] - min_gap / 2
+for name in reversed(list(label_y)):  # ... then down from the top, so none leave the axes
+    label_y[name] = cap = min(label_y[name], cap)
+    cap -= min_gap
 for name, y in label_y.items():
     ax.annotate(name, xy=(ends.loc[name, "date"], y), xytext=(6, 0), textcoords="offset points",
-                va="center", fontsize=10, color=pal[name], weight="semibold")
+                va="center", fontsize=10, color=pal[name], weight="semibold",
+                annotation_clip=False)
 
 ax.set_title("Chart Title", fontsize=14, loc="left", pad=7, color="dimgrey")
 ax.set_ylabel("Value (units)", fontsize=12, labelpad=8, color="dimgrey")
