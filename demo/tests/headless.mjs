@@ -1,0 +1,138 @@
+// G3: real Pyodide (npm pyodide@314.0.8 in Node), shipped files only.
+// Mirrors worker.js: loads matplotlib + pandas, unpacks the shipped seaborn bundle,
+// imports the shipped runtime.py + check_figure.py, then renders every catalog entry
+// x variant and compares against the native build (counts, and pixels per R4).
+//
+//   node demo/tests/headless.mjs            # G3
+//   node demo/tests/headless.mjs --recon    # also R3: PDF, SVG, in-memory zip
+import { loadPyodide } from "pyodide";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SHIP = join(DEMO, "dist", "matplotlib-demo");
+const OUT = join(DEMO, ".cache", "pyodide");
+const RECON = process.argv.includes("--recon");
+// R4 threshold, set from the measured P1 x FEMTO parity (see docs/site-recon.md).
+// Measured Dec 10, 2026: same dimensions; text antialiasing and 1-px line snapping differ.
+// before: mean 1.43, 1.9% of pixels; skill: mean 0.17, 1.0%. Thresholds = measured + margin.
+const MAX_MEAN_ABS_DIFF = 2.0; // 0-255 scale, mean over all pixels and channels
+const MAX_PIXELS_DIFFERING = 0.03; // fraction of pixels with any channel difference
+const SLOW_MS = 5000;
+
+process.on("uncaughtException", (e) => { console.error("UNCAUGHT:", String(e && (e.stack || e.message) || e).slice(0, 4000)); process.exit(1); });
+process.on("unhandledRejection", (e) => { console.error("UNHANDLED:", String(e && (e.stack || e.message) || e).slice(0, 4000)); process.exit(1); });
+const manifest = JSON.parse(readFileSync(join(SHIP, "manifest.json"), "utf8"));
+const shipped = (rel) => {
+  const buf = readFileSync(join(SHIP, rel));
+  const want = manifest.files[rel];
+  const got = createHash("sha256").update(buf).digest("hex");
+  if (want !== got) throw new Error(`${rel}: sha256 differs from manifest`);
+  return buf;
+};
+
+const t0 = performance.now();
+const pyodide = await loadPyodide({ stdout: () => {}, stderr: () => {} });
+const tRuntime = performance.now() - t0;
+await pyodide.loadPackage(["matplotlib", "pandas"], { messageCallback: () => {} });
+const tPackages = performance.now() - t0 - tRuntime;
+const bundle = JSON.parse(shipped(manifest.seaborn_bundle.path).toString("utf8"));
+const site = pyodide.runPython("import sysconfig; sysconfig.get_paths()['purelib']");
+for (const [path, text] of Object.entries(bundle.files)) {
+  const full = `${site}/${path}`;
+  pyodide.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+  pyodide.FS.writeFile(full, text);
+}
+pyodide.FS.mkdirTree("/home/pyodide/demo");
+for (const f of ["runtime.py", "check_figure.py"]) pyodide.FS.writeFile(`/home/pyodide/demo/${f}`, shipped(`py/${f}`));
+pyodide.runPython("import sys; sys.path.insert(0, '/home/pyodide/demo'); import runtime");
+const tw = performance.now();
+pyodide.runPython("runtime.warmup()");
+const tWarm = performance.now() - tw;
+const versions = JSON.parse(pyodide.runPython("import json; json.dumps(runtime.versions())"));
+
+pyodide.runPython(`
+import io, json, zipfile
+import numpy as np
+from matplotlib import image as mpimg
+
+def _b(x):
+    return x.to_bytes() if hasattr(x, "to_bytes") else x
+
+def parity(native_png, live_png):
+    native_png, live_png = _b(native_png), _b(live_png)
+    a = mpimg.imread(io.BytesIO(native_png), format="png")
+    b = mpimg.imread(io.BytesIO(live_png), format="png")
+    if a.shape != b.shape:
+        return {"same_size": False, "native": list(a.shape), "live": list(b.shape)}
+    d = np.abs(a.astype(np.float64) - b.astype(np.float64)) * 255
+    return {"same_size": True, "shape": list(a.shape), "identical": bool((d == 0).all()),
+            "mean_abs_diff": float(d.mean()), "max_abs_diff": float(d.max()),
+            "pixels_differing": float((d.max(axis=-1) > 0).mean())}
+
+def zip_probe(files):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, data in files.items():
+            z.writestr(name, _b(data))
+    raw = buf.getvalue()
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        names = z.namelist(); ok = z.testzip() is None
+    return {"bytes": len(raw), "names": names, "testzip_ok": ok}
+`);
+
+const results = [];
+let failed = false;
+mkdirSync(OUT, { recursive: true });
+for (const e of manifest.entries) {
+  const data = shipped(e.data);
+  for (const [variant, v] of Object.entries(e.variants)) {
+    const workdir = `/home/pyodide/work/${e.id}`;
+    pyodide.FS.mkdirTree(workdir);
+    pyodide.FS.writeFile(`${workdir}/${e.data_as}`, data);
+    const code = shipped(v.script).toString("utf8");
+    const formats = RECON ? ["png", "svg", "pdf"] : ["png", "svg"];
+    const t = performance.now();
+    const res = pyodide.globals.get("runtime").render(code, workdir, `${e.id}-${variant}.py`, pyodide.toPy(formats));
+    const wall = performance.now() - t;
+    const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+    res.destroy();
+    const png = out.files.png;
+    writeFileSync(join(OUT, `${e.id}-${variant}.png`), png);
+    const native = new Uint8Array(readFileSync(join(DEMO, ".cache", "native", `${e.id}-${variant}.png`)));
+    const par = pyodide.globals.get("parity")(native, png).toJs({ dict_converter: Object.fromEntries });
+    const countsEqual = JSON.stringify(out.counts) === JSON.stringify(v.counts);
+    const issuesEqual = JSON.stringify(out.issues) === JSON.stringify(v.issues);
+    const parityOk = par.same_size && par.mean_abs_diff <= MAX_MEAN_ABS_DIFF && par.pixels_differing <= MAX_PIXELS_DIFFERING;
+    // Vector output must match the shipped pre-render byte for byte.
+    const svgIdentical = createHash("sha256").update(out.files.svg).digest("hex") === manifest.files[v.prerender];
+    const row = { entry: e.id, variant, counts: out.counts, counts_equal_native: countsEqual,
+      issues_equal_native: issuesEqual, svg_identical_to_prerender: svgIdentical, size_px: out.size_px, parity: par, parity_ok: parityOk,
+      render_ms: out.ms, inspect_ms: out.inspect_ms, wall_ms: Math.round(wall), slow: wall > SLOW_MS,
+      png_bytes: png.length };
+    if (RECON) {
+      const svg = out.files.svg, pdf = out.files.pdf;
+      row.r3 = {
+        svg_bytes: svg.length, svg_ok: Buffer.from(svg).toString("utf8").includes("<svg"),
+        pdf_bytes: pdf.length, pdf_ok: Buffer.from(pdf.subarray(0, 5)).toString() === "%PDF-",
+        zip: pyodide.globals.get("zip_probe")(pyodide.toPy({ "chart.py": code, "data.csv": data.toString("utf8"),
+          "chart.png": png, "chart.pdf": pdf })).toJs({ dict_converter: Object.fromEntries }),
+      };
+      writeFileSync(join(OUT, `${e.id}-${variant}.pdf`), pdf);
+      writeFileSync(join(OUT, `${e.id}-${variant}.svg`), svg);
+    }
+    if (!countsEqual || !issuesEqual || !parityOk || !svgIdentical || png.length === 0) failed = true;
+    results.push(row);
+  }
+}
+const summary = {
+  pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING },
+  timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm) },
+  results, pass: !failed,
+};
+writeFileSync(join(DEMO, ".cache", "g3.json"), JSON.stringify(summary, null, 1));
+console.log(JSON.stringify(summary, null, 1));
+console.log(failed ? "G3 FAIL" : "G3 PASS");
+process.exit(failed ? 1 : 0);

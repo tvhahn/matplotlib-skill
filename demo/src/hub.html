@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview hub · matplotlib demo · {{BUILD_ID}}</title>
+<meta name="robots" content="noindex">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #2b2b2b; line-height: 1.5; }
+  .id { font-family: ui-monospace, monospace; font-size: 1.4rem; background: #f5f5f4; padding: 0.2rem 0.5rem; border-radius: 4px; }
+  .go { display: inline-block; font-size: 1.3rem; font-weight: 700; margin: 1rem 0; padding: 0.6rem 1.2rem; background: #1f5f8b; color: #fff; border-radius: 6px; text-decoration: none; }
+  li { margin: 0.3rem 0; }
+  .dim { color: #5f5f5f; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<p class="dim">Preview hub. Not shipped: only <code>/matplotlib-demo/</code> goes to the site.</p>
+<h1>matplotlib skill demo: Step 1 (the hero)</h1>
+<p>Build <span class="id">{{BUILD_ID}}</span></p>
+<p class="dim">Skill commit <code>{{SKILL_COMMIT}}</code> · Pyodide {{PYODIDE}} · {{SHIPPED_FILES}} shipped files, {{SHIPPED_BYTES}} KB</p>
+<a class="go" href="matplotlib-demo/">Open the demo →</a>
+
+<h2>What's new in this build</h2>
+<ul>
+  <li>Act 1, the hero: P1 × FEMTO, plain matplotlib vs. the skill's P1 template, with a draggable divider (a two-button toggle below 600 px).</li>
+  <li>Instant first paint from build-time pre-renders, then both halves redrawn live by Pyodide, with a "live ✓" chip and a timing line.</li>
+  <li>Checker badges under each half (click to list the issues), computed by the skill's unchanged <code>check_figure.py</code>.</li>
+  <li>Staged loading progress; a "Run live" button on narrow screens or Save-Data; a failure message and <code>&lt;noscript&gt;</code> fallback that keep the static charts.</li>
+</ul>
+
+<h2>Your checklist for this step</h2>
+<ol>
+  <li>The build id above matches the one in the build session's report.</li>
+  <li>The demo shows both charts immediately, before Python has loaded.</li>
+  <li>Within about 30 s on a first visit (a few seconds when cached), the loader finishes, the "live ✓" chip appears, and the timing line names Python 3.14 and matplotlib 3.10.8.</li>
+  <li>Dragging the divider (mouse, touch, or arrow keys after Tab) reveals plain matplotlib on the left and the skill on the right, lined up in the same frame.</li>
+  <li>The badges read "before: … style" in red and "skill: ✓ 0 errors · 0 style" in green; clicking one lists the issues.</li>
+  <li>On your phone (over Tailscale): the divider is replaced by Before / Skill buttons, a "Run live" button appears, and after tapping it both charts go live.</li>
+  <li>The chart itself: does the skill side look like yours? Anything you would change in the "before" script to make the comparison fairer?</li>
+  <li>Wording: headline, caption, timing line and "What you're looking at" read right to you. (Not published anywhere until you approve the exact text.)</li>
+</ol>
+</body>
+</html>

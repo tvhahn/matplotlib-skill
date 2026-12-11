@@ -1,0 +1,87 @@
+{
+ "build_id": "d2c1682-6ffc798526",
+ "skill_commit": "d2c16820c3a5eb0e3c540f882dbe60fab2b084a6",
+ "pyodide": "314.0.8",
+ "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+ "native_versions": {
+  "python": "3.14.10",
+  "matplotlib": "3.10.8",
+  "seaborn": "0.13.2",
+  "pandas": "3.0.2",
+  "numpy": "2.4.6"
+ },
+ "seaborn_bundle": {
+  "path": "wheels/seaborn-0.13.2-py3-none-any.json",
+  "wheel": "seaborn-0.13.2-py3-none-any.whl",
+  "wheel_sha256": "636f8336facf092165e27924f223d3c62ca560b1f2bb5dff7ab7fad265361987"
+ },
+ "entries": [
+  {
+   "id": "P1-femto",
+   "pattern": "P1",
+   "hero": true,
+   "dataset": "weibull_loss_func_pct",
+   "data": "data/P1-femto/data.csv",
+   "data_as": "data.csv",
+   "source": "weibull-knowledge-informed-ml (Tim's PhD research)",
+   "license": "author",
+   "description": "Loss function usage percentages across FEMTO bearing experiments",
+   "variants": {
+    "before": {
+     "script": "py/before/P1-femto.py",
+     "prerender": "img/prerender/P1-femto-before.svg",
+     "size_px": [
+      1124,
+      880
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Loss Function Usage Across FEMTO Experiments"
+    },
+    "skill": {
+     "script": "py/charts/P1-femto.py",
+     "prerender": "img/prerender/P1-femto-skill.svg",
+     "size_px": [
+      1196,
+      862
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined"
+    }
+   }
+  }
+ ],
+ "files": {
+  "app.js": "c2362c2e1049b27f113d0ed97d9470300e7a9e59ce1bc45bc9f07135930ac943",
+  "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
+  "hero.css": "e069ac73b559e02ae760031e95cf329782715d63b95657c21dbacb1bb019f22b",
+  "img/prerender/P1-femto-before.svg": "a1c2961dcff8333928876291e0d0cde38a0c0e31611451c43cfbf42532f96255",
+  "img/prerender/P1-femto-skill.svg": "e97c9099732e5d3095c37fb664e93c90f9d357b70586deacae8d8ce5afc9e5e0",
+  "index.html": "ddc76621cc45ea9d13865e249fb3e8568abd370547d82892e6e0e5c8e7e7417c",
+  "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
+  "py/charts/P1-femto.py": "a0b0de49351fcd799fcfd8b0cf2a0652ca7774df2b05185aa33397817f5d9d19",
+  "py/check_figure.py": "2bd41976215a5675302fa1ae1a7c2cbf25e51e3c366bc3bc474ee7c3c3b7673c",
+  "py/runtime.py": "864c66582c28680b139b2eff0ed49a519ebf4358e811236ec14daf5de7112900",
+  "style.css": "4af950720d598b5e60f8d94b3d0aaf234476f02e069fd599518ae8e7dc63b42f",
+  "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
+  "worker.js": "07e6b98399c57219f9944687c859ef878903c90f346d6160617f685f75dc3ca0"
+ }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "matplotlib-skill-demo",
+  "private": true,
+  "description": "Test-only dev dependencies for the Pyodide demo. Nothing here is shipped.",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "axe-core": "4.14.1",
+    "pyodide": "314.0.8"
+  }
+}

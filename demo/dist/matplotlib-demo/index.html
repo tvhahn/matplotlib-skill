@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The matplotlib skill, live in your browser</title>
+<meta name="description" content="Plain matplotlib vs. the matplotlib skill's template, on the same data, both drawn live in your browser by Python running in WebAssembly.">
+<link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
+<meta name="build-id" content="d2c1682-6ffc798526">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="bar">
+  <a class="home" href="../">tvhahn.com</a>
+  <span class="bar-title">matplotlib skill · live demo</span>
+  <span id="status" class="status" role="status" aria-live="polite">Pre-rendered</span>
+</header>
+
+<main>
+<section id="hero" aria-labelledby="hero-h">
+  <h1 id="hero-h">Same data. Same matplotlib. One skill.</h1>
+  <p class="lede">Left: plain matplotlib defaults. Right: the skill's P1 template. Drag the divider.</p>
+
+  <div class="toggle" role="group" aria-label="Show one side">
+    <button type="button" data-show="before" aria-pressed="false">Before</button>
+    <button type="button" data-show="skill" aria-pressed="true">Skill</button>
+  </div>
+
+  <figure class="wipe" id="wipe">
+    <div class="canvas">
+      <img class="side before" id="img-before" src="img/prerender/P1-femto-before.svg" alt="Before, plain matplotlib: Loss Function Usage Across FEMTO Experiments">
+      <div class="clip">
+        <img class="side skill" id="img-skill" src="img/prerender/P1-femto-skill.svg" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined">
+      </div>
+      <div class="divider" aria-hidden="true"><span class="grip"></span></div>
+      <span class="tag tag-before" aria-hidden="true">matplotlib defaults</span>
+      <span class="tag tag-skill" aria-hidden="true">skill</span>
+      <input id="wipe-range" class="range" type="range" min="0" max="100" step="1" value="50"
+             aria-label="Divider position: left shows plain matplotlib, right shows the skill">
+    </div>
+    <figcaption>
+      <span id="live-chip" class="chip" hidden>live ✓</span>
+      <span id="timing">These two images were pre-rendered at build time by CPython 3.14.10 and matplotlib 3.10.8.</span>
+    </figcaption>
+  </figure>
+
+  <div class="badges">
+    <details class="badge" id="badge-before">
+      <summary><span class="who">before:</span> <span class="count">0 errors · 2 style</span></summary>
+      <p class="note">Issues found by the skill's checker, <code>check_figure.py</code>:</p>
+      <ul class="issues"><li><span class="sev sev-style">STYLE</span> panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</li>
+<li><span class="sev sev-style">STYLE</span> panel 0: tick marks visible — tick_params(length=0)</li></ul>
+    </details>
+    <details class="badge" id="badge-skill">
+      <summary><span class="who">skill:</span> <span class="count">✓ 0 errors · 0 style</span></summary>
+      <p class="note">Issues found by the skill's checker, <code>check_figure.py</code>:</p>
+      <ul class="issues"><li class="none">No issues.</li></ul>
+    </details>
+  </div>
+
+  <div id="loader" class="loader" hidden>
+    <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
+    <progress id="loader-bar" max="6" value="0"></progress>
+    <ol id="loader-stages" class="stages"></ol>
+    <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
+  </div>
+
+  <div id="start" class="start" hidden>
+    <button type="button" id="start-btn">Run live (about 30 MB, first visit only)</button>
+    <p class="note">The charts above are pre-rendered. This button downloads Python and redraws them in your browser.</p>
+  </div>
+
+  <p id="failed" class="failed" role="alert" hidden></p>
+
+  <noscript><p class="failed">JavaScript is off, so Python can't run here. The two charts above were pre-rendered by the same code at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
+</section>
+
+<section class="about">
+  <h2>What you're looking at</h2>
+  <p>The right half is the skill's P1 horizontal-bar template, taken verbatim from <code>skills/matplotlib/patterns/P1-horizontal-bar.md</code> (commit <code>d2c1682</code>), with only the data and title filled in. The left half is the same data drawn with matplotlib's defaults. Both are linted by the skill's own checker. This page runs the skill's templates, not Claude.</p>
+  <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> 314.0.8, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you do here is sent anywhere.</p>
+  <p class="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>d2c1682-6ffc798526</code>.</p>
+  <p><a href="https://github.com/tvhahn/matplotlib-skill">The matplotlib skill on GitHub</a></p>
+</section>
+</main>
+<script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"P1-femto"}</script>
+</body>
+</html>

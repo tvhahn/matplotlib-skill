@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+.cache/
+*.whl
+# dist/ is committed on purpose (previewed bytes = tested bytes = shipped bytes); it overrides the root .gitignore.
+!dist/
+!dist/matplotlib-demo/wheels/
