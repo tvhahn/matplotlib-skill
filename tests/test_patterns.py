@@ -2,8 +2,10 @@
 
 Each ```python block in skills/matplotlib/patterns/*.md is code the model copies,
 so it must run and produce a figure free of overlaps and style drift. Blocks use
-generic names ("data.csv", df with category/value columns); the fixtures below
-supply those from data/raw/.
+generic names ("data.csv", df with category/value columns); fixtures supply
+those from data/raw/. A pattern's fixture lives in
+tests/pattern_fixtures/<stem>.py, which defines setup(idx, tmp, RAW) -> dict of
+globals; P1-P9 still use the built-in fixtures in setup_data().
 
     uv run --with pytest --with matplotlib --with seaborn --with pandas --with numpy \
         pytest tests/test_patterns.py -q
@@ -11,6 +13,7 @@ supply those from data/raw/.
 Rendered PNGs are written to logs/pattern-renders/ for eyeballing.
 """
 
+import importlib.util
 import os
 import re
 import shutil
@@ -34,6 +37,8 @@ sys.path.insert(0, str(REPO / "skills" / "matplotlib" / "scripts"))
 import check_figure  # noqa: E402
 
 BLOCK_RE = re.compile(r"```python\n(.*?)```", re.DOTALL)
+PATTERN_RE = re.compile(r"P(\d+)-")
+FIXTURES = Path(__file__).resolve().parent / "pattern_fixtures"
 
 
 def blocks():
@@ -42,31 +47,59 @@ def blocks():
             yield pytest.param(md.stem, i, code, id=f"{md.stem}-{i}")
 
 
+def pattern_number(stem):
+    """Return the pattern number of a file stem ("P10-slope" -> 10), else None."""
+    m = PATTERN_RE.match(stem)
+    return int(m.group(1)) if m else None
+
+
+def load_fixture_module(stem):
+    """Load tests/pattern_fixtures/<stem>.py by path, or return None if absent."""
+    path = FIXTURES / f"{stem}.py"
+    if not path.exists():
+        return None
+    name = "pattern_fixture_" + re.sub(r"\W", "_", stem)
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def setup_data(stem, idx, tmp):
-    """Write the files a template reads and return extra globals it expects."""
+    """Write the files a template reads and return extra globals it expects.
+
+    A fixture module at tests/pattern_fixtures/<stem>.py takes precedence: its
+    ``setup(idx, tmp, RAW)`` writes into ``tmp`` and returns a dict of globals.
+    Otherwise the built-in fixtures below are chosen by exact pattern number, so
+    P10-P13 never fall into the P1 branch.
+    """
+    module = load_fixture_module(stem)
+    if module is not None:
+        return module.setup(idx, tmp, RAW) or {}
     g = {}
-    if stem.startswith("P1"):
+    n = pattern_number(stem)
+    if n == 1:
         d = pd.read_csv(RAW / "public/car_crashes.csv").nlargest(10, "total")
         g["df"] = d.rename(columns={"abbrev": "category", "total": "value"})[
             ["category", "value"]
         ]
-    elif stem.startswith("P2"):
+    elif n == 2:
         d = pd.read_csv(RAW / "public/diamonds.csv")
         g["raw"] = d.rename(columns={"clarity": "category", "carat": "value"})
-    elif stem.startswith("P3"):
+    elif n == 3:
         shutil.copy(RAW / "precomputed/p3/co2_concentration.csv", tmp / "data.csv")
-    elif stem.startswith("P4"):
+    elif n == 4:
         d = pd.read_csv(RAW / "public/diamonds.csv")
         d.rename(columns={"price": "value", "color": "category"}).to_csv(
             tmp / "data.csv", index=False
         )
-    elif stem.startswith("P5"):
+    elif n == 5:
         shutil.copy(RAW / "precomputed/p5/healthexp.csv", tmp / "data.csv")
-    elif stem.startswith("P6"):
+    elif n == 6:
         shutil.copy(RAW / "precomputed/p6/penguins.npz", tmp / "data.npz")
-    elif stem.startswith("P7") and idx == 0:
+    elif n == 7 and idx == 0:
         shutil.copy(RAW / "precomputed/p7/diamonds.csv", tmp / "data.csv")
-    elif stem.startswith("P7"):
+    elif n == 7:
         rng = np.random.default_rng(0)
         g.update(
             time_axis=np.linspace(0, 30, 120),
@@ -75,7 +108,7 @@ def setup_data(stem, idx, tmp):
             data=rng.gamma(2, 1, (80, 120)),
             binned_data=rng.gamma(2, 1, (20, 120)),
         )
-    elif stem.startswith("P8"):
+    elif n == 8:
         d = pd.read_csv(RAW / "public/fmri.csv")
         s = d.groupby("timepoint")["signal"].mean()
         g.update(
@@ -88,36 +121,12 @@ def setup_data(stem, idx, tmp):
         d.rename(columns={"region": "group", "timepoint": "x", "signal": "y"}).to_csv(
             tmp / "data.csv", index=False
         )
-    elif stem.startswith("P9"):
+    elif n == 9:
         (tmp / "data/raw/precomputed/p9").mkdir(parents=True)
         shutil.copy(
             RAW / "precomputed/p9/penguins.npz",
             tmp / "data/raw/precomputed/p9/dataset.npz",
         )
-    elif stem == "other-charts":
-        if idx == 0:
-            d = pd.read_csv(RAW / "public/stocks.csv")
-            d["date"] = pd.to_datetime(d["date"], format="%b %d %Y")
-            d.rename(columns={"symbol": "series", "price": "value"}).to_csv(
-                tmp / "data.csv", index=False
-            )
-        elif idx == 1:
-            d = pd.read_csv(RAW / "public/penguins.csv")
-            d.rename(
-                columns={
-                    "flipper_length_mm": "x",
-                    "body_mass_g": "y",
-                    "species": "group",
-                }
-            ).to_csv(tmp / "data.csv", index=False)
-        elif idx == 2:
-            d = pd.read_csv(RAW / "public/diamonds.csv")
-            d.rename(columns={"price": "value"}).to_csv(tmp / "data.csv", index=False)
-        else:
-            d = pd.read_csv(RAW / "public/tips.csv")
-            d.rename(
-                columns={"day": "group", "smoker": "subgroup", "tip": "value"}
-            ).to_csv(tmp / "data.csv", index=False)
     return g
 
 
@@ -137,6 +146,16 @@ def test_template_runs_clean(stem, idx, code, tmp_path, monkeypatch):
         i["message"] for i in report["issues"] if i["severity"] in ("ERROR", "STYLE")
     ]
     assert not problems, "\n".join(problems)
+
+
+def test_fixture_dispatch_is_exact(tmp_path):
+    """A P10-numbered stem must not fall into P1's fixture (old startswith bug)."""
+    assert pattern_number("P10-no-such-fixture") == 10
+    assert pattern_number("P1-horizontal-bar") == 1
+    assert pattern_number("other-charts") is None
+    assert "df" in setup_data("P1-no-such-fixture", 0, tmp_path)
+    assert "df" not in setup_data("P10-no-such-fixture", 0, tmp_path)
+    assert not any(tmp_path.iterdir())
 
 
 def test_skill_frontmatter():
