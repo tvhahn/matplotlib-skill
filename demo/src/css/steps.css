@@ -1,0 +1,223 @@
+/* #steps: the step ladder (Packet 4). Tokens, .ps-*, .fig and .code-* come from theme.css.
+
+   Without JavaScript the section is an ordered list (.steps-list): every step's figure,
+   text, checker result and added lines, one after another. steps.js adds .is-stepper to
+   the section, which hides the list and shows the single-stage stepper (.steps-stage),
+   filled from the list's own markup. */
+
+/* ---- The list (no JavaScript, and the stepper's source) */
+.steps-list {
+  display: grid;
+  gap: 3.5rem;
+  counter-reset: none;
+}
+.steps .step {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .steps .step {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+  }
+}
+.steps .fig-matte img {
+  width: 100%;
+  height: auto;
+}
+.step-text > * + *,
+.steps-side > * + * {
+  margin-top: 1rem;
+}
+.step-title {
+  margin-top: 0.375rem;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-steel-50);
+}
+.steps-live > .step-title {
+  margin-top: 0.375rem;
+}
+.step-why {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-steel-300);
+}
+.steps-live > .step-why {
+  margin-top: 0.75rem;
+}
+.step-principle {
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--color-lamp);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-steel-200);
+}
+
+/* Checker line and messages (shared with #checker). */
+.chk-line {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-steel-300);
+}
+.chk-issues {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.chk-issues li {
+  display: flex;
+  gap: 0.625rem;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--color-steel-300);
+  overflow-wrap: anywhere;
+}
+.chk-issues .chk-none {
+  color: var(--color-steel-400);
+}
+.chk-sev {
+  flex: none;
+  display: inline-block;
+  min-width: 3.75rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--ps-hairline);
+  font-size: 0.6875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--color-steel-300);
+}
+.chk-sev-error {
+  border-color: var(--color-lamp);
+  color: var(--color-lamp);
+}
+.chk-sev-warn {
+  border-color: var(--color-steel-300);
+  color: var(--color-steel-100);
+}
+
+/* Added lines: a night code block; the box scrolls sideways, never the page. */
+.step-code,
+#steps-code .code-block {
+  min-width: 0;
+  max-width: 100%;
+}
+.step-code pre {
+  font-size: 0.75rem;
+}
+.step-gap {
+  display: block;
+  color: var(--tok-quiet);
+}
+
+/* ---- The stepper (JavaScript on) */
+.steps.is-stepper .steps-list {
+  display: none;
+}
+.steps-stage {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.steps-stage[hidden] {
+  display: none;
+}
+@media (min-width: 900px) {
+  .steps-stage {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+  }
+}
+.steps-view,
+.steps-side {
+  min-width: 0;
+}
+/* One box the size of the largest step, so the controls never move between steps.
+   steps.js sets its aspect-ratio from data-w and data-h. */
+.steps-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+.steps-frame .steps-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: left top;
+  opacity: 0;
+}
+.steps-frame .steps-img.is-front {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .steps-frame .steps-img {
+    transition: opacity 200ms ease;
+  }
+}
+
+.steps-controls {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.steps-range {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--color-lamp);
+  background: transparent;
+  cursor: pointer;
+}
+.steps-range:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 2px;
+}
+.steps-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.steps-btn {
+  min-height: 2.75rem;
+  justify-content: center;
+  min-width: 6.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+.steps-btn[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.steps-btn[disabled]:hover {
+  border-color: var(--color-steel-600);
+  color: var(--color-steel-200);
+}
+.steps-btn[aria-pressed='true'] {
+  border-color: var(--color-lamp);
+  color: var(--color-lamp);
+}
+@media (max-width: 479px) {
+  .steps-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+}
+.steps-live > .step-principle {
+  margin-top: 1rem;
+}

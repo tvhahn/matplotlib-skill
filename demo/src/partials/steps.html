@@ -1,1 +1,40 @@
-<section id="steps"></section>
+<section id="steps" class="steps section section--rule" aria-labelledby="steps-h">
+  <div class="container">
+  <div class="section-head">
+    <p class="ps-eyebrow ps-eyebrow--lamp">What the skill changes</p>
+    <h2 id="steps-h" class="ps-h2">One chart, six decisions</h2>
+    <p class="ps-lede steps-intro">This is a chart of my PhD results with matplotlib's defaults, and then the same chart after each thing the template does to it. The last step is the template, unchanged.</p>
+  </div>
+  <div class="steps-stage" id="steps-stage" data-w="{{STEPS_W}}" data-h="{{STEPS_H}}" hidden>
+    <div class="steps-view">
+      <figure class="fig steps-figure">
+        <div class="fig-matte"><div class="steps-frame" id="steps-fig"><img class="steps-img is-front" src="{{STEPS_FIRST_IMG}}" alt="{{STEPS_FIRST_ALT}}" width="{{STEPS_W}}" height="{{STEPS_H}}" decoding="async"><img class="steps-img" alt="" width="{{STEPS_W}}" height="{{STEPS_H}}" decoding="async"></div></div>
+        <figcaption><span class="fig-label" id="steps-label"></span> <span id="steps-caption"></span></figcaption>
+      </figure>
+      <div class="steps-controls">
+        <label class="visually-hidden" for="steps-range">Step</label>
+        <input type="range" id="steps-range" class="steps-range" min="0" max="{{STEPS_MAX}}" step="1" value="0">
+        <div class="steps-buttons">
+          <button type="button" class="ps-btn steps-btn" id="steps-prev">Previous</button>
+          <button type="button" class="ps-btn steps-btn" id="steps-next">Next</button>
+          <button type="button" class="ps-btn steps-btn" id="steps-play" aria-pressed="false">Play</button>
+        </div>
+      </div>
+    </div>
+    <div class="steps-side">
+      <div class="steps-live" aria-live="polite">
+        <p class="step-n ps-meta" id="steps-n">Step 1 of {{STEPS_TOTAL}}</p>
+        <h3 class="step-title" id="steps-title"></h3>
+        <p class="step-why" id="steps-why"></p>
+        <p class="step-principle" id="steps-principle" hidden></p>
+      </div>
+      <div class="step-check" id="steps-check"></div>
+      <div id="steps-code"></div>
+      <p class="step-run"><a class="ps-link" id="steps-run" href="#playground" data-run="{{STEPS_ENTRY}}" data-step="0">Open this step in the playground</a></p>
+    </div>
+  </div>
+  <ol class="steps-list" id="steps-list">
+{{STEPS_ITEMS}}
+  </ol>
+  </div>
+</section>

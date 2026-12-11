@@ -1,0 +1,128 @@
+/* #checker: three checker cases (Packet 4). Tokens, .ps-*, .fig and .code-* come from
+   theme.css; .chk-* (checker line, messages, severity chips) from steps.css.
+
+   Each card's switch is two radios and CSS, no JavaScript: the radios come first in
+   the fieldset, so the checked one picks its figure, its checker report and its chip.
+   Without this CSS both figures and both reports show, one after the other. */
+
+.cases {
+  display: grid;
+  gap: 4rem;
+}
+.case {
+  min-width: 0;
+}
+.case-set {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .case-set {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2.5rem;
+  }
+}
+.case-media,
+.case-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.case-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-steel-50);
+}
+.case-meta {
+  margin-top: -0.5rem;
+}
+/* Visually hidden but focusable; focus shows on the chip. */
+.case-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+.case-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.case-chip {
+  user-select: none;
+}
+.case-radio-edit:checked ~ .case-media .case-chip-edit,
+.case-radio-clean:checked ~ .case-media .case-chip-clean {
+  border-color: var(--color-lamp);
+  color: var(--color-lamp);
+}
+.case-radio-edit:focus-visible ~ .case-media .case-chip-edit,
+.case-radio-clean:focus-visible ~ .case-media .case-chip-clean {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+@media (forced-colors: active) {
+  .case-radio-edit:checked ~ .case-media .case-chip-edit,
+  .case-radio-clean:checked ~ .case-media .case-chip-clean {
+    border-width: 2px;
+    text-decoration: underline;
+  }
+}
+.case-fig,
+.case-report {
+  display: none;
+}
+.case-radio-edit:checked ~ .case-media .case-fig-edit,
+.case-radio-clean:checked ~ .case-media .case-fig-clean,
+.case-radio-edit:checked ~ .case-text .case-report-edit,
+.case-radio-clean:checked ~ .case-text .case-report-clean {
+  display: block;
+}
+.case .fig-matte img {
+  width: 100%;
+  height: auto;
+}
+.case-diff {
+  min-width: 0;
+}
+.case-diff pre {
+  font-size: 0.75rem;
+}
+.diff-sign {
+  display: inline-block;
+  width: 1ch;
+  color: var(--tok-quiet);
+}
+.diff-add .diff-sign {
+  color: var(--color-lamp);
+}
+.diff-del,
+.diff-del span {
+  color: var(--tok-quiet);
+}
+/* The diff is one or two lines: wrap them so the changed part is always in view. */
+.case-diff pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.case-diff .diff-line {
+  display: block;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}

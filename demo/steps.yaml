@@ -1,0 +1,45 @@
+# The step ladder (#steps): one chart, from matplotlib's defaults to the P1 template.
+#
+# Step N's script is demo/src/steps/<entry pattern>/N.py. buildlib/steps.py renders
+# every step natively and fails the build unless:
+#   - the last script equals the entry's shipped skill script byte for byte;
+#   - each step's picture differs from the one before by more than min_pixel_change
+#     (share of pixels that changed, after padding both to a common canvas);
+# The lines each step added are computed by diffing against the previous script, and
+# the checker counts and messages are recorded from the render. Nothing here is typed
+# that the build can measure.
+#
+# principle: optional, a number in the Design Philosophy list in skills/matplotlib/SKILL.md;
+# the build quotes that principle's text from the file.
+entry: P1-femto
+min_pixel_change: 0.01
+steps:
+  - title: Matplotlib's defaults
+    why: >-
+      Matplotlib's own bar chart: a box around the plot, tick marks, a centred title, and
+      the rows in file order, so the largest bar sits at the bottom.
+  - title: Set the theme once
+    why: >-
+      One line sets the white grid, the font and the font sizes. Every template starts with it.
+  - title: Sort it
+    why: >-
+      Categories with no natural order go largest first, on top, so rank is read by position.
+  - title: One colour, and one darker bar
+    why: >-
+      Colour that repeats bar length adds nothing, so every bar gets one shade. The darker
+      one marks the bar the takeaway is about.
+  - title: Print the values, drop the axis
+    why: >-
+      With the number printed on each bar, the reader no longer traces a gridline down to
+      an axis, so the axis and the grid go.
+    principle: 2
+  - title: Remove the frame
+    why: >-
+      The box around the plot goes and the labels turn dimgrey, so the bars carry the
+      contrast. The checker has nothing left to flag.
+    principle: 5
+  - title: Say what it shows
+    why: >-
+      The title moves to the left edge where reading starts, and the subtitle states the
+      takeaway. It is computed from the data, so it stays true when the data changes.
+    principle: 6

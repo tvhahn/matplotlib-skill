@@ -1,0 +1,18 @@
+# The checker cases (#checker): three one-line mistakes and what the skill's checker
+# says about them.
+#
+# Each case names a catalog entry and one of its presets (demo/catalog.yaml). The build
+# (buildlib/critic.py) applies the preset's edit to the entry's shipped skill script,
+# renders it natively, and records the checker's messages. It fails if a case finds no
+# issue, or if its counts differ from the ones buildlib/entries.py recorded for the
+# preset. The clean figure is the entry's own pre-render. The one-line diff is computed.
+cases:
+  - entry: P5-classifiers
+    preset: pad
+    title: Title dropped onto the legend
+  - entry: P3-temp
+    preset: legend
+    title: Legend moved onto the data
+  - entry: P1-femto
+    preset: tiny
+    title: Value labels at 5 pt
