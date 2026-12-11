@@ -12,10 +12,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import StratifiedKFold
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_curve, roc_curve
+from sklearn.model_selection import StratifiedKFold
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import LabelEncoder
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -97,22 +97,16 @@ def generate_p3():
 
         if cfg["agg"] == "annual_mean":
             df_annual = (
-                df.groupby(cfg["time_col"])[cfg["value_col"]]
-                .mean()
-                .reset_index()
+                df.groupby(cfg["time_col"])[cfg["value_col"]].mean().reset_index()
             )
             df_annual.columns = ["year", "value"]
         elif cfg["agg"] == "annual_mean_from_date":
             df[cfg["time_col"]] = pd.to_datetime(df[cfg["time_col"]])
             df["_year"] = df[cfg["time_col"]].dt.year
-            df_annual = (
-                df.groupby("_year")[cfg["value_col"]].mean().reset_index()
-            )
+            df_annual = df.groupby("_year")[cfg["value_col"]].mean().reset_index()
             df_annual.columns = ["year", "value"]
         elif cfg["agg"] == "annual_count":
-            df_annual = (
-                df.groupby(cfg["time_col"]).size().reset_index(name="value")
-            )
+            df_annual = df.groupby(cfg["time_col"]).size().reset_index(name="value")
             df_annual.columns = ["year", "value"]
 
         # Filter partial periods (≥6 obs in original data)
@@ -129,9 +123,7 @@ def generate_p3():
         # Rolling mean
         window = cfg["rolling_window"]
         df_annual = df_annual.sort_values("year").reset_index(drop=True)
-        df_annual["rolling"] = (
-            df_annual["value"].rolling(window, center=True).mean()
-        )
+        df_annual["rolling"] = df_annual["value"].rolling(window, center=True).mean()
 
         df_annual.to_csv(outdir / f"{name}.csv", index=False)
         print(f"  P3/{name}: {len(df_annual)} rows")
@@ -214,9 +206,7 @@ def generate_p5():
                 }
             )
 
-        result = result.sort_values("avg", ascending=True).reset_index(
-            drop=True
-        )
+        result = result.sort_values("avg", ascending=True).reset_index(drop=True)
         result.to_csv(outdir / f"{name}.csv", index=False)
         print(f"  P5/{name}: {len(result)} rows")
 
@@ -294,8 +284,7 @@ def generate_p6():
         x_min, x_max = X[:, 0].min() - 0.5, X[:, 0].max() + 0.5
         y_min, y_max = X[:, 1].min() - 0.5, X[:, 1].max() + 0.5
         xx0, xx1 = np.meshgrid(
-            np.linspace(x_min, x_max, n_grid),
-            np.linspace(y_min, y_max, n_grid)
+            np.linspace(x_min, x_max, n_grid), np.linspace(y_min, y_max, n_grid)
         )
         mesh_points = np.c_[xx0.ravel(), xx1.ravel()]
         yy_hat = clf.predict(mesh_points)
@@ -409,9 +398,7 @@ def generate_p7():
                 # Auto-select numeric, exclude year/id/index
                 num_df = df.select_dtypes("number")
                 drop = [
-                    c
-                    for c in num_df.columns
-                    if c.lower() in ("year", "id", "index")
+                    c for c in num_df.columns if c.lower() in ("year", "id", "index")
                 ]
                 num_df = num_df.drop(columns=drop)
 
@@ -483,9 +470,7 @@ def generate_p9():
         else:
             exclude = [cfg["target"]] + cfg.get("exclude_cols", [])
             num_cols = [
-                c
-                for c in df.select_dtypes("number").columns
-                if c not in exclude
+                c for c in df.select_dtypes("number").columns if c not in exclude
             ]
             X = df[num_cols].values
 
@@ -510,9 +495,7 @@ def generate_p9():
         baseline = y.mean()  # prevalence for PR baseline
 
         # K-fold CV
-        skf = StratifiedKFold(
-            n_splits=5, shuffle=True, random_state=42
-        )
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
         clf = LogisticRegression(max_iter=10000, random_state=42)
 
         precision_curves = []
@@ -533,9 +516,7 @@ def generate_p9():
             # PR curve
             precision, recall, _ = precision_recall_curve(y_val, y_scores)
             # Interpolate to common recall grid (reversed for monotonicity)
-            interp_precision = np.interp(
-                mean_recall, recall[::-1], precision[::-1]
-            )
+            interp_precision = np.interp(mean_recall, recall[::-1], precision[::-1])
             precision_curves.append(interp_precision)
             recall_curves.append(mean_recall.copy())
 
@@ -564,15 +545,13 @@ def generate_p9():
             fpr_avg=fpr_avg,
             baseline=np.array([baseline]),
         )
-        print(
-            f"  P9/{name}: {len(precision_curves)} folds, "
-            f"baseline={baseline:.3f}"
-        )
+        print(f"  P9/{name}: {len(precision_curves)} folds, baseline={baseline:.3f}")
 
 
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 def main():
     print("Generating pre-computed datasets...\n")
