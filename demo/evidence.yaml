@@ -1,0 +1,37 @@
+# Hero evidence: real Claude Code output, with and without the skill (docs/gallery/comparisons/).
+# Read by buildlib/evidence.py. Same data and same one-line prompt within each pair.
+# The source label on each figure (CLAUDE CODE, NO SKILL / CLAUDE CODE + SKILL) is set by the
+# build from the file name, not here. Captions describe only what the image shows.
+# The first pair is the one shown on load and the only one loaded eagerly.
+
+pairs:
+  - id: p3
+    chip: Time series
+    no_skill:
+      file: docs/gallery/comparisons/p3-no-skill_1.png
+      alt: "Claude Code without the skill: Dow Jones Industrial Average 1915 to 1968 as blue bars with a red five-year rolling mean, a boxed legend, rotated year labels and a dashed grid."
+      caption: "Dow Jones Industrial Average, 1915 to 1968. Axis lines and tick marks, rotated year labels, and a red rolling mean with a dot at every year from 1920 to 1964."
+    skill:
+      file: docs/gallery/comparisons/p3-skill_1.png
+      alt: "Claude Code with the skill: the same Dow Jones bars coloured red above the average line and blue below it, a dark rolling mean, no axis lines, and a label on the 1929 peak of about 307."
+      caption: "Same data, same prompt. Bars are coloured by whether they sit above or below the average, and the 1929 peak is labelled where it happened."
+  - id: p1
+    chip: Ranked bars
+    no_skill:
+      file: docs/gallery/comparisons/p1-no-skill_1.png
+      alt: "Claude Code without the skill: top 10 states by total collision rate as horizontal bars, all in the same bright red, read against a numbered axis."
+      caption: "Collision rate by state, top ten. Ten bars in one saturated red, read off the axis below them."
+    skill:
+      file: docs/gallery/comparisons/p1-skill_1.png
+      alt: "Claude Code with the skill: the same ten states as horizontal bars in shades of one blue, each with its value printed at the end, no value axis, and a note that SC and ND tie for highest at 23.9."
+      caption: "Same data, same prompt. Shades of one blue, the value printed on every bar, so the value axis could go."
+  - id: p4
+    chip: Distributions
+    no_skill:
+      file: docs/gallery/comparisons/p4-no-skill_1.png
+      alt: "Claude Code without the skill: vertical violins of penguin body mass for Adelie, Chinstrap and Gentoo in blue, orange and green on a light grey ground with a dashed grid."
+      caption: "Penguin body mass by species. Three colours, a light grey ground, a dashed grid."
+    skill:
+      file: docs/gallery/comparisons/p4-skill_1.png
+      alt: "Claude Code with the skill: horizontal grey violin outlines for the three species with every bird drawn as a grey point, a dark median mark in each, and the medians 3,700 g, 3,700 g and 5,000 g printed above."
+      caption: "Same data, same prompt. Each bird drawn as a grey point over its violin, with the median marked and printed above it."
