@@ -1,5 +1,5 @@
 {
- "build_id": "d2c1682-4e2c5b7b6e",
+ "build_id": "d2c1682-f196ef8b47",
  "skill_commit": "d2c16820c3a5eb0e3c540f882dbe60fab2b084a6",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -420,7 +420,7 @@
   "img/prerender/P5-classifiers-skill.svg": "b1662888e88b623082df424759d3e2ee3f91239774d9d933a9c1dcc3722dbe75",
   "img/prerender/P7-penguins-before.svg": "0269d839c00d28bd326c7bda3254c6538981f7fe390178564d4d84fa60a76f2e",
   "img/prerender/P7-penguins-skill.svg": "6b2cb51899cc97067b3f599035507bb85a7ed31eb13da03d744a7d95d41b6061",
-  "index.html": "60f19d11a046b441ca87d7775c442b6c1a077ab85fd9ea3fa5810691ac7e1751",
+  "index.html": "e9c0d4be3e413a1a104ee5acef75cf30529cb683624fc3548fd233dd9bb07e88",
   "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
   "py/before/P3-temp.py": "f4e8a836d932df62b2193faaa661c16bd195270bf38ad88609456c65f000dc8f",
   "py/before/P5-classifiers.py": "6a8fd425eb5fbf8a59c44ec3b0e9003b67d5dfdbecb4248e5da58666b4aa163c",
@@ -431,7 +431,7 @@
   "py/charts/P7-penguins.py": "e13893e872dde34fa85d0594d3244ebf75e76b156bfd7ea67c84483e5d26de78",
   "py/check_figure.py": "2bd41976215a5675302fa1ae1a7c2cbf25e51e3c366bc3bc474ee7c3c3b7673c",
   "py/runtime.py": "90659bcd74ae6b022b02ca676ccfadf5f119636f3b6de5601039ca6d70d7c523",
-  "style.css": "85b26b03abd7877f02d72f27cbc0bfaeb20164b80d5b6e311dc7b0c181137d7d",
+  "site.css": "509a804fca54684d082c470a8835da6769412935d4ae12f856a0da43e670c82b",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
   "worker.js": "1ef50be492df8282377c3a6640f2ee8e0e6e57dd8e8defea13f7471e6d293fb8"
  }

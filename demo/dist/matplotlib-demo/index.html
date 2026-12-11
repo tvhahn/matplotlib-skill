@@ -7,8 +7,8 @@
 <title>The matplotlib skill, live in your browser</title>
 <meta name="description" content="Edit the matplotlib skill's chart templates and run them in your browser: Python, matplotlib and the skill's own checker, running in WebAssembly.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
-<meta name="build-id" content="d2c1682-4e2c5b7b6e">
-<link rel="stylesheet" href="style.css">
+<meta name="build-id" content="d2c1682-f196ef8b47">
+<link rel="stylesheet" href="site.css">
 <script src="editor.js" defer></script>
 <script src="app.js" defer></script>
 </head>
@@ -20,6 +20,10 @@
 </header>
 
 <main>
+<section id="top"></section>
+<section id="steps"></section>
+<section id="checker"></section>
+<section id="gallery"></section>
 <section class="intro" aria-labelledby="hero-h">
   <h1 id="hero-h">Edit the chart code. Run it. Python draws it in your browser.</h1>
   <p class="lede">Each chart here is one of the <a href="https://github.com/tvhahn/matplotlib-skill">matplotlib skill's</a> pattern templates, filled in with real data. Change a line, press <strong>Run</strong> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>), and the skill's own checker reviews the new figure. Open <code>plain.py</code> to see the same data with matplotlib's defaults.</p>
@@ -175,9 +179,12 @@ sns.despine(left=True, bottom=True)
   <h2>What you're looking at</h2>
   <p><code>skill.py</code> is a pattern template from <code>skills/matplotlib/patterns/</code> (commit <code>d2c1682</code>), taken verbatim; the lines marked <code># demo:</code> fill in the data and the title. <code>plain.py</code> draws the same data with matplotlib's defaults. Nothing here calls Claude: these are the files the skill gives Claude to start from, and the checker it runs before it shows you a chart.</p>
   <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> 314.0.8, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you type is sent anywhere. Code that runs longer than 20 seconds is stopped and Python restarts.</p>
-  <p class="attrib" id="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>d2c1682-4e2c5b7b6e</code>.</p>
+  <p class="attrib" id="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>d2c1682-f196ef8b47</code>.</p>
 </section>
-</main>
 <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"P1-femto"}</script>
+<section id="install"></section>
+<section id="story"></section>
+</main>
+
 </body>
 </html>

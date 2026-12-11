@@ -1,0 +1,109 @@
+<section class="intro" aria-labelledby="hero-h">
+  <h1 id="hero-h">Edit the chart code. Run it. Python draws it in your browser.</h1>
+  <p class="lede">Each chart here is one of the <a href="https://github.com/tvhahn/matplotlib-skill">matplotlib skill's</a> pattern templates, filled in with real data. Change a line, press <strong>Run</strong> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>), and the skill's own checker reviews the new figure. Open <code>plain.py</code> to see the same data with matplotlib's defaults.</p>
+</section>
+
+<nav class="patterns" aria-label="Chart pattern">
+{{PATTERN_BUTTONS}}
+</nav>
+
+<section class="bench" id="bench" aria-label="Code and output">
+  <div class="pane code-pane">
+    <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Files">
+      <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
+      <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor">plain.py</button>
+      <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor">data.csv</button>
+    </div>
+      <span class="tab-actions">
+        <span id="dirty" class="dirty" hidden>edited</span>
+        <button type="button" id="reset" class="ghost small">Reset</button>
+        <button type="button" id="run" class="primary" disabled>▶ Run <span class="kbd-hint">Ctrl + Enter</span></button>
+      </span>
+    </div>
+    <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
+      <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+      <div class="ed-wrap">
+        <pre class="hl" id="hl" aria-hidden="true"></pre>
+        <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
+      </div>
+    </div>
+    <p id="run-state" class="run-state" aria-live="polite">Python is loading…</p>
+    <div class="presets">
+      <p class="presets-head">Try an edit <span class="note">(changes <code>skill.py</code> and re-runs)</span></p>
+      <div id="preset-list" class="preset-list">
+{{PRESET_BUTTONS}}
+      </div>
+      <p id="preset-hint" class="note" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="pane out-pane">
+    <div class="out-head">
+      <span class="out-label">Output of <code id="out-label">skill.py</code></span>
+      <span id="live-chip" class="chip" hidden>live ✓</span>
+    </div>
+    <figure class="out" id="out">
+      <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="With the skill: {{SKILL_ALT}}">
+      <figcaption id="timing" class="timing">Pre-rendered at build time by CPython {{NATIVE_PY}} and matplotlib {{NATIVE_MPL}}. Live Python replaces it as soon as it loads.</figcaption>
+    </figure>
+    <div id="run-error" class="run-error" role="alert" hidden>
+      <p class="err-head" id="err-head"></p>
+      <pre id="err-tb" class="err-tb"></pre>
+      <p class="note">The last good chart stays above, dimmed. Fix the line and run again, or press Reset.</p>
+    </div>
+    <details id="stdout-box" class="stdout" hidden>
+      <summary>Printed output</summary>
+      <pre id="stdout"></pre>
+    </details>
+
+    <section class="checker" aria-labelledby="checker-h">
+      <h2 id="checker-h">Checker: <span id="check-count" class="count">{{SKILL_BADGE}}</span></h2>
+      <ul class="issues" id="issues">{{SKILL_ISSUES}}</ul>
+      <p class="note">From the skill's own <code>check_figure.py</code>: it measures text collisions, legends and labels on data, tiny text and style drift in the rendered figure.</p>
+    </section>
+
+    <div class="versus" aria-label="Skill and plain matplotlib, side by side">
+      <button type="button" class="vs" data-file="skill">
+        <img id="vs-skill" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="">
+        <span>skill.py <span id="vs-skill-count" class="vs-count"></span></span>
+      </button>
+      <button type="button" class="vs" data-file="before">
+        <img id="vs-before" src="{{BEFORE_SRC}}" width="{{BEFORE_W}}" height="{{BEFORE_H}}" alt="">
+        <span>plain.py <span id="vs-before-count" class="vs-count"></span></span>
+      </button>
+    </div>
+
+    <div class="downloads">
+      <span class="note">Download</span>
+      <button type="button" id="dl-png" class="ghost small" disabled>PNG</button>
+      <button type="button" id="dl-svg" class="ghost small" disabled>SVG</button>
+      <button type="button" id="dl-py" class="ghost small">script</button>
+      <button type="button" id="dl-data" class="ghost small">data.csv</button>
+    </div>
+  </div>
+</section>
+
+<div id="loader" class="loader" hidden>
+  <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
+  <progress id="loader-bar" max="5" value="0"></progress>
+  <ol id="loader-stages" class="stages"></ol>
+  <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
+</div>
+
+<div id="start" class="start" hidden>
+  <button type="button" id="start-btn" class="primary">Start Python (about 30 MB, first visit only)</button>
+  <p class="note">The chart is pre-rendered. This downloads Python so you can edit and run the code.</p>
+</div>
+
+<p id="failed" class="failed" role="alert" hidden></p>
+
+<noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
+
+<section class="about">
+  <h2>What you're looking at</h2>
+  <p><code>skill.py</code> is a pattern template from <code>skills/matplotlib/patterns/</code> (commit <code>{{SKILL_COMMIT_SHORT}}</code>), taken verbatim; the lines marked <code># demo:</code> fill in the data and the title. <code>plain.py</code> draws the same data with matplotlib's defaults. Nothing here calls Claude: these are the files the skill gives Claude to start from, and the checker it runs before it shows you a chart.</p>
+  <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> {{PYODIDE}}, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you type is sent anywhere. Code that runs longer than 20 seconds is stopped and Python restarts.</p>
+  <p class="attrib" id="attrib">Data: {{SOURCE}} (license: {{LICENSE}}). Build <code>{{BUILD_ID}}</code>.</p>
+</section>
+<script type="application/json" id="config">{"pyodide_cdn":"{{PYODIDE_CDN}}","hero":"{{HERO_ID}}"}</script>

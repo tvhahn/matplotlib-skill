@@ -8,46 +8,52 @@
 #     "pyyaml",
 # ]
 # ///
-"""Build the Pyodide demo into demo/dist/.
+"""Build the Pyodide demo into demo/dist/ (or --out DIR).
 
-    uv run demo/build.py            # build
-    uv run demo/build.py --check    # rebuild into a scratch dir and diff against dist/
+    uv run demo/build.py                  # build into demo/dist/
+    uv run demo/build.py --out DIR        # build into DIR (scratch builds, parallel work)
+    uv run demo/build.py --check          # rebuild into a temp dir and diff against dist/
+    uv run demo/build.py --out DIR --check    # ... diff against DIR instead
 
-Steps: extract each catalog entry's template block from skills/matplotlib/patterns/
-(same regex as tests/test_patterns.py), apply the declared substitutions with exact
-counts, prepend the data adapter, render both variants natively with the shipped
-runtime.py (pinned to Pyodide's package versions), and write the static site,
-manifest and preview hub.
+This file is the orchestrator. It loads catalog.yaml, runs each section module in
+buildlib/ in MODULES order (each exposes build(ctx) -> dict; contract in
+buildlib/__init__.py), ships the browser runtime, concatenates src/css/ into site.css
+in CSS_ORDER, copies src/js/*.js, assembles index.html from src/index.html and its
+{{> partial}} markers, and writes the manifest and the preview hub.
+
+Writes go only to the output dir, plus demo/.cache/: the seaborn wheel (atomic) and
+native PNGs for the parity gates (.cache/native for demo/dist, .cache/builds/<hash>/
+native for any other --out, the temp dir for --check), so builds can run side by side.
 
 Everything under dist/ is UTF-8 text on purpose: the only route from the build VM
 to GitHub is a text-only snapshot push. So pre-renders are SVG, and seaborn ships
 as a JSON bundle of its (pure-Python) wheel's files, with the wheel's sha256 pinned.
-Native PNGs for the parity gates go to demo/.cache/ (not shipped, not committed).
 """
 
-import argparse
-import filecmp
-import hashlib
-import html
-import json
-import re
-import shutil
-import subprocess
 import sys
-import tempfile
-import urllib.request
-import zipfile
-from pathlib import Path
 
-import yaml
+sys.dont_write_bytecode = True  # no __pycache__ in src/ or buildlib/: it would change the build id
 
-DEMO = Path(__file__).resolve().parent
-REPO = DEMO.parent
-SKILL = REPO / "skills" / "matplotlib"
-SRC = DEMO / "src"
-CACHE = DEMO / ".cache"
-BLOCK_RE = re.compile(r"```python\n(.*?)```", re.DOTALL)  # same as tests/test_patterns.py
-SHIP = "matplotlib-demo"
+import argparse  # noqa: E402
+import filecmp  # noqa: E402
+import hashlib  # noqa: E402
+import importlib  # noqa: E402
+import json  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+import urllib.request  # noqa: E402
+import zipfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import yaml  # noqa: E402
+
+from buildlib import (  # noqa: E402,F401  (BuildError and badge_text are re-exported)
+    CACHE, DEMO, REPO, SHIP, SKILL, SRC, BuildError, Ctx, atomic_write, badge_text,
+    expand_partials, fill, git, runtime, sha256,
+)
+from buildlib.entries import extract_block, substitute  # noqa: E402,F401  (tests use these)
+
+DIST = DEMO / "dist"
 PYODIDE_CDN = "https://cdn.jsdelivr.net/pyodide/v{v}/full/"
 CSP = (
     "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; "
@@ -55,79 +61,20 @@ CSP = (
     "worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; "
     "form-action 'none'"
 )
-VARIANTS = ("before", "skill")
 
+# Section modules, run in this order. "entries" runs first and sets ctx.entries.
+MODULES = ("entries", "evidence", "steps", "critic", "gallery", "playground")
 
-class BuildError(Exception):
-    pass
+# src/css/*.css, concatenated in this order into site.css. A file not listed fails the build.
+CSS_ORDER = ("theme.css", "base.css", "sections.css", "steps.css", "checker.css",
+             "gallery.css", "playground.css")
 
-
-def sha256(data):
-    return hashlib.sha256(data).hexdigest()
-
-
-def git(*args):
-    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True,
-                          check=True).stdout.strip()
-
-
-# --------------------------------------------------------------------------- scripts
-
-def extract_block(pattern_file, idx):
-    blocks = BLOCK_RE.findall((SKILL / "patterns" / pattern_file).read_text())
-    if idx >= len(blocks):
-        raise BuildError(f"{pattern_file}: block {idx} not found ({len(blocks)} blocks)")
-    return blocks[idx]
-
-
-def substitute(code, subs, entry_id):
-    """Apply each declared substitution; its match count must equal `count` exactly."""
-    for s in subs:
-        found = code.count(s["old"])
-        if found != s["count"]:
-            raise BuildError(f"{entry_id}: substitution {s['old']!r} matched {found}x, "
-                             f"catalog expects {s['count']}x")
-        lines = code.split("\n")
-        for i, line in enumerate(lines):
-            if s["old"] in line:
-                lines[i] = line.replace(s["old"], s["new"]) + f"  # demo: {s['note']}"
-        code = "\n".join(lines)
-    return code
-
-
-def apply_edits(code, edits, where):
-    """A preset: plain text replacements, each matching exactly `count` times."""
-    for ed in edits:
-        found = code.count(ed["old"])
-        if found != ed["count"]:
-            raise BuildError(f"{where}: edit {ed['old']!r} matched {found}x, "
-                             f"catalog expects {ed['count']}x")
-        code = code.replace(ed["old"], ed["new"])
-    return code
-
-
-def adapter_block(entry):
-    adapter = (entry.get("adapter") or "").rstrip("\n")
-    if not adapter:
-        return ""
-    return "# --- demo: data adapter (from catalog.yaml) ---\n" + adapter + "\n\n"
-
-
-def chart_script(entry, dataset):
-    """The skill variant: template block, adapted, with a header saying so."""
-    body = substitute(extract_block(entry["pattern_file"], entry["block"]),
-                      entry.get("substitutions", []), entry["id"])
-    head = (
-        f"# {entry['pattern']} template from skills/matplotlib/patterns/{entry['pattern_file']}"
-        f" (block {entry['block']}),\n"
-        f"# run on {dataset['file']}. Lines marked '# demo:' are the only changes.\n"
-    )
-    return head + adapter_block(entry) + body
-
-
-def before_script(entry, dataset):
-    head = f"# Plain matplotlib defaults on {dataset['file']}.\n"
-    return head + adapter_block(entry) + (SRC / entry["before"]).read_text()
+# src/js/*.js ship flat beside index.html under their own names. Every file gets a
+# deferred <script> tag, in sorted order, except: JS_UNTAGGED (worker.js is fetched by
+# app.js as "worker.js" and started from a blob: URL) and JS_LAST, which come last in
+# this order (app.js needs window.DemoEditor from editor.js when it runs).
+JS_UNTAGGED = ("worker.js",)
+JS_LAST = ("editor.js", "app.js")
 
 
 # --------------------------------------------------------------------------- seaborn
@@ -136,9 +83,8 @@ def seaborn_bundle(spec):
     """JSON {path: text} of every file in the pinned wheel, after verifying its sha256."""
     whl = CACHE / spec["file"]
     if not whl.exists():
-        CACHE.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(spec["url"]) as r:
-            whl.write_bytes(r.read())
+            atomic_write(whl, r.read())
     data = whl.read_bytes()
     if sha256(data) != spec["sha256"]:
         raise BuildError(f"{whl.name}: sha256 mismatch")
@@ -148,153 +94,115 @@ def seaborn_bundle(spec):
     return json.dumps(bundle, sort_keys=True, separators=(",", ":")).encode()
 
 
-# --------------------------------------------------------------------------- render
+# --------------------------------------------------------------------------- css, js
 
-def render_native(code, data_src, data_as, name):
-    sys.path[:0] = [str(SKILL / "scripts"), str(SRC)]
-    import runtime
-
-    with tempfile.TemporaryDirectory() as tmp:
-        shutil.copy(data_src, Path(tmp) / data_as)
-        r = runtime.render(code, tmp, name=name, formats=("png", "svg"))
-    if not r["ok"]:
-        raise BuildError(f"{name} failed natively: {r['error']['message']}\n{r['error']['traceback']}")
-    return r
-
-
-# --------------------------------------------------------------------------- templating
-
-def fill(template, values):
-    def rep(m):
-        key = m.group(1)
-        if key not in values:
-            raise BuildError(f"template placeholder {{{{{key}}}}} has no value")
-        return str(values[key])
-    return re.sub(r"\{\{([A-Z0-9_]+)\}\}", rep, template)
+def site_css():
+    css_dir = SRC / "css"
+    present = sorted(p.name for p in css_dir.glob("*.css"))
+    unlisted = [n for n in present if n not in CSS_ORDER]
+    if unlisted:
+        raise BuildError(f"src/css/{', '.join(unlisted)} not in CSS_ORDER in build.py")
+    parts = []
+    for name in CSS_ORDER:
+        p = css_dir / name
+        if not p.is_file():
+            raise BuildError(f"src/css/{name} is in CSS_ORDER but missing")
+        text = p.read_text()
+        if text.strip():
+            parts.append(f"/* ---- css/{name} ---- */\n" + text.rstrip("\n") + "\n")
+    return "\n".join(parts)
 
 
-def badge_text(c):
-    parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}", f"{c['STYLE']} style"]
-    if c["WARN"]:
-        parts.append(f"{c['WARN']} warn")
-    mark = "✓ " if c["ERROR"] == 0 and c["STYLE"] == 0 else ""
-    return mark + " · ".join(parts)
-
-
-def issues_html(issues):
-    if not issues:
-        return '<li class="none">No issues.</li>'
-    return "\n".join(
-        f'<li><span class="sev sev-{i["severity"].lower()}">{i["severity"]}</span> '
-        f'{html.escape(i["message"])}</li>' for i in issues)
+def js_files():
+    """(all src/js names to ship, names that get a deferred <script> tag, in order)."""
+    names = sorted(p.name for p in (SRC / "js").glob("*.js"))
+    tagged = [n for n in names if n not in JS_UNTAGGED and n not in JS_LAST]
+    tagged += [n for n in JS_LAST if n in names]
+    return names, tagged
 
 
 # --------------------------------------------------------------------------- build
 
-def build(out):
+def native_dir_for(out):
+    if out == DIST.resolve():
+        return CACHE / "native"
+    return CACHE / "builds" / hashlib.sha256(str(out).encode()).hexdigest()[:12] / "native"
+
+
+def build(out, native_dir=None):
+    out = Path(out).resolve()
+    native_dir = native_dir or native_dir_for(out)
     catalog = yaml.safe_load((DEMO / "catalog.yaml").read_text())
     datasets = {d["name"]: d for d in yaml.safe_load((REPO / "data" / "datasets.yaml").read_text())}
-    ship = out / SHIP
     if out.exists():
+        if any(out.iterdir()) and not (out / SHIP / "manifest.json").is_file():
+            raise BuildError(f"{out} is not empty and holds no earlier build; refusing to delete it")
         shutil.rmtree(out)
-    for d in ("py/charts", "py/before", "data", "wheels", "img/prerender"):
-        (ship / d).mkdir(parents=True, exist_ok=True)
-    native_dir = CACHE / "native"
+    ship = out / SHIP
+    ship.mkdir(parents=True)
     native_dir.mkdir(parents=True, exist_ok=True)
 
     skill_commit = git("log", "-1", "--format=%H", "--", "skills/")
     if git("status", "--porcelain", "--", "skills/"):
         raise BuildError("skills/ has uncommitted changes; the demo pins a committed skill")
 
-    entries = []
-    for e in catalog["entries"]:
-        ds = datasets[e["dataset"]]
-        data_src = REPO / "data" / ds["file"]
-        data_rel = f"data/{e['id']}/{e['data_as']}"
-        (ship / data_rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(data_src, ship / data_rel)
-        scripts = {"skill": chart_script(e, ds), "before": before_script(e, ds)}
-        rec = {"id": e["id"], "pattern": e["pattern"], "hero": bool(e.get("hero")),
-               "dataset": e["dataset"], "data": data_rel, "data_as": e["data_as"],
-               "source": ds["source"], "license": ds["license"],
-               "description": ds["description"], "variants": {}}
-        for v in VARIANTS:
-            rel = f"py/{'charts' if v == 'skill' else 'before'}/{e['id']}.py"
-            (ship / rel).write_text(scripts[v])
-            r = render_native(scripts[v], data_src, e["data_as"], f"{e['id']}-{v}.py")
-            if v == "skill" and (r["counts"]["ERROR"] or r["counts"]["STYLE"]):
-                raise BuildError(f"{e['id']} skill variant is not clean: {r['issues']}")
-            img_rel = f"img/prerender/{e['id']}-{v}.svg"
-            (ship / img_rel).write_bytes(r["files"]["svg"])
-            (native_dir / f"{e['id']}-{v}.png").write_bytes(r["files"]["png"])
-            rec["variants"][v] = {"script": rel, "prerender": img_rel, "size_px": r["size_px"],
-                                  "counts": r["counts"], "issues": r["issues"], "alt": r["alt"]}
-        # Presets: each edit must apply exactly, and the edited script must still run.
-        # Their checker counts are recorded so the browser gate can compare live == native.
-        rec["label"] = e["label"]
-        rec["pattern_file"] = e["pattern_file"]
-        rec["presets"] = []
-        for pr in e.get("presets", []):
-            where = f"{e['id']} preset {pr['id']}"
-            code = apply_edits(scripts["skill"], pr["edits"], where)
-            r = render_native(code, data_src, e["data_as"], f"{e['id']}-skill.py")
-            rec["presets"].append({"id": pr["id"], "label": pr["label"], "hint": pr["hint"],
-                                   "edits": [{"old": x["old"], "new": x["new"]} for x in pr["edits"]],
-                                   "counts": r["counts"]})
-        entries.append(rec)
+    ctx = Ctx(out=out, native_dir=native_dir, catalog=catalog, datasets=datasets,
+              skill_commit=skill_commit)
+    module_values, module_manifest = {}, {}
+    for name in MODULES:
+        res = importlib.import_module(f"buildlib.{name}").build(ctx) or {}
+        extra = set(res) - {"values", "manifest"}
+        if extra:
+            raise BuildError(f"buildlib.{name}.build returned unknown keys {sorted(extra)}")
+        for k, v in res.get("values", {}).items():
+            if k in module_values:
+                raise BuildError(f"template value {k} set by both {module_values[k][0]} and {name}")
+            module_values[k] = (name, v)
+        if "manifest" in res:
+            module_manifest[name] = res["manifest"]
+        if name == "entries":
+            ctx.entries = res["manifest"]
+    entries = ctx.entries
 
     # Python and data that run in the browser.
+    (ship / "py").mkdir(exist_ok=True)
     shutil.copy(SRC / "runtime.py", ship / "py" / "runtime.py")
     shutil.copy(SKILL / "scripts" / "check_figure.py", ship / "py" / "check_figure.py")
     wheel = catalog["seaborn_wheel"]
     bundle_name = f"wheels/{wheel['file'].removesuffix('.whl')}.json"
-    (ship / bundle_name).write_bytes(seaborn_bundle(wheel))
-    for f in ("app.js", "editor.js", "worker.js", "style.css"):
-        shutil.copy(SRC / f, ship / f)
+    ctx.ship(bundle_name, seaborn_bundle(wheel))
+    js_names, js_tagged = js_files()
+    for f in js_names:
+        ctx.ship(f, (SRC / "js" / f).read_bytes())
+    ctx.ship("site.css", site_css())
 
     # Build id: pinned skill commit + digest of the demo sources and shipped content.
     # (A demo commit hash can't name itself, since dist/ is committed with the source.)
     src_digest = hashlib.sha256()
-    for p in sorted([*SRC.rglob("*"), DEMO / "catalog.yaml", DEMO / "build.py"]):
-        if p.is_file():
+    sources = [*SRC.rglob("*"), *(DEMO / "buildlib").rglob("*"), DEMO / "catalog.yaml",
+               DEMO / "build.py"]
+    for p in sorted(sources):
+        if p.is_file() and "__pycache__" not in p.parts:
             src_digest.update(p.relative_to(DEMO).as_posix().encode() + b"\0" + p.read_bytes())
     for p in sorted(ship.rglob("*")):
         if p.is_file():
             src_digest.update(p.relative_to(ship).as_posix().encode() + b"\0" + p.read_bytes())
     build_id = f"{skill_commit[:7]}-{src_digest.hexdigest()[:10]}"
 
-    hero = next(x for x in entries if x["hero"])
-    import runtime  # already on sys.path from render_native
-    vers = runtime.versions()
+    vers = runtime().versions()
     values = {
         "CSP": CSP, "BUILD_ID": build_id, "PYODIDE": catalog["pyodide"],
         "PYODIDE_CDN": PYODIDE_CDN.format(v=catalog["pyodide"]),
-        "HERO_ID": hero["id"],
-        "BEFORE_SRC": hero["variants"]["before"]["prerender"],
-        "SKILL_SRC": hero["variants"]["skill"]["prerender"],
-        "BEFORE_ALT": html.escape(hero["variants"]["before"]["alt"]),
-        "SKILL_ALT": html.escape(hero["variants"]["skill"]["alt"]),
-        "SKILL_W": hero["variants"]["skill"]["size_px"][0],
-        "SKILL_H": hero["variants"]["skill"]["size_px"][1],
-        "BEFORE_W": hero["variants"]["before"]["size_px"][0],
-        "BEFORE_H": hero["variants"]["before"]["size_px"][1],
-        "SKILL_BADGE": badge_text(hero["variants"]["skill"]["counts"]),
-        "SKILL_ISSUES": issues_html(hero["variants"]["skill"]["issues"]),
-        "SKILL_CODE": html.escape((ship / hero["variants"]["skill"]["script"]).read_text()),
-        "HERO_DATA": hero["data"],
-        "PATTERN_BUTTONS": "\n".join(
-            f'<button type="button" class="pat" data-entry="{x["id"]}" '
-            f'aria-pressed="{"true" if x["hero"] else "false"}">'
-            f'<span class="pid">{x["pattern"]}</span> {html.escape(x["label"])}</button>'
-            for x in entries),
-        "PRESET_BUTTONS": "\n".join(
-            f'<button type="button" class="preset" data-preset="{p["id"]}">{html.escape(p["label"])}</button>'
-            for p in hero["presets"]),
-        "SOURCE": html.escape(hero["source"]), "LICENSE": html.escape(hero["license"]),
         "SKILL_COMMIT": skill_commit, "SKILL_COMMIT_SHORT": skill_commit[:7],
         "NATIVE_PY": vers["python"], "NATIVE_MPL": vers["matplotlib"],
+        "SCRIPTS": "\n".join(f'<script src="{n}" defer></script>' for n in js_tagged),
     }
-    (ship / "index.html").write_text(fill((SRC / "index.html").read_text(), values))
+    for k, (name, v) in module_values.items():
+        if k in values:
+            raise BuildError(f"template value {k} from buildlib.{name} is reserved by build.py")
+        values[k] = v
+    page = expand_partials((SRC / "index.html").read_text(), SRC / "partials")
+    (ship / "index.html").write_text(fill(page, values))
 
     files = {p.relative_to(ship).as_posix(): sha256(p.read_bytes())
              for p in sorted(ship.rglob("*")) if p.is_file()}
@@ -307,6 +215,7 @@ def build(out):
         "seaborn_bundle": {"path": bundle_name, "wheel": wheel["file"],
                            "wheel_sha256": wheel["sha256"]},
         "entries": entries,
+        **{k: v for k, v in module_manifest.items() if k != "entries"},
         "files": files,
     }
     (ship / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
@@ -319,14 +228,16 @@ def build(out):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="rebuild to a scratch dir and diff")
+    ap.add_argument("--out", type=Path, default=DIST, help="output dir (default demo/dist)")
+    ap.add_argument("--check", action="store_true",
+                    help="rebuild into a temp dir and diff against --out")
     args = ap.parse_args()
-    dist = DEMO / "dist"
+    out = args.out.resolve()
     try:
         if args.check:
             with tempfile.TemporaryDirectory() as tmp:
-                m = build(Path(tmp) / "dist")
-                cmp = filecmp.dircmp(dist, Path(tmp) / "dist")
+                m = build(Path(tmp) / "dist", native_dir=Path(tmp) / "native")
+                cmp = filecmp.dircmp(out, Path(tmp) / "dist")
                 diffs = []
 
                 def walk(c, pre=""):
@@ -335,13 +246,13 @@ def main():
                         walk(sub, f"{pre}{name}/")
                 walk(cmp)
                 if diffs:
-                    print("build --check: dist/ differs from a fresh build:", *diffs, sep="\n  ")
+                    print(f"build --check: {out} differs from a fresh build:", *diffs, sep="\n  ")
                     sys.exit(1)
                 print(f"build --check: OK, byte-identical ({len(m['files']) + 1} shipped files, "
                       f"build {m['build_id']})")
         else:
-            m = build(dist)
-            print(f"built {m['build_id']}: {len(m['files']) + 1} shipped files")
+            m = build(out)
+            print(f"built {m['build_id']} into {out}: {len(m['files']) + 1} shipped files")
             for e in m["entries"]:
                 for v, r in e["variants"].items():
                     print(f"  {e['id']:<10} {v:<7} {badge_text(r['counts']):<28} {r['size_px']}")

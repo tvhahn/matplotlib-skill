@@ -168,7 +168,11 @@ def main():
     skip("check-dist rules (R1)", "not yet known: awaits the Marlin recon answer")
 
     # --- payload budgets
-    first_view = ["index.html", "style.css", "app.js", "editor.js", "manifest.json",
+    # The page, its stylesheet(s) and every <script src> it loads (all shipped flat), the
+    # manifest app.js fetches at start, and the hero's pre-rendered pair.
+    page_assets = [r for r in refs.resources if r and inside("index.html", r)
+                   and r.endswith((".css", ".js"))]
+    first_view = ["index.html", *page_assets, "manifest.json",
                   *[v["prerender"] for e in manifest["entries"] if e["hero"] for v in e["variants"].values()]]
     fv = sum((SHIP / f).stat().st_size for f in first_view)
     check(f"first view ≤ 600 KB ({fv / 1024:.0f} KB: {', '.join(first_view)})", fv <= BUDGET_FIRST_VIEW)

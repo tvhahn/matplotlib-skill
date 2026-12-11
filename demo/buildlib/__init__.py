@@ -1,0 +1,193 @@
+"""Shared pieces of the demo build: paths, errors, the build context, templating.
+
+Every section module in this package (entries, evidence, steps, critic, gallery,
+playground) exposes one function:
+
+    def build(ctx: Ctx) -> dict
+
+The returned dict may hold two keys, both optional ({} is valid):
+
+    "values":   {"UPPER_CASE_KEY": str | int, ...}  merged into the {{KEY}} values
+                that fill demo/src/index.html and its partials. A key that another
+                module or the orchestrator already set is a BuildError.
+    "manifest": any JSON-serialisable value, stored as manifest[<module name>].
+
+Modules write shipped files only through ctx.ship(), and native-only artefacts (not
+shipped) only under ctx.native_dir. Nothing else may write outside ctx.out.
+"""
+
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
+from pathlib import Path
+
+DEMO = Path(__file__).resolve().parent.parent
+REPO = DEMO.parent
+SKILL = REPO / "skills" / "matplotlib"
+SRC = DEMO / "src"
+CACHE = DEMO / ".cache"
+SHIP = "matplotlib-demo"
+
+
+class BuildError(Exception):
+    pass
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def atomic_write(path, data):
+    """Write bytes via a temp file + rename, so concurrent builds never see half a file."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+@dataclass
+class Ctx:
+    """What every section module gets.
+
+    out         the build root (demo/dist by default; --out DIR otherwise)
+    ship_dir    out / "matplotlib-demo", the only folder that ships
+    native_dir  where native-only renders go (G3 reads demo/.cache/native for the default build)
+    catalog     parsed demo/catalog.yaml
+    datasets    data/datasets.yaml as {name: record}
+    skill_commit  the pinned skills/ commit (full sha)
+    entries     the manifest entry records, set after buildlib.entries has run
+    """
+
+    out: Path
+    native_dir: Path
+    catalog: dict
+    datasets: dict
+    skill_commit: str
+    entries: list = field(default_factory=list)
+    _shipped: dict = field(default_factory=dict)  # rel -> sha256
+    _by_hash: dict = field(default_factory=dict)  # sha256 -> first rel
+
+    demo = DEMO
+    repo = REPO
+    skill = SKILL
+    src = SRC
+    cache = CACHE
+
+    @property
+    def ship_dir(self):
+        return self.out / SHIP
+
+    def ship(self, rel_path, data, dedupe=False):
+        """Write `data` (bytes or str) to ship_dir/rel_path and return the path used.
+
+        Shipping the same bytes to the same path twice is a no-op; different bytes to a
+        path already shipped is a BuildError. With dedupe=True, bytes already shipped
+        under another path are not written again and that earlier path is returned, so
+        each distinct file ships once: always use the returned path in the page.
+        """
+        if isinstance(data, str):
+            data = data.encode("utf-8")
+        rel = Path(rel_path).as_posix()
+        if rel.startswith("/") or ".." in Path(rel).parts:
+            raise BuildError(f"ship: {rel_path!r} must be a relative path inside the shipped folder")
+        digest = sha256(data)
+        if rel in self._shipped:
+            if self._shipped[rel] != digest:
+                raise BuildError(f"ship: {rel} shipped twice with different bytes")
+            return rel
+        if dedupe and digest in self._by_hash:
+            return self._by_hash[digest]
+        target = self.ship_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        self._shipped[rel] = digest
+        self._by_hash.setdefault(digest, rel)
+        return rel
+
+
+# --------------------------------------------------------------------------- native render
+
+def runtime():
+    """The shipped runtime.py, imported natively (pinned to Pyodide's package versions)."""
+    for p in (str(SRC), str(SKILL / "scripts")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import runtime as rt
+    return rt
+
+
+def render_native(code, data_src, data_as, name):
+    rt = runtime()
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copy(data_src, Path(tmp) / data_as)
+        r = rt.render(code, tmp, name=name, formats=("png", "svg"))
+    if not r["ok"]:
+        raise BuildError(f"{name} failed natively: {r['error']['message']}\n{r['error']['traceback']}")
+    return r
+
+
+# --------------------------------------------------------------------------- templating
+
+PARTIAL_RE = re.compile(r"\{\{>\s*([a-z0-9_-]+)\s*\}\}")
+VALUE_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+
+
+def expand_partials(template, partials_dir, depth=0):
+    """Replace each {{> name}} with partials_dir/name.html (its trailing newline dropped).
+
+    Partials may include partials (up to 5 levels). Run before fill(), so values are
+    never scanned for markers.
+    """
+    if depth > 5:
+        raise BuildError("partials nested more than 5 levels deep")
+
+    def rep(m):
+        p = partials_dir / f"{m.group(1)}.html"
+        if not p.is_file():
+            raise BuildError(f"partial {{{{> {m.group(1)}}}}} has no file {p.relative_to(DEMO)}")
+        return expand_partials(p.read_text().removesuffix("\n"), partials_dir, depth + 1)
+
+    return PARTIAL_RE.sub(rep, template)
+
+
+def fill(template, values):
+    def rep(m):
+        key = m.group(1)
+        if key not in values:
+            raise BuildError(f"template placeholder {{{{{key}}}}} has no value")
+        return str(values[key])
+    return VALUE_RE.sub(rep, template)
+
+
+def badge_text(c):
+    parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}", f"{c['STYLE']} style"]
+    if c["WARN"]:
+        parts.append(f"{c['WARN']} warn")
+    mark = "✓ " if c["ERROR"] == 0 and c["STYLE"] == 0 else ""
+    return mark + " · ".join(parts)
+
+
+def issues_html(issues):
+    import html
+
+    if not issues:
+        return '<li class="none">No issues.</li>'
+    return "\n".join(
+        f'<li><span class="sev sev-{i["severity"].lower()}">{i["severity"]}</span> '
+        f'{html.escape(i["message"])}</li>' for i in issues)
