@@ -25,9 +25,9 @@ Writes go only to the output dir, plus demo/.cache/: the seaborn wheel (atomic) 
 native PNGs for the parity gates (.cache/native for demo/dist, .cache/builds/<hash>/
 native for any other --out, the temp dir for --check), so builds can run side by side.
 
-Everything under dist/ is UTF-8 text on purpose: the only route from the build VM
-to GitHub is a text-only snapshot push. So pre-renders are SVG, and seaborn ships
-as a JSON bundle of its (pure-Python) wheel's files, with the wheel's sha256 pinned.
+Shipped files are UTF-8 text, except .woff2, .png and .npz files under fonts/, img/
+and data/ (G4 enforces the allowlist; dist/ is built and committed on marlin with
+ordinary git). Seaborn still ships as a JSON bundle of its pinned wheel's files.
 """
 
 import sys
@@ -76,6 +76,25 @@ CSS_ORDER = ("theme.css", "base.css", "sections.css", "steps.css", "checker.css"
 JS_UNTAGGED = ("worker.js",)
 JS_LAST = ("editor.js", "app.js")
 
+# Self-hosted fonts, shipped to fonts/ (site.css loads them as url(fonts/...)). From
+# `npm pack @fontsource-variable/inter@5.3.0 @fontsource-variable/jetbrains-mono@5.3.0`,
+# the versions in feelit_tim's astro/package-lock.json, whose tarball integrity matched
+# the lockfile's (inter sha512-OupL48va..., jetbrains-mono sha512-F32xpS2N...). The
+# woff2 files are the packages' files/*-latin-wght-normal.woff2, the .txt files their
+# LICENSE (OFL-1.1). G4 pins the same sha256 values.
+VENDOR_FONTS = DEMO / "vendor" / "fonts"
+FONTS = {
+    "inter-latin-wght-normal.woff2":
+        "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "jetbrains-mono-latin-wght-normal.woff2":
+        "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+    "inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "jetbrains-mono-OFL.txt":
+        "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+}
+SITE = "https://www.tvhahn.com/matplotlib-demo/"
+OG_IMAGE = "img/og.png"  # shipped by buildlib.evidence when it makes one (optional)
+
 
 # --------------------------------------------------------------------------- seaborn
 
@@ -119,6 +138,38 @@ def js_files():
     tagged = [n for n in names if n not in JS_UNTAGGED and n not in JS_LAST]
     tagged += [n for n in JS_LAST if n in names]
     return names, tagged
+
+
+# --------------------------------------------------------------------------- fonts, og
+
+def ship_fonts(ctx):
+    present = sorted(p.name for p in VENDOR_FONTS.iterdir() if p.is_file())
+    if present != sorted(FONTS):
+        raise BuildError(f"vendor/fonts/ holds {present}, expected {sorted(FONTS)}")
+    for name, pin in FONTS.items():
+        data = (VENDOR_FONTS / name).read_bytes()
+        if sha256(data) != pin:
+            raise BuildError(f"vendor/fonts/{name}: sha256 mismatch")
+        ctx.ship(f"fonts/{name}", data)
+
+
+def og_image_meta(ctx):
+    """The og:image tags, only when a module shipped img/og.png (a PNG; size from IHDR)."""
+    path = ctx.ship_dir / OG_IMAGE
+    if not path.is_file():
+        return ""
+    head = path.read_bytes()[:24]
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise BuildError(f"{OG_IMAGE} is not a PNG")
+    w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    url = SITE + OG_IMAGE
+    return "\n".join([
+        f'<meta property="og:image" content="{url}">',
+        f'<meta property="og:image:width" content="{w}">',
+        f'<meta property="og:image:height" content="{h}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:image" content="{url}">',
+    ])
 
 
 # --------------------------------------------------------------------------- build
@@ -175,11 +226,12 @@ def build(out, native_dir=None):
     for f in js_names:
         ctx.ship(f, (SRC / "js" / f).read_bytes())
     ctx.ship("site.css", site_css())
+    ship_fonts(ctx)
 
     # Build id: pinned skill commit + digest of the demo sources and shipped content.
     # (A demo commit hash can't name itself, since dist/ is committed with the source.)
     src_digest = hashlib.sha256()
-    sources = [*SRC.rglob("*"), *(DEMO / "buildlib").rglob("*"), DEMO / "catalog.yaml",
+    sources = [*SRC.rglob("*"), *(DEMO / "buildlib").rglob("*"), *DEMO.glob("*.yaml"),
                DEMO / "build.py"]
     for p in sorted(sources):
         if p.is_file() and "__pycache__" not in p.parts:
@@ -196,6 +248,9 @@ def build(out, native_dir=None):
         "SKILL_COMMIT": skill_commit, "SKILL_COMMIT_SHORT": skill_commit[:7],
         "NATIVE_PY": vers["python"], "NATIVE_MPL": vers["matplotlib"],
         "SCRIPTS": "\n".join(f'<script src="{n}" defer></script>' for n in js_tagged),
+        # The footer's copyright year: the HEAD commit's year, so a rebuild is byte-identical.
+        "FOOTER_YEAR": git("log", "-1", "--format=%cd", "--date=format:%Y"),
+        "OG_IMAGE_META": og_image_meta(ctx),
     }
     for k, (name, v) in module_values.items():
         if k in values:

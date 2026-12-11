@@ -4,12 +4,15 @@
 # ///
 """G4: static checks on the shipped folder (no Python rendering, no network).
 
-    uv run demo/tests/static_checks.py
+    uv run demo/tests/static_checks.py                  # checks demo/dist
+    uv run demo/tests/static_checks.py --dist DIR       # checks a build made with --out DIR
 
 Prints one line per check (PASS / FAIL / SKIP with a reason) and writes
-demo/.cache/g4.json. Exit 1 on any FAIL. SKIP is never counted as a pass.
+demo/.cache/g4.json (g4-<hash>.json for another --dist). Exit 1 on any FAIL. SKIP is
+never counted as a pass.
 """
 
+import argparse
 import hashlib
 import json
 import re
@@ -34,8 +37,51 @@ PLAN_CSP = (
 )
 EXPECTED_CSP = PLAN_CSP.replace("worker-src 'self';", "worker-src 'self' blob:;")
 # Navigation links (not fetched by the page) that may leave the shipped folder.
-NAV_ALLOW = {"../", "https://github.com/tvhahn/matplotlib-skill", "https://pyodide.org/",
-             "https://www.tvhahn.com/matplotlib-demo/"}
+# Exact links, and prefixes (the blog and the essay, Tim's GitHub and the skill's repo).
+NAV_ALLOW = {"../", "https://pyodide.org/", "https://linkedin.com/in/vonhahn",
+             "https://x.com/timothyvh"}
+NAV_ALLOW_PREFIX = ("https://www.tvhahn.com/", "https://github.com/tvhahn")
+SITE = "https://www.tvhahn.com/matplotlib-demo/"
+# Binary files are allowed only with these extensions, and only under these folders.
+BINARY_EXT = (".woff2", ".png", ".npz")
+BINARY_DIRS = ("fonts/", "img/", "data/")
+# The self-hosted fonts (same pins as demo/build.py FONTS, kept separately on purpose).
+FONTS = {
+    "fonts/inter-latin-wght-normal.woff2":
+        "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+    "fonts/jetbrains-mono-latin-wght-normal.woff2":
+        "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+    "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "fonts/jetbrains-mono-OFL.txt":
+        "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+}
+# The blog's theme tokens, recorded from feelit_tim origin/master at BLOG_COMMIT
+# (astro/src/styles/global.css, @theme and :root). theme.css must name the same commit
+# and define each token with exactly this value. A blog theme change: update both.
+BLOG_COMMIT = "1de84bd6fc143ca4d88f8998c82e334c154162c2"
+BLOG_TOKENS = {
+    "--color-steel-50": "#f8fafc", "--color-steel-100": "#f1f5f9",
+    "--color-steel-200": "#e2e8f0", "--color-steel-300": "#cbd5e1",
+    "--color-steel-400": "#94a3b8", "--color-steel-500": "#64748b",
+    "--color-steel-600": "#475569", "--color-steel-700": "#334155",
+    "--color-steel-800": "#1c2536", "--color-steel-900": "#0f172a",
+    "--color-steel-950": "#111827",
+    "--color-forge-400": "#fb923c", "--color-forge-500": "#ff6b35",
+    "--color-forge-600": "#e85d2c", "--color-forge-700": "#c2410c",
+    "--color-industrial-400": "#38bdf8", "--color-industrial-500": "#0ea5e9",
+    "--color-industrial-600": "#0284c7",
+    "--color-inlet": "#0e151d",
+    "--color-lamp": "#f2ac7e",
+    "--font-sans": "'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif",
+    "--font-heading": "'Inter Variable', 'Inter Fallback', system-ui, sans-serif",
+    "--font-mono": "'JetBrains Mono Variable', 'JetBrains Mono Fallback', "
+                   "'JetBrains Mono Fallback Consolas', 'JetBrains Mono Fallback Courier', "
+                   "ui-monospace, monospace",
+    "--ps-hairline": "rgb(51 65 85 / 0.7)",
+    "--ps-hairline-soft": "rgb(51 65 85 / 0.55)",
+}
+# Manifest keys whose string values are paths inside the shipped folder.
+MANIFEST_PATH_KEYS = {"data", "script", "prerender", "path", "img", "clean_img", "tile", "src"}
 BUDGET_FIRST_VIEW = 600 * 1024
 BUDGET_DATA_FILE = 200 * 1024
 BUDGET_TOTAL = 8 * 1024 * 1024
@@ -51,20 +97,33 @@ def skip(name, reason):
     results.append({"check": name, "status": "SKIP", "detail": reason})
 
 
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+        "source", "track", "wbr"}
+
+
 class Refs(HTMLParser):
     def __init__(self):
         super().__init__()
         self.resources, self.nav, self.meta, self.title = [], [], {}, None
+        self.imgs = []  # (attrs, inside section#top)
+        self.preload = []
         self._in_title = False
+        self._stack = []  # open elements: (tag, id)
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if tag in ("img", "script") and a.get("src"):
             self.resources.append(a["src"])
+        if tag == "img":
+            self.imgs.append((a, any(t == "section" and i == "top" for t, i in self._stack)))
         if tag == "link":
             (self.nav if a.get("rel") == "canonical" else self.resources).append(a.get("href"))
+            if a.get("rel") == "preload":
+                self.preload.append(a)
         if tag == "a" and a.get("href"):
             self.nav.append(a["href"])
+        if tag not in VOID:
+            self._stack.append((tag, a.get("id")))
         if tag == "meta":
             key = a.get("http-equiv") or a.get("name") or a.get("property")
             if key:
@@ -77,6 +136,41 @@ class Refs(HTMLParser):
 
     def handle_endtag(self, tag):
         self._in_title = False
+        for k in range(len(self._stack) - 1, -1, -1):
+            if self._stack[k][0] == tag:
+                del self._stack[k:]
+                break
+
+
+def nav_allowed(ref):
+    return ref in NAV_ALLOW or ref.startswith(NAV_ALLOW_PREFIX)
+
+
+def is_binary(rel_path):
+    return rel_path.endswith(BINARY_EXT) and rel_path.startswith(BINARY_DIRS)
+
+
+def manifest_paths(node, key=None):
+    """(key, value) for every string under a MANIFEST_PATH_KEYS key, anywhere in the manifest."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k != "files":
+                yield from manifest_paths(v, k)
+    elif isinstance(node, list):
+        for v in node:
+            yield from manifest_paths(v, key)
+    elif isinstance(node, str) and key in MANIFEST_PATH_KEYS and "://" not in node:
+        yield key, node
+
+
+def css_custom_props(css):
+    """{--name: value} from every :root { ... } block in the stylesheet (last one wins)."""
+    props = {}
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for block in re.findall(r"(?:^|\})\s*:root\s*\{([^}]*)\}", css):
+        for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", block):
+            props[name] = " ".join(value.split())
+    return props
 
 
 def inside(rel_from, ref):
@@ -90,53 +184,61 @@ def inside(rel_from, ref):
 
 
 def main():
+    global DIST, SHIP
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dist", type=Path, default=DIST,
+                    help="build output dir to check (default demo/dist)")
+    args = ap.parse_args()
+    DIST = args.dist.resolve()
+    SHIP = DIST / "matplotlib-demo"
     files = sorted(p for p in SHIP.rglob("*") if p.is_file())
     rel = {p: p.relative_to(SHIP).as_posix() for p in files}
     manifest = json.loads((SHIP / "manifest.json").read_text())
     catalog = yaml.safe_load((DEMO / "catalog.yaml").read_text())
 
-    # --- every file is UTF-8 text (the only push route to GitHub is text-only)
+    # --- every file is UTF-8 text, except allowlisted binaries (plan section 3)
     bad = []
     for p in files:
+        if is_binary(rel[p]):
+            continue
         try:
             p.read_bytes().decode("utf-8")
         except UnicodeDecodeError:
             bad.append(rel[p])
-    check("all shipped files are UTF-8 text", not bad, ", ".join(bad))
+    check(f"shipped files are UTF-8 text, or {'/'.join(BINARY_EXT)} under "
+          f"{', '.join(BINARY_DIRS)}", not bad, ", ".join(bad))
+    text_files = [p for p in files if not is_binary(rel[p])]
 
     # --- HTML references
     page = (SHIP / "index.html").read_text()
     refs = Refs()
     refs.feed(page)
-    missing = [r for r in refs.resources if not (inside("index.html", r) or Path("/nonexistent")).is_file()]
+    missing = [r for r in refs.resources if not r.startswith(("data:", "blob:"))
+               and not (inside("index.html", r) or Path("/nonexistent")).is_file()]
     check("every HTML resource reference resolves inside the shipped folder", not missing, ", ".join(missing))
-    nav_out = [r for r in refs.nav if inside("index.html", r) is None and r not in NAV_ALLOW]
+    nav_out = [r for r in refs.nav if inside("index.html", r) is None and not nav_allowed(r)]
     check("navigation links leaving the folder are on the allowlist", not nav_out, ", ".join(nav_out))
-    nav_in = [r for r in refs.nav if inside("index.html", r) and r not in NAV_ALLOW and not inside("index.html", r).exists()]
+    nav_in = [r for r in refs.nav if inside("index.html", r) and not nav_allowed(r)
+              and not inside("index.html", r.split("#")[0] or "index.html").exists()]
     check("in-folder navigation links resolve", not nav_in, ", ".join(nav_in))
 
     # --- JS references: fetch(...) literals and manifest-driven paths
     js_refs = []
     for name in ("app.js", "worker.js"):
         js_refs += [(name, m) for m in re.findall(r"""fetch\(\s*["']([^"']+)["']""", (SHIP / name).read_text())]
-    for e in manifest["entries"]:
-        js_refs.append(("manifest", e["data"]))
-        for v in e["variants"].values():
-            js_refs += [("manifest", v["script"]), ("manifest", v["prerender"])]
+    js_refs += [(f"manifest.{k}", v) for k, v in manifest_paths(manifest)]
     js_refs += [("manifest", manifest["seaborn_bundle"]["path"]), ("worker", "py/runtime.py"),
                 ("worker", "py/check_figure.py")]
     missing = [f"{src}:{r}" for src, r in js_refs if not (SHIP / r).is_file()]
     check("every script/manifest path resolves inside the shipped folder", not missing, ", ".join(missing))
 
-    # --- external hosts actually requested by the page
-    hosts = set()
-    for p in files:
-        if p.suffix in (".html", ".js", ".css"):
-            text = p.read_text()
-            for u in re.findall(r"https?://[^\s\"'<>)`;]+", text):
-                if p.suffix == ".html" and (u in NAV_ALLOW or u.rstrip("/") + "/" in NAV_ALLOW):
-                    continue
-                hosts.add(u)
+    # --- external hosts actually requested by the page: resource references in the HTML
+    # (script/img src, non-canonical link href), and every URL literal in JS and CSS.
+    # Link targets and URLs in the page's text are navigation, checked above.
+    hosts = {r for r in refs.resources if r and re.match(r"https?://", r)}
+    for p in text_files:
+        if p.suffix in (".js", ".css"):
+            hosts.update(re.findall(r"https?://[^\s\"'<>)`;]+", p.read_text()))
     fetched = {u for u in hosts if not u.startswith("https://cdn.jsdelivr.net")}
     cdn = {u for u in hosts if u.startswith("https://cdn.jsdelivr.net")}
     cdn_bad = {u for u in cdn if not (u.startswith(CDN_PREFIX) or u == "https://cdn.jsdelivr.net")}
@@ -145,7 +247,7 @@ def main():
     check("manifest Pyodide CDN is the pinned version", manifest["pyodide_cdn"] == CDN_PREFIX)
 
     # --- no Google Fonts anywhere
-    gf = [rel[p] for p in files if re.search(r"fonts\.(googleapis|gstatic)\.com", p.read_text())]
+    gf = [rel[p] for p in text_files if re.search(r"fonts\.(googleapis|gstatic)\.com", p.read_text())]
     check("no Google Fonts", not gf, ", ".join(gf))
 
     # --- CSP
@@ -160,21 +262,70 @@ def main():
     check("<title> present", bool(refs.title and refs.title.strip()), refs.title or "")
     check("meta description present", bool(refs.meta.get("description")))
     check("canonical URL present", "https://www.tvhahn.com/matplotlib-demo/" in refs.nav)
-    if "og:image" in refs.meta:
-        check("og:image resolves", (inside("index.html", refs.meta["og:image"]) or Path("/x")).is_file())
+    check("theme-color is steel-950", refs.meta.get("theme-color") == "#111827",
+          refs.meta.get("theme-color") or "missing")
+    check("og:title, og:description, og:url present",
+          all(refs.meta.get(k) for k in ("og:title", "og:description", "og:url"))
+          and refs.meta.get("og:url") == SITE)
+    og = refs.meta.get("og:image")
+    if og:
+        ok = og.startswith(SITE) and (SHIP / og[len(SITE):]).is_file()
+        check("og:image is absolute on the site and its file ships", ok, og)
     else:
-        skip("og:image present", "deferred: og.png is binary and the VM->GitHub route is text-only; "
-             "decision for Tim (see report). check-dist rules unknown until R1.")
+        skip("og:image present", "no img/og.png shipped (optional, Packet 3); the build emits "
+             "the og:image tags only when it is")
     skip("check-dist rules (R1)", "not yet known: awaits the Marlin recon answer")
 
+    # --- theme: tokens equal to the blog's, from the recorded commit
+    theme_src = (DEMO / "src" / "css" / "theme.css").read_text()
+    check(f"theme.css records the blog commit it copies ({BLOG_COMMIT[:7]})",
+          f"feelit_tim origin/master {BLOG_COMMIT}" in theme_src)
+    props = css_custom_props((SHIP / "site.css").read_text())
+    wrong = [f"{k}={props.get(k)!r}" for k, v in BLOG_TOKENS.items() if props.get(k) != v]
+    check(f"site.css defines the blog's {len(BLOG_TOKENS)} theme tokens with its values",
+          not wrong, ", ".join(wrong))
+
+    # --- fonts: present, pinned, preloaded, same-origin
+    bad = [f for f, pin in FONTS.items()
+           if not (SHIP / f).is_file() or hashlib.sha256((SHIP / f).read_bytes()).hexdigest() != pin]
+    check("self-hosted fonts and licences present with pinned sha256", not bad, ", ".join(bad))
+    pre = [a for a in refs.preload if a.get("as") == "font"]
+    check("Inter is preloaded (as=font, type=font/woff2, crossorigin)",
+          any(a.get("href") == "fonts/inter-latin-wght-normal.woff2"
+              and a.get("type") == "font/woff2" and "crossorigin" in a for a in pre))
+    css_urls = re.findall(r"url\(\s*['\"]?([^'\")]+)", (SHIP / "site.css").read_text())
+    missing = [u for u in css_urls if not u.startswith("data:")
+               and not (inside("site.css", u) or Path("/nonexistent")).is_file()]
+    check("every url() in site.css resolves inside the shipped folder", not missing, ", ".join(missing))
+
+    # --- images: explicit size everywhere; only the hero (section#top) loads eagerly
+    nosize = [a.get("src") or a.get("id") or "?" for a, _ in refs.imgs
+              if not (a.get("width") and a.get("height"))]
+    check("every <img> has width and height attributes", not nosize, ", ".join(nosize))
+    eager_low = [a.get("src") or a.get("id") for a, top in refs.imgs
+                 if a.get("loading") != "lazy" and not top
+                 and a.get("src") and not a["src"].startswith(("data:", "blob:"))]
+    check('every <img> with a file src outside section#top has loading="lazy"', not eager_low, ", ".join(eager_low))
+
+    # --- authored copy: no em-dash in partials, index.html or the demo's yaml files
+    # (text the build inserts from skills/, such as checker messages, is exempt)
+    authored = [*sorted((DEMO / "src" / "partials").glob("*.html")), DEMO / "src" / "index.html",
+                *sorted(DEMO.glob("*.yaml"))]
+    dashes = [f"{p.relative_to(DEMO)}:{n}" for p in authored
+              for n, line in enumerate(p.read_text().splitlines(), 1) if "\u2014" in line]
+    check("no em-dash in authored partials and yaml", not dashes, ", ".join(dashes[:12]))
+
     # --- payload budgets
-    # The page, its stylesheet(s) and every <script src> it loads (all shipped flat), the
-    # manifest app.js fetches at start, and the hero's pre-rendered pair.
+    # First view: the page, its stylesheet and every <script src> (deferred scripts
+    # included), the manifest app.js fetches at start, both fonts, and every <img> that
+    # is not lazy (only the hero's may be, checked above).
     page_assets = [r for r in refs.resources if r and inside("index.html", r)
                    and r.endswith((".css", ".js"))]
-    first_view = ["index.html", *page_assets, "manifest.json",
-                  *[v["prerender"] for e in manifest["entries"] if e["hero"] for v in e["variants"].values()]]
-    fv = sum((SHIP / f).stat().st_size for f in first_view)
+    eager = [a["src"] for a, _ in refs.imgs if a.get("src") and a.get("loading") != "lazy"
+             and inside("index.html", a["src"])]
+    fonts = [f for f in FONTS if f.endswith(".woff2")]
+    first_view = list(dict.fromkeys(["index.html", *page_assets, "manifest.json", *fonts, *eager]))
+    fv = sum((SHIP / f).stat().st_size for f in first_view if (SHIP / f).is_file())
     check(f"first view ≤ 600 KB ({fv / 1024:.0f} KB: {', '.join(first_view)})", fv <= BUDGET_FIRST_VIEW)
     big = [f"{rel[p]} {p.stat().st_size // 1024} KB" for p in files
            if rel[p].startswith("data/") and p.stat().st_size > BUDGET_DATA_FILE]
@@ -200,7 +351,9 @@ def main():
         print(f"{r['status']:<5} {r['check']:<{width}}  {r['detail']}".rstrip())
     fails = [r for r in results if r["status"] == "FAIL"]
     (DEMO / ".cache").mkdir(exist_ok=True)
-    (DEMO / ".cache" / "g4.json").write_text(json.dumps({"results": results, "pass": not fails}, indent=1))
+    out_name = "g4.json" if DIST == (DEMO / "dist").resolve() else \
+        f"g4-{hashlib.sha256(str(DIST).encode()).hexdigest()[:12]}.json"
+    (DEMO / ".cache" / out_name).write_text(json.dumps({"results": results, "pass": not fails}, indent=1))
     print("G4 FAIL" if fails else "G4 PASS (with SKIPs listed above)" if any(
         r["status"] == "SKIP" for r in results) else "G4 PASS")
     sys.exit(1 if fails else 0)

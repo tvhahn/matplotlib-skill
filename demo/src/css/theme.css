@@ -1,0 +1,503 @@
+/* The blog's theme ("Pacific Signal"), copied for this standalone page.
+
+   Source: feelit_tim origin/master 1de84bd6fc143ca4d88f8998c82e334c154162c2
+     astro/src/styles/global.css   tokens, font fallbacks, .ps-* classes, view transitions
+     astro/src/components/Image.astro   the matte figure and its "Fig. N" counter
+     astro/src/styles/code-night.css    the night code block and its header strip
+     astro/src/data/shikiNight.mjs      the "pacific night" token colours
+   The blog's Tailwind @theme tokens are plain custom properties on :root here, with the
+   same names. G4 (demo/tests/static_checks.py) checks the token values against a list
+   recorded from the same commit, so a blog theme change shows up as a failing check.
+   The .ps-* classes are not in a cascade layer: with no Tailwind on this page, a layer
+   would let any plain element rule in a later file beat them. */
+
+:root {
+  --color-steel-50: #f8fafc;
+  --color-steel-100: #f1f5f9;
+  --color-steel-200: #e2e8f0;
+  --color-steel-300: #cbd5e1;
+  --color-steel-400: #94a3b8;
+  --color-steel-500: #64748b;
+  --color-steel-600: #475569;
+  --color-steel-700: #334155;
+  --color-steel-800: #1c2536;
+  --color-steel-900: #0f172a;
+  --color-steel-950: #111827;
+  --color-forge-400: #fb923c;
+  --color-forge-500: #ff6b35;
+  --color-forge-600: #e85d2c;
+  --color-forge-700: #c2410c;
+  --color-industrial-400: #38bdf8;
+  --color-industrial-500: #0ea5e9;
+  --color-industrial-600: #0284c7;
+  /* The hero's scrimmed water: the ground of code blocks. */
+  --color-inlet: #0e151d;
+  /* The ship's lamp: the one warm colour. */
+  --color-lamp: #f2ac7e;
+  --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono Fallback Consolas', 'JetBrains Mono Fallback Courier', ui-monospace, monospace;
+  --ps-hairline: rgb(51 65 85 / 0.7); /* steel-700/70: row dividers */
+  --ps-hairline-soft: rgb(51 65 85 / 0.55); /* steel-700/55: frames */
+
+  /* This page's own names for the figure matte and the code tokens (not blog tokens). */
+  --matte: #f4f1ea;
+  --tok-keyword: #f8fafc;
+  --tok-text: #e2e8f0;
+  --tok-value: #cbd5e1;
+  --tok-quiet: #94a3b8;
+  --tok-string: #f2ac7e;
+}
+
+/* ---- Fonts: @fontsource-variable/inter@5.3.0 and @fontsource-variable/jetbrains-mono@5.3.0,
+   latin subset, self-hosted under fonts/ (OFL-1.1, licences beside them). */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Local fallbacks sized to JetBrains Mono (0.6 em advance, ascent 102%, descent 30%), so
+   mono labels, tag chips and code keep their widths and line boxes while the web font
+   loads. (Verbatim from global.css.) */
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Menlo-Regular'), local('Menlo'), local('DejaVu Sans Mono'), local('DejaVuSansMono'), local('Bitstream Vera Sans Mono');
+  size-adjust: 99.66%;
+  ascent-override: 102.35%;
+  descent-override: 30.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback Consolas';
+  src: local('Consolas');
+  size-adjust: 109.13%;
+  ascent-override: 93.47%;
+  descent-override: 27.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'JetBrains Mono Fallback Courier';
+  src: local('Liberation Mono'), local('LiberationMono'), local('Courier New'), local('CourierNewPSMT'), local('Cousine');
+  size-adjust: 99.98%;
+  ascent-override: 102.02%;
+  descent-override: 30.01%;
+  line-gap-override: 0%;
+}
+
+/* A local fallback sized to Inter, per weight, so text does not move when the web font
+   swaps in. (Verbatim from global.css.) */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 449;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Helvetica Neue'), local('Roboto');
+  size-adjust: 107.04%;
+  ascent-override: 90.5%;
+  descent-override: 22.53%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 450 549;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Helvetica Neue'), local('Roboto');
+  size-adjust: 108%;
+  ascent-override: 89.7%;
+  descent-override: 22.33%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 550 649;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Helvetica Neue Bold'), local('Roboto Bold');
+  size-adjust: 100.64%;
+  ascent-override: 96.26%;
+  descent-override: 23.97%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 650 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('LiberationSans-Bold'), local('Helvetica Neue Bold'), local('Roboto Bold');
+  size-adjust: 101.87%;
+  ascent-override: 95.1%;
+  descent-override: 23.68%;
+  line-gap-override: 0%;
+}
+
+/* ---- Pacific Signal page patterns (global.css @layer components, as plain CSS). */
+
+/* The small label above a title or a section. */
+.ps-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-steel-400);
+}
+@media (min-width: 640px) {
+  .ps-eyebrow {
+    font-size: 0.875rem;
+  }
+}
+.ps-eyebrow--lamp {
+  color: var(--color-lamp);
+}
+/* The short lamp-coloured bar under an eyebrow. */
+.ps-rule {
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin-top: 0.75rem;
+  background-color: var(--color-lamp);
+}
+/* Page title (h1). */
+.ps-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-steel-50);
+  text-wrap: balance;
+}
+/* Section heading (h2). */
+.ps-h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-steel-50);
+}
+/* The paragraph under a title. */
+.ps-lede {
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--color-steel-300);
+}
+/* Dates, counts. */
+.ps-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-steel-400);
+}
+/* A mono text link with a thin underline. */
+.ps-link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-family: var(--font-mono);
+  color: var(--color-steel-50);
+  text-decoration: underline;
+  text-decoration-color: rgb(203 213 225 / 0.7);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+  transition:
+    color 150ms,
+    text-decoration-color 150ms;
+}
+.ps-link:hover,
+.ps-link:focus-visible {
+  color: var(--color-lamp);
+  text-decoration-color: var(--color-lamp);
+}
+/* A square outlined button. */
+.ps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-steel-600);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--color-steel-200);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 150ms,
+    border-color 150ms;
+}
+.ps-btn:hover,
+.ps-btn:focus-visible {
+  border-color: var(--color-lamp);
+  color: var(--color-lamp);
+}
+/* Tags and filters: small, square, mono. */
+.ps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--ps-hairline);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.06em;
+  color: var(--color-steel-300);
+  text-decoration: none;
+  transition:
+    color 150ms,
+    border-color 150ms;
+}
+/* On a touch screen a chip that can be tapped is at least 40 px tall. */
+@media (pointer: coarse) {
+  a.ps-chip,
+  button.ps-chip,
+  label.ps-chip {
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+  }
+}
+a.ps-chip:hover,
+button.ps-chip:hover,
+label.ps-chip:hover,
+.ps-chip[aria-pressed='true'],
+.ps-chip[aria-current='true'],
+.ps-chip.is-current {
+  border-color: var(--color-lamp);
+  color: var(--color-lamp);
+}
+button.ps-chip,
+label.ps-chip {
+  cursor: pointer;
+}
+/* A square hairline frame, where a block needs an edge. */
+.ps-frame {
+  border: 1px solid var(--ps-hairline-soft);
+}
+/* Keyboard focus in the lamp colour. */
+.ps-link:focus-visible,
+.ps-btn:focus-visible,
+.ps-chip:focus-visible,
+.ps-focus:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+
+/* ---- Figure on the paper matte (Image.astro, tone "matte").
+   <figure class="fig">
+     <div class="fig-matte"><img ... width height></div>
+     <figcaption><span class="fig-label">CLAUDE CODE + SKILL</span> Caption text.</figcaption>
+   </figure>
+   The label reads "FIG. N · <its text>"; an empty .fig-label reads "FIG. N". N counts
+   .fig-label elements from the top of the page (the counter is reset on body), so a
+   matte without a label takes no number. .fig-matte also works alone (gallery tiles). */
+body {
+  counter-reset: ps-fig;
+}
+.fig {
+  margin: 0;
+}
+.fig-matte {
+  background: var(--matte);
+  padding: 14px;
+}
+.fig-matte img,
+.fig-matte svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 0;
+}
+.fig figcaption,
+.fig-caption {
+  margin-top: 1rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-steel-400);
+}
+.fig-label {
+  counter-increment: ps-fig;
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-lamp);
+}
+.fig-label::before {
+  content: 'Fig. ' counter(ps-fig) ' \00b7  ';
+}
+.fig-label:empty::before {
+  content: 'Fig. ' counter(ps-fig);
+}
+.fig figcaption a {
+  color: var(--color-steel-200);
+  text-decoration: underline;
+  text-decoration-color: var(--color-steel-600);
+  text-underline-offset: 3px;
+}
+
+/* ---- Night code block (code-night.css).
+   <div class="code-block">
+     <div class="code-strip"><span class="code-strip-label">python · 42 lines</span> ...buttons</div>
+     <pre><code>...</code></pre>
+   </div>
+   The strip holds a tracked mono label on the left; controls (Copy, Run) go on its right
+   in the same type (.code-strip-btn). */
+.code-block {
+  --code-strip: 2.25rem;
+  --code-pad-x: 1.25rem;
+  background-color: var(--color-inlet);
+  border: 1px solid var(--ps-hairline);
+  border-radius: 0;
+  color: var(--tok-text);
+}
+@media (pointer: coarse) {
+  .code-block {
+    --code-strip: 2.75rem;
+  }
+}
+@media (max-width: 639px) {
+  .code-block {
+    --code-pad-x: 1rem;
+  }
+}
+.code-strip {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-sizing: border-box;
+  min-height: var(--code-strip);
+  padding: 0 calc(var(--code-pad-x) - 0.625rem) 0 var(--code-pad-x);
+  border-bottom: 1px solid var(--ps-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-steel-400);
+}
+.code-strip-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.code-strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 6.25rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--color-steel-300);
+  cursor: pointer;
+}
+.code-strip-btn:hover {
+  color: var(--color-steel-50);
+}
+.code-strip-btn:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 0;
+}
+@media (pointer: coarse) {
+  .code-strip-btn {
+    height: 2.5rem;
+  }
+}
+.code-strip-btn.copied {
+  color: var(--color-lamp);
+}
+.code-block pre {
+  margin: 0;
+  padding: 1rem var(--code-pad-x) 1.125rem;
+  overflow-x: auto;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--tok-text);
+  tab-size: 4;
+}
+.code-block code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* "Pacific night" token colours (shikiNight.mjs), for the editor's tok-* classes.
+   Strings are the only lamp tokens; nothing is italic. */
+.tok-kw { color: var(--tok-keyword); font-style: normal; font-weight: inherit; }
+.tok-call,
+.tok-builtin,
+.tok-mod,
+.tok-deco { color: var(--tok-text); font-style: normal; font-weight: inherit; }
+.tok-number,
+.tok-kwarg { color: var(--tok-value); font-style: normal; font-weight: inherit; }
+.tok-comment,
+.tok-punct { color: var(--tok-quiet); font-style: normal; font-weight: inherit; }
+.tok-string { color: var(--tok-string); font-style: normal; font-weight: inherit; }
+.tok-head { color: var(--tok-keyword); font-style: normal; font-weight: 600; }
+
+/* ---- Page transitions (global.css): a 160 ms cross-document fade between pages that
+   opt in; the header is its own group and holds still. None under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+.ps-site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(site-header) {
+  animation-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* Windows contrast themes: a state shown only by colour gets a second cue. */
+@media (forced-colors: active) {
+  .ps-chip[aria-pressed='true'],
+  .ps-chip[aria-current='true'],
+  .ps-chip.is-current {
+    border-width: 2px;
+    text-decoration: underline;
+  }
+  .ps-rule {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .fig-matte {
+    forced-color-adjust: none;
+  }
+}

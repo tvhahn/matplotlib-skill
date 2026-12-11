@@ -1,0 +1,530 @@
+/* Page ground, reset, layout, header and footer.
+
+   The reset is the part of Tailwind's preflight that the blog's classes rely on: every
+   box is border-box with no margin, padding or border; headings, links, buttons and form
+   controls inherit font and colour; lists have no markers; images are blocks that never
+   overflow. Section CSS sets the spacing it wants on top of this. */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+html {
+  color-scheme: dark;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  tab-size: 4;
+  font-family: var(--font-sans);
+  background-color: var(--color-steel-950);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  line-height: inherit;
+  background-color: var(--color-steel-950);
+  color: var(--color-steel-100);
+}
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+b, strong {
+  font-weight: 600;
+}
+code, kbd, samp, pre {
+  font-family: var(--font-mono);
+  font-size: 1em;
+}
+ol, ul, menu {
+  list-style: none;
+}
+img, svg, video, canvas {
+  display: block;
+  vertical-align: middle;
+}
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+button, input, select, optgroup, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-radius: 0;
+}
+button, [role='button'], summary, label[for] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+.nav-menu summary {
+  list-style: none;
+}
+.nav-menu summary::-webkit-details-marker {
+  display: none;
+}
+[hidden]:where(:not([hidden='until-found'])) {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 2px;
+}
+::selection {
+  background: rgb(242 172 126 / 0.3);
+}
+
+/* ---- Layout */
+main {
+  flex: 1 0 auto;
+  min-width: 0; /* a flex item of body: wide content must not widen the page */
+  width: 100%;
+}
+/* The blog's column: 72rem wide, 1rem side padding. */
+.container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+/* A page section: vertical rhythm, and room under the sticky header for #anchors. */
+.section {
+  padding-block: clamp(3.5rem, 2.25rem + 4vw, 6rem);
+  scroll-margin-top: 4.5rem;
+}
+main > section[id] {
+  scroll-margin-top: 4.5rem;
+}
+/* A hairline between two sections that need one. */
+.section--rule {
+  border-top: 1px solid var(--ps-hairline-soft);
+}
+/* Eyebrow, rule, h2, intro: the head of a section. */
+.section-head {
+  max-width: 46rem;
+  margin-bottom: 2.5rem;
+}
+.section-head > .ps-h2,
+.section-head > .ps-title {
+  margin-top: 1.25rem;
+}
+.section-head > .ps-lede,
+.section-head > p {
+  margin-top: 1rem;
+}
+/* Space between children: .stack, with --stack to change the gap. */
+.stack > * + * {
+  margin-top: var(--stack, 1rem);
+}
+
+/* ---- Utilities */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+/* Without JavaScript: .js-only is hidden and .no-js-only shows. Works from the
+   scripting media query alone; a "no-js" class on <html>, removed by a script, also works. */
+@media (scripting: none) {
+  .js-only {
+    display: none !important;
+  }
+}
+@media (scripting: enabled) {
+  html:not(.no-js) .no-js-only {
+    display: none !important;
+  }
+}
+.no-js .js-only {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Site header (Header.astro, the solid bar).
+   Sticky, steel-950 at 80% with a small blur, a soft hairline under it. The blur is on a
+   pseudo-element: backdrop-filter on the header itself would make it the containing block
+   of the fixed phone menu panel. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--ps-hairline-soft);
+}
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgb(17 24 39 / 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.site-header .site-nav {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+.site-header .site-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+}
+.site-header a:focus-visible,
+.site-header summary:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+.site-header .site-name {
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-steel-50);
+  white-space: nowrap;
+  transition: color 150ms;
+}
+.site-header .site-name:hover {
+  color: var(--color-steel-300);
+}
+.site-header .site-links {
+  display: none;
+  align-items: center;
+  gap: 1.5rem;
+}
+.site-header .site-links a {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.site-header .site-links a:hover,
+.site-header .site-icon:hover,
+.site-header .nav-menu summary:hover {
+  color: var(--color-steel-50);
+}
+.site-header .site-divider {
+  display: flex;
+  align-items: center;
+}
+.site-header .site-divider span {
+  display: block;
+  width: 1px;
+  height: 1.25rem;
+  background-color: var(--color-steel-600);
+}
+.site-header .site-icon {
+  display: block;
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.site-header .site-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.site-header .site-phone {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.site-header .site-phone .site-icon {
+  padding: 0.625rem;
+}
+/* Where the blog's phone search button sits: kept empty so the icons hold their places. */
+.site-header .site-phone-slot {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+@media (min-width: 768px) {
+  .site-header .site-nav-row {
+    min-height: 2.25rem;
+  }
+  .site-header .site-name {
+    font-size: 1.25rem;
+  }
+  .site-header .site-links {
+    display: flex;
+  }
+  .site-header .site-phone {
+    display: none;
+  }
+}
+/* Touch screens at tablet width: 40 px tall targets, padding taken back by margins. */
+@media (pointer: coarse) {
+  .site-header .site-name {
+    margin-block: -0.375rem;
+    padding-block: 0.375rem;
+  }
+  .site-header .site-links a:not(.site-icon) {
+    display: inline-block;
+    margin-block: -0.625rem;
+    padding-block: 0.625rem;
+  }
+  .site-header .site-links .site-icon {
+    margin: -0.625rem;
+    padding: 0.625rem;
+  }
+}
+
+/* The phone menu (MobileMenu.tsx), as <details> so it opens without JavaScript.
+   Closed: the summary is the 40 px menu button. Open: the summary covers the screen as a
+   transparent layer (a click anywhere outside the panel closes the menu), and the panel
+   slides in from the right, 16rem wide, with the dim drawn by its own shadow. The panel's
+   close icon lets clicks through to the summary underneath, which closes the menu. */
+.nav-menu {
+  position: relative;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.nav-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.nav-menu summary svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.nav-menu[open] summary {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: auto;
+  height: auto;
+}
+.nav-menu[open] summary svg {
+  visibility: hidden;
+}
+.site-header .nav-menu[open] summary:focus-visible {
+  outline: none;
+}
+.nav-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 16rem;
+  height: 100%;
+  background-color: var(--color-steel-950);
+  border-left: 1px solid var(--ps-hairline);
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+/* The panel's top row lets clicks through to the summary under the panel, so its close
+   icon (and the row around it) closes the menu, as the blog's close button does. The
+   link list below it (flex: 1, the rest of the panel) takes clicks as usual. */
+.nav-panel-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem;
+  border-bottom: 1px solid var(--ps-hairline);
+}
+.nav-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-steel-300);
+}
+.nav-close svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.nav-menu[open]:has(summary:focus-visible) .nav-close {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+.nav-panel ul {
+  flex: 1;
+  padding: 1rem;
+  pointer-events: auto;
+}
+.nav-panel li {
+  border-bottom: 1px solid var(--ps-hairline-soft);
+}
+.nav-panel a {
+  display: block;
+  padding: 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.nav-panel a:hover {
+  color: var(--color-steel-50);
+}
+.site-header .nav-panel a:focus-visible {
+  outline-offset: 2px;
+}
+@media (max-width: 767.98px) {
+  body:has(.nav-menu[open]) {
+    overflow: hidden;
+  }
+}
+@media (min-width: 768px) {
+  .nav-panel {
+    display: none;
+  }
+}
+
+/* ---- Site footer (Footer.astro). */
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--ps-hairline);
+}
+.site-footer .footer-inner {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 3rem 1rem 2.5rem;
+}
+.site-footer .footer-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+@media (min-width: 768px) {
+  .site-footer .footer-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+.site-footer .ps-eyebrow {
+  margin-bottom: 1rem;
+}
+.site-footer .footer-about {
+  max-width: 20rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--color-steel-400);
+}
+.site-footer .footer-links {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.site-footer .footer-links > li + li {
+  margin-top: 0.625rem;
+}
+.site-footer .footer-link {
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.site-footer .footer-link:hover,
+.site-footer .footer-link:focus-visible {
+  color: var(--color-lamp);
+}
+.site-footer .footer-link:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+.site-footer .footer-rss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.site-footer .footer-rss svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.site-footer .footer-social {
+  display: flex;
+  gap: 1.25rem;
+}
+.site-footer .footer-social svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.site-footer .footer-copy {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ps-hairline-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--color-steel-400);
+}
+.site-footer .footer-copy a {
+  white-space: nowrap;
+  color: var(--color-steel-300);
+  text-decoration: underline;
+  text-decoration-color: var(--color-steel-500);
+  text-underline-offset: 4px;
+  transition: color 150ms, text-decoration-color 150ms;
+}
+.site-footer .footer-copy a:hover,
+.site-footer .footer-copy a:focus-visible {
+  color: var(--color-lamp);
+  text-decoration-color: var(--color-lamp);
+}
+.site-footer .footer-copy a:focus-visible {
+  outline: 2px solid var(--color-lamp);
+  outline-offset: 4px;
+}
+@media (pointer: coarse) {
+  .site-footer .footer-links {
+    margin-block: -0.625rem;
+  }
+  .site-footer .footer-links > li + li {
+    margin-top: 0;
+  }
+  .site-footer .footer-link {
+    display: inline-block;
+    padding-block: 0.625rem;
+  }
+  .site-footer .footer-rss {
+    display: inline-flex;
+  }
+  .site-footer .footer-social .footer-link {
+    margin: -0.625rem;
+    padding: 0.625rem;
+  }
+  .site-footer .footer-copy a {
+    padding-block: 0.75rem;
+  }
+}
