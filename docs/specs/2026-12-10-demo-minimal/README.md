@@ -20,7 +20,7 @@ From the build: `MODULES` is now `entries, playground`. The evidence, steps, cri
 
 ## What stayed
 
-All 43 catalog entries, selectable and live, the `.npz` ones included (their data tab is a read-only listing; the download is the real file). Every playground id the tests use (`#pg-pattern` with `data-group`, `#pg-entry`, `#tab-skill`, `#tab-before`, `#tab-data`, `#check-count`, `#issues`, `#timing`, `#live-chip`, `#run-state`, ...). Python starting at load on a desktop (the observer fires at once, since the playground is now at the top), the manifest still fetched after first paint, the Start button on phones and Save-Data, the 20 s watchdog, the CSP, the blog theme (theme.css, base.css, header, footer untouched), og:image (now made from the first chart: the title over the inlet ground and the chart on the matte, 22 KB).
+All 43 catalog entries, selectable and live, the `.npz` ones included (their data tab is a read-only listing; the download is the real file). Every playground id the tests use (`#pg-pattern` with `data-group`, `#pg-entry`, `#tab-skill`, `#tab-before`, `#tab-data`, `#check-count`, `#issues`, `#timing`, `#live-chip`, `#run-state`, ...). Python starting at load on a desktop (the observer fires at once, since the playground is now at the top), the manifest still fetched after first paint, the Start button on phones and Save-Data, the 20 s watchdog, the CSP, the visually hidden `#status` live region (it now also announces each run's checker result, since the visible run-state line stays empty after a run), the blog theme (theme.css, base.css, header, footer untouched), og:image (now made from the first chart: the title over the inlet ground and the chart on the matte, 62 KB).
 
 ## New in the build and the tests
 
@@ -38,16 +38,16 @@ G5 counts the words a visitor sees in `<main>`, between the blog's header and fo
 
 ## Shipped size
 
-5.40 MB (5,529,214 bytes, 175 files), from 8.05 MB (7.68 MiB). Of it: pre-renders 3.35 MB, seaborn's wheel bundle 1.09 MB, data 0.52 MB, Python scripts 0.17 MB, fonts 0.10 MB, strip thumbnails 0.09 MB. First view 327 KB (page, CSS, scripts, fonts, the chart and the thumbnails).
+5.57 MB (5,570,114 bytes, 5.31 MiB, 175 files), from 8.05 MB (7.68 MiB). Of it: pre-renders 3.35 MB, seaborn's wheel bundle 1.09 MB, data 0.52 MB, Python scripts 0.17 MB, fonts 0.10 MB, strip thumbnails 0.09 MB. First view 328 KB (page, CSS, scripts, fonts, the chart and the thumbnails).
 
-## Gate results (build b63d8ec-8deb92653e)
+## Gate results (build b63d8ec-b85823b0a5)
 
 - Build: `uv run demo/build.py` then `--check`: byte-identical, 175 shipped files.
 - G1 `pytest tests/`: 46 passed; `skills/` unchanged (pinned commit b63d8ec).
 - G2 `pytest demo/tests` under Python 3.14 with Pyodide's versions, `-W error::FutureWarning`: 162 passed (the step-ladder and checker-case tests went with their sections; a data-credit test per entry came in).
 - G3 `node tests/headless.mjs`: G3 PASS (every entry and variant, every preset, the error case).
 - G4 `static_checks.py`: G4 PASS (one SKIP, the R1 check-dist rules, unchanged).
-- G5 `DEMO_PORT=8791 npx playwright test`: 9 passed; axe: no violations at 1440 live or at 390. Cold start to live 5.9 s on marlin, worker restart from cache 4.2 s, watchdog recovery 24.3 s.
+- G5 `DEMO_PORT=8791 npx playwright test`: 9 passed; axe: no violations at 1440 live or at 390. Cold start to live 5.4 s on marlin, worker restart from cache 4.2 s, watchdog recovery 24.4 s.
 
 ## Open points for Tim
 
