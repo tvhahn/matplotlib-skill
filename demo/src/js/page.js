@@ -1,4 +1,5 @@
-// Page-wide behaviour that needs no Python: the no-js switch and the Copy buttons.
+// Page-wide behaviour that needs no Python: the no-js switch, the Copy buttons and
+// the blog's pageswap guard.
 //
 // Copy buttons (plan 6.6): <button class="copy" data-copy-target="<id>"> anywhere on the
 // page, including ones added later (the gallery dialog), via one delegated listener.
@@ -54,5 +55,16 @@
     } else {
       fallback(btn, el);
     }
+  });
+
+  // The blog's pageswap guard, copied from the site: a navigation to the home page
+  // skips the cross-document view transition, as it does on the blog.
+  window.addEventListener("pageswap", function (e) {
+    var vt = e.viewTransition;
+    if (!vt || !e.activation) return;
+    if (new URL(e.activation.entry.url).pathname !== "/") return;
+    vt.skipTransition();
+    vt.ready.catch(function () {});
+    vt.finished.catch(function () {});
   });
 })();
