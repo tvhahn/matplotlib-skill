@@ -57,7 +57,7 @@ One entry in `catalog.yaml` and, optionally, a before script in `src/before/`. N
 2. Write an `adapter` if the dataset's columns are not the ones the template reads. It runs before the template in the same script and may rewrite `data.csv`; the browser stages the raw file again before every run.
 3. List `substitutions` (at least the title). Each `old` must match exactly `count` times in the block, or the build fails; each changed line gets a `# demo: <note>` marker.
 4. Optional: `before: before/<name>.py` (plain matplotlib, same data), `presets` (one-click edits with exact counts), `playground: false`. A new pattern file also needs a `strip_labels` entry.
-5. `uv run demo/build.py`. The build fails if the skill script has any checker ERROR, if a pattern file or block has no entry (unless listed under `uncovered:` with a reason), or if a substitution or preset count is off. A pattern file added to git after `whats_new.baseline` puts its entries in the "New in this version" row by itself.
+5. `uv run demo/build.py`. The build fails if the skill script has any checker ERROR, if a pattern file or block has no entry (unless listed under `uncovered:` with a reason), or if a substitution or preset count is off.
 
 Fix a broken entry in the catalog. Never edit `skills/` to make an entry pass; report it to the skill work instead.
 

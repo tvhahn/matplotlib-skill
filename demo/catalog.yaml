@@ -13,8 +13,9 @@
 #   adapter       optional code run before the template (P1 and P2 expect a ready df/raw)
 #   substitutions exact-count replacements; each changed line gets a "# demo:" note
 #   before        optional plain-matplotlib script (src/before/), the playground's plain.py
-#   presets       optional one-click edits for the playground and the checker section
-#   gallery       default true;  playground: default true;  featured: default = hero
+#   presets       optional one-click edits (the playground's "Try" chips)
+#   gallery       default true: counts for the coverage rule below; playground: default
+#                 true;  featured: default = hero
 #   hero          exactly one: the playground's first entry
 #   new           optional; set by the build for pattern files added after whats_new.baseline
 #
@@ -57,7 +58,7 @@ uncovered:
       shows real data only (tests/test_patterns.py feeds it random numbers).
 
 # Real output Claude Code produced with the skill installed (the README's pattern
-# table). Shipped byte for byte, placed first in their group, labelled CLAUDE CODE + SKILL.
+# table). Read only by buildlib/gallery.py, which the minimal page does not run.
 # Captions say only what the image shows.
 real_outputs:
   - src: docs/gallery/comparisons/p1-skill_1.png
