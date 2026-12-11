@@ -1,20 +1,79 @@
-# Demo catalog: which pattern template runs on which dataset, and exactly how the
-# template text is adapted. build.py fails if any substitution or preset edit matches
-# a different number of times than `count`, so a change to the pattern files breaks
-# the build loudly instead of drifting.
+# Demo catalog, schema version 2: which pattern template runs on which dataset, and
+# exactly how the template text is adapted. One catalog drives the gallery and the
+# playground. build.py fails if any substitution or preset edit matches a different
+# number of times than `count`, so a change to the pattern files breaks the build
+# loudly instead of drifting.
 #
-# presets: one-click edits the page applies to the skill script and re-runs, so a
-# visitor sees what each line of the template is doing (and the checker reacting).
+# An entry (required: id, label, pattern_file, block, dataset, data_as):
+#   id            letters, digits and dashes; never renamed once other sections use it
+#   label         the dataset as a visitor reads it (gallery tile, playground picker)
+#   pattern_file  a file in skills/matplotlib/patterns/; block is the python block index
+#   dataset       a name in data/datasets.yaml
+#   data_as       where the template reads the data: data.csv, data.npz, or a path
+#   adapter       optional code run before the template (P1 and P2 expect a ready df/raw)
+#   substitutions exact-count replacements; each changed line gets a "# demo:" note
+#   before        optional plain-matplotlib script (src/before/), the playground's plain.py
+#   presets       optional one-click edits for the playground and the checker section
+#   gallery       default true;  playground: default true;  featured: default = hero
+#   hero          exactly one: the playground's first entry
+#   new           optional; set by the build for pattern files added after whats_new.baseline
+#
+# Build rules: every pattern file needs a gallery entry, every python block in it needs
+# one unless it is listed under uncovered: with a reason, and every entry's skill script
+# must render with zero checker ERRORs. Adding a pattern to the page is one entry here.
 pyodide: "314.0.8"
 seaborn_wheel:
   file: seaborn-0.13.2-py3-none-any.whl
   url: https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl
   sha256: 636f8336facf092165e27924f223d3c62ca560b1f2bb5dff7ab7fad265361987
 
+whats_new:
+  baseline: d2c1682
+  label: New in this version
+
+uncovered:
+  - pattern_file: P7-heatmap.md
+    block: 1
+    reason: >-
+      The spectrogram block needs a time-frequency array; data/ has none, and the page
+      shows real data only (tests/test_patterns.py feeds it random numbers).
+
+# Real output Claude Code produced with the skill installed (the README's pattern
+# table). Shipped byte for byte, placed first in their group, labelled CLAUDE CODE + SKILL.
+# Captions say only what the image shows.
+real_outputs:
+  - src: docs/gallery/comparisons/p1-skill_1.png
+    group: P1-horizontal-bar
+    caption: Collision rate for the ten worst states, sorted, with the value printed on every bar.
+  - src: docs/gallery/01-final-improvement/P2-vertical-bar.png
+    group: P2-vertical-bar
+    caption: Average taxi fare by pickup borough, sorted, with the lead over the next borough stated.
+  - src: docs/gallery/comparisons/p3-skill_1.png
+    group: P3-time-series
+    caption: Dow Jones Industrial Average, 1915 to 1968, with the 1929 peak labelled.
+  - src: docs/gallery/01-final-improvement/skill-p4.png
+    group: P4-violin-strip
+    caption: Penguin body mass by species, every bird drawn over its violin and the median printed.
+  - src: docs/gallery/01-final-improvement/P5-lollipop.png
+    group: P5-lollipop
+    caption: GLUE benchmark scores by model, minimum, average and maximum.
+  - src: docs/gallery/01-final-improvement/P6-decision-boundary.png
+    group: P6-decision-boundary
+    caption: Decision regions for Old Faithful eruptions, long or short, by duration and waiting time.
+  - src: docs/gallery/01-final-improvement/P7-heatmap.png
+    group: P7-heatmap
+    caption: Correlations between car features, lower triangle, with the strongest pair stated.
+  - src: docs/gallery/01-final-improvement/P8-multi-panel.png
+    group: P8-multi-panel
+    caption: Happiness score by contributing factor, one panel per region.
+  - src: docs/gallery/01-final-improvement/P9-pr-roc.png
+    group: P9-pr-roc
+    caption: Precision-recall and ROC curves for breast cancer classification, five folds.
+
 entries:
+  # ------------------------------------------------------------------ P1 horizontal bar
   - id: P1-femto
-    pattern: P1
-    label: Ranked bars
+    label: FEMTO loss functions
     pattern_file: P1-horizontal-bar.md
     block: 0
     dataset: weibull_loss_func_pct        # name in data/datasets.yaml
@@ -62,9 +121,117 @@ entries:
             new: 'weight="semibold", size=5'
             count: 1
 
+  - id: P1-ims
+    label: IMS loss functions
+    pattern_file: P1-horizontal-bar.md
+    block: 0
+    dataset: weibull_loss_func_pct_ims
+    data_as: data.csv
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df["loss_func"] = df["loss_func"].str.replace("\n", " ")
+      df = df.rename(columns={"loss_func": "category", "percent": "value"})[["category", "value"]]
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Loss Function Usage Across IMS Experiments"'
+        count: 1
+        note: title from catalog
+
+  - id: P1-crashes
+    label: Fatal collisions, top 10 states
+    pattern_file: P1-horizontal-bar.md
+    block: 0
+    dataset: car_crashes
+    data_as: data.csv
+    adapter: |
+      df = pd.read_csv("data.csv").nlargest(10, "total")
+      df = df.rename(columns={"abbrev": "category", "total": "value"})[["category", "value"]]
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Drivers in Fatal Collisions per Billion Miles: Top 10 States"'
+        count: 1
+        note: title from catalog
+      - old: 'f"{p.get_width():.1f}%"'
+        new: 'f"{p.get_width():.1f}"'
+        count: 1
+        note: a rate per billion miles, not a percentage
+
+  - id: P1-titanic
+    label: Titanic survival by class and passenger
+    pattern_file: P1-horizontal-bar.md
+    block: 0
+    dataset: titanic
+    data_as: data.csv
+    adapter: |
+      d = pd.read_csv("data.csv").dropna(subset=["class", "who", "survived"])
+      df = d.groupby(["class", "who"], as_index=False)["survived"].mean()
+      df["category"] = df["class"] + " class, " + df["who"]
+      df["value"] = df["survived"] * 100
+      df = df[["category", "value"]]
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Titanic Survival Rate by Class and Passenger"'
+        count: 1
+        note: title from catalog
+
+  # ------------------------------------------------------------------ P2 vertical bar
+  - id: P2-mpg
+    label: Horsepower by cylinder count
+    pattern_file: P2-vertical-bar.md
+    block: 0
+    dataset: mpg
+    data_as: data.csv
+    adapter: |
+      raw = pd.read_csv("data.csv").rename(columns={"cylinders": "category", "horsepower": "value"})
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Average Horsepower by Number of Cylinders"'
+        count: 1
+        note: title from catalog
+      - old: '"Category label"'
+        new: '"Cylinders"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P2-diamonds
+    label: Diamond carat by clarity
+    pattern_file: P2-vertical-bar.md
+    block: 0
+    dataset: diamonds
+    data_as: data.csv
+    adapter: |
+      raw = pd.read_csv("data.csv").rename(columns={"clarity": "category", "carat": "value"})
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Average Diamond Weight (carat) by Clarity Grade"'
+        count: 1
+        note: title from catalog
+      - old: '"Category label"'
+        new: '"Clarity grade"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P2-iowa
+    label: Iowa electricity by source
+    pattern_file: P2-vertical-bar.md
+    block: 0
+    dataset: iowa_electricity
+    data_as: data.csv
+    adapter: |
+      raw = pd.read_csv("data.csv").rename(columns={"source": "category", "net_generation": "value"})
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Iowa Net Electricity Generation per Year by Source, 2001 to 2017 (GWh)"'
+        count: 1
+        note: title from catalog
+      - old: '"Category label"'
+        new: '"Source"'
+        count: 1
+        note: axis label from catalog
+
+  # ------------------------------------------------------------------ P3 time series
   - id: P3-temp
-    pattern: P3
-    label: Time series
+    label: Global temperature
     pattern_file: P3-time-series.md
     block: 0
     dataset: precomputed_p3_global_temp
@@ -96,9 +263,114 @@ entries:
             new: 'ax.legend(handles=legend_handles, loc="upper right"'
             count: 1
 
+  - id: P3-dow
+    label: Dow Jones average
+    pattern_file: P3-time-series.md
+    block: 0
+    dataset: precomputed_p3_dowjones
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Dow Jones Industrial Average, 1915 to 1968"'
+        count: 1
+        note: title from catalog
+      - old: '"Y-Axis Label (unit)"'
+        new: '"Annual average close (points)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P3-co2
+    label: Atmospheric CO2
+    pattern_file: P3-time-series.md
+    block: 0
+    dataset: precomputed_p3_co2_concentration
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Atmospheric CO2 Concentration, 1958 to 2019"'
+        count: 1
+        note: title from catalog
+      - old: '"Y-Axis Label (unit)"'
+        new: '"Annual mean CO2 (ppm)"'
+        count: 1
+        note: axis label from catalog
+
+  # ------------------------------------------------------------------ P4 violin + strip
+  - id: P4-penguins
+    label: Penguin body mass
+    pattern_file: P4-violin-strip.md
+    block: 0
+    dataset: penguins
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"body_mass_g": "value", "species": "category"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Penguin Body Mass by Species"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Body mass (g)"'
+        count: 1
+        note: axis label from catalog
+      - old: 'units above'
+        new: 'g above'
+        count: 1
+        note: unit from catalog
+
+  - id: P4-diamonds
+    label: Diamond price by colour
+    pattern_file: P4-violin-strip.md
+    block: 0
+    dataset: diamonds
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Diamond Price by Colour Grade"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Price (USD)"'
+        count: 1
+        note: axis label from catalog
+      - old: 'units above'
+        new: 'USD above'
+        count: 1
+        note: unit from catalog
+
+  - id: P4-tips
+    label: Restaurant tips by day
+    pattern_file: P4-violin-strip.md
+    block: 0
+    dataset: tips
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"total_bill": "value", "day": "category"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Restaurant Bill by Day of the Week"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Total bill (USD)"'
+        count: 1
+        note: axis label from catalog
+      - old: 'units above'
+        new: 'USD above'
+        count: 1
+        note: unit from catalog
+
+  # ------------------------------------------------------------------ P5 lollipop
   - id: P5-classifiers
-    pattern: P5
-    label: Lollipop
+    label: Classifier AUC
     pattern_file: P5-lollipop.md
     block: 0
     dataset: precomputed_p5_best_results
@@ -116,8 +388,8 @@ entries:
     before: before/P5.py
     presets:
       - id: pad
-        label: Squeeze the title onto the subtitle
-        hint: Drops the title padding; the checker catches the text collision.
+        label: Drop the title onto the legend
+        hint: Cuts the title padding from 46 to 4 points; the title lands on the legend and the checker reports the collision.
         edits:
           - old: 'weight="semibold", pad=46)'
             new: 'weight="semibold", pad=4)  # edited'
@@ -130,9 +402,118 @@ entries:
             new: '# sns.despine(left=True, bottom=True)  # edited: spines back'
             count: 1
 
+  - id: P5-health
+    label: Health spending by country
+    pattern_file: P5-lollipop.md
+    block: 0
+    dataset: precomputed_p5_healthexp
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Health Spending per Person, 1970 to 2020: Min, Average and Max"'
+        count: 1
+        note: title from catalog
+      - old: '"Score (units)"'
+        new: '"Spending per person (USD)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P5-glue
+    label: GLUE scores by model
+    pattern_file: P5-lollipop.md
+    block: 0
+    dataset: precomputed_p5_glue
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"GLUE Benchmark Scores Across Tasks, by Model"'
+        count: 1
+        note: title from catalog
+      - old: '"Score (units)"'
+        new: '"Task score"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P5-diamonds
+    label: Diamond price by colour
+    pattern_file: P5-lollipop.md
+    block: 0
+    dataset: precomputed_p5_diamonds
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone"'
+        count: 1
+        note: title from catalog
+      - old: '"Score (units)"'
+        new: '"Price (USD)"'
+        count: 1
+        note: axis label from catalog
+
+  # ------------------------------------------------------------------ P6 decision boundary
+  - id: P6-penguins
+    label: Penguin species
+    pattern_file: P6-decision-boundary.md
+    block: 0
+    dataset: precomputed_p6_penguins
+    data_as: data.npz
+    substitutions:
+      - old: '"Decision Boundary"'
+        new: '"KNN Decision Boundary: Penguin Species"'
+        count: 1
+        note: title from catalog
+      - old: 'ax.set_xlabel(r"$x_0$")'
+        new: 'ax.set_xlabel("Bill length (mm)", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+      - old: 'ax.set_ylabel(r"$x_1$")'
+        new: 'ax.set_ylabel("Bill depth (mm)", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+
+  - id: P6-iris
+    label: Iris species
+    pattern_file: P6-decision-boundary.md
+    block: 0
+    dataset: precomputed_p6_iris
+    data_as: data.npz
+    substitutions:
+      - old: '"Decision Boundary"'
+        new: '"KNN Decision Boundary: Iris Species"'
+        count: 1
+        note: title from catalog
+      - old: 'ax.set_xlabel(r"$x_0$")'
+        new: 'ax.set_xlabel("Petal length (cm)", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+      - old: 'ax.set_ylabel(r"$x_1$")'
+        new: 'ax.set_ylabel("Petal width (cm)", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+
+  - id: P6-cancer
+    label: Breast cancer diagnosis
+    pattern_file: P6-decision-boundary.md
+    block: 0
+    dataset: precomputed_p6_breast_cancer
+    data_as: data.npz
+    substitutions:
+      - old: '"Decision Boundary"'
+        new: '"KNN Decision Boundary: Breast Mass Diagnosis"'
+        count: 1
+        note: title from catalog
+      - old: 'ax.set_xlabel(r"$x_0$")'
+        new: 'ax.set_xlabel("Mean radius", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+      - old: 'ax.set_ylabel(r"$x_1$")'
+        new: 'ax.set_ylabel("Mean texture", color="dimgrey")'
+        count: 1
+        note: axis label from catalog
+
+  # ------------------------------------------------------------------ P7 heatmap
   - id: P7-penguins
-    pattern: P7
-    label: Heatmap
+    label: Penguin measurements
     pattern_file: P7-heatmap.md
     block: 0
     dataset: precomputed_p7_penguins
@@ -159,3 +540,268 @@ entries:
           - old: 'annot=True'
             new: 'annot=False'
             count: 1
+
+  - id: P7-mpg
+    label: Car features
+    pattern_file: P7-heatmap.md
+    block: 0
+    dataset: precomputed_p7_mpg
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"How Fuel Economy Relates to Engine and Weight"'
+        count: 1
+        note: title from catalog
+
+  - id: P7-diamonds
+    label: Diamond attributes
+    pattern_file: P7-heatmap.md
+    block: 0
+    dataset: precomputed_p7_diamonds
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"How Diamond Attributes Correlate"'
+        count: 1
+        note: title from catalog
+
+  - id: P7-wine
+    label: Wine chemistry
+    pattern_file: P7-heatmap.md
+    block: 0
+    dataset: precomputed_p7_wine
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"How the Chemistry of 178 Italian Wines Correlates"'
+        count: 1
+        note: title from catalog
+
+  # ------------------------------------------------------------------ P8 multi-panel
+  # The template's loop draws one series per panel from x_data/y_data; the substitutions
+  # take that series from each group in turn, so each panel shows its own data.
+  - id: P8-health
+    label: Health spending, six countries
+    pattern_file: P8-multi-panel.md
+    block: 0
+    dataset: healthexp
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"Country": "group", "Year": "x", "Spending_USD": "y"})'
+        count: 1
+        note: column names from catalog
+      - old: 'all_values.min()'
+        new: 'df["y"].min()'
+        count: 1
+        note: shared y range from the data
+      - old: 'all_values.max()'
+        new: 'df["y"].max()'
+        count: 1
+        note: shared y range from the data
+      - old: 'titles = ["Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5", "Dataset 6"]'
+        new: 'titles = df.sort_values("x").groupby("group")["y"].last().sort_values(ascending=False).index.tolist()'
+        count: 1
+        note: one panel per country, highest spending first
+      - old: '    row, col = divmod(i, n_cols)'
+        new: "    row, col = divmod(i, n_cols)\n    g = df[df[\"group\"] == title].sort_values(\"x\")\n    x_data, y_data = g[\"x\"].values, g[\"y\"].values\n    x_last, y_last = x_data[-1], y_data[-1]"
+        count: 1
+        note: this panel's series
+      - old: '"Main Title"'
+        new: '"Health Spending per Person, 1970 to 2020"'
+        count: 1
+        note: title from catalog
+      - old: '"Y Label"'
+        new: '"USD per person"'
+        count: 1
+        note: axis label from catalog
+      - old: '"X Label"'
+        new: '"Year"'
+        count: 1
+        note: axis label from catalog
+
+  - id: P8-chicks
+    label: Chick weight by diet
+    pattern_file: P8-multi-panel.md
+    block: 0
+    dataset: chickweight
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").groupby(["diet", "time"], as_index=False)["weight"].mean().rename(columns={"diet": "group", "time": "x", "weight": "y"}).assign(group=lambda d: "Diet " + d["group"].astype(str))'
+        count: 1
+        note: mean weight per diet and day
+      - old: 'n_rows, n_cols = 3, 2'
+        new: 'n_rows, n_cols = 2, 2'
+        count: 1
+        note: four diets
+      - old: 'all_values.min()'
+        new: 'df["y"].min()'
+        count: 1
+        note: shared y range from the data
+      - old: 'all_values.max()'
+        new: 'df["y"].max()'
+        count: 1
+        note: shared y range from the data
+      - old: 'titles = ["Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5", "Dataset 6"]'
+        new: 'titles = sorted(df["group"].unique())'
+        count: 1
+        note: one panel per diet
+      - old: '    row, col = divmod(i, n_cols)'
+        new: "    row, col = divmod(i, n_cols)\n    g = df[df[\"group\"] == title].sort_values(\"x\")\n    x_data, y_data = g[\"x\"].values, g[\"y\"].values\n    x_last, y_last = x_data[-1], y_data[-1]"
+        count: 1
+        note: this panel's series
+      - old: '"Main Title"'
+        new: '"Average Chick Weight by Diet, First 21 Days"'
+        count: 1
+        note: title from catalog
+      - old: '"Y Label"'
+        new: '"Weight (g)"'
+        count: 1
+        note: axis label from catalog
+      - old: '"X Label"'
+        new: '"Day"'
+        count: 1
+        note: axis label from catalog
+
+  # ------------------------------------------------------------------ P9 PR / ROC
+  - id: P9-cancer
+    label: Breast cancer classifier
+    pattern_file: P9-pr-roc.md
+    block: 0
+    dataset: precomputed_p9_breast_cancer
+    data_as: data/raw/precomputed/p9/dataset.npz
+    substitutions:
+      - old: "\"Dataset Name \u2014 N-Fold Cross-Validation\""
+        new: '"Breast Cancer Diagnosis: 5-Fold Cross-Validation"'
+        count: 1
+        note: title from catalog
+
+  - id: P9-titanic
+    label: Titanic survival classifier
+    pattern_file: P9-pr-roc.md
+    block: 0
+    dataset: precomputed_p9_titanic
+    data_as: data/raw/precomputed/p9/dataset.npz
+    substitutions:
+      - old: "\"Dataset Name \u2014 N-Fold Cross-Validation\""
+        new: '"Titanic Survival: 5-Fold Cross-Validation"'
+        count: 1
+        note: title from catalog
+
+  - id: P9-penguins
+    label: Adelie penguin classifier
+    pattern_file: P9-pr-roc.md
+    block: 0
+    dataset: precomputed_p9_penguins
+    data_as: data/raw/precomputed/p9/dataset.npz
+    substitutions:
+      - old: "\"Dataset Name \u2014 N-Fold Cross-Validation\""
+        new: '"Adelie Penguin vs. Others: 5-Fold Cross-Validation"'
+        count: 1
+        note: title from catalog
+
+  # ------------------------------------------------------------------ other charts
+  - id: other-stocks
+    label: Tech stock prices
+    pattern_file: other-charts.md
+    block: 0
+    dataset: stocks
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv", parse_dates=["date"])'
+        new: 'pd.read_csv("data.csv").rename(columns={"symbol": "series", "price": "value"}).assign(date=lambda d: pd.to_datetime(d["date"], format="%b %d %Y"))'
+        count: 1
+        note: column names and date format from catalog
+      - old: '"Chart Title"'
+        new: '"Monthly Share Price of Five Tech Stocks, 2000 to 2010"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Share price (USD)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: other-iowa
+    label: Iowa electricity over time
+    pattern_file: other-charts.md
+    block: 0
+    dataset: iowa_electricity
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv", parse_dates=["date"])'
+        new: 'pd.read_csv("data.csv", parse_dates=["year"]).rename(columns={"year": "date", "source": "series", "net_generation": "value"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Iowa Net Electricity Generation by Source, 2001 to 2017"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Net generation (GWh)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: other-penguins
+    label: Penguin flippers and mass
+    pattern_file: other-charts.md
+    block: 1
+    dataset: penguins
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"flipper_length_mm": "x", "body_mass_g": "y", "species": "group"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Penguin Body Mass Against Flipper Length"'
+        count: 1
+        note: title from catalog
+      - old: '"X (units)"'
+        new: '"Flipper length (mm)"'
+        count: 1
+        note: axis label from catalog
+      - old: '"Y (units)"'
+        new: '"Body mass (g)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: other-diamonds
+    label: Diamond prices
+    pattern_file: other-charts.md
+    block: 2
+    dataset: diamonds
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")["value"]'
+        new: 'pd.read_csv("data.csv")["price"]'
+        count: 1
+        note: column name from catalog
+      - old: '"Chart Title"'
+        new: '"Distribution of Diamond Prices, 2,000 Stones"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Price (USD)"'
+        count: 1
+        note: axis label from catalog
+
+  - id: other-titanic
+    label: Titanic survival by class and sex
+    pattern_file: other-charts.md
+    block: 3
+    dataset: titanic
+    data_as: data.csv
+    substitutions:
+      - old: 'pd.read_csv("data.csv")'
+        new: 'pd.read_csv("data.csv").rename(columns={"class": "group", "sex": "subgroup", "survived": "value"})'
+        count: 1
+        note: column names from catalog
+      - old: '"Chart Title"'
+        new: '"Titanic Survival Rate by Class and Sex"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Survived"'
+        count: 1
+        note: axis label from catalog

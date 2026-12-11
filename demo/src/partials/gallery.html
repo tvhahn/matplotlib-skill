@@ -1,1 +1,42 @@
-<section id="gallery"></section>
+<section id="gallery" class="section section--rule gal" aria-labelledby="gal-h">
+<div class="container">
+  <div class="section-head">
+    <p class="ps-eyebrow ps-eyebrow--lamp">The templates · {{GAL_N}} charts from {{GAL_M}} pattern files</p>
+    <span class="ps-rule" aria-hidden="true"></span>
+    <h2 id="gal-h" class="ps-h2">Every pattern, on real data</h2>
+    <p class="ps-lede">Each chart marked TEMPLATE was drawn by this page's build from the skill's own template text, with only the title and the column names filled in. Charts marked CLAUDE CODE + SKILL are output Claude produced with the skill installed. Open one to read its script.</p>
+  </div>
+  <nav id="gal-filter" class="gal-filter" aria-label="Gallery patterns">
+{{GAL_FILTER}}
+  </nav>
+  <p id="gal-status" class="visually-hidden" aria-live="polite"></p>
+{{GAL_GROUPS}}
+</div>
+<dialog id="gal-dialog" class="gal-dialog" aria-labelledby="gal-d-title">
+  <div class="gal-d-bar">
+    <p id="gal-d-kicker" class="gal-d-kicker"></p>
+    <button type="button" class="gal-d-btn" id="gal-d-close">Close</button>
+  </div>
+  <h3 id="gal-d-title" class="gal-d-title"></h3>
+  <div class="gal-d-body">
+    <figure class="fig gal-d-fig">
+      <div class="fig-matte"><img id="gal-d-img" src="data:," alt="" width="1" height="1"></div>
+      <figcaption id="gal-d-cap"></figcaption>
+    </figure>
+    <div class="gal-d-side">
+      <p id="gal-d-data" class="gal-d-data"></p>
+      <div id="gal-d-check" class="gal-d-check"></div>
+      <a id="gal-d-run" class="ps-btn gal-d-run" href="#playground" data-run="">Open in the playground</a>
+    </div>
+  </div>
+  <div id="gal-d-codewrap" class="code-block gal-d-code">
+    <div class="code-strip"><span class="code-strip-label" id="gal-d-codelabel">Script</span><button type="button" class="code-strip-btn copy" data-copy-target="gal-d-code"><span class="copy-label" aria-live="polite">Copy</span></button></div>
+    <pre id="gal-d-code" tabindex="0" aria-label="Script"><code></code></pre>
+  </div>
+  <div class="gal-d-nav">
+    <button type="button" class="ps-btn gal-d-step" id="gal-d-prev">Previous</button>
+    <span id="gal-d-pos" class="ps-meta"></span>
+    <button type="button" class="ps-btn gal-d-step" id="gal-d-next">Next</button>
+  </div>
+</dialog>
+</section>
