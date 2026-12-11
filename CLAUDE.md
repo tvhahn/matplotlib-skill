@@ -37,7 +37,7 @@ Each `gallery-archive/NN-name/` folder captures the skill's output at a specific
 5. Write `README.md` following `docs/gallery/TEMPLATE.md`
 6. No commit needed — `gallery-archive/` is git-excluded
 
-**Note:** `gallery-archive/` is excluded from git via `.git/info/exclude` (local-only, not shared on clone). It contains all 51 development iterations. Only `docs/gallery/00-original-inspiration/` and `docs/gallery/50-template-improvements-v2/` are tracked in git (referenced by blog post and README).
+**Note:** `gallery-archive/` is excluded from git via `.git/info/exclude` (local-only, not shared on clone). It contains all 51 development iterations. Only the folders under `docs/gallery/` are tracked in git (00-original-inspiration, 01-final-improvement, comparisons, 51-next-patterns; referenced by the blog post and README).
 
 ## Style Rules
 
