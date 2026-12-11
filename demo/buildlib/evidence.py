@@ -16,6 +16,7 @@ Source labels (plan 5.7) are set here from the file name, never typed in a parti
 
 import html
 import io
+import re
 import struct
 
 import yaml
@@ -110,10 +111,17 @@ def pairs_html(ctx, pairs):
     return out, records
 
 
+def pattern_order(path):
+    """P1, P2, ... P13 in numeric order, then other-charts.md and anything unnumbered."""
+    m = re.match(r"P(\d+)-", path.name)
+    return (0, int(m.group(1)), "") if m else (1, 0, path.name)
+
+
 def listing(ctx):
     skill = ctx.skill
     files = [skill / "SKILL.md", skill / "style-reference.md",
-             *sorted((skill / "patterns").glob("*.md")), skill / "scripts" / "check_figure.py"]
+             *sorted((skill / "patterns").glob("*.md"), key=pattern_order),
+             skill / "scripts" / "check_figure.py"]
     rows, records = [], []
     for f in files:
         if not f.is_file():

@@ -74,7 +74,8 @@ def tile_html(e, new_label):
     alt = e["variants"]["skill"]["alt"] or e["label"]
     badges = [f'<span class="gal-badge">{checker_badge(e["variants"]["skill"]["counts"])}</span>']
     if e["new"]:
-        badges.insert(0, f'<span class="gal-badge gal-badge--new">{esc(new_label)}</span>')
+        # The row heading carries the long label; the tile says NEW (plan section 7).
+        badges.insert(0, '<span class="gal-badge gal-badge--new">New</span>')
     run = ""
     if e["playground"]:
         run = (f'<a class="gal-run" href="#playground" data-run="{esc(e["id"])}">'
