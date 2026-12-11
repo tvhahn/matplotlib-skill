@@ -27,9 +27,22 @@ def setup(idx, tmp, RAW):
     elif idx == 2:
         d = pd.read_csv(RAW / "public/diamonds.csv")
         d.rename(columns={"price": "value"}).to_csv(tmp / "data.csv", index=False)
-    else:
+    elif idx == 3:
         d = pd.read_csv(RAW / "public/tips.csv")
         d.rename(columns={"day": "group", "smoker": "subgroup", "tip": "value"}).to_csv(
             tmp / "data.csv", index=False
         )
+    elif idx == 4:  # scatter with fit line: horsepower vs mpg
+        d = pd.read_csv(RAW / "public/mpg.csv")
+        d.rename(columns={"horsepower": "x", "mpg": "y"}).to_csv(
+            tmp / "data.csv", index=False
+        )
+    elif idx == 5:  # dot and interval: body mass by species and sex
+        d = pd.read_csv(RAW / "public/penguins.csv").dropna(subset=["sex"])
+        d["group"] = d["species"] + " " + d["sex"]
+        d.rename(columns={"body_mass_g": "value"})[["group", "value"]].to_csv(
+            tmp / "data.csv", index=False
+        )
+    else:
+        raise ValueError(f"no fixture for other-charts block {idx}")
     return {}

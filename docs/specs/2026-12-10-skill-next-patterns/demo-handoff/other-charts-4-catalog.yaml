@@ -1,0 +1,35 @@
+# Draft catalog entry for demo/catalog.yaml (branch demo/pyodide).
+# Block 4 of other-charts.md ("Scatter with fit line"); blocks 0-3 keep their indices.
+# The adapter reads the raw dataset (copied in as data.csv) and rewrites data.csv
+# with the template's generic columns: x, y.
+  - id: other-mpg-fit
+    pattern: other
+    label: Scatter with fit line
+    pattern_file: other-charts.md
+    block: 4
+    dataset: mpg                          # name in data/datasets.yaml
+    data_as: data.csv
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df = df.rename(columns={"horsepower": "x", "mpg": "y"})
+      df[["x", "y"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Fuel Economy Falls as Horsepower Rises"'
+        count: 1
+        note: title from catalog
+      - old: '"X (units)"'
+        new: '"Horsepower"'
+        count: 1
+      - old: '"Y (units)"'
+        new: '"Fuel economy (mpg)"'
+        count: 1
+      - old: 'per unit'
+        new: 'mpg per hp'
+        count: 1
+    before: before/other-charts-4.py
+# Metric box the template computes on this data (392 cars after dropna):
+#   Least-squares fit / slope -0.158 mpg per hp / R^2 = 0.61, n = 392
+# Preset ideas: '"#bdbdbd"' -> '"#fee090"' (count 1) makes the points pale yellow and
+# triggers the new C3 contrast warning; the end of the
+# ax.text call (exact text 'fontsize=10, color="dimgrey")', count 1) -> 'fontsize=10, color="lightgrey")' triggers C3 on the metric box.
