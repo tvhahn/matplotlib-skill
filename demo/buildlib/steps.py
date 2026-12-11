@@ -190,7 +190,7 @@ def step_item_html(s, entry_id, total):
     </div>
     <div class="code-block step-code">
       <div class="code-strip"><span class="code-strip-label">{strip}</span></div>
-      <pre><code>{hunks_html}</code></pre>
+      <pre tabindex="0" aria-label="Lines step {n + 1} adds"><code>{hunks_html}</code></pre>
     </div>
     <p class="step-run"><a class="ps-link" href="#playground" data-run="{entry_id}" data-step="{n}">Open this step in the playground</a></p>
   </div>

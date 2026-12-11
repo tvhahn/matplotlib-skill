@@ -317,14 +317,15 @@ def main():
 
     # --- payload budgets
     # First view: the page, its stylesheet and every <script src> (deferred scripts
-    # included), the manifest app.js fetches at start, both fonts, and every <img> that
-    # is not lazy (only the hero's may be, checked above).
+    # included), both fonts, and every <img> that is not lazy (only the hero's may be,
+    # checked above). manifest.json is not in it: app.js fetches it only when the
+    # playground nears the viewport or a [data-run] link is used.
     page_assets = [r for r in refs.resources if r and inside("index.html", r)
                    and r.endswith((".css", ".js"))]
     eager = [a["src"] for a, _ in refs.imgs if a.get("src") and a.get("loading") != "lazy"
              and inside("index.html", a["src"])]
     fonts = [f for f in FONTS if f.endswith(".woff2")]
-    first_view = list(dict.fromkeys(["index.html", *page_assets, "manifest.json", *fonts, *eager]))
+    first_view = list(dict.fromkeys(["index.html", *page_assets, *fonts, *eager]))
     fv = sum((SHIP / f).stat().st_size for f in first_view if (SHIP / f).is_file())
     check(f"first view ≤ 600 KB ({fv / 1024:.0f} KB: {', '.join(first_view)})", fv <= BUDGET_FIRST_VIEW)
     big = [f"{rel[p]} {p.stat().st_size // 1024} KB" for p in files

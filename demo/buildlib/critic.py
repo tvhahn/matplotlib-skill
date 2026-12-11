@@ -76,7 +76,7 @@ def card_html(c):
       <p class="case-meta ps-meta">{c['pattern']} \u00b7 {html.escape(c['label'])}</p>
       <div class="code-block case-diff">
         <div class="code-strip"><span class="code-strip-label">The edit \u00b7 {c['script_name']}</span></div>
-        <pre><code>{diff_html(c['diff'])}</code></pre>
+        <pre tabindex="0" aria-label="The one-line edit"><code>{diff_html(c['diff'])}</code></pre>
       </div>
       <div class="case-report case-report-edit">
         <p class="chk-line">{html.escape(checker_line(c['counts']))}</p>
