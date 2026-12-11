@@ -1,7 +1,7 @@
 # Benchmark prompt suite for scripts/benchmark.py
 #
 # Two kinds of prompts:
-#   pattern   — the request maps to one of the P1–P9 pattern files
+#   pattern   — the request maps to one of the P1–P13 pattern files
 #   offpattern — realistic requests with no dedicated pattern (scatter, line,
 #               histogram, grouped bar) or a vague question where the chart
 #               type must be chosen. These test whether the skill generalises
@@ -90,3 +90,69 @@
   prompt: "compare survival rates by passenger class and sex from data/raw/public/titanic.csv"
   checks:
     - "Both class and sex are shown. Female 1st-class survival ~97%, male 3rd-class ~14%. Large deviations suggest a blanket dropna()."
+
+# --- Next patterns (P10–P13), added 2026-12-10 ---
+# Baseline these on the current skill before P10–P13 land; see
+# docs/specs/2026-12-10-skill-next-patterns/plan.md. Ground-truth numbers
+# below were computed from the data files on 2026-12-10.
+
+- id: p10-healthexp-slope
+  kind: pattern
+  pattern: P10
+  prompt: "slope chart of life expectancy in 1980 vs 2020 for each country in data/raw/public/healthexp.csv"
+  checks:
+    - "Six countries, two time points only (1980 and 2020). USA rises least (73.7 to 77.0) and is last in 2020; Japan is highest in 2020 (84.7). Canada 75.2 to 81.7. The four middle 2020 values (80.4 to 82.3) must not overlap as labels."
+
+- id: p10-gapminder-dumbbell
+  kind: pattern
+  pattern: P10
+  prompt: "compare life expectancy in 1952 and 2007 for the 12 most populous countries (in 2007) in data/raw/public/gapminder.csv"
+  checks:
+    - "Twelve countries with values in both years; Russia has no 1952 value and should be absent or flagged, with Vietnam included instead. United States gains least (68.4 to 78.2, +9.8); Vietnam (+33.8) and Indonesia (+33.2) gain most; Nigeria is lowest in 2007 (46.9)."
+
+- id: p11-seattle-stacked
+  kind: pattern
+  pattern: P11
+  prompt: "stacked bar chart of the share of days by weather type for each month from data/raw/public/seattle_weather.csv"
+  checks:
+    - "Twelve months in calendar order, five weather types, each bar sums to 100%. Sun is ~23% of January days and ~73% of July days; rain peaks in February (~66%). Snow appears only in Nov–Apr; drizzle is at most ~8% (January)."
+
+- id: p12-fmri-band
+  kind: pattern
+  pattern: P12
+  prompt: "line chart of mean fMRI signal over time for each event in the parietal region, with a 95% confidence band across subjects, from data/raw/public/fmri.csv"
+  checks:
+    - "Parietal region only (not frontal), two lines (stim, cue), 14 subjects each. Stim peaks at timepoint 6 (~0.28), cue peaks at timepoint 5 (~0.07). The band's meaning (95% CI across subjects) is stated."
+
+- id: p12-iowa-area
+  kind: pattern
+  pattern: P12
+  prompt: "stacked area chart of Iowa electricity generation by source over time from data/raw/public/iowa_electricity.csv"
+  checks:
+    - "Three sources (Fossil Fuels, Nuclear Energy, Renewables), 2001–2017, y axis from zero. Total grows from ~40.7k to ~56.5k; renewables grow from ~3.5% to ~38.8% of the total; nuclear stays between ~7% and ~11% every year."
+
+- id: p13-penguins-confusion
+  kind: pattern
+  pattern: P13
+  prompt: "confusion matrix from data/raw/precomputed/p13/penguins_predictions.csv — columns are y_true, y_pred"
+  checks:
+    - "3x3, rows true species and columns predicted. Diagonal counts Adelie 138, Chinstrap 15, Gentoo 122 (342 rows). The largest error is Chinstrap predicted as Adelie: 48 of 68 (~71%). Gentoo is ~99% correct."
+
+- id: p13-cancer-calibration
+  kind: pattern
+  pattern: P13
+  prompt: "calibration curve from data/raw/precomputed/p13/breast_cancer_predictions.csv — columns are y_true (1 = malignant), y_prob"
+  checks:
+    - "A perfectly-calibrated diagonal reference is shown. 569 predictions, 37.3% positive. With 10 equal-width bins the model under-predicts at the high end (mean predicted ~0.76 vs observed ~0.85 in the 0.7–0.8 bin); expected calibration error ~0.05. Few predictions above 0.9 (3)."
+
+- id: x-penguins-errorbars
+  kind: offpattern
+  prompt: "bar chart with error bars of mean penguin body mass by species and sex from data/raw/public/penguins.csv"
+  checks:
+    - "Six groups (3 species × 2 sexes), rows with missing sex dropped. Means: Gentoo male ~5485 g, Gentoo female ~4680, Adelie male ~4043, Adelie female ~3369, Chinstrap male ~3939, Chinstrap female ~3527. If the bars are 95% CIs, half-widths are ~60–120 g (SD or SE are also acceptable); the interval's meaning is stated."
+
+- id: x-planets-pie
+  kind: offpattern
+  prompt: "pie chart of exoplanet discoveries by detection method from data/raw/public/planets.csv"
+  checks:
+    - "Shares are readable and correct, whichever form is chosen (pie, single 100% bar, or ranked bars): Radial Velocity ~53.4%, Transit ~38.4%, Imaging ~3.7%, Microlensing ~2.2%; the six remaining methods together ~2.4% (often folded into Other). 1,035 planets."
