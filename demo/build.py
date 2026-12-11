@@ -63,11 +63,14 @@ CSP = (
 )
 
 # Section modules, run in this order. "entries" runs first and sets ctx.entries.
-MODULES = ("entries", "evidence", "steps", "critic", "gallery", "playground")
+# buildlib/ also holds evidence, steps, critic and gallery: the sections of the 10x
+# page, kept as source but not run, since the page is now the playground alone.
+MODULES = ("entries", "playground")
 
-# src/css/*.css, concatenated in this order into site.css. A file not listed fails the build.
-CSS_ORDER = ("theme.css", "base.css", "sections.css", "steps.css", "checker.css",
-             "gallery.css", "playground.css")
+# src/css/*.css, concatenated in this order into site.css. A file in neither CSS_ORDER
+# nor CSS_UNUSED fails the build. CSS_UNUSED: the 10x page's sections, not shipped.
+CSS_ORDER = ("theme.css", "base.css", "sections.css", "playground.css")
+CSS_UNUSED = ("steps.css", "checker.css", "gallery.css")
 
 # src/js/*.js ship flat beside index.html under their own names. Every file gets a
 # deferred <script> tag, in sorted order, except: JS_UNTAGGED (worker.js is fetched by
@@ -75,6 +78,8 @@ CSS_ORDER = ("theme.css", "base.css", "sections.css", "steps.css", "checker.css"
 # this order (app.js needs window.DemoEditor from editor.js when it runs).
 JS_UNTAGGED = ("worker.js",)
 JS_LAST = ("editor.js", "app.js")
+# The 10x page's section scripts, kept as source but not shipped.
+JS_UNUSED = ("gallery.js", "steps.js")
 
 # Self-hosted fonts, shipped to fonts/ (site.css loads them as url(fonts/...)). From
 # `npm pack @fontsource-variable/inter@5.3.0 @fontsource-variable/jetbrains-mono@5.3.0`,
@@ -93,7 +98,7 @@ FONTS = {
         "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
 }
 SITE = "https://www.tvhahn.com/matplotlib-demo/"
-OG_IMAGE = "img/og.png"  # shipped by buildlib.evidence when it makes one (optional)
+OG_IMAGE = "img/og.png"  # shipped by buildlib.playground (optional: no file, no tags)
 
 
 # --------------------------------------------------------------------------- seaborn
@@ -118,7 +123,7 @@ def seaborn_bundle(spec):
 def site_css():
     css_dir = SRC / "css"
     present = sorted(p.name for p in css_dir.glob("*.css"))
-    unlisted = [n for n in present if n not in CSS_ORDER]
+    unlisted = [n for n in present if n not in CSS_ORDER and n not in CSS_UNUSED]
     if unlisted:
         raise BuildError(f"src/css/{', '.join(unlisted)} not in CSS_ORDER in build.py")
     parts = []
@@ -134,7 +139,7 @@ def site_css():
 
 def js_files():
     """(all src/js names to ship, names that get a deferred <script> tag, in order)."""
-    names = sorted(p.name for p in (SRC / "js").glob("*.js"))
+    names = sorted(p.name for p in (SRC / "js").glob("*.js") if p.name not in JS_UNUSED)
     tagged = [n for n in names if n not in JS_UNTAGGED and n not in JS_LAST]
     tagged += [n for n in JS_LAST if n in names]
     return names, tagged

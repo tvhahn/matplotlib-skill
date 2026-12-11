@@ -1,121 +1,91 @@
-<section id="playground" class="pg" aria-labelledby="pg-h">
-  <div class="pg-head">
-    <p class="ps-eyebrow ps-eyebrow--lamp">Run it</p>
-    <h2 id="pg-h" class="ps-h2">Change a line and run it</h2>
-    <p class="ps-lede pg-intro">Python, matplotlib and the skill's checker run in your browser. Nothing you type leaves the page. Pick a chart, edit the script, and press Run (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>).</p>
-    <p id="status" class="pg-status" role="status" aria-live="polite">Pre-rendered</p>
-  </div>
+<section id="playground" class="pg" aria-label="Playground">
+  <p id="status" class="visually-hidden" role="status" aria-live="polite">Pre-rendered</p>
 
   <div class="pg-picker">
-    <div id="pg-pattern" class="pg-pattern" role="group" aria-label="Pattern">
-{{PG_PATTERN_CHIPS}}
+    <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
+{{PG_STRIP}}
     </div>
-    <label class="pg-entry-field"><span class="pg-entry-label">Dataset</span>
-      <select id="pg-entry" class="pg-entry">
+    <select id="pg-entry" class="pg-entry" aria-label="Dataset"{{ENTRY_HIDDEN}}>
 {{PG_ENTRY_OPTIONS}}
-      </select>
-    </label>
+    </select>
+  </div>
+
+  <div id="start" class="start" hidden>
+    <button type="button" id="start-btn" class="ps-btn start-btn">Start Python · 30 MB</button>
   </div>
 
   <div class="bench" id="bench">
-    <div class="pane code-pane">
-      <div class="code-block pg-code">
-        <div class="code-strip pg-strip">
-          <div class="tabs" role="tablist" aria-label="Files">
-            <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
-            <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1"{{BEFORE_HIDDEN}}>plain.py</button>
-            <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">{{DATA_NAME}}</button>
-          </div>
-          <span class="strip-actions">
-            <span id="pg-lines" class="code-strip-label pg-lines">{{SKILL_LINES}} lines</span>
-            <span id="dirty" class="dirty" hidden>edited</span>
-            <button type="button" id="reset" class="code-strip-btn strip-btn">Reset</button>
-            <button type="button" id="run" class="code-strip-btn strip-btn strip-run" disabled>▶ Run <span class="kbd-hint">Ctrl + Enter</span></button>
-          </span>
+    <div class="code-block pg-code">
+      <div class="code-strip pg-strip">
+        <div class="tabs" role="tablist" aria-label="Files">
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
+          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1"{{BEFORE_HIDDEN}}>plain.py</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">{{DATA_NAME}}</button>
         </div>
-        <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
-          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
-          <div class="ed-wrap">
-            <pre class="hl" id="hl" aria-hidden="true"></pre>
-            <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
-          </div>
+        <span class="strip-actions">
+          <span id="dirty" class="dirty" hidden>edited</span>
+          <button type="button" id="reset" class="code-strip-btn strip-btn">Reset</button>
+          <button type="button" id="run" class="code-strip-btn strip-btn strip-run" title="Run (Ctrl + Enter)" disabled>▶ Run</button>
+        </span>
+      </div>
+      <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
+        <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+        <div class="ed-wrap">
+          <pre class="hl" id="hl" aria-hidden="true"></pre>
+          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
         </div>
       </div>
-      <p id="run-state" class="run-state" aria-live="polite">Python starts when you reach this section.</p>
-
-      <div id="start" class="start" hidden>
-        <button type="button" id="start-btn" class="ps-btn start-btn">Start Python (about 30 MB, first visit only)</button>
-        <p class="note">The chart is pre-rendered. This downloads Python so you can edit and run the code.</p>
-      </div>
-
-      <div class="presets">
-        <p class="presets-head"><span class="ps-meta">Try an edit</span> <span class="note">changes <code>skill.py</code> and re-runs</span></p>
+    </div>
+    <div class="code-foot">
+      <p id="run-state" class="run-state" aria-live="polite"></p>
+      <div class="presets"{{PRESETS_HIDDEN}}>
+        <span class="presets-head">Try</span>
         <div id="preset-list" class="preset-list">
 {{PRESET_BUTTONS}}
         </div>
-        <p id="preset-hint" class="note" aria-live="polite"></p>
       </div>
     </div>
 
-    <div class="pane out-pane">
-      <figure class="fig pg-fig out" id="out">
-        <div class="fig-matte pg-matte">
-          <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="With the skill: {{SKILL_ALT}}" loading="lazy">
+    <figure class="pg-fig out" id="out">
+      <div class="pg-matte">
+        <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="With the skill: {{SKILL_ALT}}" fetchpriority="high">
+      </div>
+      <figcaption class="visually-hidden">Output of <span id="out-label">skill.py</span></figcaption>
+    </figure>
+    <div class="out-foot">
+      <div class="out-row">
+        <div id="switch" class="switch" role="group" aria-label="Show"{{BEFORE_HIDDEN}}>
+          <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
+          <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
         </div>
-        <figcaption class="pg-caption"><span class="fig-label pg-fig-label">Output of <code id="out-label">skill.py</code> <span id="live-chip" class="live-chip" hidden>live ✓</span></span>
-          <span id="timing" class="timing">Pre-rendered at build time by CPython {{NATIVE_PY}} and matplotlib {{NATIVE_MPL}}. Live Python replaces it as soon as it loads.</span></figcaption>
-      </figure>
+        <span id="check-count" class="count" title="Result of the skill's check_figure.py">{{SKILL_BADGE}}</span>
+        <span class="downloads" role="group" aria-label="Download">
+          <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
+          <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled>svg</button>
+          <button type="button" id="dl-py" class="dl" title="Download the script">py</button>
+          <button type="button" id="dl-data" class="dl" title="Download the data">{{DATA_NAME}}</button>
+        </span>
+      </div>
+      <ul class="issues" id="issues"{{ISSUES_HIDDEN}}>{{SKILL_ISSUES}}</ul>
+      <p id="timing" class="timing"><span id="live-chip" class="live-chip" hidden>live</span><span id="timing-ms"></span></p>
       <div id="run-error" class="run-error" role="alert" hidden>
         <p class="err-head" id="err-head"></p>
         <pre id="err-tb" class="err-tb"></pre>
-        <p class="note">The last good chart stays above, dimmed. Fix the line and run again, or press Reset.</p>
       </div>
       <details id="stdout-box" class="stdout" hidden>
         <summary>Printed output</summary>
         <pre id="stdout"></pre>
       </details>
-
-      <section class="pg-checker" aria-labelledby="pg-check-h">
-        <h3 id="pg-check-h" class="pg-check-h"><span class="ps-meta">Checker</span> <span id="check-count" class="count">{{SKILL_BADGE}}</span></h3>
-        <ul class="issues" id="issues">{{SKILL_ISSUES}}</ul>
-        <p class="note">From the skill's own <code>check_figure.py</code>: it measures text collisions, legends and labels on data, tiny text and style drift in the rendered figure.</p>
-      </section>
-
-      <div class="versus" aria-label="Skill and plain matplotlib, side by side">
-        <button type="button" class="vs" data-file="skill">
-          <img id="vs-skill" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="" loading="lazy">
-          <span>skill.py {{VS_SKILL_COUNT}}</span>
-        </button>
-        <button type="button" class="vs" data-file="before"{{BEFORE_HIDDEN}}>
-          {{VS_BEFORE_IMG}}
-          <span>plain.py {{VS_BEFORE_COUNT}}</span>
-        </button>
-      </div>
-
-      <p class="downloads"><span class="ps-meta">Download</span>
-        <button type="button" id="dl-png" class="dl" disabled>PNG</button>
-        <button type="button" id="dl-svg" class="dl" disabled>SVG</button>
-        <button type="button" id="dl-py" class="dl">script</button>
-        <button type="button" id="dl-data" class="dl">{{DATA_NAME}}</button>
-      </p>
     </div>
   </div>
 
-  <div id="loader" class="loader" hidden>
-    <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
-    <progress id="loader-bar" max="5" value="0"></progress>
-    <ol id="loader-stages" class="stages"></ol>
-    <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
+  <div id="loader" class="loader" role="status" hidden>
+    <p class="loader-head"><span id="loader-label">Loading Python</span> <span id="loader-time"></span></p>
+    <progress id="loader-bar" max="5" value="0" aria-label="Loading Python"></progress>
   </div>
 
   <p id="failed" class="failed" role="alert" hidden></p>
 
-  <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
-
-  <div class="pg-about">
-    <p><code>skill.py</code> is a pattern template from <code>skills/matplotlib/patterns/</code> (commit <code>{{SKILL_COMMIT_SHORT}}</code>), taken verbatim, after a short data adapter where the dataset needs one; the lines marked <code># demo:</code> fit it to the data and give it a title. <code>plain.py</code>, where there is one, draws the same data with matplotlib's defaults.</p>
-    <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> {{PYODIDE}}, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you type is sent anywhere. Code that runs longer than 20 seconds is stopped and Python restarts.</p>
-    <p class="attrib" id="attrib">Data: {{SOURCE}} (license: {{LICENSE}}). Build <code>{{BUILD_ID}}</code>.</p>
-  </div>
+  <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
   <script type="application/json" id="config">{"pyodide_cdn":"{{PYODIDE_CDN}}","hero":"{{HERO_ID}}"}</script>
 </section>

@@ -1,12 +1,12 @@
 # Demo catalog, schema version 2: which pattern template runs on which dataset, and
-# exactly how the template text is adapted. One catalog drives the gallery and the
-# playground. build.py fails if any substitution or preset edit matches a different
-# number of times than `count`, so a change to the pattern files breaks the build
-# loudly instead of drifting.
+# exactly how the template text is adapted. One catalog drives the playground.
+# build.py fails if any substitution or preset edit matches a different number of
+# times than `count`, so a change to the pattern files breaks the build loudly
+# instead of drifting.
 #
 # An entry (required: id, label, pattern_file, block, dataset, data_as):
 #   id            letters, digits and dashes; never renamed once other sections use it
-#   label         the dataset as a visitor reads it (gallery tile, playground picker)
+#   label         the dataset as a visitor reads it (the playground's dataset menu)
 #   pattern_file  a file in skills/matplotlib/patterns/; block is the python block index
 #   dataset       a name in data/datasets.yaml
 #   data_as       where the template reads the data: data.csv, data.npz, or a path
@@ -30,6 +30,24 @@ seaborn_wheel:
 whats_new:
   baseline: d2c1682
   label: New in this version
+
+# The playground's chart strip: one thumbnail per pattern group (the group's first
+# playground entry), with this short label under it. Every group needs one.
+strip_labels:
+  P1-horizontal-bar: Ranked bars
+  P2-vertical-bar: Columns
+  P3-time-series: Time series
+  P4-violin-strip: Violins
+  P5-lollipop: Lollipop
+  P6-decision-boundary: Boundary
+  P7-heatmap: Heatmap
+  P8-multi-panel: Multiples
+  P9-pr-roc: PR and ROC
+  P10-slope-dumbbell: Slope
+  P11-stacked-bar: Stacked
+  P12-area-band: Bands
+  P13-confusion-calibration: Confusion
+  other-charts: Other charts
 
 uncovered:
   - pattern_file: P7-heatmap.md

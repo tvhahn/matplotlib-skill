@@ -1,7 +1,8 @@
 """Shared pieces of the demo build: paths, errors, the build context, templating.
 
-Every section module in this package (entries, evidence, steps, critic, gallery,
-playground) exposes one function:
+Every section module in this package exposes one function. build.py runs entries and
+playground; evidence, steps, critic and gallery made the 10x page's other sections and
+are kept as source, not run:
 
     def build(ctx: Ctx) -> dict
 
@@ -176,11 +177,13 @@ def fill(template, values):
 
 
 def badge_text(c):
-    parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}", f"{c['STYLE']} style"]
-    if c["WARN"]:
-        parts.append(f"{c['WARN']} warn")
-    mark = "✓ " if c["ERROR"] == 0 and c["STYLE"] == 0 else ""
-    return mark + " · ".join(parts)
+    """The checker badge: "✓ clean" (plus any warnings), else the non-zero counts."""
+    warn = [f"{c['WARN']} warn"] if c["WARN"] else []
+    if c["ERROR"] == 0 and c["STYLE"] == 0:
+        return " · ".join(["✓ clean", *warn])
+    parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}"] if c["ERROR"] else []
+    parts += [f"{c['STYLE']} style"] if c["STYLE"] else []
+    return " · ".join(parts + warn)
 
 
 def issues_html(issues):

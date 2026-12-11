@@ -1,199 +1,86 @@
-/* Sections owned by Packet 3: #top (hero and evidence pairs), #install, #story.
-   Tokens, .ps-*, .fig and .code-* come from theme.css; this file only lays them out. */
+/* The page around the playground: the intro (#top) and the install band (#install).
+   Tokens, .ps-*, and .code-* come from theme.css; this file only lays them out.
+   Both share the blog's 72rem column with the header, the playground and the footer. */
+
+#top,
+#install {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding-inline: 1rem;
+}
 
 /* ── #top ─────────────────────────────────────────────────────────────── */
 
 #top {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  padding-top: 2rem;
+  padding-bottom: 1.5rem;
 }
-#top .hero-head {
-  display: grid;
-  gap: 1rem;
+#top .intro-title {
+  font-size: clamp(1.875rem, 1.35rem + 1.6vw, 2.5rem);
+  line-height: 1.1;
 }
-#top .ps-title {
-  max-width: 60rem;
-}
-#top .ps-lede {
-  max-width: 46rem;
-}
-#top .hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-}
-
-/* The pair switcher: radios, pairs and chips are siblings in one fieldset, so the
-   checked radio picks its pair and its chip with no JavaScript. Without this CSS all
-   three pairs show one after another. */
-#top .pairs {
-  margin: 2rem 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-#top .pair-legend,
-#top .pair-radio {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-#top .pair {
-  display: none;
-  gap: 1.5rem;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-#pair-p3:checked ~ #pair-fig-p3,
-#pair-p1:checked ~ #pair-fig-p1,
-#pair-p4:checked ~ #pair-fig-p4 {
-  display: grid;
-}
-@media (min-width: 900px) {
-  #top .pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-#top .pair-fig {
-  margin: 0;
-}
-/* Pairs differ in aspect ratio; a tall chart is held to a height so the chips stay
-   near and the first viewport still shows both Dow charts whole. */
-#top .pair-fig .fig-matte img {
-  width: 100%;
-  max-height: 26rem;
-  object-fit: contain;
-}
-/* Side by side, a tall chart is held low enough that the chips stay in the first
-   viewport after a switch (40rem is about the header, intro and captions above and
-   below the charts). */
-@media (min-width: 900px) {
-  #top .pair-fig .fig-matte img {
-    max-height: clamp(15rem, calc(100svh - 40rem), 26rem);
-  }
-}
-
-#top .pair-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-#top .pair-chips-head {
-  margin-right: 0.5rem;
-}
-#top label.ps-chip {
-  user-select: none;
-}
-#pair-p3:checked ~ .pair-chips label[for="pair-p3"],
-#pair-p1:checked ~ .pair-chips label[for="pair-p1"],
-#pair-p4:checked ~ .pair-chips label[for="pair-p4"] {
-  border-color: var(--color-lamp);
-  color: var(--color-lamp);
-}
-#pair-p3:focus-visible ~ .pair-chips label[for="pair-p3"],
-#pair-p1:focus-visible ~ .pair-chips label[for="pair-p1"],
-#pair-p4:focus-visible ~ .pair-chips label[for="pair-p4"] {
-  outline: 2px solid var(--color-lamp);
-  outline-offset: 4px;
-}
-@media (forced-colors: active) {
-  #pair-p3:checked ~ .pair-chips label[for="pair-p3"],
-  #pair-p1:checked ~ .pair-chips label[for="pair-p1"],
-  #pair-p4:checked ~ .pair-chips label[for="pair-p4"] {
-    border-width: 2px;
-    text-decoration: underline;
-  }
-}
-
-/* ── #install and #story ──────────────────────────────────────────────── */
-
-#install,
-#story {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 4rem 1rem;
-  border-top: 1px solid var(--ps-hairline);
-}
-#install > *,
-#story > * {
-  max-width: 46rem;
-}
-#install .ps-h2,
-#story .ps-h2 {
-  margin: 0.75rem 0 1.5rem;
-}
-#install .install-then,
-#story .story-body {
-  margin: 1.25rem 0 0.75rem;
+#top .intro-line {
+  margin-top: 0.625rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   color: var(--color-steel-300);
-  line-height: 1.65;
 }
-#install .install-then code {
-  font-family: var(--font-mono);
-  font-size: 0.875em;
-  color: var(--color-steel-100);
+#top .intro-link {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+  color: var(--color-steel-50);
+  text-decoration: underline;
+  text-decoration-color: var(--color-steel-600);
+  text-underline-offset: 4px;
 }
-/* A long command scrolls inside its block instead of widening the page. */
-#install .code-block {
-  contain: inline-size;
+#top .intro-link:hover,
+#top .intro-link:focus-visible {
+  color: var(--color-lamp);
+  text-decoration-color: var(--color-lamp);
 }
-/* Copy buttons (.code-strip-btn keeps "Copy" and "Copied" in one width) are hidden
-   when the page has no JavaScript: the commands are plain selectable text. */
-.no-js .copy {
-  display: none;
+
+/* ── #install ─────────────────────────────────────────────────────────── */
+
+#install {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
 }
-#install .install-h3 {
-  margin: 2.5rem 0 0.25rem;
+#install .install-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-bottom: 1rem;
+}
+#install .install-h {
   font-family: var(--font-heading);
   font-size: 1.125rem;
   font-weight: 500;
   color: var(--color-steel-50);
 }
-#install .listing {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  border-top: 1px solid var(--ps-hairline-soft);
-}
-#install .listing li {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.375rem 0;
-  border-bottom: 1px solid var(--ps-hairline-soft);
-}
-#install .listing-file {
-  color: var(--color-steel-200);
-  overflow-wrap: anywhere;
-}
-#install .listing-lines {
-  flex: none;
-  color: var(--color-steel-400);
-  font-variant-numeric: tabular-nums;
-}
-#install .install-links,
-#story .story-links {
+#install .install-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  margin-top: 1.25rem;
+  gap: 0.25rem 1.75rem;
+  font-size: 0.875rem;
 }
-#story .story-build {
-  margin-top: 3rem;
+/* A long command scrolls inside its block instead of widening the page. */
+#install .code-block {
+  contain: inline-size;
 }
-/* The prompt is a sentence, not code: it wraps on a phone instead of scrolling. */
-#install #install-prompt {
-  white-space: pre-wrap;
+#install .copy {
+  margin-left: auto;
+}
+#install .install-meta {
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-steel-400);
+}
+/* Copy buttons (.code-strip-btn keeps "Copy" and "Copied" in one width) are hidden
+   when the page has no JavaScript: the commands are plain selectable text. */
+.no-js .copy {
+  display: none;
 }

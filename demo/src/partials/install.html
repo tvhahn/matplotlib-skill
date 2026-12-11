@@ -1,22 +1,13 @@
 <section id="install" class="install" aria-labelledby="install-h">
-  <p class="ps-eyebrow ps-eyebrow--lamp">Install</p>
-  <h2 id="install-h" class="ps-h2">Three commands</h2>
+  <div class="install-row">
+    <h2 id="install-h" class="install-h">Install the skill</h2>
+    <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">GitHub</a> <a class="ps-link" href="https://www.tvhahn.com/posts/building-a-claude-code-skill/">How it was built</a></p>
+  </div>
   <div class="code-block install-code">
-    <div class="code-strip"><span class="code-strip-label">Shell</span><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
+    <div class="code-strip"><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
     <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git ~/matplotlib-skill
 mkdir -p ~/.claude/skills
 ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-then">Open Claude Code in any project and ask for a chart:</p>
-  <div class="code-block install-code">
-    <div class="code-strip"><span class="code-strip-label">Claude Code</span><button type="button" class="code-strip-btn copy" data-copy-target="install-prompt"><span class="copy-label" aria-live="polite">Copy</span></button></div>
-    <pre id="install-prompt" tabindex="0" aria-label="A prompt to try"><code>make a chart of collision rates by state using the matplotlib skill</code></pre>
-  </div>
-  <p class="install-then">It picks the chart type, writes a script you keep, runs the checker, and saves a PDF and a PNG to <code>./figures/</code>.</p>
-  <h3 class="install-h3">What is in the folder</h3>
-  <p class="ps-meta install-total">skills/matplotlib/ · {{INSTALL_FILE_COUNT}} files · {{INSTALL_LINE_TOTAL}} lines</p>
-{{INSTALL_LISTING}}
-  <p class="install-then">It needs matplotlib, seaborn, numpy and pandas. MIT licence.</p>
-  <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">Source on GitHub</a></p>
-  <p class="install-then">Try it for one session only: <code>claude --add-dir ~/matplotlib-skill</code></p>
+  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit {{SKILL_COMMIT_SHORT}}. Build {{BUILD_ID}}.</p>
 </section>

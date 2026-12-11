@@ -1,8 +1,10 @@
 // Page logic for the playground (#playground): the skill's pattern templates in an editor.
-// Static first (pre-rendered chart, code, checker result). Python loads in a Web Worker
-// only when it is wanted: on desktop when the playground comes within one viewport
-// height, on phones and Save-Data behind a Start button, and anywhere on a [data-run]
-// click or a press of Run. Every Run redraws the chart and re-runs the skill's checker.
+// Static first (pre-rendered chart, code, checker result). Python loads in a Web Worker:
+// on desktop when the playground comes within one viewport height (at load, since it is
+// at the top of the page), on phones and Save-Data behind a Start button, and anywhere
+// on a press of Run. Every Run redraws the chart and re-runs the skill's checker.
+// #run-state carries data-state (loading, ready, running, ok, error, restarted, failed)
+// so tests read the state, not the wording.
 "use strict";
 
 (() => {
@@ -33,10 +35,14 @@
   // Wrap a handler that needs the manifest: load it first (no Python), then run it.
   const needs = (fn) => (...args) => boot().then((ok) => (ok ? fn(...args) : undefined));
 
-  // #status lives in the playground's head (an older header may still carry one too).
-  const status = section.querySelector("#status") || $("status");
-  const setStatus = (text, live) => { status.textContent = text; status.classList.toggle("live", !!live); };
-  const runState = (t) => { $("run-state").textContent = t; };
+  // #status is a visually hidden live region; #run-state is the quiet line under the editor.
+  const status = $("status");
+  const setStatus = (text) => { status.textContent = text; };
+  const runState = (t, st) => {
+    const el = $("run-state");
+    el.textContent = t;
+    if (st) el.dataset.state = st;
+  };
   const entryRec = (id = state.entry) => manifest && manifest.entries.find((e) => e.id === id);
   const hasBefore = (rec) => !!(rec && rec.variants && rec.variants.before);
   const isNpz = (rec) => !!rec && (rec.data_kind === "npz" || /\.npz$/i.test(rec.data_as || ""));
@@ -45,7 +51,6 @@
   const fileName = (script) => (script === "skill" ? "skill.py" : script === "before" ? "plain.py" : dataName());
   const playable = () => manifest.entries.filter((e) => e.playground !== false);
   const groupOf = (rec) => rec.group || baseName(rec.pattern_file || rec.pattern).replace(/\.md$/, "");
-  const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ------------------------------------------------------------------ editor
   const editor = window.DemoEditor.create({
@@ -56,12 +61,9 @@
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
     },
-    onLines: (n) => { $("pg-lines").textContent = `${n} line${n === 1 ? "" : "s"}`; },
   });
   editor.set($("code").value, "python");
-  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
-    for (const k of section.querySelectorAll(".kbd-hint")) k.textContent = "⌘ + Enter";
-  }
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("run").title = "Run (⌘ + Enter)";
 
   const texts = () => state.texts[state.entry];
   function updateDirty() {
@@ -85,12 +87,11 @@
     $("editor").setAttribute("aria-labelledby", `tab-${file}`);
     if (file === "data" && isNpz(rec)) {
       editor.set(state.listings[rec.id] || "", "text", { readOnly: true });
-      runState(`${dataName(rec)} is binary, so this is a read-only listing of its arrays. Run loads the shipped file.`);
+      runState(`${dataName(rec)} is binary: read only.`);
       return;
     }
     editor.set(t[file], file === "data" ? "csv" : "python");
     if (file !== "data") showOutput(file);
-    else if (state.live) runState(`Editing ${dataName(rec)}: Run redraws ${fileName(state.script)} with your numbers.`);
   }
   const tabs = [...section.querySelectorAll(".tab")];
   tabs.forEach((b) => {
@@ -104,15 +105,20 @@
       showFile(next.dataset.file);
     }));
   });
-  for (const b of section.querySelectorAll(".vs")) {
+  // The switch under the chart: with the skill, or plain matplotlib (the same as the tabs).
+  for (const b of section.querySelectorAll(".sw")) {
     b.addEventListener("click", needs(() => { showFile(b.dataset.file); }));
   }
 
   // ------------------------------------------------------------------ output
+  // Same text as the build's badge_text(): "✓ clean" (plus warnings), else the non-zero counts.
   function countsText(c) {
-    const parts = [`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`, `${c.STYLE} style`];
-    if (c.WARN) parts.push(`${c.WARN} warn`);
-    return (c.ERROR === 0 && c.STYLE === 0 ? "✓ " : "") + parts.join(" · ");
+    const warn = c.WARN ? [`${c.WARN} warn`] : [];
+    if (c.ERROR === 0 && c.STYLE === 0) return ["✓ clean", ...warn].join(" · ");
+    const parts = [];
+    if (c.ERROR) parts.push(`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`);
+    if (c.STYLE) parts.push(`${c.STYLE} style`);
+    return [...parts, ...warn].join(" · ");
   }
   function showChecker(counts, issues) {
     const el = $("check-count");
@@ -122,9 +128,7 @@
     el.classList.toggle("dirty", !clean);
     const ul = $("issues");
     ul.replaceChildren();
-    if (!issues.length) {
-      const li = document.createElement("li"); li.className = "none"; li.textContent = "No issues."; ul.append(li);
-    }
+    ul.hidden = !issues.length;
     for (const i of issues) {
       const li = document.createElement("li");
       const s = document.createElement("span");
@@ -133,19 +137,10 @@
       ul.append(li);
     }
   }
-  function setVsCount(variant, counts) {
-    const el = $(`vs-${variant}-count`);
-    if (!counts) { el.textContent = ""; return; }
-    const n = counts.ERROR + counts.STYLE;
-    el.textContent = n === 0 ? "✓ clean" : `${n} issue${n === 1 ? "" : "s"}`;
-    el.classList.toggle("clean", n === 0);
-  }
-  // The build-time image for a variant: its pre-render, or the gallery tile for the skill.
+  // The build-time image for a variant.
   function prerender(rec, script) {
     const v = rec.variants[script];
-    if (!v) return null;
-    const src = v.prerender || (script === "skill" ? rec.tile : null);
-    return src ? { src, size: v.size_px || rec.tile_size || [0, 0] } : null;
+    return v && v.prerender ? { src: v.prerender, size: v.size_px || [0, 0] } : null;
   }
 
   // Show the live result for a script if there is one, else the build-time pre-render.
@@ -154,7 +149,7 @@
     if (script === "before" && !hasBefore(rec)) script = "skill";
     state.script = script;
     $("out-label").textContent = fileName(script);
-    for (const b of section.querySelectorAll(".vs")) b.classList.toggle("on", b.dataset.file === script);
+    for (const b of section.querySelectorAll(".sw")) b.setAttribute("aria-pressed", String(b.dataset.file === script));
     const live = state.results[state.entry] && state.results[state.entry][script];
     const img = $("out-img");
     const prefix = script === "skill" ? "With the skill: " : "Plain matplotlib: ";
@@ -163,15 +158,16 @@
       img.width = live.size_px[0]; img.height = live.size_px[1];
       img.alt = prefix + live.alt;
       showChecker(live.counts, live.issues);
-      $("timing").textContent = live.timing;
+      $("timing-ms").textContent = ` · ${live.ms} ms`;
+      $("timing").title = live.timing;
     } else if (rec) {
       const v = rec.variants[script];
       const pre = prerender(rec, script);
       if (pre) { img.src = pre.src; img.width = pre.size[0]; img.height = pre.size[1]; }
       img.alt = prefix + (v.alt || "");
       showChecker(v.counts, v.issues);
-      $("timing").textContent = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}.` +
-        (state.live ? " Press Run to draw it live." : " Live Python replaces it as soon as it loads.");
+      $("timing-ms").textContent = "";
+      $("timing").title = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}`;
     }
     $("out").classList.remove("stale");
     $("run-error").hidden = true;
@@ -213,13 +209,14 @@
     for (const p of rec.presets || []) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "ps-chip preset"; b.dataset.preset = p.id; b.textContent = p.label;
+      if (p.hint) b.title = p.hint;
       list.append(b);
     }
     list.closest(".presets").hidden = !(rec.presets || []).length;
-    $("preset-hint").textContent = "";
   }
 
-  // The picker: one chip per pattern group, and a <select> of that group's entries.
+  // The picker: one thumbnail per pattern group, and a <select> of that group's entries
+  // (shown only when the group has more than one).
   function fillPicker(id) {
     const rec = entryRec(id);
     const g = groupOf(rec);
@@ -230,15 +227,15 @@
       sel.replaceChildren(...members.map((e) => new Option(e.label, e.id)));
     }
     sel.value = id;
-    sel.disabled = members.length < 2;
+    sel.hidden = members.length < 2;
   }
 
-  // Per-entry chrome: the plain.py tab and thumbnail exist only with a before script;
+  // Per-entry chrome: the plain.py tab and the switch exist only with a before script;
   // the data tab and download are named after the file the script reads.
   function entryChrome(rec) {
     const before = hasBefore(rec);
     $("tab-before").hidden = !before;
-    section.querySelector('.vs[data-file="before"]').hidden = !before;
+    $("switch").hidden = !before;
     $("tab-data").textContent = dataName(rec);
     $("dl-data").textContent = dataName(rec);
   }
@@ -253,14 +250,6 @@
     entryChrome(rec);
     renderPresets(rec);
     const res = state.results[id] || {};
-    const pre = prerender(rec, "skill");
-    $("vs-skill").src = res.skill ? res.skill.url : pre.src;
-    setVsCount("skill", rec.variants.skill.counts);
-    if (hasBefore(rec)) {
-      $("vs-before").src = res.before ? res.before.url : prerender(rec, "before").src;
-      setVsCount("before", rec.variants.before.counts);
-    }
-    $("attrib").firstChild.textContent = `Data: ${rec.source} (license: ${rec.license}). `;
     showFile("skill");
     updateDirty();
     // Live: draw both scripts for an entry the first time it is opened.
@@ -300,7 +289,6 @@
     editor.mark(changed, "changed");
     if (changed.length) editor.reveal(changed[0]);
     updateDirty();
-    $("preset-hint").textContent = p.hint;
     return run({ script: "skill", keepMarks: true, queue: true });
   }
   $("preset-list").addEventListener("click", needs((e) => {
@@ -312,7 +300,6 @@
     const o = state.originals[state.entry];
     if (!o) return;
     state.texts[state.entry] = { ...o };
-    $("preset-hint").textContent = "";
     showFile(state.file);
     updateDirty();
     if (state.live) run({ script: state.file === "data" ? state.script : state.file });
@@ -364,31 +351,22 @@
 
   // ------------------------------------------------------------------ loader
   const loader = $("loader");
-  const stagesEl = $("loader-stages");
   let tStart = 0;
   let ticker = null;
-  let stageItems = {};
 
   function showLoader(label) {
     loader.hidden = false;
-    stagesEl.replaceChildren();
-    stageItems = {};
     $("loader-bar").value = 0;
-    $("loader-label").textContent = label || "Starting Python…";
+    $("loader-label").textContent = label || "Loading Python";
     tStart = performance.now();
     clearInterval(ticker);
     ticker = setInterval(() => { $("loader-time").textContent = `${((performance.now() - tStart) / 1000).toFixed(0)} s`; }, 250);
   }
   function progress(msg) {
-    let li = stageItems[msg.key];
-    if (!li) { li = document.createElement("li"); stageItems[msg.key] = li; stagesEl.append(li); }
     if (msg.state === "start") {
-      li.className = "active"; li.textContent = `${msg.label}…`;
-      $("loader-label").textContent = msg.label;
       setStatus(`Loading: ${msg.label}`);
-      runState(`Python is loading: ${msg.label}…`);
+      runState("Loading Python…", "loading");
     } else {
-      li.className = "done"; li.textContent = `${msg.label} ✓ ${(msg.ms / 1000).toFixed(1)} s`;
       $("loader-bar").value = STAGES.indexOf(msg.key) + 1;
     }
   }
@@ -398,9 +376,9 @@
     hideLoader();
     const p = $("failed");
     p.hidden = false;
-    p.textContent = `Live Python could not start in this browser (${reason}). The chart, code and checker result above are still the real output: they were pre-rendered by the same code at build time.`;
+    p.textContent = `Python could not start here (${reason}). The chart is pre-rendered.`;
     setStatus("Pre-rendered (live unavailable)");
-    runState("Live Python is unavailable in this browser.");
+    runState("", "failed");
   }
 
   // ------------------------------------------------------------------ worker
@@ -474,11 +452,11 @@
     rejectAll(new Error("Python restarted"));
     state.live = false;
     setStatus("Restarting Python…");
-    showLoader("Restarting Python…");
+    showLoader("Restarting Python");
     try { info = await startWorker(); } catch (err) { fail(err.message); return false; }
     hideLoader();
     state.live = true;
-    setStatus("Live ✓", true);
+    setStatus("Live ✓");
     return true;
   }
 
@@ -494,7 +472,7 @@
 
   // ------------------------------------------------------------------ run
   // A press of Run while a run is in flight is dropped; the page's own runs (opening an
-  // entry, a preset, a [data-run] link) pass queue: true and wait their turn instead.
+  // entry, a preset) pass queue: true and wait their turn instead.
   async function run(opts = {}) {
     if (!state.live) { ensureLive("run"); return; }
     if (state.busy) {
@@ -513,7 +491,7 @@
     const seq = ++state.runSeq;
     $("run").disabled = true;
     $("out").classList.add("running");
-    runState(`Running ${fileName(script)}…`);
+    runState(`Running ${fileName(script)}…`, "running");
     let r;
     try {
       r = await callRender(script);
@@ -521,7 +499,7 @@
       $("out").classList.remove("running");
       if (err.timeout) {
         showError(script, { message: `Stopped: ${fileName(script)} ran for more than ${RUN_TIMEOUT_MS / 1000} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null });
-        if (await restartPython()) { $("run").disabled = false; runState("Python restarted. Ready."); }
+        if (await restartPython()) { $("run").disabled = false; runState("Python restarted.", "restarted"); }
       } else {
         $("run").disabled = false;
         showError(script, { message: `The worker failed: ${err.message}`, traceback: "", line: null });
@@ -544,13 +522,11 @@
     const old = store[script];
     const py = info.versions.python;
     store[script] = {
-      url, blob, size_px: r.size_px, counts: r.counts, issues: r.issues, alt: r.alt,
-      timing: `Drawn live in your browser by CPython ${py} in WebAssembly (Pyodide ${info.pyodide}, matplotlib ${info.versions.matplotlib}): ` +
+      url, blob, size_px: r.size_px, counts: r.counts, issues: r.issues, alt: r.alt, ms: r.ms,
+      timing: `Drawn in your browser by CPython ${py} in WebAssembly (Pyodide ${info.pyodide}, matplotlib ${info.versions.matplotlib}): ` +
         `${r.ms} ms to run, ${r.inspect_ms} ms to check.` + (r.nfigs > 1 ? ` The script made ${r.nfigs} figures; this is the last one.` : ""),
     };
     if (old) setTimeout(() => { if (blobUrls.has(old.url)) { URL.revokeObjectURL(old.url); blobUrls.delete(old.url); } }, 2000);
-    $(`vs-${script}`).src = url;
-    setVsCount(script, r.counts);
     if (!opts.quiet || script === state.script) {
       showOutput(script);
       if (!opts.keepMarks) editor.mark([], "");
@@ -558,7 +534,7 @@
     const out = $("stdout-box");
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
-    runState(`${fileName(script)} ran in ${r.ms} ms · checker: ${countsText(r.counts)}`);
+    runState("", "ok");
     if (rec) window.__demo.last = { entry, script, counts: r.counts, size_px: r.size_px };
   }
 
@@ -571,7 +547,7 @@
     $("err-tb").textContent = err.traceback || "";
     $("err-tb").hidden = !err.traceback;
     if (stdout) { $("stdout-box").hidden = false; $("stdout").textContent = stdout; }
-    runState(`${fileName(script)} raised an error.`);
+    runState(`Error in ${fileName(script)}.`, "error");
     if (err.line && state.file === script) { editor.mark([err.line], "err"); editor.reveal(err.line); }
     window.__demo.lastError = { script, ...err };
   }
@@ -582,7 +558,7 @@
   window.__demo = { results: {} };
   let livePromise = null;
 
-  // Start Python once, whoever asks first (the observer, Start, Run, a [data-run] link).
+  // Start Python once, whoever asks first (the observer, Start, Run).
   function ensureLive(reason) {
     if (!livePromise) {
       document.documentElement.dataset.pyStart = reason || "unknown";
@@ -597,17 +573,16 @@
     try { info = await startWorker(); } catch (err) { fail(String(err.message || err)); return; }
     hideLoader();
     state.live = true;
-    setStatus("Live ✓", true);
+    setStatus("Live ✓");
     $("live-chip").hidden = false;
     document.documentElement.dataset.ready = "1";
     $("run").disabled = false;
-    runState("Python is ready.");
     // Draw the open entry live: the skill script, then plain matplotlib for the side-by-side.
     const entry = state.entry;
     const keep = state.file;
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, queue: true });
     if (state.entry === entry && hasBefore(entryRec(entry))) await run({ script: "before", quiet: true, queue: true });
-    runState("Ready. Edit the code, then press Run.");
+    runState("", "ready");
     const res = state.results[config.hero] || {};
     window.__demo = Object.assign(window.__demo, {
       results: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, { counts: v.counts, size_px: v.size_px }])),
@@ -628,58 +603,10 @@
     document.documentElement.dataset.live = "1";
   }
 
-  // ------------------------------------------------------------------ [data-run] links
-  // Any element on the page may carry data-run="<entry>" or "<entry>:<preset>", and
-  // optionally data-step="N" (a step of the ladder, loaded as an edited skill.py).
-  // A click is consent to start Python, on phones too.
-  async function openRun(spec, step) {
-    const [id, preset] = String(spec).split(":");
-    section.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
-    if (location.hash !== "#playground") history.replaceState(null, "", "#playground");
-    if (!(await boot())) return;
-    if (!entryRec(id)) { runState(`No chart called ${id} in this build.`); return; }
-    ensureLive("data-run");
-    await selectEntry(id, { autoRun: false });
-    if (state.entry !== id) return;
-    if (step != null && step !== "") await loadStep(entryRec(id), step);
-    else if (preset) await applyPreset(preset);
-    else if (state.live && !(state.results[id] && state.results[id].skill)) await drawEntry(id);
-    else if (state.live) showOutput("skill");
-    if (state.live && state.entry === id && hasBefore(entryRec(id)) && !(state.results[id] && state.results[id].before)) {
-      await run({ script: "before", quiet: true, queue: true });
-    }
-    window.__demo.opened = { entry: id, preset: preset || null, step: step ?? null };
-  }
-
-  async function loadStep(rec, step) {
-    const n = String(step).replace(/[^0-9]/g, "");
-    const listed = manifest.steps && manifest.steps.steps && manifest.steps.steps[Number(n)];
-    const rel = (listed && listed.script) || `py/steps/${rec.pattern}/${n}.py`;
-    let code;
-    try {
-      const r = await fetch(rel);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      code = await r.text();
-    } catch (err) { runState(`Could not load step ${n}: ${err.message}`); return; }
-    texts().skill = code;
-    showFile("skill");
-    updateDirty();
-    $("preset-hint").textContent = `Step ${Number(n) + 1} of the ladder above, loaded as an edited skill.py. Reset restores the template.`;
-    await run({ script: "skill", queue: true });
-  }
-
-  document.addEventListener("click", (e) => {
-    const el = e.target.closest && e.target.closest("[data-run]");
-    if (!el || !el.dataset.run || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    const dlg = el.closest("dialog");
-    if (dlg && dlg.open) dlg.close(); // e.g. the gallery's detail view
-    openRun(el.dataset.run, el.dataset.step);
-  });
-
   // ------------------------------------------------------------------ boot
   // The manifest (and the open entry's files) load only when the playground is wanted:
-  // Python starting, or a control that needs them. Until then the markup is the build's.
+  // Python starting, or a control that needs them. Until then the markup is the build's,
+  // so the manifest never holds up the first paint.
   function boot() {
     if (!booted) booted = bootOnce();
     return booted;
@@ -693,8 +620,6 @@
     const rec = entryRec();
     entryChrome(rec);
     fillPicker(rec.id);
-    setVsCount("skill", rec.variants.skill.counts);
-    if (hasBefore(rec)) setVsCount("before", rec.variants.before.counts);
     // Keep any typing that happened before the shipped text arrived.
     if ($("code").value !== state.texts[rec.id].skill) state.texts[rec.id].skill = $("code").value;
     updateDirty();
@@ -708,7 +633,6 @@
     if (saveData || reducedData || window.matchMedia("(max-width: 599px)").matches) {
       // Phones, Save-Data and reduced-data: only on request.
       $("start").hidden = false;
-      runState("Press Start Python or Run to load Python (about 30 MB, first visit only).");
       $("start-btn").addEventListener("click", () => ensureLive("button"), { once: true });
     } else if ("IntersectionObserver" in window) {
       // Desktop: when the playground comes within one viewport height.

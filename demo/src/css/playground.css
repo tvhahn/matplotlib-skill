@@ -1,7 +1,9 @@
-/* The playground (#playground): a night code block beside a paper figure.
-   Everything here is scoped to #playground (or to the loader it owns), so it cannot
-   restyle other sections. Colours come from the blog tokens in theme.css; the
-   fallbacks after each var() are the same values, for a build without theme.css. */
+/* The playground (#playground): a strip of chart thumbnails, then the bench, a night
+   code block beside the chart on the paper matte. Everything here is scoped to
+   #playground (or to the loader it owns), so it cannot restyle other sections.
+   Colours come from the blog tokens in theme.css; the fallbacks after each var() are
+   the same values, for a build without theme.css. One lamp accent per region: the
+   selected thumbnail in the strip, the selected file tab on the bench. */
 
 #playground {
   --pg-ink: var(--color-steel-200, #e2e8f0);
@@ -18,66 +20,75 @@
   --pg-err: #fca5a5;
   --pg-warn: #fcd34d;
   --pg-strip: 2.25rem;
-  max-width: 80rem;
+  max-width: 72rem;
   margin: 0 auto;
-  padding: 4rem 1rem 3rem;
+  padding: 0 1rem 1rem;
   color: var(--pg-ink);
   line-height: 1.5;
 }
 #playground { scroll-margin-top: 4.5rem; }
 #playground *, #playground *::before, #playground *::after { box-sizing: border-box; }
 #playground [hidden] { display: none !important; }
-#playground code, #playground kbd { font-family: var(--pg-mono); font-size: 0.88em; }
-#playground kbd { border: 1px solid var(--pg-hair); padding: 0 0.3em; color: var(--pg-strong); }
-#playground a { color: var(--pg-strong); text-decoration: underline; text-decoration-color: var(--color-steel-600, #475569); text-underline-offset: 3px; }
-#playground a:hover { color: var(--pg-lamp); text-decoration-color: var(--pg-lamp); }
+#playground code { font-family: var(--pg-mono); font-size: 0.88em; }
 #playground button { cursor: pointer; }
 #playground button:disabled { cursor: default; opacity: 0.5; }
 #playground :focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
-#playground .note { color: var(--pg-dim); font-size: 0.8125rem; margin: 0.25rem 0; }
 
-/* --- head ---------------------------------------------------------------- */
-#playground .pg-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: end; margin-bottom: 1.5rem; }
-#playground .pg-head > * { grid-column: 1; margin: 0; }
-#playground .pg-head .ps-h2 { margin-top: 0.75rem; }
-#playground .pg-intro { margin-top: 0.75rem; }
-#playground .pg-status {
-  grid-column: 2; grid-row: 1 / span 3; align-self: end;
-  font-family: var(--pg-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--pg-dim); white-space: nowrap;
+/* --- picker: the thumbnail strip and a small dataset select ---------------- */
+#playground .pg-picker { display: flex; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+#playground .strip {
+  display: flex; gap: 0.5rem; flex: 1 1 auto; min-width: 0;
+  overflow-x: auto; padding: 4px 2.5rem 6px 4px; margin: -4px -4px -6px; scrollbar-width: thin;
+  /* The last tile fades out where the strip overflows; the end padding lets it clear. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  scrollbar-color: var(--color-steel-700, #334155) transparent;
 }
-#playground .pg-status.live { color: var(--pg-lamp); }
-@media (max-width: 767px) {
-  #playground .pg-head { grid-template-columns: minmax(0, 1fr); }
-  #playground .pg-status { grid-column: 1; grid-row: auto; margin-top: 0.75rem; }
+#playground .thumb {
+  flex: none; width: 5rem; display: flex; flex-direction: column; gap: 0.375rem;
+  padding: 0; border: 0; background: transparent; color: var(--pg-dim);
+  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.75rem; line-height: 1.2; text-align: left;
 }
-
-/* --- picker: pattern chips and a dataset select --------------------------- */
-#playground .pg-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-bottom: 1.25rem; }
-#playground .pg-pattern { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1 1 32rem; }
-#playground .pg-chip { background: transparent; }
-#playground .pg-chip .pid { color: var(--pg-faint); }
-#playground .pg-chip[aria-pressed="true"] .pid { color: inherit; }
-#playground .pg-entry-field { display: inline-flex; align-items: center; gap: 0.625rem; }
-#playground .pg-entry-label { font-family: var(--pg-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pg-dim); }
+#playground .thumb-img {
+  display: block; height: 3.25rem; padding: 3px; background: var(--pg-matte);
+  outline: 1px solid transparent; outline-offset: 2px; opacity: 0.6;
+  transition: opacity 0.15s, outline-color 0.15s;
+}
+#playground .thumb-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#playground .thumb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#playground .thumb:hover .thumb-img { opacity: 1; }
+#playground .thumb:hover { color: var(--pg-ink); }
+#playground .thumb[aria-pressed="true"] { color: var(--pg-strong); }
+#playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline-color: var(--pg-lamp); }
+#playground .thumb:focus-visible { outline: none; }
+#playground .thumb:focus-visible .thumb-img { outline: 2px solid var(--pg-lamp); }
 #playground .pg-entry {
-  min-height: 2rem; min-width: 12rem; padding: 0.25rem 0.5rem;
+  flex: none; max-width: 13rem; min-height: 2rem; padding: 0.25rem 0.5rem;
   border: 1px solid var(--pg-hair); border-radius: 0; background: var(--pg-inlet); color: var(--pg-ink);
-  font-family: var(--pg-mono); font-size: 0.8125rem;
+  font-family: var(--pg-mono); font-size: 0.75rem;
 }
-#playground .pg-entry:disabled { opacity: 0.7; }
 
-/* --- the bench: code left, figure right ----------------------------------- */
-#playground .bench { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-@media (max-width: 999px) { #playground .bench { grid-template-columns: minmax(0, 1fr); } }
-#playground .pane { min-width: 0; }
+/* --- the bench: code left, chart right ----------------------------------------
+   Row 1 holds the code block and the matte, the same height (the matte's 4:3 sets it);
+   row 2 their footers, each as tall as it needs, so a list of checker issues under the
+   chart never stretches the code. One column below 900 px, in source order. */
+#playground .bench {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  grid-template-areas: "code fig" "code-foot fig-foot";
+  column-gap: 1.5rem; align-items: start;
+}
+#playground .pg-code { grid-area: code; align-self: stretch; }
+#playground .code-foot { grid-area: code-foot; min-width: 0; }
+#playground .pg-fig { grid-area: fig; min-width: 0; }
+#playground .out-foot { grid-area: fig-foot; min-width: 0; }
 
 /* Night code block: inlet ground, hairline frame, a mono strip on top (code-night.css). */
-#playground .pg-code { background: var(--pg-inlet); border: 1px solid var(--pg-hair); container-type: inline-size; }
-@container (max-width: 700px) { #playground .kbd-hint { display: none; } }
+#playground .pg-code {
+  min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  background: var(--pg-inlet); border: 1px solid var(--pg-hair);
+}
 #playground .pg-strip {
   display: flex; flex-wrap: wrap; align-items: stretch; min-height: var(--pg-strip);
-  border-bottom: 1px solid var(--pg-hair);
+  gap: 0; padding: 0; border-bottom: 1px solid var(--pg-hair);
   font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase;
 }
 #playground .tabs { display: flex; align-items: stretch; }
@@ -88,24 +99,23 @@
 #playground .tab:hover { color: var(--pg-ink); }
 #playground .tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--pg-lamp); color: var(--pg-strong); }
 #playground .strip-actions { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; padding-right: 0.375rem; }
-#playground .pg-lines { flex: none; color: var(--pg-faint); padding: 0 0.5rem; }
-#playground .dirty { color: var(--pg-lamp); padding: 0 0.5rem; }
+#playground .dirty { color: var(--pg-dim); padding: 0 0.5rem; }
 #playground .strip-btn {
   min-width: 0; justify-content: center;
   min-height: 1.75rem; padding: 0 0.625rem; border: 1px solid transparent; background: transparent;
   color: var(--pg-dim); font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
-#playground .strip-btn:not(:disabled):hover { color: var(--pg-lamp); }
-#playground .strip-run { border-color: var(--color-steel-600, #475569); color: var(--pg-strong); }
-#playground .strip-run:not(:disabled):hover { border-color: var(--pg-lamp); }
-#playground .kbd-hint { color: var(--pg-faint); margin-left: 0.375rem; }
+#playground .strip-btn:not(:disabled):hover { color: var(--pg-strong); }
+#playground .strip-run { border-color: var(--color-steel-500, #64748b); color: var(--pg-strong); }
+#playground .strip-run:not(:disabled):hover { border-color: var(--pg-strong); }
 @media (pointer: coarse) {
   #playground { --pg-strip: 2.75rem; }
   #playground .strip-btn { min-height: 2.5rem; }
 }
 
-/* The editor: a transparent textarea over a highlighted <pre>; identical metrics. */
-#playground .editor { display: flex; height: clamp(340px, calc(100vh - 300px), 680px); overflow: hidden; }
+/* The editor: a transparent textarea over a highlighted <pre>; identical metrics.
+   On a wide screen it fills the code block, which the grid row sizes to the chart. */
+#playground .editor { display: flex; flex: 1 1 auto; height: 0; min-height: 16rem; overflow: hidden; }
 #playground .gutter, #playground .hl, #playground .code {
   margin: 0; padding: 1rem 1rem 2rem;
   font-family: var(--pg-mono); font-size: 13px; line-height: 1.6; tab-size: 4;
@@ -132,51 +142,63 @@
 #playground .ln.changed { background: rgb(242 172 126 / 0.14); box-shadow: inset 3px 0 0 var(--pg-lamp); }
 /* Token colours (.tok-*) are the "pacific night" palette in theme.css. */
 
-#playground .run-state { margin: 0.625rem 0 0.875rem; min-height: 1.3em; color: var(--pg-dim); font-size: 0.8125rem; font-family: var(--pg-mono); }
+/* Quiet mono lines: the run state under the editor, the timing under the chart. */
+#playground .run-state, #playground .timing {
+  margin: 0.5rem 0 0; min-height: 1.25rem;
+  font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.25rem; color: var(--pg-dim);
+}
+#playground .live-chip { color: var(--pg-ok); }
 
 #playground .start { margin: 0 0 1rem; }
-#playground .start-btn { background: transparent; cursor: pointer; }
+#playground .start-btn { background: transparent; }
 
-#playground .presets { border-top: 1px solid var(--pg-hair); padding-top: 0.875rem; }
-#playground .presets-head { margin: 0 0 0.625rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
-#playground .presets-head .note { margin: 0; }
-#playground .preset-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-#playground .preset { background: transparent; text-align: left; }
-
-/* --- output: the figure on the paper matte -------------------------------- */
-#playground .pg-fig { margin: 0; position: relative; }
-#playground .pg-caption { margin-top: 0.875rem; }
-#playground .pg-fig-label {
-  display: block; margin-bottom: 0.375rem;
-  font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--pg-lamp);
+#playground .presets {
+  display: flex; align-items: center; gap: 0.75rem; margin-top: 0.625rem;
+  overflow-x: auto; padding: 2px 2.5rem 2px 2px; scrollbar-width: thin;
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
-#playground .pg-fig-label code { font-size: inherit; color: inherit; }
-#playground .live-chip { float: right; color: var(--pg-ok); letter-spacing: 0.12em; }
-#playground .pg-matte { background: var(--pg-matte); padding: 14px; }
+#playground .presets-head { flex: none; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-dim); }
+#playground .preset-list { display: flex; gap: 0.5rem; }
+#playground .preset { flex: none; white-space: nowrap; background: transparent; }
+
+/* --- output: the chart on the paper matte, one row under it ------------------ */
+#playground .pg-fig { margin: 0; position: relative; }
+/* The matte keeps one shape whatever the chart's: the image is placed inside it, out of
+   flow, so a tall chart can never stretch the bench (it is letterboxed instead). */
+#playground .pg-matte {
+  position: relative; aspect-ratio: 4 / 3; max-height: calc(100svh - 21rem); min-height: 16rem;
+  background: var(--pg-matte);
+}
 #playground .pg-matte img {
-  display: block; width: 100%; height: auto; max-height: 68vh; object-fit: contain;
-  background: #fff; transition: opacity 0.15s;
+  position: absolute; inset: 12px; display: block; width: calc(100% - 24px); height: calc(100% - 24px);
+  object-fit: contain; transition: opacity 0.15s;
 }
 #playground .out.running .pg-matte img { opacity: 0.6; }
 #playground .out.stale .pg-matte img { opacity: 0.35; filter: grayscale(0.6); }
-#playground .timing { display: block; font-size: 0.8125rem; line-height: 1.55; color: var(--pg-dim); }
 
-#playground .run-error { margin: 0.875rem 0; padding: 0.75rem 1rem; border: 1px solid rgb(248 113 113 / 0.55); color: var(--pg-err); }
-#playground .err-head { margin: 0 0 0.375rem; font-family: var(--pg-mono); font-size: 0.8125rem; font-weight: 600; white-space: pre-wrap; }
-#playground .err-tb { margin: 0 0 0.5rem; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--color-steel-300, #cbd5e1); white-space: pre-wrap; overflow-wrap: anywhere; }
-#playground .stdout { margin: 0.75rem 0; font-size: 0.8125rem; }
-#playground .stdout summary { cursor: pointer; color: var(--pg-dim); font-family: var(--pg-mono); }
-#playground .stdout pre { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; background: var(--pg-inlet); border: 1px solid var(--pg-hair-soft); font-family: var(--pg-mono); font-size: 0.75rem; overflow: auto; max-height: 12rem; }
-
-/* --- checker: a hairline frame with severity chips ------------------------ */
-#playground .pg-checker { margin-top: 1.25rem; padding: 0.875rem 1rem 0.75rem; border: 1px solid var(--pg-hair-soft); }
-#playground .pg-check-h { margin: 0 0 0.5rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; font-size: 0.9375rem; font-weight: 500; color: var(--pg-strong); }
-#playground .count { font-family: var(--pg-mono); font-size: 0.8125rem; }
-#playground .count.clean { color: var(--pg-ok); }
+#playground .out-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
+#playground .switch { display: inline-flex; border: 1px solid var(--pg-hair); }
+#playground .sw {
+  padding: 0.3125rem 0.625rem; border: 0; background: transparent; color: var(--pg-dim);
+  font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.25rem;
+}
+#playground .sw + .sw { border-left: 1px solid var(--pg-hair); }
+#playground .sw:hover { color: var(--pg-strong); }
+#playground .sw[aria-pressed="true"] { background: var(--color-steel-800, #1c2536); color: var(--pg-strong); }
+#playground .count { font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-ok); }
 #playground .count.dirty { color: var(--pg-err); }
-#playground .issues { margin: 0.25rem 0 0.5rem; padding: 0; list-style: none; font-size: 0.8125rem; }
-#playground .issues li { display: flex; gap: 0.625rem; align-items: baseline; margin: 0.375rem 0; }
-#playground .issues .none { color: var(--pg-ok); }
+#playground .downloads { margin-left: auto; display: flex; gap: 0.75rem; }
+#playground .dl {
+  padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-steel-300, #cbd5e1);
+  font-family: var(--pg-mono); font-size: 0.75rem;
+  text-decoration: underline; text-decoration-color: var(--color-steel-600, #475569); text-underline-offset: 4px;
+}
+#playground .dl:not(:disabled):hover { color: var(--pg-strong); text-decoration-color: var(--pg-strong); }
+#playground .dl:disabled { text-decoration: none; color: var(--pg-faint); opacity: 1; }
+@media (pointer: coarse) { #playground .dl, #playground .sw { min-height: 2.5rem; } }
+
+#playground .issues { margin: 0.625rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--pg-ink); }
+#playground .issues li { display: flex; gap: 0.625rem; align-items: baseline; margin: 0.25rem 0; }
 #playground .sev {
   flex: none; padding: 0 0.375rem; border: 1px solid currentColor;
   font-family: var(--pg-mono); font-size: 0.625rem; letter-spacing: 0.1em; line-height: 1.25rem;
@@ -185,63 +207,50 @@
 #playground .sev-warn { color: var(--pg-warn); }
 #playground .sev-style { color: var(--color-steel-300, #cbd5e1); }
 
-/* --- skill vs plain thumbnails ------------------------------------------- */
-#playground .versus { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.25rem; }
-#playground .vs {
-  display: flex; flex-direction: column; gap: 0.5rem; padding: 0; text-align: left;
-  border: 0; background: transparent; color: var(--pg-dim);
-  font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
-}
-#playground .vs img { width: 100%; height: 7.5rem; object-fit: contain; background: #fff; border: 8px solid var(--pg-matte); }
-#playground .vs.on { color: var(--pg-lamp); }
-#playground .vs.on img { outline: 1px solid var(--pg-lamp); outline-offset: 2px; }
-#playground .vs-count { margin-left: 0.375rem; color: var(--pg-err); }
-#playground .vs-count.clean { color: var(--pg-ok); }
+#playground .run-error { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border-left: 2px solid #f87171; color: var(--pg-err); }
+#playground .err-head { margin: 0 0 0.375rem; font-family: var(--pg-mono); font-size: 0.8125rem; font-weight: 600; white-space: pre-wrap; }
+#playground .err-tb { margin: 0; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--color-steel-300, #cbd5e1); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow: auto; }
+#playground .stdout { margin: 0.75rem 0 0; font-size: 0.8125rem; }
+#playground .stdout summary { cursor: pointer; color: var(--pg-dim); font-family: var(--pg-mono); }
+#playground .stdout pre { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; background: var(--pg-inlet); font-family: var(--pg-mono); font-size: 0.75rem; overflow: auto; max-height: 12rem; }
 
-/* --- downloads: mono links ----------------------------------------------- */
-#playground .downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 1.25rem 0 0; }
-#playground .dl {
-  padding: 0.25rem 0; border: 0; background: transparent; color: var(--pg-strong);
-  font-family: var(--pg-mono); font-size: 0.8125rem;
-  text-decoration: underline; text-decoration-color: rgb(203 213 225 / 0.7); text-underline-offset: 6px;
-}
-#playground .dl:not(:disabled):hover { color: var(--pg-lamp); text-decoration-color: var(--pg-lamp); }
-#playground .dl:disabled { text-decoration: none; color: var(--pg-faint); opacity: 1; }
-@media (pointer: coarse) { #playground .dl { min-height: 2.5rem; } }
-
-/* --- loading / failure / about ------------------------------------------- */
+/* --- loading and failure --------------------------------------------------- */
 #playground .loader {
-  position: fixed; right: 1rem; bottom: 1rem; z-index: 20; width: min(380px, calc(100vw - 2rem));
-  padding: 0.875rem 1rem; background: var(--color-steel-900, #0f172a); border: 1px solid var(--color-steel-700, #334155);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); font-size: 0.8125rem;
+  position: fixed; top: 5.25rem; right: 1rem; z-index: 20; width: 13rem;
+  padding: 0.625rem 0.875rem; background: var(--color-steel-900, #0f172a); border: 1px solid var(--color-steel-700, #334155);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  font-family: var(--pg-mono); font-size: 0.75rem;
 }
-#playground .loader-head { margin: 0 0 0.5rem; font-weight: 500; color: var(--pg-strong); }
-#playground #loader-time { color: var(--pg-dim); font-family: var(--pg-mono); font-weight: 400; }
-#playground .loader progress { width: 100%; height: 4px; accent-color: var(--pg-lamp); }
-#playground .stages { margin: 0.5rem 0; padding-left: 1.2rem; color: var(--pg-dim); }
-#playground .stages li.done { color: var(--pg-ok); }
-#playground .stages li.active { color: var(--pg-strong); }
-#playground .failed { margin: 1.25rem 0; padding: 0.75rem 1rem; border: 1px solid rgb(248 113 113 / 0.55); color: var(--pg-err); }
-#playground .pg-about { margin-top: 2.5rem; max-width: 46rem; font-size: 0.875rem; color: var(--pg-dim); }
-#playground .pg-about p { margin: 0 0 0.75rem; }
-#playground .attrib { font-size: 0.8125rem; }
+#playground .loader-head { margin: 0 0 0.375rem; display: flex; justify-content: space-between; gap: 0.5rem; white-space: nowrap; color: var(--pg-strong); }
+#playground #loader-time { color: var(--pg-dim); }
+#playground .loader progress { display: block; width: 100%; height: 3px; accent-color: var(--pg-lamp); }
+#playground .failed { margin: 1rem 0 0; padding: 0.625rem 0.875rem; border-left: 2px solid #f87171; color: var(--pg-err); font-size: 0.875rem; }
 
+/* --- narrower screens: one column, the chart under the code ---------------- */
+@media (max-width: 899px) {
+  #playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "code-foot" "fig" "fig-foot"; }
+  #playground .code-foot { margin-bottom: 1.5rem; }
+  #playground .editor { flex: none; height: clamp(18rem, 52vh, 34rem); }
+  #playground .pg-matte { aspect-ratio: auto; max-height: none; min-height: 0; padding: 12px; }
+  #playground .pg-matte img { position: static; width: 100%; height: auto; max-height: 75vh; }
+}
 @media (max-width: 599px) {
-  #playground { padding-top: 3rem; }
-  #playground .editor { height: 52vh; }
-  #playground .kbd-hint { display: none; }
-  #playground .tab { padding: 0 0.625rem; }
-  #playground .strip-actions { width: 100%; border-top: 1px solid var(--pg-hair-soft); padding-left: 0.375rem; }
-  #playground .pg-lines { padding-left: 0.25rem; }
-  #playground .pg-entry { min-width: 0; flex: 1; min-height: 2.5rem; }
-  #playground .pg-entry-field { width: 100%; }
-  /* Ten pattern chips would fill a phone screen: one row that scrolls sideways. */
-  #playground .pg-pattern { flex-wrap: nowrap; overflow-x: auto; flex-basis: 100%; padding-bottom: 0.375rem; scrollbar-width: thin; }
-  #playground .pg-chip { flex: none; white-space: nowrap; }
+  #playground .pg-picker { flex-wrap: wrap; }
+  #playground .strip { flex-basis: 100%; }
+  #playground .thumb { width: 4.5rem; }
+  #playground .thumb-img { height: 3rem; }
+  #playground .pg-entry { max-width: none; width: 100%; min-height: 2.5rem; }
+  #playground .pg-strip { letter-spacing: 0.06em; }
+  #playground .tab { padding: 0 0.5rem; }
+  #playground .strip-actions { padding-right: 0.25rem; }
+  #playground .strip-btn { padding: 0 0.375rem; }
+  #playground .downloads { margin-left: 0; }
+  #playground .loader { top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #playground .pg-matte img { transition: none; }
+  #playground .pg-matte img, #playground .thumb-img { transition: none; }
 }
 @media (forced-colors: active) {
   #playground .ln.err, #playground .ln.changed { forced-color-adjust: none; }
+  #playground .thumb[aria-pressed="true"] .thumb-img, #playground .sw[aria-pressed="true"] { outline: 2px solid Highlight; }
 }
