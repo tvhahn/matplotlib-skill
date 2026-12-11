@@ -535,6 +535,7 @@
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
     runState("", "ok");
+    if (!opts.quiet) setStatus(`${fileName(script)} ran. Checker: ${countsText(r.counts)}.`);
     if (rec) window.__demo.last = { entry, script, counts: r.counts, size_px: r.size_px };
   }
 
@@ -548,6 +549,7 @@
     $("err-tb").hidden = !err.traceback;
     if (stdout) { $("stdout-box").hidden = false; $("stdout").textContent = stdout; }
     runState(`Error in ${fileName(script)}.`, "error");
+    setStatus(`Error in ${fileName(script)}: ${err.message}`);
     if (err.line && state.file === script) { editor.mark([err.line], "err"); editor.reveal(err.line); }
     window.__demo.lastError = { script, ...err };
   }
@@ -583,6 +585,7 @@
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, queue: true });
     if (state.entry === entry && hasBefore(entryRec(entry))) await run({ script: "before", quiet: true, queue: true });
     runState("", "ready");
+    setStatus("Live ✓"); // after the first draws, which announce their own results
     const res = state.results[config.hero] || {};
     window.__demo = Object.assign(window.__demo, {
       results: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, { counts: v.counts, size_px: v.size_px }])),
