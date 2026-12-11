@@ -1,5 +1,5 @@
 {
- "build_id": "d2c1682-6ffc798526",
+ "build_id": "d2c1682-1ad75c8f2d",
  "skill_commit": "d2c16820c3a5eb0e3c540f882dbe60fab2b084a6",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -66,22 +66,373 @@
      "issues": [],
      "alt": "Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined"
     }
-   }
+   },
+   "label": "Ranked bars",
+   "pattern_file": "P1-horizontal-bar.md",
+   "presets": [
+    {
+     "id": "spines",
+     "label": "Put the spines back",
+     "hint": "Comments out sns.despine(); the checker flags the visible spines.",
+     "edits": [
+      {
+       "old": "sns.despine(left=True, bottom=True)",
+       "new": "# sns.despine(left=True, bottom=True)  # edited: spines back"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 1
+     }
+    },
+    {
+     "id": "highlight",
+     "label": "Highlight the smallest bar",
+     "hint": "The takeaway follows the highlight; change one index.",
+     "edits": [
+      {
+       "old": "highlight = {order[0]}",
+       "new": "highlight = {order[-1]}  # edited: smallest bar"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "palette",
+     "label": "Swap Blues_d for rocket",
+     "hint": "One palette name; the highlight logic still works.",
+     "edits": [
+      {
+       "old": "sns.color_palette(\"Blues_d\", 6)",
+       "new": "sns.color_palette(\"rocket\", 6)  # edited"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "tiny",
+     "label": "Shrink the labels to 5 pt",
+     "hint": "The checker warns about text too small to read.",
+     "edits": [
+      {
+       "old": "weight=\"semibold\", size=11",
+       "new": "weight=\"semibold\", size=5"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "P3-temp",
+   "pattern": "P3",
+   "hero": false,
+   "dataset": "precomputed_p3_global_temp",
+   "data": "data/P3-temp/data.csv",
+   "data_as": "data.csv",
+   "source": "derived from public/global_temp.csv",
+   "license": "public-domain",
+   "description": "Annual temperature anomalies with 10-year rolling mean",
+   "variants": {
+    "before": {
+     "script": "py/before/P3-temp.py",
+     "prerender": "img/prerender/P3-temp-before.svg",
+     "size_px": [
+      1531,
+      789
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "Global Surface Temperature Anomaly, 1880 to 2025"
+    },
+    "skill": {
+     "script": "py/charts/P3-temp.py",
+     "prerender": "img/prerender/P3-temp-skill.svg",
+     "size_px": [
+      1543,
+      830
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "Global Surface Temperature Anomaly, 1880 to 2025"
+    }
+   },
+   "label": "Time series",
+   "pattern_file": "P3-time-series.md",
+   "presets": [
+    {
+     "id": "spines",
+     "label": "Put the spines back",
+     "hint": "Comments out sns.despine(); the checker flags the visible spines.",
+     "edits": [
+      {
+       "old": "sns.despine(left=True, bottom=True)",
+       "new": "# sns.despine(left=True, bottom=True)  # edited: spines back"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 1
+     }
+    },
+    {
+     "id": "legend",
+     "label": "Move the legend onto the data",
+     "hint": "The checker measures legends that cover data.",
+     "edits": [
+      {
+       "old": "ax.legend(handles=legend_handles, loc=\"upper left\"",
+       "new": "ax.legend(handles=legend_handles, loc=\"upper right\""
+      }
+     ],
+     "counts": {
+      "ERROR": 1,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "P5-classifiers",
+   "pattern": "P5",
+   "hero": false,
+   "dataset": "precomputed_p5_best_results",
+   "data": "data/P5-classifiers/data.csv",
+   "data_as": "data.csv",
+   "source": "derived from beautiful-plots/best_results.csv",
+   "license": "author",
+   "description": "Classifier AUC min/avg/max range",
+   "variants": {
+    "before": {
+     "script": "py/before/P5-classifiers.py",
+     "prerender": "img/prerender/P5-classifiers-before.svg",
+     "size_px": [
+      1461,
+      921
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "AUC by Classifier: Min, Average and Max"
+    },
+    "skill": {
+     "script": "py/charts/P5-classifiers.py",
+     "prerender": "img/prerender/P5-classifiers-skill.svg",
+     "size_px": [
+      1503,
+      1015
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max)"
+    }
+   },
+   "label": "Lollipop",
+   "pattern_file": "P5-lollipop.md",
+   "presets": [
+    {
+     "id": "pad",
+     "label": "Squeeze the title onto the subtitle",
+     "hint": "Drops the title padding; the checker catches the text collision.",
+     "edits": [
+      {
+       "old": "weight=\"semibold\", pad=46)",
+       "new": "weight=\"semibold\", pad=4)  # edited"
+      }
+     ],
+     "counts": {
+      "ERROR": 1,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "spines",
+     "label": "Put the spines back",
+     "hint": "Comments out sns.despine(); the checker flags the visible spines.",
+     "edits": [
+      {
+       "old": "sns.despine(left=True, bottom=True)",
+       "new": "# sns.despine(left=True, bottom=True)  # edited: spines back"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "P7-penguins",
+   "pattern": "P7",
+   "hero": false,
+   "dataset": "precomputed_p7_penguins",
+   "data": "data/P7-penguins/data.csv",
+   "data_as": "data.csv",
+   "source": "derived from public/penguins.csv",
+   "license": "CC0",
+   "description": "4x4 correlation matrix of penguin measurements",
+   "variants": {
+    "before": {
+     "script": "py/before/P7-penguins.py",
+     "prerender": "img/prerender/P7-penguins-before.svg",
+     "size_px": [
+      950,
+      674
+     ],
+     "counts": {
+      "ERROR": 1,
+      "WARN": 0,
+      "STYLE": 2
+     },
+     "issues": [
+      {
+       "severity": "ERROR",
+       "message": "4 x tick labels collide in panel 0 (e.g. 'bill_length_mm'/'bill_depth_mm', 'bill_depth_mm'/'flipper_length…') — rotate, abbreviate, thin the ticks, or widen the figure"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: visible spines ['left', 'right', 'bottom', 'top'] — call sns.despine(left=True, bottom=True)"
+      },
+      {
+       "severity": "STYLE",
+       "message": "panel 0: tick marks visible — tick_params(length=0)"
+      }
+     ],
+     "alt": "How Penguin Measurements Correlate"
+    },
+    "skill": {
+     "script": "py/charts/P7-penguins.py",
+     "prerender": "img/prerender/P7-penguins-skill.svg",
+     "size_px": [
+      1039,
+      798
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     },
+     "issues": [],
+     "alt": "How Penguin Measurements Correlate. bill_length_mm is most strongly related to flipper_length_mm (r = 0.66)"
+    }
+   },
+   "label": "Heatmap",
+   "pattern_file": "P7-heatmap.md",
+   "presets": [
+    {
+     "id": "cmap",
+     "label": "Swap RdBu_r for viridis",
+     "hint": "A sequential map hides the sign of r; nothing errors, but look.",
+     "edits": [
+      {
+       "old": "cmap=\"RdBu_r\"",
+       "new": "cmap=\"viridis\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "annot",
+     "label": "Hide the cell values",
+     "hint": "Without the numbers the reader has to decode colour; the template prints r in every cell.",
+     "edits": [
+      {
+       "old": "annot=True",
+       "new": "annot=False"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   }
  ],
  "files": {
-  "app.js": "c2362c2e1049b27f113d0ed97d9470300e7a9e59ce1bc45bc9f07135930ac943",
+  "app.js": "1fa16c0e678730b7f32be060d517b1e330a69a2f9770af4f92da9ac5417f5e03",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
-  "hero.css": "e069ac73b559e02ae760031e95cf329782715d63b95657c21dbacb1bb019f22b",
+  "data/P3-temp/data.csv": "309a38f5993bc9ec7b5d637bf06034379ff15426f72be0d29794052c2c7c592b",
+  "data/P5-classifiers/data.csv": "bade2f598acdfbbad23f15b82df529cf7bbd91832d1731b562a034ef9431c6d9",
+  "data/P7-penguins/data.csv": "3a8d4d216b349b2fcd75e24b19592ce72395ffc5de7f65c7d8c6e3227758493d",
+  "editor.js": "d23aff4f1a7202e0356d511d3c11e90b97badf92f7244d55cba225990be9dad6",
   "img/prerender/P1-femto-before.svg": "a1c2961dcff8333928876291e0d0cde38a0c0e31611451c43cfbf42532f96255",
   "img/prerender/P1-femto-skill.svg": "e97c9099732e5d3095c37fb664e93c90f9d357b70586deacae8d8ce5afc9e5e0",
-  "index.html": "ddc76621cc45ea9d13865e249fb3e8568abd370547d82892e6e0e5c8e7e7417c",
+  "img/prerender/P3-temp-before.svg": "d3f20b42f6f48a03853b73eb813ec75953118d567ae0e64d798514ce81ef5db7",
+  "img/prerender/P3-temp-skill.svg": "7fbda9a76068d0aa9a8394167a6580e0d87f79ebfe9820f100a372e122f41660",
+  "img/prerender/P5-classifiers-before.svg": "ad561426145de3214aa588f19a2b2ab5bb1c989a766953468b40261e0a9a7717",
+  "img/prerender/P5-classifiers-skill.svg": "b1662888e88b623082df424759d3e2ee3f91239774d9d933a9c1dcc3722dbe75",
+  "img/prerender/P7-penguins-before.svg": "0269d839c00d28bd326c7bda3254c6538981f7fe390178564d4d84fa60a76f2e",
+  "img/prerender/P7-penguins-skill.svg": "6b2cb51899cc97067b3f599035507bb85a7ed31eb13da03d744a7d95d41b6061",
+  "index.html": "976f19c4e09e81082b1c194fea670fe6d34195cde4f11ebb55ae0ff3b503a53b",
   "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
+  "py/before/P3-temp.py": "f4e8a836d932df62b2193faaa661c16bd195270bf38ad88609456c65f000dc8f",
+  "py/before/P5-classifiers.py": "6a8fd425eb5fbf8a59c44ec3b0e9003b67d5dfdbecb4248e5da58666b4aa163c",
+  "py/before/P7-penguins.py": "a0c2ab824537f81a28350577fc4db2b3fdf4eb280a2fe3cb397a2c63db24d50e",
   "py/charts/P1-femto.py": "a0b0de49351fcd799fcfd8b0cf2a0652ca7774df2b05185aa33397817f5d9d19",
+  "py/charts/P3-temp.py": "e6830c281bf17f958af87549cb89cf655f5d4938e702cc99a72fbbf06ccd81e9",
+  "py/charts/P5-classifiers.py": "48858c01637751e085902a92b5ea4a65591206533e7d0b2608821ef25b4df8c7",
+  "py/charts/P7-penguins.py": "e13893e872dde34fa85d0594d3244ebf75e76b156bfd7ea67c84483e5d26de78",
   "py/check_figure.py": "2bd41976215a5675302fa1ae1a7c2cbf25e51e3c366bc3bc474ee7c3c3b7673c",
-  "py/runtime.py": "864c66582c28680b139b2eff0ed49a519ebf4358e811236ec14daf5de7112900",
-  "style.css": "4af950720d598b5e60f8d94b3d0aaf234476f02e069fd599518ae8e7dc63b42f",
+  "py/runtime.py": "90659bcd74ae6b022b02ca676ccfadf5f119636f3b6de5601039ca6d70d7c523",
+  "style.css": "7e54dd613c3351ccd04f3b0b78d0ce73ea29f9a3981bf72e3d90d7737f2c3a7f",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "07e6b98399c57219f9944687c859ef878903c90f346d6160617f685f75dc3ca0"
+  "worker.js": "1ef50be492df8282377c3a6640f2ee8e0e6e57dd8e8defea13f7471e6d293fb8"
  }
 }

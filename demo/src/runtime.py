@@ -14,6 +14,7 @@ import io
 import os
 import sys
 import time
+import traceback
 from pathlib import Path
 
 import matplotlib
@@ -64,24 +65,62 @@ def _figure_text(fig):
     return ". ".join(seen)
 
 
+def describe_error(exc, name):
+    """The exception as the editor shows it: type, message, and the line in the user's script."""
+    kind = type(exc).__name__
+    if isinstance(exc, SyntaxError) and exc.filename == name:
+        return {"type": kind, "message": f"{kind}: {exc.msg}", "line": exc.lineno,
+                "traceback": f"  line {exc.lineno}\n    {(exc.text or '').rstrip()}"}
+    frames = traceback.extract_tb(exc.__traceback__)
+    mine = [f for f in frames if f.filename == name]
+    line = mine[-1].lineno if mine else None
+    # Show the user's frames and the innermost library frame, not runtime.py's.
+    shown = mine[-3:] + ([frames[-1]] if frames and frames[-1].filename != name else [])
+    tb = "".join(traceback.format_list(shown))
+    return {"type": kind, "message": f"{kind}: {exc}", "line": line, "traceback": tb}
+
+
+class ScriptError(Exception):
+    """The user's script raised; carries the editor-facing description and its output."""
+
+    def __init__(self, info, stdout):
+        super().__init__(info["message"])
+        self.info = info
+        self.stdout = stdout
+
+
 def run_script(code, workdir, name="chart.py"):
-    """Exec a chart script in workdir and return (fig, stdout, ms)."""
+    """Exec a chart script in workdir and return (fig, stdout, ms).
+
+    Raises ScriptError when the script fails or makes no figure; stdout and
+    warnings printed before the failure travel with it.
+    """
     reset_style()
     old_cwd = os.getcwd()
-    old_stdout = sys.stdout
+    old_out, old_err = sys.stdout, sys.stderr
     buf = io.StringIO()
     os.chdir(workdir)
-    sys.stdout = buf
+    sys.stdout = sys.stderr = buf
     t0 = time.perf_counter()
+    error = None
     try:
-        ns = {"plt": plt, "sns": sns, "np": np, "pd": pd, "Path": Path, "__name__": "__demo__"}
+        ns = {"plt": plt, "sns": sns, "np": np, "pd": pd, "Path": Path, "__name__": "__main__"}
         exec(compile(code, name, "exec"), ns)
-        fig = plt.gcf()
-        fig.canvas.draw()  # layout is part of the render time
+        if not plt.get_fignums():
+            error = {"type": "NoFigure", "line": None, "traceback": "",
+                     "message": "The script ran, but made no figure to show."}
+        else:
+            fig = plt.gcf()
+            fig.canvas.draw()  # layout is part of the render time
+    except (Exception, SystemExit) as exc:  # the user's code: report it, don't crash the worker
+        error = describe_error(exc, name)
     finally:
         ms = (time.perf_counter() - t0) * 1000
-        sys.stdout = old_stdout
+        sys.stdout, sys.stderr = old_out, old_err
         os.chdir(old_cwd)
+    if error:
+        plt.close("all")
+        raise ScriptError(error, buf.getvalue())
     return fig, buf.getvalue(), ms
 
 
@@ -103,13 +142,21 @@ def png_size(png):
 
 
 def render(code, workdir, name="chart.py", formats=("png",)):
-    """Run a script, inspect its figure, and return everything the page shows."""
-    fig, stdout, ms = run_script(code, workdir, name)
+    """Run a script, inspect its figure, and return everything the page shows.
+
+    A failing script returns {"ok": False, "error": {...}, "stdout": ...} instead
+    of raising, so the page can show the error next to the code.
+    """
+    try:
+        fig, stdout, ms = run_script(code, workdir, name)
+    except ScriptError as err:
+        return {"ok": False, "error": err.info, "stdout": err.stdout}
     t0 = time.perf_counter()
     report = check_figure.inspect(fig)
     inspect_ms = (time.perf_counter() - t0) * 1000
     files = {fmt: figure_bytes(fig, fmt) for fmt in formats}
     result = {
+        "ok": True,
         "issues": report["issues"],
         "counts": counts(report["issues"]),
         "alt": _figure_text(fig),
@@ -117,6 +164,7 @@ def render(code, workdir, name="chart.py", formats=("png",)):
         "inspect_ms": round(inspect_ms),
         "stdout": stdout,
         "files": files,
+        "nfigs": len(plt.get_fignums()),
     }
     if "png" in files:
         result["size_px"] = list(png_size(files["png"]))

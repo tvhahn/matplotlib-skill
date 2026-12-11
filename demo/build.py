@@ -95,6 +95,24 @@ def substitute(code, subs, entry_id):
     return code
 
 
+def apply_edits(code, edits, where):
+    """A preset: plain text replacements, each matching exactly `count` times."""
+    for ed in edits:
+        found = code.count(ed["old"])
+        if found != ed["count"]:
+            raise BuildError(f"{where}: edit {ed['old']!r} matched {found}x, "
+                             f"catalog expects {ed['count']}x")
+        code = code.replace(ed["old"], ed["new"])
+    return code
+
+
+def adapter_block(entry):
+    adapter = (entry.get("adapter") or "").rstrip("\n")
+    if not adapter:
+        return ""
+    return "# --- demo: data adapter (from catalog.yaml) ---\n" + adapter + "\n\n"
+
+
 def chart_script(entry, dataset):
     """The skill variant: template block, adapted, with a header saying so."""
     body = substitute(extract_block(entry["pattern_file"], entry["block"]),
@@ -103,15 +121,13 @@ def chart_script(entry, dataset):
         f"# {entry['pattern']} template from skills/matplotlib/patterns/{entry['pattern_file']}"
         f" (block {entry['block']}),\n"
         f"# run on {dataset['file']}. Lines marked '# demo:' are the only changes.\n"
-        f"# --- demo: data adapter (from catalog.yaml) ---\n"
     )
-    return head + entry["adapter"].rstrip("\n") + "\n\n" + body
+    return head + adapter_block(entry) + body
 
 
 def before_script(entry, dataset):
-    head = (f"# Plain matplotlib defaults on {dataset['file']}.\n"
-            f"# --- demo: data adapter (from catalog.yaml) ---\n")
-    return head + entry["adapter"].rstrip("\n") + "\n\n" + (SRC / entry["before"]).read_text()
+    head = f"# Plain matplotlib defaults on {dataset['file']}.\n"
+    return head + adapter_block(entry) + (SRC / entry["before"]).read_text()
 
 
 # --------------------------------------------------------------------------- seaborn
@@ -140,7 +156,10 @@ def render_native(code, data_src, data_as, name):
 
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(data_src, Path(tmp) / data_as)
-        return runtime.render(code, tmp, name=name, formats=("png", "svg"))
+        r = runtime.render(code, tmp, name=name, formats=("png", "svg"))
+    if not r["ok"]:
+        raise BuildError(f"{name} failed natively: {r['error']['message']}\n{r['error']['traceback']}")
+    return r
 
 
 # --------------------------------------------------------------------------- templating
@@ -168,18 +187,6 @@ def issues_html(issues):
     return "\n".join(
         f'<li><span class="sev sev-{i["severity"].lower()}">{i["severity"]}</span> '
         f'{html.escape(i["message"])}</li>' for i in issues)
-
-
-def placement(sizes):
-    """Centre each variant inside a common canvas (CSS percentages), so the wipe
-    compares the same pixel space without re-encoding the images."""
-    W = max(w for w, _ in sizes.values())
-    H = max(h for _, h in sizes.values())
-    out = {}
-    for v, (w, h) in sizes.items():
-        out[v] = (f"left:{(W - w) / 2 / W * 100:.4f}%;top:{(H - h) / 2 / H * 100:.4f}%;"
-                  f"width:{w / W * 100:.4f}%;height:{h / H * 100:.4f}%")
-    return W, H, out
 
 
 # --------------------------------------------------------------------------- build
@@ -222,6 +229,18 @@ def build(out):
             (native_dir / f"{e['id']}-{v}.png").write_bytes(r["files"]["png"])
             rec["variants"][v] = {"script": rel, "prerender": img_rel, "size_px": r["size_px"],
                                   "counts": r["counts"], "issues": r["issues"], "alt": r["alt"]}
+        # Presets: each edit must apply exactly, and the edited script must still run.
+        # Their checker counts are recorded so the browser gate can compare live == native.
+        rec["label"] = e["label"]
+        rec["pattern_file"] = e["pattern_file"]
+        rec["presets"] = []
+        for pr in e.get("presets", []):
+            where = f"{e['id']} preset {pr['id']}"
+            code = apply_edits(scripts["skill"], pr["edits"], where)
+            r = render_native(code, data_src, e["data_as"], f"{e['id']}-skill.py")
+            rec["presets"].append({"id": pr["id"], "label": pr["label"], "hint": pr["hint"],
+                                   "edits": [{"old": x["old"], "new": x["new"]} for x in pr["edits"]],
+                                   "counts": r["counts"]})
         entries.append(rec)
 
     # Python and data that run in the browser.
@@ -230,7 +249,7 @@ def build(out):
     wheel = catalog["seaborn_wheel"]
     bundle_name = f"wheels/{wheel['file'].removesuffix('.whl')}.json"
     (ship / bundle_name).write_bytes(seaborn_bundle(wheel))
-    for f in ("app.js", "worker.js", "style.css"):
+    for f in ("app.js", "editor.js", "worker.js", "style.css"):
         shutil.copy(SRC / f, ship / f)
 
     # Build id: pinned skill commit + digest of the demo sources and shipped content.
@@ -245,27 +264,32 @@ def build(out):
     build_id = f"{skill_commit[:7]}-{src_digest.hexdigest()[:10]}"
 
     hero = next(x for x in entries if x["hero"])
-    W, H, place = placement({v: tuple(hero["variants"][v]["size_px"]) for v in VARIANTS})
-    # Geometry goes in a stylesheet, not style="" attributes: the CSP's style-src 'self'
-    # blocks inline styles, and the layout must work before (and without) JavaScript.
-    (ship / "hero.css").write_text(
-        f"/* Generated by build.py: common canvas for the {hero['id']} wipe. */\n"
-        f".canvas {{ aspect-ratio: {W} / {H}; }}\n"
-        + "".join(f"#img-{v} {{ {place[v].replace(';', '; ').strip()} }}\n" for v in VARIANTS))
     import runtime  # already on sys.path from render_native
     vers = runtime.versions()
     values = {
         "CSP": CSP, "BUILD_ID": build_id, "PYODIDE": catalog["pyodide"],
         "PYODIDE_CDN": PYODIDE_CDN.format(v=catalog["pyodide"]),
-        "HERO_ID": hero["id"], "HERO_W": W, "HERO_H": H,
+        "HERO_ID": hero["id"],
         "BEFORE_SRC": hero["variants"]["before"]["prerender"],
         "SKILL_SRC": hero["variants"]["skill"]["prerender"],
         "BEFORE_ALT": html.escape(hero["variants"]["before"]["alt"]),
         "SKILL_ALT": html.escape(hero["variants"]["skill"]["alt"]),
-        "BEFORE_BADGE": badge_text(hero["variants"]["before"]["counts"]),
+        "SKILL_W": hero["variants"]["skill"]["size_px"][0],
+        "SKILL_H": hero["variants"]["skill"]["size_px"][1],
+        "BEFORE_W": hero["variants"]["before"]["size_px"][0],
+        "BEFORE_H": hero["variants"]["before"]["size_px"][1],
         "SKILL_BADGE": badge_text(hero["variants"]["skill"]["counts"]),
-        "BEFORE_ISSUES": issues_html(hero["variants"]["before"]["issues"]),
         "SKILL_ISSUES": issues_html(hero["variants"]["skill"]["issues"]),
+        "SKILL_CODE": html.escape((ship / hero["variants"]["skill"]["script"]).read_text()),
+        "HERO_DATA": hero["data"],
+        "PATTERN_BUTTONS": "\n".join(
+            f'<button type="button" class="pat" data-entry="{x["id"]}" '
+            f'aria-pressed="{"true" if x["hero"] else "false"}">'
+            f'<span class="pid">{x["pattern"]}</span> {html.escape(x["label"])}</button>'
+            for x in entries),
+        "PRESET_BUTTONS": "\n".join(
+            f'<button type="button" class="preset" data-preset="{p["id"]}">{html.escape(p["label"])}</button>'
+            for p in hero["presets"]),
         "SOURCE": html.escape(hero["source"]), "LICENSE": html.escape(hero["license"]),
         "SKILL_COMMIT": skill_commit, "SKILL_COMMIT_SHORT": skill_commit[:7],
         "NATIVE_PY": vers["python"], "NATIVE_MPL": vers["matplotlib"],

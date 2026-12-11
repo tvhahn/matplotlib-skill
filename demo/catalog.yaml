@@ -1,7 +1,10 @@
 # Demo catalog: which pattern template runs on which dataset, and exactly how the
-# template text is adapted. build.py fails if any substitution matches a different
-# number of times than `count`, so a change to the pattern files breaks the build
-# loudly instead of drifting.
+# template text is adapted. build.py fails if any substitution or preset edit matches
+# a different number of times than `count`, so a change to the pattern files breaks
+# the build loudly instead of drifting.
+#
+# presets: one-click edits the page applies to the skill script and re-runs, so a
+# visitor sees what each line of the template is doing (and the checker reacting).
 pyodide: "314.0.8"
 seaborn_wheel:
   file: seaborn-0.13.2-py3-none-any.whl
@@ -11,6 +14,7 @@ seaborn_wheel:
 entries:
   - id: P1-femto
     pattern: P1
+    label: Ranked bars
     pattern_file: P1-horizontal-bar.md
     block: 0
     dataset: weibull_loss_func_pct        # name in data/datasets.yaml
@@ -28,3 +32,130 @@ entries:
         count: 1
         note: title from catalog
     before: before/P1.py
+    presets:
+      - id: spines
+        label: Put the spines back
+        hint: Comments out sns.despine(); the checker flags the visible spines.
+        edits:
+          - old: 'sns.despine(left=True, bottom=True)'
+            new: '# sns.despine(left=True, bottom=True)  # edited: spines back'
+            count: 1
+      - id: highlight
+        label: Highlight the smallest bar
+        hint: The takeaway follows the highlight; change one index.
+        edits:
+          - old: 'highlight = {order[0]}'
+            new: 'highlight = {order[-1]}  # edited: smallest bar'
+            count: 1
+      - id: palette
+        label: Swap Blues_d for rocket
+        hint: One palette name; the highlight logic still works.
+        edits:
+          - old: 'sns.color_palette("Blues_d", 6)'
+            new: 'sns.color_palette("rocket", 6)  # edited'
+            count: 1
+      - id: tiny
+        label: Shrink the labels to 5 pt
+        hint: The checker warns about text too small to read.
+        edits:
+          - old: 'weight="semibold", size=11'
+            new: 'weight="semibold", size=5'
+            count: 1
+
+  - id: P3-temp
+    pattern: P3
+    label: Time series
+    pattern_file: P3-time-series.md
+    block: 0
+    dataset: precomputed_p3_global_temp
+    data_as: data.csv
+    adapter: ""
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Global Surface Temperature Anomaly, 1880 to 2025"'
+        count: 1
+        note: title from catalog
+      - old: '"Y-Axis Label (unit)"'
+        new: '"Anomaly vs. 1951-1980 average (°C)"'
+        count: 1
+        note: axis label from catalog
+    before: before/P3.py
+    presets:
+      - id: spines
+        label: Put the spines back
+        hint: Comments out sns.despine(); the checker flags the visible spines.
+        edits:
+          - old: 'sns.despine(left=True, bottom=True)'
+            new: '# sns.despine(left=True, bottom=True)  # edited: spines back'
+            count: 1
+      - id: legend
+        label: Move the legend onto the data
+        hint: The checker measures legends that cover data.
+        edits:
+          - old: 'ax.legend(handles=legend_handles, loc="upper left"'
+            new: 'ax.legend(handles=legend_handles, loc="upper right"'
+            count: 1
+
+  - id: P5-classifiers
+    pattern: P5
+    label: Lollipop
+    pattern_file: P5-lollipop.md
+    block: 0
+    dataset: precomputed_p5_best_results
+    data_as: data.csv
+    adapter: ""
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"AUC by Classifier: Min, Average and Max"'
+        count: 1
+        note: title from catalog
+      - old: '"Score (units)"'
+        new: '"AUC"'
+        count: 1
+        note: axis label from catalog
+    before: before/P5.py
+    presets:
+      - id: pad
+        label: Squeeze the title onto the subtitle
+        hint: Drops the title padding; the checker catches the text collision.
+        edits:
+          - old: 'weight="semibold", pad=46)'
+            new: 'weight="semibold", pad=4)  # edited'
+            count: 1
+      - id: spines
+        label: Put the spines back
+        hint: Comments out sns.despine(); the checker flags the visible spines.
+        edits:
+          - old: 'sns.despine(left=True, bottom=True)'
+            new: '# sns.despine(left=True, bottom=True)  # edited: spines back'
+            count: 1
+
+  - id: P7-penguins
+    pattern: P7
+    label: Heatmap
+    pattern_file: P7-heatmap.md
+    block: 0
+    dataset: precomputed_p7_penguins
+    data_as: data.csv
+    adapter: ""
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"How Penguin Measurements Correlate"'
+        count: 1
+        note: title from catalog
+    before: before/P7.py
+    presets:
+      - id: cmap
+        label: Swap RdBu_r for viridis
+        hint: A sequential map hides the sign of r; nothing errors, but look.
+        edits:
+          - old: 'cmap="RdBu_r"'
+            new: 'cmap="viridis"'
+            count: 1
+      - id: annot
+        label: Hide the cell values
+        hint: Without the numbers the reader has to decode colour; the template prints r in every cell.
+        edits:
+          - old: 'annot=True'
+            new: 'annot=False'
+            count: 1

@@ -5,12 +5,17 @@ browser (Pyodide 314.0.8 from cdn.jsdelivr.net). No backend, no analytics.
 Plan: `PLAN.md` in the planning folder (revision 2). This folder never changes
 `skills/`.
 
-Status: **Step 1 (Act 1, the hero) built and gated.** Step 2 not started.
+Status: **Live playground built and gated** (Dec 10, 2026). The Step 1 before/after
+wipe was replaced by a code editor beside the live output: four patterns (P1, P3, P5,
+P7), editable `skill.py` / `plain.py` / `data.csv`, Run with Ctrl/⌘ + Enter, the
+skill's checker on every run, "Try an edit" presets, Python errors with the line
+marked, a 20 s watchdog that restarts Python, and PNG / SVG / script / data
+downloads. Review and plan: `docs/specs/2026-12-10-demo-interactive-editor/`.
 
 ## Layout
 
 ```
-catalog.yaml        entries: pattern block × dataset, adapter, exact-count substitutions
+catalog.yaml        entries: pattern block × dataset, adapter, exact-count substitutions, presets
 build.py            extract → substitute → native render → dist/ (+ --check)
 src/                page (index.html, app.js, worker.js, style.css), runtime.py, hub.html, before/
 vendor/             seaborn wheel sha256 (the wheel itself is fetched + verified into .cache/)

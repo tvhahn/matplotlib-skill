@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preview hub · matplotlib demo · d2c1682-6ffc798526</title>
+<title>Preview hub · matplotlib demo · d2c1682-1ad75c8f2d</title>
 <meta name="robots" content="noindex">
 <style>
   body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #2b2b2b; line-height: 1.5; }
@@ -15,29 +15,30 @@
 </head>
 <body>
 <p class="dim">Preview hub. Not shipped: only <code>/matplotlib-demo/</code> goes to the site.</p>
-<h1>matplotlib skill demo: Step 1 (the hero)</h1>
-<p>Build <span class="id">d2c1682-6ffc798526</span></p>
-<p class="dim">Skill commit <code>d2c16820c3a5eb0e3c540f882dbe60fab2b084a6</code> · Pyodide 314.0.8 · 14 shipped files, 1196 KB</p>
+<h1>matplotlib skill demo: the live playground</h1>
+<p>Build <span class="id">d2c1682-1ad75c8f2d</span></p>
+<p class="dim">Skill commit <code>d2c16820c3a5eb0e3c540f882dbe60fab2b084a6</code> · Pyodide 314.0.8 · 29 shipped files, 1578 KB</p>
 <a class="go" href="matplotlib-demo/">Open the demo →</a>
 
 <h2>What's new in this build</h2>
 <ul>
-  <li>Act 1, the hero: P1 × FEMTO, plain matplotlib vs. the skill's P1 template, with a draggable divider (a two-button toggle below 600 px).</li>
-  <li>Instant first paint from build-time pre-renders, then both halves redrawn live by Pyodide, with a "live ✓" chip and a timing line.</li>
-  <li>Checker badges under each half (click to list the issues), computed by the skill's unchanged <code>check_figure.py</code>.</li>
-  <li>Staged loading progress; a "Run live" button on narrow screens or Save-Data; a failure message and <code>&lt;noscript&gt;</code> fallback that keep the static charts.</li>
+  <li>The before/after wipe is gone. In its place: a code editor (skill.py, plain.py, data.csv) beside the live output.</li>
+  <li>Run (Ctrl/⌘ + Enter) redraws the chart in the browser and re-runs the skill's checker on it; Reset restores the shipped code.</li>
+  <li>Four patterns to pick from: P1 ranked bars (FEMTO), P3 time series (global temperature), P5 lollipop (classifier AUC), P7 heatmap (penguins).</li>
+  <li>"Try an edit" buttons change one line of the template (spines back, a smaller font, the legend on the data…) and show what the checker says.</li>
+  <li>Python errors appear next to the code with the line marked; a script that runs over 20 s is stopped and Python restarts.</li>
+  <li>Skill vs. plain thumbnails, and downloads: PNG, SVG, a standalone script, the data.</li>
 </ul>
 
-<h2>Your checklist for this step</h2>
+<h2>Your checklist for this build</h2>
 <ol>
-  <li>The build id above matches the one in the build session's report.</li>
-  <li>The demo shows both charts immediately, before Python has loaded.</li>
-  <li>Within about 30 s on a first visit (a few seconds when cached), the loader finishes, the "live ✓" chip appears, and the timing line names Python 3.14 and matplotlib 3.10.8.</li>
-  <li>Dragging the divider (mouse, touch, or arrow keys after Tab) reveals plain matplotlib on the left and the skill on the right, lined up in the same frame.</li>
-  <li>The badges read "before: … style" in red and "skill: ✓ 0 errors · 0 style" in green; clicking one lists the issues.</li>
-  <li>On your phone (over Tailscale): the divider is replaced by Before / Skill buttons, a "Run live" button appears, and after tapping it both charts go live.</li>
-  <li>The chart itself: does the skill side look like yours? Anything you would change in the "before" script to make the comparison fairer?</li>
-  <li>Wording: headline, caption, timing line and "What you're looking at" read right to you. (Not published anywhere until you approve the exact text.)</li>
+  <li>The chart and code show at once; within a few seconds (about 30 s on a first visit) the "live ✓" chip appears.</li>
+  <li>Change the title in skill.py and press Run: the chart updates and the checker stays green.</li>
+  <li>Click each "Try an edit" button: the changed line is highlighted and the checker reacts.</li>
+  <li>Break the code (a typo in a column name): the error names the line, and the last chart stays, dimmed.</li>
+  <li>Edit a number in data.csv and press Run: the bar, the subtitle and the labels follow the data.</li>
+  <li>Switch patterns; open plain.py to compare.</li>
+  <li>On your phone: "Start Python" appears; after it, the same works.</li>
 </ol>
 </body>
 </html>

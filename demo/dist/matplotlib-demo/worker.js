@@ -57,28 +57,39 @@ async function init(msg) {
 }
 
 async function render(msg) {
-  const key = msg.data;
-  if (!dataCache.has(key)) dataCache.set(key, await fetchOk(new URL(msg.data, base).href, "bytes"));
   const workdir = `/home/pyodide/work/${msg.entry}`;
   pyodide.FS.mkdirTree(workdir);
-  pyodide.FS.writeFile(`${workdir}/${msg.data_as}`, dataCache.get(key));
+  if (typeof msg.data_text === "string") {
+    pyodide.FS.writeFile(`${workdir}/${msg.data_as}`, msg.data_text);
+  } else {
+    const key = msg.data;
+    if (!dataCache.has(key)) dataCache.set(key, await fetchOk(new URL(msg.data, base).href, "bytes"));
+    pyodide.FS.writeFile(`${workdir}/${msg.data_as}`, dataCache.get(key));
+  }
   const code = msg.code ?? (await fetchOk(new URL(msg.script, base).href));
+  const formats = msg.formats || ["png"];
   const t0 = now();
-  const run = pyodide.globals.get("runtime").render;
+  const runtime = pyodide.globals.get("runtime");
+  const run = runtime.render;
+  const fmts = pyodide.toPy(formats);
   let res;
   try {
-    res = run(code, workdir, `${msg.entry}-${msg.variant}.py`);
+    res = run.callKwargs(code, workdir, { name: `${msg.entry}-${msg.variant}.py`, formats: fmts });
   } finally {
+    fmts.destroy();
     run.destroy();
+    runtime.destroy();
   }
   const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
   res.destroy();
-  const png = out.files.png;
+  const base_ = { type: "result", id: msg.id, entry: msg.entry, variant: msg.variant, stdout: out.stdout, total_ms: Math.round(now() - t0) };
+  if (!out.ok) { post({ ...base_, ok: false, error: out.error }); return; }
+  const files = out.files;
+  const transfer = Object.values(files).map((f) => f.buffer);
   post({
-    type: "result", id: msg.id, entry: msg.entry, variant: msg.variant,
-    png, size_px: out.size_px, issues: out.issues, counts: out.counts, alt: out.alt,
-    ms: out.ms, inspect_ms: out.inspect_ms, total_ms: Math.round(now() - t0), stdout: out.stdout,
-  }, [png.buffer]);
+    ...base_, ok: true, files, size_px: out.size_px, issues: out.issues, counts: out.counts, alt: out.alt,
+    ms: out.ms, inspect_ms: out.inspect_ms, nfigs: out.nfigs,
+  }, transfer);
 }
 
 self.onmessage = async (e) => {

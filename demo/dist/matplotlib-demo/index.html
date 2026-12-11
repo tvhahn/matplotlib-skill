@@ -5,85 +5,177 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>The matplotlib skill, live in your browser</title>
-<meta name="description" content="Plain matplotlib vs. the matplotlib skill's template, on the same data, both drawn live in your browser by Python running in WebAssembly.">
+<meta name="description" content="Edit the matplotlib skill's chart templates and run them in your browser: Python, matplotlib and the skill's own checker, running in WebAssembly.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
-<meta name="build-id" content="d2c1682-6ffc798526">
+<meta name="build-id" content="d2c1682-1ad75c8f2d">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="hero.css">
+<script src="editor.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="bar">
   <a class="home" href="../">tvhahn.com</a>
-  <span class="bar-title">matplotlib skill · live demo</span>
+  <span class="bar-title">matplotlib skill · live playground</span>
   <span id="status" class="status" role="status" aria-live="polite">Pre-rendered</span>
 </header>
 
 <main>
-<section id="hero" aria-labelledby="hero-h">
-  <h1 id="hero-h">Same data. Same matplotlib. One skill.</h1>
-  <p class="lede">Left: plain matplotlib defaults. Right: the skill's P1 template. Drag the divider.</p>
-
-  <div class="toggle" role="group" aria-label="Show one side">
-    <button type="button" data-show="before" aria-pressed="false">Before</button>
-    <button type="button" data-show="skill" aria-pressed="true">Skill</button>
-  </div>
-
-  <figure class="wipe" id="wipe">
-    <div class="canvas">
-      <img class="side before" id="img-before" src="img/prerender/P1-femto-before.svg" alt="Before, plain matplotlib: Loss Function Usage Across FEMTO Experiments">
-      <div class="clip">
-        <img class="side skill" id="img-skill" src="img/prerender/P1-femto-skill.svg" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined">
-      </div>
-      <div class="divider" aria-hidden="true"><span class="grip"></span></div>
-      <span class="tag tag-before" aria-hidden="true">matplotlib defaults</span>
-      <span class="tag tag-skill" aria-hidden="true">skill</span>
-      <input id="wipe-range" class="range" type="range" min="0" max="100" step="1" value="50"
-             aria-label="Divider position: left shows plain matplotlib, right shows the skill">
-    </div>
-    <figcaption>
-      <span id="live-chip" class="chip" hidden>live ✓</span>
-      <span id="timing">These two images were pre-rendered at build time by CPython 3.14.10 and matplotlib 3.10.8.</span>
-    </figcaption>
-  </figure>
-
-  <div class="badges">
-    <details class="badge" id="badge-before">
-      <summary><span class="who">before:</span> <span class="count">0 errors · 2 style</span></summary>
-      <p class="note">Issues found by the skill's checker, <code>check_figure.py</code>:</p>
-      <ul class="issues"><li><span class="sev sev-style">STYLE</span> panel 0: visible spines [&#x27;left&#x27;, &#x27;right&#x27;, &#x27;bottom&#x27;, &#x27;top&#x27;] — call sns.despine(left=True, bottom=True)</li>
-<li><span class="sev sev-style">STYLE</span> panel 0: tick marks visible — tick_params(length=0)</li></ul>
-    </details>
-    <details class="badge" id="badge-skill">
-      <summary><span class="who">skill:</span> <span class="count">✓ 0 errors · 0 style</span></summary>
-      <p class="note">Issues found by the skill's checker, <code>check_figure.py</code>:</p>
-      <ul class="issues"><li class="none">No issues.</li></ul>
-    </details>
-  </div>
-
-  <div id="loader" class="loader" hidden>
-    <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
-    <progress id="loader-bar" max="6" value="0"></progress>
-    <ol id="loader-stages" class="stages"></ol>
-    <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
-  </div>
-
-  <div id="start" class="start" hidden>
-    <button type="button" id="start-btn">Run live (about 30 MB, first visit only)</button>
-    <p class="note">The charts above are pre-rendered. This button downloads Python and redraws them in your browser.</p>
-  </div>
-
-  <p id="failed" class="failed" role="alert" hidden></p>
-
-  <noscript><p class="failed">JavaScript is off, so Python can't run here. The two charts above were pre-rendered by the same code at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
+<section class="intro" aria-labelledby="hero-h">
+  <h1 id="hero-h">Edit the chart code. Run it. Python draws it in your browser.</h1>
+  <p class="lede">Each chart here is one of the <a href="https://github.com/tvhahn/matplotlib-skill">matplotlib skill's</a> pattern templates, filled in with real data. Change a line, press <strong>Run</strong> (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd>), and the skill's own checker reviews the new figure. Open <code>plain.py</code> to see the same data with matplotlib's defaults.</p>
 </section>
+
+<nav class="patterns" aria-label="Chart pattern">
+<button type="button" class="pat" data-entry="P1-femto" aria-pressed="true"><span class="pid">P1</span> Ranked bars</button>
+<button type="button" class="pat" data-entry="P3-temp" aria-pressed="false"><span class="pid">P3</span> Time series</button>
+<button type="button" class="pat" data-entry="P5-classifiers" aria-pressed="false"><span class="pid">P5</span> Lollipop</button>
+<button type="button" class="pat" data-entry="P7-penguins" aria-pressed="false"><span class="pid">P7</span> Heatmap</button>
+</nav>
+
+<section class="bench" id="bench" aria-label="Code and output">
+  <div class="pane code-pane">
+    <div class="tabbar">
+    <div class="tabs" role="tablist" aria-label="Files">
+      <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
+      <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor">plain.py</button>
+      <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor">data.csv</button>
+    </div>
+      <span class="tab-actions">
+        <span id="dirty" class="dirty" hidden>edited</span>
+        <button type="button" id="reset" class="ghost small">Reset</button>
+        <button type="button" id="run" class="primary" disabled>▶ Run <span class="kbd-hint">Ctrl + Enter</span></button>
+      </span>
+    </div>
+    <div class="editor" id="editor" role="tabpanel" aria-labelledby="tab-skill">
+      <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+      <div class="ed-wrap">
+        <pre class="hl" id="hl" aria-hidden="true"></pre>
+        <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
+# run on raw/weibull/femto_count_results.csv. Lines marked &#x27;# demo:&#x27; are the only changes.
+# --- demo: data adapter (from catalog.yaml) ---
+df = pd.read_csv(&quot;data.csv&quot;)
+df[&quot;loss_func&quot;] = df[&quot;loss_func&quot;].str.replace(&quot;\n&quot;, &quot; &quot;)
+df = df.rename(columns={&quot;loss_func&quot;: &quot;category&quot;, &quot;percent&quot;: &quot;value&quot;})[[&quot;category&quot;, &quot;value&quot;]]
+
+sns.set_theme(font_scale=1.0, style=&quot;whitegrid&quot;, font=&quot;DejaVu Sans&quot;)
+
+# --- Data: nominal categories sorted so the largest is on top ---
+df = df.sort_values(&quot;value&quot;, ascending=False)
+order = df[&quot;category&quot;].tolist()
+
+# --- Colour: one Blues_d shade; a darker shade marks the item(s) the takeaway is about ---
+blues = sns.color_palette(&quot;Blues_d&quot;, 6)
+highlight = {order[0]}
+colors = {c: (blues[5] if c in highlight else blues[2]) for c in order}
+
+n = len(df)
+fig, ax = plt.subplots(figsize=(7, 0.55 * n + 1.6), dpi=150)
+sns.barplot(data=df, x=&quot;value&quot;, y=&quot;category&quot;, hue=&quot;category&quot;, order=order,
+            palette=colors, legend=False, ax=ax)
+
+pad = df[&quot;value&quot;].max() * 0.015
+for p in ax.patches:
+    ax.text(p.get_width() + pad, p.get_y() + p.get_height() / 2, f&quot;{p.get_width():.1f}%&quot;,
+            ha=&quot;left&quot;, va=&quot;center&quot;, weight=&quot;semibold&quot;, size=11, color=&quot;dimgrey&quot;)
+
+# --- Title + takeaway subtitle (computed from the data) ---
+top, last = df.iloc[0], df.iloc[-1]
+ax.set_title(&quot;Loss Function Usage Across FEMTO Experiments&quot;, loc=&quot;left&quot;, fontsize=14, color=&quot;dimgrey&quot;,  # demo: title from catalog
+             weight=&quot;semibold&quot;, pad=26)
+ax.annotate(f&#x27;{top[&quot;category&quot;]} is {top[&quot;value&quot;] / last[&quot;value&quot;]:.1f}x {last[&quot;category&quot;]}&#x27;,
+            xy=(0, 1), xycoords=&quot;axes fraction&quot;, xytext=(0, 8), textcoords=&quot;offset points&quot;,
+            ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=10.5, color=&quot;dimgrey&quot;)
+
+ax.set_xlabel(&quot;&quot;)
+ax.set_ylabel(&quot;&quot;)
+ax.set_xticks([])
+ax.axvline(x=0, color=&quot;lightgrey&quot;, linewidth=0.8, zorder=0)
+ax.grid(False)
+ax.tick_params(axis=&quot;both&quot;, which=&quot;both&quot;, length=0, labelcolor=&quot;dimgrey&quot;, labelsize=11)
+sns.despine(left=True, bottom=True)
+</textarea>
+      </div>
+    </div>
+    <p id="run-state" class="run-state" aria-live="polite">Python is loading…</p>
+    <div class="presets">
+      <p class="presets-head">Try an edit <span class="note">(changes <code>skill.py</code> and re-runs)</span></p>
+      <div id="preset-list" class="preset-list">
+<button type="button" class="preset" data-preset="spines">Put the spines back</button>
+<button type="button" class="preset" data-preset="highlight">Highlight the smallest bar</button>
+<button type="button" class="preset" data-preset="palette">Swap Blues_d for rocket</button>
+<button type="button" class="preset" data-preset="tiny">Shrink the labels to 5 pt</button>
+      </div>
+      <p id="preset-hint" class="note" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="pane out-pane">
+    <div class="out-head">
+      <span class="out-label">Output of <code id="out-label">skill.py</code></span>
+      <span id="live-chip" class="chip" hidden>live ✓</span>
+    </div>
+    <figure class="out" id="out">
+      <img id="out-img" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined">
+      <figcaption id="timing" class="timing">Pre-rendered at build time by CPython 3.14.10 and matplotlib 3.10.8. Live Python replaces it as soon as it loads.</figcaption>
+    </figure>
+    <div id="run-error" class="run-error" role="alert" hidden>
+      <p class="err-head" id="err-head"></p>
+      <pre id="err-tb" class="err-tb"></pre>
+      <p class="note">The last good chart stays above, dimmed. Fix the line and run again, or press Reset.</p>
+    </div>
+    <details id="stdout-box" class="stdout" hidden>
+      <summary>Printed output</summary>
+      <pre id="stdout"></pre>
+    </details>
+
+    <section class="checker" aria-labelledby="checker-h">
+      <h2 id="checker-h">Checker: <span id="check-count" class="count">✓ 0 errors · 0 style</span></h2>
+      <ul class="issues" id="issues"><li class="none">No issues.</li></ul>
+      <p class="note">From the skill's own <code>check_figure.py</code>: it measures text collisions, legends and labels on data, tiny text and style drift in the rendered figure.</p>
+    </section>
+
+    <div class="versus" aria-label="Skill and plain matplotlib, side by side">
+      <button type="button" class="vs" data-file="skill">
+        <img id="vs-skill" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="">
+        <span>skill.py <span id="vs-skill-count" class="vs-count"></span></span>
+      </button>
+      <button type="button" class="vs" data-file="before">
+        <img id="vs-before" src="img/prerender/P1-femto-before.svg" width="1124" height="880" alt="">
+        <span>plain.py <span id="vs-before-count" class="vs-count"></span></span>
+      </button>
+    </div>
+
+    <div class="downloads">
+      <span class="note">Download</span>
+      <button type="button" id="dl-png" class="ghost small" disabled>PNG</button>
+      <button type="button" id="dl-svg" class="ghost small" disabled>SVG</button>
+      <button type="button" id="dl-py" class="ghost small">script</button>
+      <button type="button" id="dl-data" class="ghost small">data.csv</button>
+    </div>
+  </div>
+</section>
+
+<div id="loader" class="loader" hidden>
+  <p class="loader-head"><span id="loader-label">Starting Python…</span> <span id="loader-time"></span></p>
+  <progress id="loader-bar" max="5" value="0"></progress>
+  <ol id="loader-stages" class="stages"></ol>
+  <p class="note">First visit only (about 30 MB from cdn.jsdelivr.net); cached afterwards.</p>
+</div>
+
+<div id="start" class="start" hidden>
+  <button type="button" id="start-btn" class="primary">Start Python (about 30 MB, first visit only)</button>
+  <p class="note">The chart is pre-rendered. This downloads Python so you can edit and run the code.</p>
+</div>
+
+<p id="failed" class="failed" role="alert" hidden></p>
+
+<noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time. See the <a href="https://github.com/tvhahn/matplotlib-skill">skill's repository</a> for more examples.</p></noscript>
 
 <section class="about">
   <h2>What you're looking at</h2>
-  <p>The right half is the skill's P1 horizontal-bar template, taken verbatim from <code>skills/matplotlib/patterns/P1-horizontal-bar.md</code> (commit <code>d2c1682</code>), with only the data and title filled in. The left half is the same data drawn with matplotlib's defaults. Both are linted by the skill's own checker. This page runs the skill's templates, not Claude.</p>
-  <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> 314.0.8, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you do here is sent anywhere.</p>
-  <p class="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>d2c1682-6ffc798526</code>.</p>
-  <p><a href="https://github.com/tvhahn/matplotlib-skill">The matplotlib skill on GitHub</a></p>
+  <p><code>skill.py</code> is a pattern template from <code>skills/matplotlib/patterns/</code> (commit <code>d2c1682</code>), taken verbatim; the lines marked <code># demo:</code> fill in the data and the title. <code>plain.py</code> draws the same data with matplotlib's defaults. Nothing here calls Claude: these are the files the skill gives Claude to start from, and the checker it runs before it shows you a chart.</p>
+  <p>Python runs in your browser via <a href="https://pyodide.org/">Pyodide</a> 314.0.8, loaded from cdn.jsdelivr.net. There is no server and no analytics, and nothing you type is sent anywhere. Code that runs longer than 20 seconds is stopped and Python restarts.</p>
+  <p class="attrib" id="attrib">Data: weibull-knowledge-informed-ml (Tim&#x27;s PhD research) (license: author). Build <code>d2c1682-1ad75c8f2d</code>.</p>
 </section>
 </main>
 <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"P1-femto"}</script>

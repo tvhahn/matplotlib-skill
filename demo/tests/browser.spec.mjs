@@ -1,4 +1,4 @@
-// G5: the real-browser gate for Step 1 (the hero).
+// G5: the real-browser gate for the live playground.
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -37,30 +37,34 @@ const badgeText = (c) => `${c.ERROR === 0 && c.STYLE === 0 ? "✓ " : ""}${c.ERR
 
 test.describe.configure({ mode: "serial" });
 
-test("desktop: instant first paint, live swap within budget, wipe, badges, CSP", async ({ browser }) => {
+const doneRun = (page) => page.waitForFunction(() => /ran in|raised an error|restarted/.test(document.querySelector("#run-state").textContent));
+async function runAndWait(page, trigger) {
+  await page.evaluate(() => { document.querySelector("#run-state").textContent = ""; });
+  await trigger();
+  await doneRun(page);
+}
+
+test("desktop: instant first paint, live within budget, edit and run, presets, errors, CSP", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); // fresh = cold cache
   const page = await ctx.newPage();
   const w = watch(page);
   const t0 = Date.now();
   await page.goto(PATH);
 
-  // Static first paint: both pre-renders decoded before Python is involved.
-  for (const side of ["before", "skill"]) {
-    await expect.poll(() => page.$eval(`#img-${side}`, (i) => i.complete && i.naturalWidth > 0)).toBe(true);
-  }
+  // Static first paint: the pre-rendered chart, the code and the checker result, before Python.
+  await expect.poll(() => page.$eval("#out-img", (i) => i.complete && i.naturalWidth > 0)).toBe(true);
   record("first_paint_ms", Date.now() - t0);
+  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
   await page.screenshot({ path: join(SHOTS, "desktop-static.png") });
-  await expect(page.locator("#badge-before .count")).toHaveText(badgeText(hero.variants.before.counts));
-  await expect(page.locator("#badge-skill .count")).toHaveText(badgeText(hero.variants.skill.counts));
 
-  // Live: both images swapped to blob: PNGs, chip shown, within the cold-cache budget.
-  await expect(page.locator("#live-chip")).toBeVisible({ timeout: LIVE_BUDGET_MS });
+  // Live: both scripts drawn by Pyodide, within the cold-cache budget, matching the native build.
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   const liveMs = Date.now() - t0;
   record("cold_live_ms", liveMs);
   expect(liveMs).toBeLessThanOrEqual(LIVE_BUDGET_MS);
-  for (const side of ["before", "skill"]) {
-    expect(await page.$eval(`#img-${side}`, (i) => i.src.startsWith("blob:") && i.naturalWidth > 0)).toBe(true);
-  }
+  await expect(page.locator("#live-chip")).toBeVisible();
+  expect(await page.$eval("#out-img", (i) => i.src.startsWith("blob:") && i.naturalWidth > 0)).toBe(true);
   const live = await page.evaluate(() => window.__demo);
   record("live_versions", { ...live.versions, pyodide: live.pyodide });
   expect(live.versions.python).toMatch(/^3\.14\./);
@@ -69,32 +73,66 @@ test("desktop: instant first paint, live swap within budget, wipe, badges, CSP",
     expect(live.results[side].counts).toEqual(hero.variants[side].counts); // live == native
     expect(live.results[side].size_px).toEqual(hero.variants[side].size_px);
   }
-  await expect(page.locator("#badge-before .count")).toHaveText(badgeText(hero.variants.before.counts));
-  await expect(page.locator("#badge-skill .count")).toHaveText(badgeText(hero.variants.skill.counts));
+  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
   await expect(page.locator("#timing")).toContainText("CPython 3.14");
   await expect(page.locator("#status")).toHaveText("Live ✓");
   record("timing_line", await page.locator("#timing").textContent());
-
-  // Badge opens to list the issues.
-  await page.locator("#badge-before summary").click();
-  await expect(page.locator("#badge-before .issues li")).toHaveCount(hero.variants.before.issues.length || 1);
-
-  // Wipe: keyboard and pointer both move the divider.
-  const pos = () => page.$eval("#wipe", (el) => el.style.getPropertyValue("--pos"));
-  expect(await pos()).toBe("50%");
-  await page.locator("#wipe-range").focus();
-  for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowLeft");
-  expect(await pos()).toBe("40%");
-  const box = await page.locator(".canvas").boundingBox();
-  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 8 });
-  await page.mouse.up();
-  const p = parseFloat(await pos());
-  expect(p).toBeGreaterThan(75);
-  expect(p).toBeLessThan(85);
-  await page.locator("#wipe-range").fill("50");
   await page.screenshot({ path: join(SHOTS, "desktop-live.png") });
+
+  // Edit and run: a new title reaches the figure (alt text is read back from the figure).
+  const code = page.locator("#code");
+  const original = await code.inputValue();
+  await code.fill(original.replace("Loss Function Usage Across FEMTO Experiments", "A title typed in the browser"));
+  await expect(page.locator("#dirty")).toBeVisible();
+  await runAndWait(page, () => code.press("Control+Enter"));
+  await expect(page.locator("#out-img")).toHaveAttribute("alt", /A title typed in the browser/);
+  await expect(page.locator("#run-error")).toBeHidden();
+
+  // A Python error: named with its line, the line marked, the last good chart kept and dimmed.
+  const badLine = original.split("\n").findIndex((l) => l.includes('order = df["category"].tolist()')) + 1;
+  await code.fill(original.replace('order = df["category"].tolist()', 'order = df["no_such_column"].tolist()'));
+  await runAndWait(page, () => page.locator("#run").click());
+  await expect(page.locator("#run-error")).toBeVisible();
+  await expect(page.locator("#err-head")).toContainText(`KeyError: 'no_such_column' (line ${badLine} of skill.py)`);
+  await expect(page.locator(".hl .ln.err")).toHaveCount(1);
+  await expect(page.locator("#out")).toHaveClass(/stale/);
+  await page.screenshot({ path: join(SHOTS, "desktop-error.png") });
+
+  // Reset restores the shipped code; each preset gives the checker counts the native build recorded.
+  await runAndWait(page, () => page.locator("#reset").click());
+  await expect(code).toHaveValue(original);
+  await expect(page.locator("#dirty")).toBeHidden();
+  for (const pr of hero.presets) {
+    await runAndWait(page, () => page.locator(`.preset[data-preset="${pr.id}"]`).click());
+    await expect(page.locator("#check-count")).toHaveText(badgeText(pr.counts));
+    await expect(page.locator(".hl .ln.changed")).toHaveCount(pr.edits.length);
+    await runAndWait(page, () => page.locator("#reset").click());
+  }
+  record("presets", hero.presets.map((p) => `${p.id}: ${badgeText(p.counts)}`));
+
+  // data.csv is editable too: Run redraws skill.py with the new numbers.
+  await page.locator("#tab-data").click();
+  const data = await code.inputValue();
+  const first = data.split("\n")[1];
+  await code.fill(data.replace(first, first.replace(/,[\d.]+$/, ",99.0")));
+  await runAndWait(page, () => page.locator("#run").click());
+  await expect(page.locator("#out-label")).toHaveText("skill.py");
+  await expect(page.locator("#out-img")).toHaveAttribute("alt", /is \d+(\.\d)?x/);
+  await runAndWait(page, () => page.locator("#reset").click());
+
+  // plain.py tab shows the defaults version and its checker result.
+  await page.locator("#tab-before").click();
+  await expect(page.locator("#out-label")).toHaveText("plain.py");
+  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.before.counts));
+  await page.locator("#tab-skill").click();
+
+  // Every other pattern draws live and matches its native checker counts.
+  for (const e of manifest.entries.filter((x) => !x.hero)) {
+    await page.locator(`.pat[data-entry="${e.id}"]`).click();
+    await page.waitForFunction((id) => window.__demo.last && window.__demo.last.entry === id && window.__demo.last.script === "before", e.id);
+    await expect(page.locator("#check-count")).toHaveText(badgeText(e.variants.skill.counts));
+    await page.screenshot({ path: join(SHOTS, `desktop-${e.id}.png`) });
+  }
 
   // CSP binds the worker too: an off-list host is refused, the CDN is not.
   const off = await page.evaluate(() => window.__demo.probe("https://example.com/"));
@@ -102,16 +140,14 @@ test("desktop: instant first paint, live swap within budget, wipe, badges, CSP",
   record("worker_csp_probe", { offlist_blocked: off.blocked, cdn_blocked: cdn.blocked });
   expect(off.blocked).toBe(true);
   expect(cdn.blocked).toBe(false);
-  const expectedViolations = w.csp.filter((t) => t.includes("example.com"));
   const otherViolations = w.csp.filter((t) => !t.includes("example.com"));
-  record("csp_violations", { expected_from_probe: expectedViolations.length, other: otherViolations });
+  record("csp_violations", { other: otherViolations });
   expect(otherViolations).toEqual([]);
 
   // R7: a fresh worker started from the HTTP cache.
   const restartMs = await page.evaluate(() => window.__demo.restartProbe());
   record("r7_worker_restart_ms", restartMs);
 
-  // Only requests: same origin + the pinned CDN.
   const hosts = await page.evaluate(() => [...new Set(performance.getEntriesByType("resource").map((r) => new URL(r.name).origin))]);
   record("resource_origins_main_thread", hosts);
   const errs = w.errors.filter((t) => !t.includes("example.com"));
@@ -120,23 +156,36 @@ test("desktop: instant first paint, live swap within budget, wipe, badges, CSP",
   await ctx.close();
 });
 
-test("phone: toggle instead of divider, Run live button, then live", async ({ browser }) => {
+test("runaway code: the watchdog stops it, Python restarts, Run works again", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const w = watch(page);
+  await page.goto(PATH);
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
+  await page.locator("#code").fill("while True:\n    pass\n");
+  const t = Date.now();
+  await runAndWait(page, () => page.locator("#run").click());
+  await expect(page.locator("#err-head")).toContainText("ran for more than 20 s");
+  await expect(page.locator("#run-state")).toContainText("Python restarted", { timeout: 120000 });
+  record("watchdog_recovery_ms", Date.now() - t);
+  await runAndWait(page, () => page.locator("#reset").click());
+  await expect(page.locator("#run-state")).toContainText("ran in");
+  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
+  expect(w.errors).toEqual([]);
+  await ctx.close();
+});
+
+test("phone: Start Python button, then live", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   const page = await ctx.newPage();
   const w = watch(page);
   await page.goto(PATH);
-  await expect(page.locator(".toggle")).toBeVisible();
-  await expect(page.locator("#wipe-range")).toBeHidden();
   await expect(page.locator("#start-btn")).toBeVisible();
-  const pos = () => page.$eval("#wipe", (el) => el.style.getPropertyValue("--pos"));
-  expect(await pos()).toBe("0%"); // skill side shown by default
-  await page.locator('.toggle [data-show="before"]').tap();
-  expect(await pos()).toBe("100%");
-  await expect(page.locator('.toggle [data-show="before"]')).toHaveAttribute("aria-pressed", "true");
-  await page.screenshot({ path: join(SHOTS, "phone-static-before.png"), fullPage: true });
-  await page.locator('.toggle [data-show="skill"]').tap();
+  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+  await page.screenshot({ path: join(SHOTS, "phone-static.png"), fullPage: true });
   await page.locator("#start-btn").tap();
   await expect(page.locator("#live-chip")).toBeVisible({ timeout: LIVE_BUDGET_MS });
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await page.screenshot({ path: join(SHOTS, "phone-live.png"), fullPage: true });
   expect(w.errors).toEqual([]);
   expect(w.csp).toEqual([]);
@@ -150,7 +199,7 @@ test("failure: CDN unreachable keeps the static page and says so", async ({ brow
   await page.goto(PATH);
   await expect(page.locator("#failed")).toBeVisible({ timeout: 60000 });
   await expect(page.locator("#failed")).toContainText("pre-rendered");
-  expect(await page.$eval("#img-skill", (i) => i.naturalWidth > 0 && !i.src.startsWith("blob:"))).toBe(true);
+  expect(await page.$eval("#out-img", (i) => i.naturalWidth > 0 && !i.src.startsWith("blob:"))).toBe(true);
   await page.screenshot({ path: join(SHOTS, "desktop-failed.png") });
   await ctx.close();
 });
@@ -165,9 +214,10 @@ test("noscript: static charts and the message", async ({ browser }) => {
   expect(html).toMatch(/<noscript><p class="failed">JavaScript is off, so Python can't run here\./);
   await expect(page.locator("#live-chip")).toBeHidden();
   await expect(page.locator("#loader")).toBeHidden();
-  for (const side of ["before", "skill"]) {
-    await expect.poll(() => page.$eval(`#img-${side}`, (i) => i.complete && i.naturalWidth > 0)).toBe(true);
+  for (const id of ["out-img", "vs-skill", "vs-before"]) {
+    await expect.poll(() => page.$eval(`#${id}`, (i) => i.complete && i.naturalWidth > 0)).toBe(true);
   }
+  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
   await page.screenshot({ path: join(SHOTS, "desktop-noscript.png") });
   await ctx.close();
 });
@@ -178,7 +228,7 @@ test("accessibility: axe-core, no serious or critical violations", async ({ brow
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(PATH);
-  await expect(page.locator("#live-chip")).toBeVisible({ timeout: LIVE_BUDGET_MS });
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   const require = createRequire(import.meta.url);
   await page.evaluate(readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
   const res = await page.evaluate(async () => await window.axe.run(document, { resultTypes: ["violations"] }));

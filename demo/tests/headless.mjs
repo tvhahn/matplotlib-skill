@@ -19,7 +19,11 @@ const RECON = process.argv.includes("--recon");
 // Measured Dec 10, 2026: same dimensions; text antialiasing and 1-px line snapping differ.
 // before: mean 1.43, 1.9% of pixels; skill: mean 0.17, 1.0%. Thresholds = measured + margin.
 const MAX_MEAN_ABS_DIFF = 2.0; // 0-255 scale, mean over all pixels and channels
-const MAX_PIXELS_DIFFERING = 0.03; // fraction of pixels with any channel difference
+// Dec 10, 2026, four patterns: dense thin marks (P3's 146 bars, P7's cell borders) reach
+// 4.5 % of pixels differing at mean <= 1.5, and P5's tight bbox rounds 1 px narrower in
+// Pyodide. The SVGs stay byte-identical, so the threshold moved to 6 % and a 1-px size
+// difference is compared on the overlapping area.
+const MAX_PIXELS_DIFFERING = 0.06; // fraction of pixels with any channel difference
 const SLOW_MS = 5000;
 
 process.on("uncaughtException", (e) => { console.error("UNCAUGHT:", String(e && (e.stack || e.message) || e).slice(0, 4000)); process.exit(1); });
@@ -66,7 +70,10 @@ def parity(native_png, live_png):
     a = mpimg.imread(io.BytesIO(native_png), format="png")
     b = mpimg.imread(io.BytesIO(live_png), format="png")
     if a.shape != b.shape:
-        return {"same_size": False, "native": list(a.shape), "live": list(b.shape)}
+        if max(abs(x - y) for x, y in zip(a.shape[:2], b.shape[:2])) > 1:
+            return {"same_size": False, "native": list(a.shape), "live": list(b.shape)}
+        h, w = min(a.shape[0], b.shape[0]), min(a.shape[1], b.shape[1])
+        a, b = a[:h, :w], b[:h, :w]
     d = np.abs(a.astype(np.float64) - b.astype(np.float64)) * 255
     return {"same_size": True, "shape": list(a.shape), "identical": bool((d == 0).all()),
             "mean_abs_diff": float(d.mean()), "max_abs_diff": float(d.max()),
@@ -127,10 +134,32 @@ for (const e of manifest.entries) {
     results.push(row);
   }
 }
+// Presets: the edited skill scripts give the same checker counts in Pyodide as natively.
+const presets = [];
+for (const e of manifest.entries) {
+  const workdir = `/home/pyodide/work/${e.id}`;
+  pyodide.FS.writeFile(`${workdir}/${e.data_as}`, shipped(e.data));
+  for (const pr of e.presets || []) {
+    let code = shipped(e.variants.skill.script).toString("utf8");
+    for (const ed of pr.edits) code = code.replace(ed.old, ed.new);
+    const res = pyodide.globals.get("runtime").render(code, workdir, `${e.id}-skill.py`);
+    const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+    res.destroy();
+    const ok = out.ok && JSON.stringify(out.counts) === JSON.stringify(pr.counts);
+    if (!ok) failed = true;
+    presets.push({ entry: e.id, preset: pr.id, counts: out.counts, expected: pr.counts, ok });
+  }
+}
+// A failing script comes back as a structured error with the user's line number.
+const errRes = pyodide.globals.get("runtime").render("x = 1\ny = undefined_name\n", "/home/pyodide/work", "user.py");
+const errOut = errRes.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+errRes.destroy();
+const errorOk = errOut.ok === false && errOut.error.line === 2 && errOut.error.type === "NameError";
+if (!errorOk) failed = true;
 const summary = {
   pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING },
   timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm) },
-  results, pass: !failed,
+  results, presets, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
 };
 writeFileSync(join(DEMO, ".cache", "g3.json"), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify(summary, null, 1));
