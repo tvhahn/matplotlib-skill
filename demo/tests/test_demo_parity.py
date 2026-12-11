@@ -31,6 +31,7 @@ ENTRIES = {e["id"]: e for e in CATALOG["entries"]}
 def run_variant(entry_id, variant, tmp_path):
     rec = next(e for e in MANIFEST["entries"] if e["id"] == entry_id)
     code = (SHIP / rec["variants"][variant]["script"]).read_text()
+    (tmp_path / rec["data_as"]).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
     return runtime.render(code, str(tmp_path), name=f"{entry_id}-{variant}.py")
 
@@ -44,14 +45,15 @@ def test_skill_variant_clean_and_matches_manifest(entry_id, tmp_path):
     assert len(r["files"]["png"]) > 1000
 
 
-@pytest.mark.parametrize("entry_id", list(ENTRIES))
+@pytest.mark.parametrize("entry_id", [i for i, e in ENTRIES.items() if e.get("before")])
 def test_before_variant_is_theme_isolated(entry_id, tmp_path):
     """Rendered right after the skill variant, 'before' must still look like defaults."""
     run_variant(entry_id, "skill", tmp_path)
     assert matplotlib.rcParams["axes.facecolor"] == "white"
     r = run_variant(entry_id, "before", tmp_path)
     msgs = " ".join(i["message"] for i in r["issues"])
-    assert "visible spines" in msgs and "tick marks visible" in msgs
+    # Defaults leave spines or tick marks on (a heatmap has no spines, but has ticks).
+    assert "visible spines" in msgs or "tick marks visible" in msgs
     # And the reset itself really restores matplotlib's defaults.
     runtime.reset_style()
     assert matplotlib.rcParams["axes.grid"] is False
@@ -66,10 +68,70 @@ def test_generated_script_is_template_plus_marked_substitutions(entry_id):
     shipped = (SHIP / "py" / "charts" / f"{entry_id}.py").read_text()
     assert shipped.endswith(build.substitute(block, e.get("substitutions", []), entry_id))
     # Every line of the template survives unchanged unless it carries a '# demo:' marker.
+    # (A multi-line substitution may keep its first line, so changed can be fewer.)
     shipped_lines = set(shipped.splitlines())
     changed = [ln for ln in block.splitlines() if ln not in shipped_lines]
     marked = [ln for ln in shipped.splitlines() if not ln.startswith("#") and "  # demo: " in ln]
-    assert len(changed) == len(marked) == sum(s["count"] for s in e.get("substitutions", []))
+    n_subs = sum(s["count"] for s in e.get("substitutions", []))
+    assert len(marked) == n_subs and len(changed) <= n_subs
+    olds = [s["old"] for s in e.get("substitutions", [])]
+    assert all(any(o in ln for o in olds) for ln in changed), changed
+
+
+PRESETS = [(e["id"], p["id"]) for e in MANIFEST["entries"] for p in e.get("presets", [])]
+
+
+@pytest.mark.parametrize("entry_id,preset_id", PRESETS)
+def test_preset_counts_match_manifest(entry_id, preset_id, tmp_path):
+    """Every preset's edit, applied to the shipped skill script, gives the recorded counts."""
+    from buildlib.entries import apply_edits
+
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == entry_id)
+    pre = next(p for p in rec["presets"] if p["id"] == preset_id)
+    cat = next(p for p in ENTRIES[entry_id]["presets"] if p["id"] == preset_id)
+    code = apply_edits((SHIP / rec["variants"]["skill"]["script"]).read_text(), cat["edits"],
+                       f"{entry_id}:{preset_id}")
+    (tmp_path / rec["data_as"]).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
+    r = runtime.render(code, str(tmp_path), name=f"{entry_id}-{preset_id}.py")
+    assert r["counts"] == pre["counts"], r["issues"]
+
+
+@pytest.mark.parametrize("n", [s["n"] for s in MANIFEST["steps"]["steps"]])
+def test_step_script_matches_manifest(n, tmp_path):
+    """Each step of the ladder renders with the checker messages the page shows."""
+    step = MANIFEST["steps"]["steps"][n]
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == MANIFEST["steps"]["entry"])
+    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
+    r = runtime.render((SHIP / step["script"]).read_text(), str(tmp_path), name=f"step-{n}.py")
+    assert r["issues"] == step["issues"]
+    assert r["counts"] == step["counts"]
+
+
+def test_last_step_is_the_shipped_skill_script():
+    steps = MANIFEST["steps"]
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == steps["entry"])
+    assert (SHIP / steps["steps"][-1]["script"]).read_bytes() == (
+        SHIP / rec["variants"]["skill"]["script"]).read_bytes()
+
+
+@pytest.mark.parametrize("case", [f"{c['entry']}:{c['preset']}" for c in MANIFEST["critic"]])
+def test_checker_case_messages_are_real(case, tmp_path):
+    """The checker section quotes what check_figure.py says about the edited script."""
+    from buildlib.entries import apply_edits
+
+    c = next(x for x in MANIFEST["critic"] if f"{x['entry']}:{x['preset']}" == case)
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == c["entry"])
+    cat = next(p for p in ENTRIES[c["entry"]]["presets"] if p["id"] == c["preset"])
+    code = apply_edits((SHIP / rec["variants"]["skill"]["script"]).read_text(), cat["edits"], case)
+    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
+    r = runtime.render(code, str(tmp_path), name=f"{case}.py")
+    assert c["issues"] and r["issues"] == c["issues"]
+    import html
+
+    shown = html.unescape((SHIP / "index.html").read_text())
+    for i in c["issues"]:
+        assert i["message"] in shown, i["message"]
 
 
 def test_substitution_count_mismatch_fails_the_build():

@@ -19,7 +19,7 @@ export default defineConfig({
     ignoreHTTPSErrors: SHIM,
   },
   webServer: process.env.BASE_URL ? undefined : {
-    command: `python3 -m http.server ${PORT} --bind 127.0.0.1 --directory dist`,
+    command: `python3 -m http.server ${PORT} --bind 127.0.0.1 --directory ${process.env.DEMO_OUT || "dist"}`,
     url: `http://127.0.0.1:${PORT}/matplotlib-demo/`,
     reuseExistingServer: false,
   },
