@@ -462,11 +462,11 @@ entries:
         new: '"KNN Decision Boundary: Penguin Species"'
         count: 1
         note: title from catalog
-      - old: 'ax.set_xlabel(r"$x_0$")'
+      - old: 'ax.set_xlabel(r"$x_0$", color="dimgrey")'
         new: 'ax.set_xlabel("Bill length (mm)", color="dimgrey")'
         count: 1
         note: axis label from catalog
-      - old: 'ax.set_ylabel(r"$x_1$")'
+      - old: 'ax.set_ylabel(r"$x_1$", color="dimgrey")'
         new: 'ax.set_ylabel("Bill depth (mm)", color="dimgrey")'
         count: 1
         note: axis label from catalog
@@ -482,11 +482,11 @@ entries:
         new: '"KNN Decision Boundary: Iris Species"'
         count: 1
         note: title from catalog
-      - old: 'ax.set_xlabel(r"$x_0$")'
+      - old: 'ax.set_xlabel(r"$x_0$", color="dimgrey")'
         new: 'ax.set_xlabel("Petal length (cm)", color="dimgrey")'
         count: 1
         note: axis label from catalog
-      - old: 'ax.set_ylabel(r"$x_1$")'
+      - old: 'ax.set_ylabel(r"$x_1$", color="dimgrey")'
         new: 'ax.set_ylabel("Petal width (cm)", color="dimgrey")'
         count: 1
         note: axis label from catalog
@@ -502,11 +502,11 @@ entries:
         new: '"KNN Decision Boundary: Breast Mass Diagnosis"'
         count: 1
         note: title from catalog
-      - old: 'ax.set_xlabel(r"$x_0$")'
+      - old: 'ax.set_xlabel(r"$x_0$", color="dimgrey")'
         new: 'ax.set_xlabel("Mean radius", color="dimgrey")'
         count: 1
         note: axis label from catalog
-      - old: 'ax.set_ylabel(r"$x_1$")'
+      - old: 'ax.set_ylabel(r"$x_1$", color="dimgrey")'
         new: 'ax.set_ylabel("Mean texture", color="dimgrey")'
         count: 1
         note: axis label from catalog
@@ -701,6 +701,181 @@ entries:
         count: 1
         note: title from catalog
 
+  # ------------------------------------------------------------------ P10 slope / dumbbell
+  # The P10 to P13 adapters rewrite data.csv into the template's generic columns; the
+  # browser stages the raw file again before every run, so a second Run reads raw data.
+  - id: P10-health-slope
+    label: Life expectancy, 1980 vs 2020
+    pattern_file: P10-slope-dumbbell.md
+    block: 0
+    dataset: healthexp
+    data_as: data.csv
+    # 1980, not 1970: Canada has no 1970 value.
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df = df[df["Year"].isin([1980, 2020])].dropna(subset=["Life_Expectancy"])
+      df = df.rename(columns={"Country": "item", "Year": "period", "Life_Expectancy": "value"})
+      df[["item", "period", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Life Expectancy at Birth, 1980 vs 2020"'
+        count: 1
+        note: title from catalog
+    before: before/P10-0-before.py
+    presets:
+      - id: highlight
+        label: Highlight Japan instead
+        hint: The accent and the subtitle follow one variable.
+        edits:
+          - old: 'highlight = wide["change"].idxmin()'
+            new: 'highlight = "Japan"'
+            count: 1
+
+  - id: P10-gapminder-dumbbell
+    label: Life expectancy gains, 12 largest countries
+    pattern_file: P10-slope-dumbbell.md
+    block: 1
+    dataset: gapminder
+    data_as: data.csv
+    # Twelve most populous countries in 2007 with a value in both years (Russia has no
+    # 1952 value, so incomplete rows are dropped before ranking by population).
+    adapter: |
+      g = pd.read_csv("data.csv")
+      w = g[g["year"].isin([1952, 2007])].pivot(index="country", columns="year", values="lifeExp")
+      w = w.dropna(subset=[1952, 2007])
+      pop = g[g["year"] == 2007].set_index("country")["pop"]
+      top = pop[pop.index.isin(w.index)].nlargest(12).index
+      df = w.loc[top].reset_index()
+      df.columns = ["item", "start", "end"]
+      df.to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Life Expectancy Gains in the 12 Most Populous Countries, 1952 to 2007"'
+        count: 1
+        note: title from catalog
+      - old: 'start_name, end_name = "Start", "End"'
+        new: 'start_name, end_name = "1952", "2007"'
+        count: 1
+        note: period names from catalog
+      - old: '"Value (units)"'
+        new: '"Life expectancy (years)"'
+        count: 1
+        note: axis label from catalog
+    before: before/P10-1-before.py
+
+  # ------------------------------------------------------------------ P11 stacked bar
+  - id: P11-seattle-stacked
+    label: Seattle weather by month
+    pattern_file: P11-stacked-bar.md
+    block: 0
+    dataset: seattle_weather
+    data_as: data.csv
+    adapter: |
+      d = pd.read_csv("data.csv", parse_dates=["date"]).dropna(subset=["date", "weather"])
+      df = d.groupby([d["date"].dt.month, "weather"]).size().rename("value").reset_index()
+      df["category"] = pd.to_datetime(df["date"].astype(str), format="%m").dt.strftime("%b")
+      df = df.rename(columns={"weather": "segment"})[["category", "segment", "value"]]
+      df.to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Seattle Days by Weather Type, 2012 to 2015"'
+        count: 1
+        note: title from catalog
+    before: before/P11-0-before.py
+    presets:
+      - id: focus-sun
+        label: Put sun on the baseline
+        hint: One line changes the story; the subtitle follows the focus segment.
+        edits:
+          - old: 'focus = shares.mean().idxmax()'
+            new: 'focus = "sun"'
+            count: 1
+
+  # ------------------------------------------------------------------ P12 band / area
+  - id: P12-fmri
+    label: fMRI signal, parietal region
+    pattern_file: P12-area-band.md
+    block: 0
+    dataset: fmri
+    data_as: data.csv
+    # Parietal region only (14 subjects per event); one row per subject and timepoint.
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df = df[df["region"] == "parietal"]
+      df = df.rename(columns={"timepoint": "x", "event": "series", "signal": "value"})
+      df[["x", "series", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Parietal BOLD Signal After Stimulus and Cue"'
+        count: 1
+        note: title from catalog
+      - old: '"X (units)"'
+        new: '"Timepoint (s)"'
+        count: 1
+        note: axis label from catalog
+      - old: '"Value (units)"'
+        new: '"Mean signal"'
+        count: 1
+        note: axis label from catalog
+    before: before/P12-0-before.py
+
+  - id: P12-iowa
+    label: Iowa electricity, stacked
+    pattern_file: P12-area-band.md
+    block: 1
+    dataset: iowa_electricity
+    data_as: data.csv
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df["x"] = pd.to_datetime(df["year"]).dt.year
+      df = df.rename(columns={"source": "series", "net_generation": "value"})
+      df[["x", "series", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Iowa Net Electricity Generation by Source, 2001 to 2017"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Net generation (GWh)"'
+        count: 1
+        note: axis label from catalog
+    before: before/P12-1-before.py
+
+  # ------------------------------------------------------------------ P13 confusion / calibration
+  - id: P13-penguins
+    label: Penguin species, confusion matrix
+    pattern_file: P13-confusion-calibration.md
+    block: 0
+    dataset: precomputed_p13_penguins_predictions
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Penguin Species: Naive Bayes Confusion Matrix"'
+        count: 1
+        note: title from catalog
+    before: before/P13-0-before.py
+
+  - id: P13-cancer
+    label: Breast cancer, calibration
+    pattern_file: P13-confusion-calibration.md
+    block: 1
+    dataset: precomputed_p13_breast_cancer_predictions
+    data_as: data.csv
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Breast Cancer: Calibration of P(malignant)"'
+        count: 1
+        note: title from catalog
+    before: before/P13-1-before.py
+    presets:
+      - id: bins
+        label: Use 15 bins instead of 10
+        hint: The calibration error depends on the binning, which is why the metric box names the bin count.
+        edits:
+          - old: 'n_bins = 10'
+            new: 'n_bins = 15  # edited'
+            count: 1
+
   # ------------------------------------------------------------------ other charts
   - id: other-stocks
     label: Tech stock prices
@@ -805,3 +980,65 @@ entries:
         new: '"Survived"'
         count: 1
         note: axis label from catalog
+
+  - id: other-mpg-fit
+    new: true                             # a new block in an existing pattern file
+    label: Fuel economy against horsepower
+    pattern_file: other-charts.md
+    block: 4
+    dataset: mpg
+    data_as: data.csv
+    adapter: |
+      df = pd.read_csv("data.csv")
+      df = df.rename(columns={"horsepower": "x", "mpg": "y"})
+      df[["x", "y"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Fuel Economy Falls as Horsepower Rises"'
+        count: 1
+        note: title from catalog
+      - old: '"X (units)"'
+        new: '"Horsepower"'
+        count: 1
+        note: axis label from catalog
+      - old: '"Y (units)"'
+        new: '"Fuel economy (mpg)"'
+        count: 1
+        note: axis label from catalog
+      - old: 'per unit'
+        new: 'mpg per hp'
+        count: 1
+        note: unit from catalog
+    before: before/other-charts-4-before.py
+    presets:
+      - id: pale
+        label: Draw the points in pale yellow
+        hint: The checker measures contrast against the white ground.
+        edits:
+          - old: '"#bdbdbd"'
+            new: '"#fee090"'
+            count: 1
+
+  - id: other-penguins-interval
+    new: true                             # a new block in an existing pattern file
+    label: Penguin body mass by species and sex
+    pattern_file: other-charts.md
+    block: 5
+    dataset: penguins
+    data_as: data.csv
+    # 11 penguins have no sex recorded; they are dropped, not shown as a seventh group.
+    adapter: |
+      df = pd.read_csv("data.csv").dropna(subset=["sex", "body_mass_g"])
+      df["group"] = df["species"] + " " + df["sex"]
+      df = df.rename(columns={"body_mass_g": "value"})
+      df[["group", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Penguin Body Mass by Species and Sex"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Mean body mass (g)"'
+        count: 1
+        note: axis label from catalog
+    before: before/other-charts-5-before.py

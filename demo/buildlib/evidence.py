@@ -177,6 +177,16 @@ def og_image(ctx, pair):
     return ctx.ship("img/og.png", data)
 
 
+NUMBER_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve "
+                "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+
+
+def pattern_count_words(ctx):
+    """The numbered pattern files (P1-*.md, P2-*.md, ...) in the skill, as the hero says it."""
+    n = len(list((ctx.skill / "patterns").glob("P[0-9]*-*.md")))
+    return NUMBER_WORDS[n] if n < len(NUMBER_WORDS) else str(n)
+
+
 def build(ctx):
     spec = yaml.safe_load((ctx.demo / "evidence.yaml").read_text())
     pairs, pair_records = pairs_html(ctx, spec.get("pairs") or [])
@@ -188,6 +198,7 @@ def build(ctx):
             "INSTALL_LISTING": ul,
             "INSTALL_FILE_COUNT": len(files),
             "INSTALL_LINE_TOTAL": f"{total:,}",
+            "PATTERN_COUNT_WORDS": pattern_count_words(ctx),
         },
         "manifest": {"pairs": pair_records, "skill_files": files, "og_image": og},
     }

@@ -35,11 +35,11 @@ steps:
     principle: 2
   - title: Remove the frame
     why: >-
-      The box around the plot goes and the labels turn dimgrey, so the bars carry the
-      contrast. The checker has nothing left to flag.
+      The box around the plot goes and the tick labels turn dimgrey, so the bars carry
+      the contrast. The checker's one remaining note is the near-black title.
     principle: 5
   - title: Say what it shows
     why: >-
-      The title moves to the left edge where reading starts, and the subtitle states the
-      takeaway. It is computed from the data, so it stays true when the data changes.
+      The title moves to the left edge where reading starts, in dimgrey, and the subtitle
+      states the takeaway. It is computed from the data, so it stays true when the data changes.
     principle: 6
