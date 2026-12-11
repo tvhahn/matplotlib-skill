@@ -1,0 +1,18 @@
+# Draft demo/catalog.yaml entry for P13 (Packet C). The CSV already has the
+# template's column names, so it needs no an adapter.
+- id: P13-penguins
+  pattern: P13
+  label: Confusion matrix
+  pattern_file: P13-confusion-calibration.md
+  block: 0
+  dataset: precomputed_p13_penguins_predictions
+  data_as: data.csv
+  adapter: ""
+  substitutions:
+    - old: '"Chart Title"'
+      new: '"Penguin Species: Naive Bayes Confusion Matrix"'
+      count: 1
+      note: title from catalog
+  before: before/P13-0.py  # from demo-handoff/P13-0-before.py
+  # Preset ideas: 'cbar=False' -> 'cbar=True'; 'vmin=0, vmax=1' -> 'vmin=None, vmax=None'
+  # (colour stretches to the data and small rates look large).

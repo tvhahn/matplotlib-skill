@@ -1,0 +1,31 @@
+# Draft demo/catalog.yaml entry for P12 (Packet C). The adapter runs first, with the
+# dataset file copied to data_as, and rewrites data.csv into the template's generic columns.
+- id: P12-fmri
+  pattern: P12
+  label: Line with band
+  pattern_file: P12-area-band.md
+  block: 0
+  dataset: fmri                         # name in data/datasets.yaml
+  data_as: data.csv
+  # Parietal region only (14 subjects per event); one row per subject and timepoint.
+  adapter: |
+    df = pd.read_csv("data.csv")
+    df = df[df["region"] == "parietal"]
+    df = df.rename(columns={"timepoint": "x", "event": "series", "signal": "value"})
+    df[["x", "series", "value"]].to_csv("data.csv", index=False)
+  substitutions:
+    - old: '"Chart Title"'
+      new: '"Parietal BOLD Signal After Stimulus and Cue"'
+      count: 1
+      note: title from catalog
+    - old: '"X (units)"'
+      new: '"Timepoint (s)"'
+      count: 1
+      note: axis label
+    - old: '"Value (units)"'
+      new: '"Mean signal"'
+      count: 1
+      note: axis label
+  before: before/P12-0.py  # from demo-handoff/P12-0-before.py
+  # Preset ideas: 'alpha=0.18' -> 'alpha=0.6' (bands hide each other);
+  # 'linewidth=0)' -> 'linewidth=1)' (edge lines on the bands).

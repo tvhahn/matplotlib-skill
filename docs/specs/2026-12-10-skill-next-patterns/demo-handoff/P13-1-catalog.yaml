@@ -1,0 +1,18 @@
+# Draft demo/catalog.yaml entry for P13 (Packet C). The CSV already has the
+# template's column names, so it needs no an adapter.
+- id: P13-cancer
+  pattern: P13
+  label: Calibration curve
+  pattern_file: P13-confusion-calibration.md
+  block: 1
+  dataset: precomputed_p13_breast_cancer_predictions
+  data_as: data.csv
+  adapter: ""
+  substitutions:
+    - old: '"Chart Title"'
+      new: '"Breast Cancer: Calibration of P(malignant)"'
+      count: 1
+      note: title from catalog
+  before: before/P13-1.py  # from demo-handoff/P13-1-before.py
+  # Preset idea: 'n_bins = 10' -> 'n_bins = 15' (ECE rises from 0.049 to 0.067: it depends
+  # on the binning, which is why the metric box names the bin count).
