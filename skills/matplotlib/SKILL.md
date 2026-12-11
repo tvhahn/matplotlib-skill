@@ -52,7 +52,7 @@ conflicts with the communicative goal, adapt the pattern to serve the principle.
 
 A plain "line chart over time" is `other-charts.md`, not P3. A scatter plot of two
 variables is `other-charts.md`, not P6. A confusion matrix is P13, not P7. Before vs
-after per item is P10, not P5 (min/avg/max). A pie request is a 100% bar (P11).
+after per item is P10, not P5 (min/avg/max).
 
 # Workflow
 
