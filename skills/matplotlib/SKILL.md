@@ -1,6 +1,6 @@
 ---
 name: matplotlib
-description: "Creates publication-quality matplotlib/seaborn charts in Python with an opinionated, despined, annotation-rich style (whitegrid, DejaVu Sans, ColorBrewer and cubehelix palettes, dimgrey text) and saves a reproducible script plus PDF/PNG. Use when the user asks for a chart, plot, graph, or figure from data in Python — bar, line, scatter, histogram, violin, lollipop, heatmap, multi-panel grid, decision boundary, or PR/ROC curves — or wants an existing matplotlib figure restyled. Also use for terse requests that only name a chart and a data file (e.g. 'PR and ROC curves from results.npz'): make the chart."
+description: "Creates publication-quality matplotlib/seaborn charts in Python with an opinionated, despined, annotation-rich style (whitegrid, DejaVu Sans, ColorBrewer and cubehelix palettes, dimgrey text) and saves a reproducible script plus PDF/PNG. Use when the user asks for a chart, plot, graph, or figure from data in Python — bar, stacked bar, line, confidence band, stacked area, slope or dumbbell, scatter, histogram, violin, lollipop, heatmap, multi-panel grid, decision boundary, confusion matrix, or PR/ROC and calibration curves — or wants an existing matplotlib figure restyled. Also use for terse requests that only name a chart and a data file (e.g. 'PR and ROC curves from results.npz'): make the chart."
 argument-hint: "[chart request, e.g. 'bar chart of accuracy by model from results.csv']"
 allowed-tools: Bash, Write, Edit, Read, Glob, Grep
 ---
@@ -44,10 +44,15 @@ conflicts with the communicative goal, adapt the pattern to serve the principle.
 | P7 | `patterns/P7-heatmap.md` | Correlation matrices, pivot tables, spectrograms |
 | P8 | `patterns/P8-multi-panel.md` | Small multiples: one panel per group (2x2, 3x2, 3x3) |
 | P9 | `patterns/P9-pr-roc.md` | Precision-recall and ROC curves |
+| P10 | `patterns/P10-slope-dumbbell.md` | Change between two points per item: slope chart (≤ 8 items), dumbbell (more) |
+| P11 | `patterns/P11-stacked-bar.md` | Parts of a whole per category or period: stacked and 100% stacked bars |
+| P12 | `patterns/P12-area-band.md` | Lines with a confidence band; stacked area over time |
+| P13 | `patterns/P13-confusion-calibration.md` | Confusion matrices; calibration (reliability) curves |
 | — | `patterns/other-charts.md` | Line charts, scatter plots, histograms, grouped bars, anything else |
 
 A plain "line chart over time" is `other-charts.md`, not P3. A scatter plot of two
-variables is `other-charts.md`, not P6.
+variables is `other-charts.md`, not P6. A confusion matrix is P13, not P7. Before vs
+after per item is P10, not P5 (min/avg/max).
 
 # Workflow
 
@@ -145,7 +150,10 @@ uv run ${CLAUDE_SKILL_DIR}/scripts/check_figure.py <script>.py
 
 It reports text collisions (titles, tick labels, annotations, legends), legends or
 labels covering data, annotations spilling into other panels, empty panels, tiny
-text, and style drift (spines, tick marks, legend frame, DPI). Fix every **ERROR**
+text, colour problems (non-dimgrey titles and labels, look-alike series colours,
+marks or text too pale to read), bars on an axis without zero, `$` pairs that turn
+on mathtext, labels too big for their bar segment, and style drift (spines, tick
+marks, legend frame, DPI). Fix every **ERROR**
 and re-run. Resolve each **WARN** too — move the label or legend off the data —
 unless the overlap is deliberate (e.g. a label inside its own bar). Fix **STYLE**
 items unless the user asked for that look.

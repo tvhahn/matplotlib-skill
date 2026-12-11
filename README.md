@@ -82,7 +82,7 @@ claude --add-dir /path/to/matplotlib-skill
 /plugin install matplotlib
 ```
 
-## 9 Chart Patterns
+## 13 Chart Patterns
 
 <table>
 <tr>
@@ -100,6 +100,16 @@ claude --add-dir /path/to/matplotlib-skill
 <td align="center"><img src="docs/gallery/01-final-improvement/P8-multi-panel.png" width="100%" /><br/><b>P8</b> Multi-Panel</td>
 <td align="center"><img src="docs/gallery/01-final-improvement/P9-pr-roc.png" width="100%" /><br/><b>P9</b> PR/ROC</td>
 </tr>
+<tr>
+<td align="center"><img src="docs/gallery/51-next-patterns/P10-0-slope-healthexp-1980-2020.png" width="100%" /><br/><b>P10</b> Slope / Dumbbell</td>
+<td align="center"><img src="docs/gallery/51-next-patterns/P11-0-stacked-seattle-weather.png" width="100%" /><br/><b>P11</b> Stacked Bar</td>
+<td align="center"><img src="docs/gallery/51-next-patterns/P12-0-band-fmri.png" width="100%" /><br/><b>P12</b> Band / Area</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/gallery/51-next-patterns/P12-1-area-iowa.png" width="100%" /><br/><b>P12</b> Stacked Area</td>
+<td align="center"><img src="docs/gallery/51-next-patterns/P13-0-confusion-penguins.png" width="100%" /><br/><b>P13</b> Confusion Matrix</td>
+<td align="center"><img src="docs/gallery/51-next-patterns/P13-1-calibration-cancer-10bins.png" width="100%" /><br/><b>P13</b> Calibration</td>
+</tr>
 </table>
 
 | Pattern | When to use |
@@ -113,7 +123,11 @@ claude --add-dir /path/to/matplotlib-skill
 | P7 Heatmap | Correlation matrices, spectrograms |
 | P8 Multi-Panel | Multi-panel grid layouts (2x2, 3x2, 3x3) |
 | P9 PR/ROC | PR/ROC classification evaluation curves |
-| Other charts | Line, scatter, histogram, grouped bar (`patterns/other-charts.md`) |
+| P10 Slope / Dumbbell | Change between two points per item: before/after, first/last year |
+| P11 Stacked Bar | Parts of a whole per category or period; 100% stacked shares |
+| P12 Band / Area | Lines with a confidence band; stacked area over time |
+| P13 Confusion / Calibration | Confusion matrices; calibration (reliability) curves |
+| Other charts | Line, scatter, histogram, grouped bar, fit line, dot and interval (`patterns/other-charts.md`) |
 
 ## Design Philosophy
 
@@ -155,14 +169,14 @@ Every chart the skill makes is linted by `skills/matplotlib/scripts/check_figure
 # Multi-model benchmark in isolated clean rooms (no Docker; needs the claude CLI)
 uv run scripts/benchmark.py --label mytest --models claude-sonnet-5-5,claude-opus-5-5,claude-haiku-4-5
 
-# Every pattern template runs on real data and passes the checker
-uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy \
-    pytest tests/test_patterns.py -q
+# Every pattern template runs on real data and passes the checker; checker rule tests
+uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with pyyaml \
+    pytest tests/ -q
 
 # Generate charts in a Docker clean room (Docker required)
 scripts/chart-test-container.sh --quick            # 5 prompts, random from pools
-scripts/chart-test-container.sh                    # all 9 prompts, random from pools
-scripts/chart-test-container.sh --fixed            # all 9 prompts, original defaults
+scripts/chart-test-container.sh                    # all 13 prompts, random from pools
+scripts/chart-test-container.sh --fixed            # all 13 prompts, original defaults
 
 # Static analysis (fast, no Docker)
 uv run scripts/evaluate_skill.py --check-renders
@@ -172,8 +186,8 @@ uv run scripts/evaluate_skill.py --check-renders
 
 Contributions are welcome — whether it's improving an existing pattern or adding an entirely new chart type. Some ideas to get started:
 
-- **Improve a pattern:** Refine annotations, spacing, or palette choices in any of the 9 existing patterns
-- **Add a new chart type:** Line, scatter, histogram, and grouped bar have short templates in `other-charts.md`; stacked bars, `fill_between` area charts, and slope charts are on the wishlist
+- **Improve a pattern:** Refine annotations, spacing, or palette choices in any of the 13 existing patterns
+- **Add a new chart type:** Line, scatter, histogram, grouped bar, fit line and dot-and-interval have short templates in `other-charts.md`; ridgeline and waterfall charts are the next candidates for full patterns
 - **Add datasets:** New public datasets that pair well with existing or new patterns
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on modifying patterns, adding new ones, and running tests.

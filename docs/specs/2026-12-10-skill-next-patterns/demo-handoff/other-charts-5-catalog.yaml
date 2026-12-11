@@ -1,0 +1,33 @@
+# Draft catalog entry for demo/catalog.yaml (branch demo/pyodide).
+# Block 5 of other-charts.md ("Dot and interval"); blocks 0-3 keep their indices.
+# The adapter reads the raw dataset (copied in as data.csv) and rewrites data.csv
+# with the template's generic columns: group, value (one row per penguin).
+  - id: other-penguins-interval
+    pattern: other
+    label: Dot and interval
+    pattern_file: other-charts.md
+    block: 5
+    dataset: penguins                     # name in data/datasets.yaml
+    data_as: data.csv
+    # 11 penguins have no sex recorded; they are dropped, not shown as a seventh group.
+    adapter: |
+      df = pd.read_csv("data.csv").dropna(subset=["sex", "body_mass_g"])
+      df["group"] = df["species"] + " " + df["sex"]
+      df = df.rename(columns={"body_mass_g": "value"})
+      df[["group", "value"]].to_csv("data.csv", index=False)
+    substitutions:
+      - old: '"Chart Title"'
+        new: '"Penguin Body Mass by Species and Sex"'
+        count: 1
+        note: title from catalog
+      - old: '"Value (units)"'
+        new: '"Mean body mass (g)"'
+        count: 1
+    before: before/other-charts-5.py
+# Subtitle the template computes on this data:
+#   Dot = mean; line = 95% confidence interval; n = 34 to 73 per group
+# Means, bottom to top: Adelie female 3,369; Chinstrap female 3,527; Chinstrap male 3,939;
+#   Adelie male 4,043; Gentoo female 4,680; Gentoo male 5,485 (grams).
+# Preset idea: 'stats["half"] = 1.96 * stats["std"] / np.sqrt(stats["count"])' ->
+# 'stats["half"] = stats["std"]' (count 1) widens the lines to +/- 1 SD; the subtitle
+# then needs the matching edit '95% confidence interval' -> '± 1 SD' (count 1).

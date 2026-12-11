@@ -119,7 +119,7 @@
   license: CC-0
   domain: ecology
   rows: 344
-  patterns: [4, 6, 9]
+  patterns: [4, 6, 9, 13]
   description: Body measurements of 3 penguin species from Palmer Station
 
 - name: gapminder
@@ -128,7 +128,7 @@
   license: CC-BY-4.0
   domain: global-development
   rows: 3313
-  patterns: [1, 8]
+  patterns: [1, 8, 10]
   description: Life expectancy, population, and GDP per capita by country and year
 
 - name: tips
@@ -164,7 +164,7 @@
   license: CC-BY-4.0
   domain: medical
   rows: 569
-  patterns: [6, 9]
+  patterns: [6, 9, 13]
   description: Cell nucleus features from breast mass FNA images
 
 - name: healthexp
@@ -173,7 +173,7 @@
   license: CC-BY
   domain: health-economics
   rows: 274
-  patterns: [5, 8]
+  patterns: [5, 8, 10]
   description: Health expenditure per capita by country and year
 
 - name: iowa_electricity
@@ -182,7 +182,7 @@
   license: public-domain
   domain: energy
   rows: 51
-  patterns: [2]
+  patterns: [2, 11, 12]
   description: Iowa electricity generation by source type
 
 - name: iris
@@ -263,7 +263,7 @@
   license: BSD
   domain: neuroscience
   rows: 1064
-  patterns: [3, 8]
+  patterns: [3, 8, 12]
   description: fMRI brain signal measurements by region and event
 
 - name: planets
@@ -308,7 +308,7 @@
   license: BSD-3
   domain: climate
   rows: 1461
-  patterns: [2, 3]
+  patterns: [2, 3, 11, 12]
   description: Seattle daily weather observations (2012-2015)
 
 - name: stocks
@@ -689,3 +689,22 @@
   rows: 178
   patterns: [9]
   description: 5-fold PR/ROC curves for wine cultivar (class 0 vs others)
+
+# P13: Classifier diagnostics (out-of-fold predictions, 5-fold CV, seed 42)
+- name: precomputed_p13_penguins_predictions
+  file: raw/precomputed/p13/penguins_predictions.csv
+  source: derived from public/penguins.csv (Gaussian naive Bayes on flipper_length_mm, body_mass_g)
+  license: CC0
+  domain: ecology
+  rows: 342
+  patterns: [13]
+  description: Out-of-fold species predictions (y_true, y_pred) for a confusion matrix; Chinstrap is mostly predicted as Adelie
+
+- name: precomputed_p13_breast_cancer_predictions
+  file: raw/precomputed/p13/breast_cancer_predictions.csv
+  source: derived from public/breast_cancer.csv (Gaussian naive Bayes on mean texture, mean smoothness)
+  license: CC-BY-4.0
+  domain: medical
+  rows: 569
+  patterns: [13]
+  description: Out-of-fold P(malignant) (y_true 1 = malignant, y_prob) for a calibration curve; note the source target column uses 0 = malignant

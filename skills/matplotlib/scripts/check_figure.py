@@ -13,6 +13,19 @@ Measures what is hard to see in a downsized PNG: text that collides with
 other text, legends sitting on data, labels running off into a neighbouring
 panel, crowded tick labels, unreadably small fonts, and style-invariant drift.
 
+Colour, axis and text rules (all WARN):
+    C1  a title or axis label is not dimgrey (labels in a series colour pass)
+    C2  two chromatic line or scatter series in one panel have nearly the same
+        colour (CIELAB distance < 15) and the same style; greys and sequential
+        ramps (3+ colours of one hue stepping in lightness) are exempt
+    C3  a chromatic line or marker, or any text, has contrast under 1.6:1
+        against what is behind it (white, or the bar or box it sits in); grey
+        lines (reference lines, baselines) are exempt
+    C4  bars on a linear value axis whose range leaves out zero
+    C5  a string with unescaped '$' pairs that look like currency, which
+        mathtext would render in italic with the spaces dropped
+    C6  a label inside a bar segment that is wider or taller than the segment
+
 Usage:
     uv run check_figure.py chart.py          # human-readable report
     uv run check_figure.py --json chart.py   # machine-readable
@@ -24,6 +37,7 @@ Exit code is 1 if any ERROR was found, else 0.
 
 import argparse
 import json
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -38,7 +52,7 @@ from matplotlib.collections import (  # noqa: E402
     PathCollection,
     QuadMesh,
 )
-from matplotlib.colors import to_rgb  # noqa: E402
+from matplotlib.colors import to_hex, to_rgb, to_rgba  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.patches import Rectangle  # noqa: E402
 from matplotlib.text import Text  # noqa: E402
@@ -228,6 +242,361 @@ def _points_in(bbox, pts, shrink=2.0):
     return int(inside.sum())
 
 
+# --- colour, axis and mathtext rules (C1-C6) ---------------------------------
+
+DIMGREY = to_rgb("dimgrey")
+WHITE = (1.0, 1.0, 1.0)
+# C2: CIE76 distance below which two series colours read as the same hue
+# (#d73027 vs #bd0c0c is 8.9; #4575b4 vs #91bfdb is 34.9).
+MIN_DELTA_E = 15.0
+# C2: LAB chroma below which a colour is a grey (context series are exempt).
+GREY_CHROMA = 10.0
+# C3: WCAG contrast against the background. #fee090 is 1.29, lightgrey 1.50,
+# #bdbdbd 1.88, so 1.6 catches the yellow and passes the emphasis grey.
+MIN_CONTRAST = 1.6
+_DOLLAR = re.compile(r"(?<!\\)\$")
+_PLAIN_WORD = re.compile(r"(?<!\\)\s[A-Za-z]{2,}\b")
+
+
+def _over_white(rgba):
+    """RGBA composited over white, as the eye sees it on the page."""
+    r, g, b, a = to_rgba(rgba)
+    return tuple(a * np.array([r, g, b]) + (1 - a) * np.ones(3))
+
+
+def _lab(rgb):
+    """sRGB (0-1) to CIELAB (D65)."""
+    c = np.asarray(rgb, float)[:3]
+    lin = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    m = np.array(
+        [[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]
+    )
+    xyz = m @ lin / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.array([116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])])
+
+
+def _chroma(rgb):
+    lab = _lab(rgb)
+    return float(np.hypot(lab[1], lab[2]))
+
+
+def _delta_e(a, b):
+    return float(np.linalg.norm(_lab(a) - _lab(b)))
+
+
+def _contrast(fg, bg=WHITE):
+    def lum(c):
+        c = np.asarray(c, float)[:3]
+        lin = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+        return float(lin @ [0.2126, 0.7152, 0.0722])
+
+    hi, lo = sorted((lum(fg), lum(bg)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _hex(rgb):
+    return to_hex(rgb[:3])
+
+
+def _is_data_line(ax, line):
+    """A visible Line2D in data coordinates (axhline/axvline are excluded)."""
+    if not line.get_visible() or not line.get_transform().contains_branch(ax.transData):
+        return False
+    drawn = line.get_linestyle() not in ("None", "", " ") or line.get_marker() not in (
+        "None",
+        "",
+        " ",
+        None,
+    )
+    return drawn and len(line.get_xdata(orig=False)) > 0
+
+
+def _collection_colors(coll):
+    """Distinct opaque face colours of a scatter (edge colours when hollow)."""
+    fc = np.asarray(coll.get_facecolors())
+    if len(fc) == 0 or not fc[:, 3].any():
+        fc = np.asarray(coll.get_edgecolors())
+    if len(fc) == 0:
+        return []
+    uniq = np.unique(np.round(fc, 3), axis=0)
+    return [tuple(c) for c in uniq if c[3] > 0]
+
+
+def _marker_key(coll):
+    paths = coll.get_paths()
+    if not paths:
+        return None
+    return tuple(np.round(paths[0].vertices, 2).ravel())
+
+
+def _series(ax):
+    """(label, opaque rgb, style key) per line or scatter colour group on ax.
+
+    The style key holds the mark type, line style, marker and whether the mark
+    is faint (alpha < 0.6), so a faint copy of a colour counts as a new style.
+    """
+    out = []
+    for line in ax.lines:
+        if _is_data_line(ax, line):
+            rgba = to_rgba(line.get_color(), line.get_alpha())
+            key = (
+                "line",
+                str(line.get_linestyle()),
+                str(line.get_marker()),
+                rgba[3] < 0.6,
+            )
+            out.append((line.get_label(), rgba[:3], key))
+    for coll in ax.collections:
+        if not isinstance(coll, PathCollection) or not coll.get_visible():
+            continue
+        if not len(coll.get_offsets()):
+            continue
+        colors = _collection_colors(coll)
+        if len(colors) > 12:  # a colormap, not categorical groups
+            continue
+        for c in colors:
+            alpha = coll.get_alpha()  # None, a scalar, or one value per point
+            alpha = c[3] if alpha is None else float(np.min(alpha))
+            key = ("scatter", _marker_key(coll), alpha < 0.6)
+            out.append((coll.get_label(), tuple(c[:3]), key))
+    return out
+
+
+def _is_ramp(colors):
+    """True for 3+ colours of one hue family stepping in lightness: a sequential
+    palette (cubehelix, Blues_d) that encodes order, where neighbours are close
+    on purpose."""
+    labs = sorted({tuple(np.round(_lab(c), 1)) for c in colors})
+    if len(labs) < 3:
+        return False
+    lightness = [lab[0] for lab in labs]
+    if min(np.diff(lightness)) < 4:
+        return False
+    hues = np.sort([np.degrees(np.arctan2(b, a)) % 360 for _, a, b in labs])
+    gaps = np.diff(np.append(hues, hues[0] + 360))
+    return 360 - gaps.max() <= 90
+
+
+def _named(label):
+    return bool(label) and not str(label).startswith("_")
+
+
+def _background(ax, t, tb, r):
+    """Colour behind a text: its own bbox, else the bar it sits in, else white."""
+    patch = t.get_bbox_patch()
+    if patch is not None and patch.get_visible() and patch.get_facecolor()[3] > 0:
+        return _over_white(patch.get_facecolor())
+    if ax is not None:
+        cx, cy = (tb.x0 + tb.x1) / 2, (tb.y0 + tb.y1) / 2
+        for p in reversed(_bars(ax)):  # topmost first
+            if p.get_window_extent(r).contains(cx, cy) and p.get_facecolor()[3] > 0:
+                return _over_white(p.get_facecolor())
+    return WHITE
+
+
+def _math_trap(s):
+    """True when a string's unescaped '$' pairs look like currency, not math.
+
+    Two unescaped '$' switch on mathtext. Real math ("$R^2$", r"$\\bf{(a)}$")
+    passes; "$6 to $230" (a plain word inside the pair) and "$50-$100" (a digit
+    right after the closing '$') are flagged.
+    """
+    idx = [m.start() for m in _DOLLAR.finditer(s)]
+    if len(idx) < 2:
+        return False
+    for a, b in zip(idx[0::2], idx[1::2]):
+        if _PLAIN_WORD.search(s[a + 1 : b]):
+            return True
+        if b + 1 < len(s) and s[b + 1].isdigit():
+            return True
+    return False
+
+
+def _colour_rules(fig, r, vis, boxes, add, where):
+    """C1-C6: colour, contrast, bar baselines, mathtext and in-bar labels."""
+    axes = fig.get_axes()
+
+    # C1 titles and axis labels are dimgrey (data-coloured labels are exempt)
+    data_cols = []
+    for _, ax in vis:
+        data_cols += [c for _, c, _ in _series(ax)]
+        data_cols += [to_rgb(p.get_facecolor()) for p in _bars(ax)]
+    labels = []
+    if fig._suptitle is not None:
+        labels.append(("suptitle", fig._suptitle, None))
+    for name in ("_supxlabel", "_supylabel"):
+        if getattr(fig, name, None) is not None:
+            labels.append(("figure label", getattr(fig, name), None))
+    for i, ax in enumerate(axes):
+        if not ax.get_visible():
+            continue
+        for t in (ax.title, ax._left_title, ax._right_title):
+            labels.append(("title", t, i))
+        labels.append(("x label", ax.xaxis.label, i))
+        labels.append(("y label", ax.yaxis.label, i))
+    for kind, t, i in labels:
+        if not (t.get_visible() and t.get_text().strip()):
+            continue
+        col = to_rgb(t.get_color())
+        if np.abs(np.array(col) - DIMGREY).max() <= 0.06:
+            continue
+        if any(_delta_e(col, d) < 3 for d in data_cols):
+            continue  # a label in a series colour doubles as its legend
+        add(
+            "WARN",
+            f"{kind} '{_short(t.get_text())}' ({where(i)}) is {_hex(col)} — "
+            "titles and axis labels are color='dimgrey'",
+        )
+
+    for j, ax in vis:
+        # C2 two chromatic series that read as the same colour
+        series = [
+            (lab, rgba, key)
+            for lab, rgba, key in _series(ax)
+            if _chroma(rgba) >= GREY_CHROMA
+        ]
+        if _is_ramp([c for _, c, _ in series]):
+            series = []  # ordered magnitude: neighbours are meant to be close
+        flagged = set()
+        for a in range(len(series)):
+            for b in range(a + 1, len(series)):
+                la, ca, ka = series[a]
+                lb, cb, kb = series[b]
+                if ka != kb:
+                    continue
+                d = _delta_e(ca, cb)
+                # identical colours on unnamed artists are one series in pieces
+                if d >= MIN_DELTA_E or (d < 1 and not (_named(la) and _named(lb))):
+                    continue
+                pair = tuple(sorted((_hex(ca), _hex(cb))))
+                if pair in flagged:
+                    continue
+                flagged.add(pair)
+                names = (
+                    f"'{_short(la, 20)}' and '{_short(lb, 20)}'"
+                    if _named(la) and _named(lb)
+                    else f"{pair[0]} and {pair[1]}"
+                )
+                add(
+                    "WARN",
+                    f"panel {j}: series {names} have nearly the same colour "
+                    f"(ΔE {d:.0f}) and style — pick more distinct colours or vary "
+                    "linestyle/marker",
+                )
+
+        # C3 data marks too pale to read against white
+        pale = set()
+        for line in ax.lines:
+            if _is_data_line(ax, line):
+                cols = [to_rgb(line.get_color())]
+                if line.get_linestyle() in ("None", "", " "):  # markers only
+                    cols = [
+                        to_rgb(line.get_markerfacecolor()),
+                        to_rgb(line.get_markeredgecolor()),
+                    ]
+                if (
+                    all(c != WHITE for c in cols)
+                    and max(map(_chroma, cols)) >= GREY_CHROMA  # grey = reference
+                    and max(map(_contrast, cols)) < MIN_CONTRAST
+                ):
+                    pale.add(_hex(cols[0]))
+        for coll in ax.collections:
+            if (
+                isinstance(coll, PathCollection)
+                and coll.get_visible()
+                and len(coll.get_offsets())
+            ):
+                for c in _collection_colors(coll)[:12]:
+                    if _chroma(c) >= GREY_CHROMA and _contrast(c) < MIN_CONTRAST:
+                        pale.add(_hex(c))
+        if pale:
+            add(
+                "WARN",
+                f"panel {j}: lines or markers in {sorted(pale)} have contrast "
+                f"under {MIN_CONTRAST}:1 on white — use a darker colour "
+                "(#fee090 is for filled areas only)",
+            )
+
+        # C4 bars on a linear value axis that leaves out zero
+        for cont in ax.containers:
+            if cont.__class__.__name__ != "BarContainer" or not any(
+                p.get_visible() for p in cont.patches
+            ):
+                continue
+            vertical = getattr(cont, "orientation", "vertical") == "vertical"
+            axis = ax.yaxis if vertical else ax.xaxis
+            if axis.get_scale() != "linear":
+                continue
+            lo, hi = sorted(axis.get_view_interval())
+            tol = 1e-9 * ((hi - lo) or 1.0)
+            if not (lo - tol <= 0 <= hi + tol):
+                name = "y" if vertical else "x"
+                add(
+                    "WARN",
+                    f"panel {j}: bars on a {name} axis from {lo:,.4g} to {hi:,.4g} "
+                    "that leaves out zero — bar length must encode the value; "
+                    "start the axis at 0 or use dots",
+                )
+                break
+
+        # C6 a label inside a bar segment that does not fit in it
+        if not _is_heatmap(ax):
+            bars = [(p, p.get_window_extent(r)) for p in _bars(ax)]
+            for t in ax.texts:
+                if not (t.get_visible() and t.get_text().strip()):
+                    continue
+                tb = Text.get_window_extent(t, r)
+                cx, cy = (tb.x0 + tb.x1) / 2, (tb.y0 + tb.y1) / 2
+                for _, pb in reversed(bars):
+                    if not pb.contains(cx, cy):
+                        continue
+                    if tb.width > pb.width + 1 or tb.height > pb.height + 1:
+                        add(
+                            "WARN",
+                            f"label '{_short(t.get_text())}' ({where(j)}) is "
+                            f"{tb.width:.0f}x{tb.height:.0f} px inside a "
+                            f"{pb.width:.0f}x{pb.height:.0f} px bar segment — "
+                            "drop labels on thin segments or place them outside",
+                        )
+                    break
+
+    # C3 text too pale against what is behind it
+    pale_text = []
+    texts = [(t, i, tb) for _, t, i, tb in boxes]
+    for leg, i in _legends(fig):
+        for t in leg.get_texts():
+            if t.get_visible() and t.get_text().strip():
+                texts.append((t, None, Text.get_window_extent(t, r)))
+    for t, i, tb in texts:
+        bg = _background(axes[i] if i is not None else None, t, tb, r)
+        if _contrast(to_rgb(t.get_color()), bg) < MIN_CONTRAST:
+            pale_text.append(
+                f"'{_short(t.get_text(), 20)}' ({_hex(to_rgb(t.get_color()))})"
+            )
+    if pale_text:
+        add(
+            "WARN",
+            f"text {', '.join(pale_text[:3])} has contrast under {MIN_CONTRAST}:1 "
+            "against its background — use dimgrey, or white only on dark fills",
+        )
+
+    # C5 unescaped '$' pairs that switch on mathtext
+    seen = set()
+    for t in fig.findobj(match=Text):
+        s = t.get_text()
+        if s in seen or not t.get_visible() or "$" not in s:
+            continue
+        seen.add(s)
+        if _math_trap(s):
+            add(
+                "WARN",
+                f"text '{_short(s)}' has unescaped '$' pairs — matplotlib renders "
+                r"the span as math (italic, spaces dropped); write \$ for a "
+                "literal dollar sign",
+            )
+
+
 def inspect(fig):
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
@@ -351,6 +720,9 @@ def inspect(fig):
                 f"panel {j} is visible but empty — hide it with ax.set_visible(False)",
             )
 
+    # --- colour, contrast, bar baselines, mathtext, in-bar labels ---
+    _colour_rules(fig, r, vis, boxes, add, where)
+
     # --- style invariants (style-reference.md) ---
     for j, ax in vis:
         spines = [n for n, s in ax.spines.items() if s.get_visible()]
@@ -473,7 +845,10 @@ def main():
                 f"{rep['n_axes']} panel(s), dpi={rep['dpi']}"
             )
             if not rep["issues"]:
-                print("  OK — no overlaps, collisions, or style drift found")
+                print(
+                    "  OK — no overlaps, collisions, colour or axis problems, "
+                    "or style drift found"
+                )
             for i in rep["issues"]:
                 print(f"  {i['severity']:<5} {i['message']}")
     sys.exit(1 if (n_err or run_error) else 0)

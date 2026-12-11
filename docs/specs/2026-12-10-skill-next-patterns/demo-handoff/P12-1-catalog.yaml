@@ -1,0 +1,28 @@
+# Draft demo/catalog.yaml entry for P12 (Packet C). The adapter runs first, with the
+# dataset file copied to data_as, and rewrites data.csv into the template's generic columns.
+- id: P12-iowa
+  pattern: P12
+  label: Stacked area
+  pattern_file: P12-area-band.md
+  block: 1
+  dataset: iowa_electricity
+  data_as: data.csv
+  # year is a date string (2001-01-01); the template would parse it, but an integer year
+  # keeps the subtitle at "between 2001 and 2017" either way.
+  adapter: |
+    df = pd.read_csv("data.csv")
+    df["x"] = pd.to_datetime(df["year"]).dt.year
+    df = df.rename(columns={"source": "series", "net_generation": "value"})
+    df[["x", "series", "value"]].to_csv("data.csv", index=False)
+  substitutions:
+    - old: '"Chart Title"'
+      new: '"Iowa Net Electricity Generation by Source"'
+      count: 1
+      note: title from catalog
+    - old: '"Value (units)"'
+      new: '"Net generation (GWh)"'
+      count: 1
+      note: axis label
+  before: before/P12-1.py  # from demo-handoff/P12-1-before.py
+  # Preset idea: 'focus = change.abs().idxmax()' -> 'focus = "Nuclear Energy"' (accent moves,
+  # subtitle follows).

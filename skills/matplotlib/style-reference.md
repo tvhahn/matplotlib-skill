@@ -199,6 +199,12 @@ ax.legend(frameon=True, facecolor="white", framealpha=0.8, edgecolor="lightgrey"
 | Lollipop | (10, 0.9 × n + 1) |
 | Heatmap | (1.2 × n + 2, n + 1) |
 | PR/ROC pair | (12, 5.5) |
+| Slope chart | (7, 6) |
+| Dumbbell | (10, 0.5 × n + 1.8) |
+| Stacked bar | (max(7, 0.6 × n + 3), 6) |
+| Line with band / stacked area | (11, 6) |
+| Confusion matrix | (max(6, 1.3 × n + 3), max(5, 1.1 × n + 2.2)) |
+| Calibration curve + histogram | (6.5, 8.4) |
 | Grids 2x2 / 3x2 / 3x3 | (10, 8) / (14, 9) / (14, 12) |
 
 ## Saving

@@ -46,8 +46,8 @@ ax.contour(xx0, xx1, yy_hat,
 ax.scatter(X[:, 0], X[:, 1], c=colormap[y], s=50,
            zorder=3, linewidths=0.7, edgecolor="k")
 
-ax.set_ylabel(r"$x_1$")
-ax.set_xlabel(r"$x_0$")
+ax.set_ylabel(r"$x_1$", color="dimgrey")
+ax.set_xlabel(r"$x_0$", color="dimgrey")
 ax.set_aspect(1)
 ax.grid(False)
 ax.tick_params(axis="both", which="both", length=0, labelcolor="dimgrey")
