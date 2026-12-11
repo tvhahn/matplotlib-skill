@@ -6,11 +6,11 @@
 - `other-charts.md` gained two blocks (scatter with fit line, dot and interval), more line/scatter/histogram guidance and a "Requests to redirect" table (pie, dual axes, box, 3D, radar). Its line-chart block now nudges end labels down from the top of the axes as well as up from the bottom, and passes `annotation_clip=False`; before, a label pushed above the axes disappeared.
 - `check_figure.py` gained six WARN rules: C1 non-dimgrey titles and axis labels, C2 look-alike series colours, C3 marks or text too pale to read, C4 bars on an axis without zero, C5 `$` pairs that switch on mathtext, C6 labels too big for their bar segment. `tests/test_check_figure.py` has one triggering and one passing figure per rule.
 - Harness: `tests/test_patterns.py` dispatches fixtures by exact pattern number and loads per-pattern fixture modules from `tests/pattern_fixtures/<stem>.py`. Two new prediction CSVs under `data/raw/precomputed/p13/` (out-of-fold Gaussian naive Bayes, fixed seed) and nine new benchmark prompts.
-- SKILL.md: four table rows, three disambiguation sentences (confusion matrix is P13, not P7; before/after is P10, not P5; a pie request is a 100% bar), new chart names in the description, and the step-5 sentence lists what the new checker rules report. `style-reference.md` has six new figure-sizing rows.
+- SKILL.md: four table rows, two disambiguation sentences (confusion matrix is P13, not P7; before/after is P10, not P5), new chart names in the description, and the step-5 sentence lists what the new checker rules report. `style-reference.md` has six new figure-sizing rows.
 
 ## Why
 
-Plan: `docs/specs/2026-12-10-skill-next-patterns/plan.md`. Requests for composition (stacked bars, stacked area), change between two points (slope, dumbbell), trends with uncertainty (confidence bands) and the two most common classifier charts after PR/ROC (confusion matrix, calibration curve) all fell through to the "anything else" row of `other-charts.md`, which has no template for them. The October v2 judges also saw colour defects the checker could not measure (black axis labels, two blues for two series, pale yellow lines), which C1 to C3 now catch.
+Plan: `docs/specs/2026-12-10-skill-next-patterns/plan.md`. Requests for composition (stacked bars, stacked area), change between two points (slope, dumbbell), trends with uncertainty (confidence bands) and the two most common classifier charts after PR/ROC (confusion matrix, calibration curve) all fell through to the "anything else" row of `other-charts.md`, which has no template for them. The October v2 judges also named colour defects the checker could not measure ("AMZN and IBM blues too similar", a pale yellow line "barely readable", plain default-looking titles from Haiku), which C1 to C3 now catch.
 
 ## Prompt Used
 
@@ -38,7 +38,7 @@ Robustness renders, all with no ERROR (and 0 WARN in the packet runs): slope on 
 
 Numbers checked against the data: the confusion-matrix counts equal `pd.crosstab` on the CSV, and the printed row rates sum to 100% (largest-remainder rounding). Expected calibration error = Σ (n_b / N) · |observed rate_b − mean predicted_b| over equal-width bins: 0.0487 with 5 and 10 bins, 0.0665 with 15 bins; a second implementation agrees.
 
-Deviations from the plan: P11 picks its focus segment as the largest average share, which on Seattle is rain, not sun (the plan's 23% January / 73% July story); the demo catalog draft has a `focus-sun` preset. C1 shipped as WARN, not STYLE, so no new rule can fail the pattern tests; it flags P6's black `$x_0$`/`$x_1$` axis labels, which this round leaves unfixed.
+Deviations from the plan: P11 picks its focus segment as the largest average share, which on Seattle is rain, not sun (the plan's 23% January / 73% July story); the demo catalog draft has a `focus-sun` preset. C1 shipped as WARN, not STYLE, so no new rule can fail the pattern tests; it flagged P6's default-black `$x_0$`/`$x_1$` axis labels, which commit 4f6da02 coloured dimgrey.
 
 Known limits: the stacked area picks its accent layer from the first and last x only, so on 48 noisy months it picks snow; the band's default finding is the top series' peak, which on monotonic growth is the last point; four overlapping bands get muddy; C3 compares text on a `fill_between`, `stackplot` or pie wedge against white and can WARN falsely; the confusion-matrix subtitle is wider than a 2×2 or 3×3 matrix, which leaves white space on the right.
 
