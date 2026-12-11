@@ -7,8 +7,8 @@ those from data/raw/. A pattern's fixture lives in
 tests/pattern_fixtures/<stem>.py, which defines setup(idx, tmp, RAW) -> dict of
 globals; P1-P9 still use the built-in fixtures in setup_data().
 
-    uv run --with pytest --with matplotlib --with seaborn --with pandas --with numpy \
-        pytest tests/test_patterns.py -q
+    uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas \
+        --with numpy --with pyyaml pytest tests/test_patterns.py -q
 
 Rendered PNGs are written to logs/pattern-renders/ for eyeballing.
 """

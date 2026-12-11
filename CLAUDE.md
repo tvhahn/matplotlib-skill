@@ -12,11 +12,12 @@ This repo doubles as evidence for a blog article. See `docs/blog/building-a-clau
 
 ### Key Paths
 
-- `skills/matplotlib/` — SKILL.md, style-reference.md, patterns/P1–P9 + other-charts.md, scripts/check_figure.py (canonical; `.claude/skills/matplotlib` is a symlink)
+- `skills/matplotlib/` — SKILL.md, style-reference.md, patterns/P1–P13 + other-charts.md, scripts/check_figure.py (canonical; `.claude/skills/matplotlib` is a symlink)
 - `data/` — datasets.yaml manifest, raw/ datasets
 - `scripts/` — benchmark.py (+ benchmark_prompts.yaml, judge_rubric.md), chart-test-container.sh, evaluate_skill.py
-- `tests/test_patterns.py` — executes every pattern template on real data and lints the figure
-- `docs/gallery/` — key iteration snapshots (00-original-inspiration, 50-template-improvements-v2, TEMPLATE.md)
+- `tests/test_patterns.py` — executes every pattern template on real data and lints the figure; per-pattern fixtures in `tests/pattern_fixtures/<stem>.py`
+- `tests/test_check_figure.py` — synthetic trigger/pass figures for the checker's colour and axis rules (C1–C6)
+- `docs/gallery/` — key iteration snapshots (00-original-inspiration, 50-template-improvements-v2, 51-next-patterns, TEMPLATE.md)
 - `gallery-archive/` — all 51 iteration entries (local-only, git-excluded via `.git/info/exclude`)
 
 ## Skill Discovery
@@ -60,17 +61,17 @@ uv run scripts/benchmark.py --label noskill --no-skill --models claude-sonnet-5-
 uv run scripts/benchmark.py --recheck logs/bench/v2             # re-score with current checker
 # Then judge PNGs with vision subagents using scripts/judge_rubric.md
 
-# Pattern templates must run clean (fast, no Claude calls)
-uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy \
-    pytest tests/test_patterns.py -q
+# Pattern templates and checker rules must run clean (fast, no Claude calls)
+uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with pyyaml \
+    pytest tests/ -q
 
 # Lint any chart script (also what the skill runs in its workflow)
 uv run skills/matplotlib/scripts/check_figure.py path/to/chart.py
 
 # Docker clean room (original harness)
-scripts/chart-test-container.sh                    # all 9 prompts, random from pools
+scripts/chart-test-container.sh                    # all 13 prompts, random from pools
 scripts/chart-test-container.sh --quick            # 5 prompts, random from pools
-scripts/chart-test-container.sh --fixed            # all 9 prompts, original defaults
+scripts/chart-test-container.sh --fixed            # all 13 prompts, original defaults
 scripts/chart-test-container.sh --quick --fixed    # 5 prompts, original defaults
 scripts/chart-test-container.sh --full-archive     # keep data/ in workspace archives
 
@@ -111,8 +112,7 @@ grep 'dpi=' skills/matplotlib/patterns/*.md
 
 ## Future Work
 
-`patterns/other-charts.md` covers line, scatter, histogram, and grouped bar with short templates.
-Candidates for full patterns if usage warrants: stacked/100% bar, `fill_between` area, slope chart.
+`patterns/other-charts.md` covers line, scatter, histogram, grouped bar, scatter with fit line and dot-and-interval with short templates, plus a table of requests to redirect (pie, dual axes, box, 3D, radar). The earlier wishlist is done: stacked/100% bar (P11), `fill_between` band and stacked area (P12) and slope chart (P10) shipped with P13 (confusion matrix, calibration) in `docs/specs/2026-12-10-skill-next-patterns/`. Next candidates for full patterns: ridgeline (distributions across many groups) and waterfall (contributions to a total).
 
 Benchmark isolation note: Claude Code discovers skills in ancestor directories, so clean rooms
 must live outside this repo (benchmark.py uses /tmp/matplotlib-skill-bench).

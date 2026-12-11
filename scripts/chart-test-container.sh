@@ -14,12 +14,12 @@
 # Use --full-archive to keep data/ in the archive (~15 MB extra per prompt).
 #
 # Prompt selection:
-#   Each pattern (P1–P9) has a pool of prompts using different datasets.
+#   Each pattern (P1–P13) has a pool of prompts using different datasets.
 #   By default, one prompt is randomly selected from each pool per run.
 #   Use --fixed to always select index 0 (the original default prompt).
 #
 # Usage:
-#   scripts/chart-test-container.sh                    # run all 9 prompts (random from pools)
+#   scripts/chart-test-container.sh                    # run all 13 prompts (random from pools)
 #   scripts/chart-test-container.sh --quick             # run 5 prompts (random from pools)
 #   scripts/chart-test-container.sh --fixed             # use original default prompts (index 0)
 #   scripts/chart-test-container.sh --quick --fixed     # 5 prompts, original defaults
@@ -192,6 +192,32 @@ P9_POOL=(
     "PR and ROC curves from data/raw/precomputed/p9/wine.npz — load with np.load, arrays: precision_array, recall_array, tpr_array, fpr_array, precision_avg, recall_avg, tpr_avg, fpr_avg, baseline"
 )
 
+# P10: Slope chart / dumbbell (change between two points)
+P10_POOL=(
+    "slope chart of life expectancy in 1980 vs 2020 for each country in data/raw/public/healthexp.csv"
+    "compare life expectancy in 1952 and 2007 for the 12 most populous countries (in 2007) in data/raw/public/gapminder.csv"
+)
+
+# P11: Stacked / 100% stacked bar
+P11_POOL=(
+    "stacked bar chart of the share of days by weather type for each month from data/raw/public/seattle_weather.csv"
+    "100% stacked bar chart of survival by passenger class from data/raw/public/titanic.csv"
+    "stacked bar chart of the share of Iowa electricity generation by source for each year from data/raw/public/iowa_electricity.csv"
+)
+
+# P12: Line with confidence band / stacked area
+P12_POOL=(
+    "line chart of mean fMRI signal over time for each event in the parietal region, with a 95% confidence band across subjects, from data/raw/public/fmri.csv"
+    "stacked area chart of Iowa electricity generation by source over time from data/raw/public/iowa_electricity.csv"
+    "line chart of mean chick weight over time for each diet, with a 95% confidence band across chicks, from data/raw/public/chickweight.csv"
+)
+
+# P13: Confusion matrix / calibration curve (pre-computed out-of-fold predictions)
+P13_POOL=(
+    "confusion matrix from data/raw/precomputed/p13/penguins_predictions.csv — columns are y_true, y_pred"
+    "calibration curve from data/raw/precomputed/p13/breast_cancer_predictions.csv — columns are y_true (1 = malignant), y_prob"
+)
+
 # --- Prompt selection ---
 pick_prompt() {
     local -n pool=$1
@@ -202,7 +228,7 @@ pick_prompt() {
     fi
 }
 
-ALL_POOLS=(P1_POOL P2_POOL P3_POOL P4_POOL P5_POOL P6_POOL P7_POOL P8_POOL P9_POOL)
+ALL_POOLS=(P1_POOL P2_POOL P3_POOL P4_POOL P5_POOL P6_POOL P7_POOL P8_POOL P9_POOL P10_POOL P11_POOL P12_POOL P13_POOL)
 # --quick: P1, P2, P5, P6, P7 (indices into ALL_POOLS)
 QUICK_INDICES=(0 1 4 5 6)
 
