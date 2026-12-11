@@ -84,7 +84,7 @@ BLOG_TOKENS = {
 MANIFEST_PATH_KEYS = {"data", "script", "prerender", "path", "img", "clean_img", "tile", "src"}
 BUDGET_FIRST_VIEW = 600 * 1024
 BUDGET_DATA_FILE = 200 * 1024
-BUDGET_TOTAL = 8 * 1024 * 1024
+BUDGET_TOTAL = 6 * 1024 * 1024
 
 results = []
 
@@ -105,7 +105,7 @@ class Refs(HTMLParser):
     def __init__(self):
         super().__init__()
         self.resources, self.nav, self.meta, self.title = [], [], {}, None
-        self.imgs = []  # (attrs, inside section#top)
+        self.imgs = []  # (attrs, inside section#playground)
         self.preload = []
         self._in_title = False
         self._stack = []  # open elements: (tag, id)
@@ -115,7 +115,7 @@ class Refs(HTMLParser):
         if tag in ("img", "script") and a.get("src"):
             self.resources.append(a["src"])
         if tag == "img":
-            self.imgs.append((a, any(t == "section" and i == "top" for t, i in self._stack)))
+            self.imgs.append((a, any(t == "section" and i == "playground" for t, i in self._stack)))
         if tag == "link":
             (self.nav if a.get("rel") == "canonical" else self.resources).append(a.get("href"))
             if a.get("rel") == "preload":
@@ -298,14 +298,14 @@ def main():
                and not (inside("site.css", u) or Path("/nonexistent")).is_file()]
     check("every url() in site.css resolves inside the shipped folder", not missing, ", ".join(missing))
 
-    # --- images: explicit size everywhere; only the hero (section#top) loads eagerly
+    # --- images: explicit size everywhere; only the playground's (the first view) load eagerly
     nosize = [a.get("src") or a.get("id") or "?" for a, _ in refs.imgs
               if not (a.get("width") and a.get("height"))]
     check("every <img> has width and height attributes", not nosize, ", ".join(nosize))
     eager_low = [a.get("src") or a.get("id") for a, top in refs.imgs
                  if a.get("loading") != "lazy" and not top
                  and a.get("src") and not a["src"].startswith(("data:", "blob:"))]
-    check('every <img> with a file src outside section#top has loading="lazy"', not eager_low, ", ".join(eager_low))
+    check('every <img> with a file src outside section#playground has loading="lazy"', not eager_low, ", ".join(eager_low))
 
     # --- authored copy: no em-dash in partials, index.html or the demo's yaml files
     # (text the build inserts from skills/, such as checker messages, is exempt)
@@ -317,9 +317,9 @@ def main():
 
     # --- payload budgets
     # First view: the page, its stylesheet and every <script src> (deferred scripts
-    # included), both fonts, and every <img> that is not lazy (only the hero's may be,
-    # checked above). manifest.json is not in it: app.js fetches it only when the
-    # playground nears the viewport or a [data-run] link is used.
+    # included), both fonts, and every <img> that is not lazy (the chart and the strip
+    # thumbnails, in section#playground). manifest.json is not in it: app.js fetches it
+    # after first paint, when Python starts or a control needs it.
     page_assets = [r for r in refs.resources if r and inside("index.html", r)
                    and r.endswith((".css", ".js"))]
     eager = [a["src"] for a, _ in refs.imgs if a.get("src") and a.get("loading") != "lazy"
@@ -332,7 +332,19 @@ def main():
            if rel[p].startswith("data/") and p.stat().st_size > BUDGET_DATA_FILE]
     check("each data file ≤ 200 KB", not big, ", ".join(big))
     total = sum(p.stat().st_size for p in files)
-    check(f"total shipped ≤ 8 MB ({total / 1024:.0f} KB, {len(files)} files)", total <= BUDGET_TOTAL)
+    check(f"total shipped ≤ 6 MB ({total / 1024:.0f} KB, {len(files)} files)", total <= BUDGET_TOTAL)
+
+    # --- nothing ships that the page does not use
+    scripts = {r for r in refs.resources if r and r.endswith(".js")}
+    fetched_js = {r for _, r in js_refs if r.endswith(".js")}
+    unused_js = [rel[p] for p in files if p.suffix == ".js" and rel[p] not in scripts | fetched_js]
+    check("every shipped .js is a <script> of the page or fetched by app.js", not unused_js,
+          ", ".join(unused_js))
+    css_text = re.sub(r"/\*.*?\*/", "", (SHIP / "site.css").read_text(), flags=re.S)
+    css_ids = set(re.findall(r"#([A-Za-z][\w-]*)(?=[^{}]*\{)", css_text))
+    page_ids = set(re.findall(r'\bid="([^"]+)"', page))
+    dead = sorted(css_ids - page_ids)
+    check("every #id in a site.css selector is an element of the page", not dead, ", ".join(dead))
 
     # --- paths, pins, hub placement
     under = [rel[p] for p in files if any(part.startswith("_") for part in Path(rel[p]).parts)]

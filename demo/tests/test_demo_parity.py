@@ -81,6 +81,16 @@ def test_generated_script_is_template_plus_marked_substitutions(entry_id):
 PRESETS = [(e["id"], p["id"]) for e in MANIFEST["entries"] for p in e.get("presets", [])]
 
 
+@pytest.mark.parametrize("entry_id", list(ENTRIES))
+def test_scripts_credit_their_data(entry_id):
+    """The page shows no attribution line; each script's header carries it instead."""
+    ds = DATASETS[ENTRIES[entry_id]["dataset"]]
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == entry_id)
+    for v in rec["variants"].values():
+        head = (SHIP / v["script"]).read_text().split("\n", 4)[:4]
+        assert f"# Data: {ds['source']} (licence: {ds['license']})." in head
+
+
 @pytest.mark.parametrize("entry_id,preset_id", PRESETS)
 def test_preset_counts_match_manifest(entry_id, preset_id, tmp_path):
     """Every preset's edit, applied to the shipped skill script, gives the recorded counts."""
@@ -95,43 +105,6 @@ def test_preset_counts_match_manifest(entry_id, preset_id, tmp_path):
     (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
     r = runtime.render(code, str(tmp_path), name=f"{entry_id}-{preset_id}.py")
     assert r["counts"] == pre["counts"], r["issues"]
-
-
-@pytest.mark.parametrize("n", [s["n"] for s in MANIFEST["steps"]["steps"]])
-def test_step_script_matches_manifest(n, tmp_path):
-    """Each step of the ladder renders with the checker messages the page shows."""
-    step = MANIFEST["steps"]["steps"][n]
-    rec = next(e for e in MANIFEST["entries"] if e["id"] == MANIFEST["steps"]["entry"])
-    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
-    r = runtime.render((SHIP / step["script"]).read_text(), str(tmp_path), name=f"step-{n}.py")
-    assert r["issues"] == step["issues"]
-    assert r["counts"] == step["counts"]
-
-
-def test_last_step_is_the_shipped_skill_script():
-    steps = MANIFEST["steps"]
-    rec = next(e for e in MANIFEST["entries"] if e["id"] == steps["entry"])
-    assert (SHIP / steps["steps"][-1]["script"]).read_bytes() == (
-        SHIP / rec["variants"]["skill"]["script"]).read_bytes()
-
-
-@pytest.mark.parametrize("case", [f"{c['entry']}:{c['preset']}" for c in MANIFEST["critic"]])
-def test_checker_case_messages_are_real(case, tmp_path):
-    """The checker section quotes what check_figure.py says about the edited script."""
-    from buildlib.entries import apply_edits
-
-    c = next(x for x in MANIFEST["critic"] if f"{x['entry']}:{x['preset']}" == case)
-    rec = next(e for e in MANIFEST["entries"] if e["id"] == c["entry"])
-    cat = next(p for p in ENTRIES[c["entry"]]["presets"] if p["id"] == c["preset"])
-    code = apply_edits((SHIP / rec["variants"]["skill"]["script"]).read_text(), cat["edits"], case)
-    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
-    r = runtime.render(code, str(tmp_path), name=f"{case}.py")
-    assert c["issues"] and r["issues"] == c["issues"]
-    import html
-
-    shown = html.unescape((SHIP / "index.html").read_text())
-    for i in c["issues"]:
-        assert i["message"] in shown, i["message"]
 
 
 def test_substitution_count_mismatch_fails_the_build():
