@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preview hub · matplotlib demo · {{BUILD_ID}}</title>
+<title>Preview hub · matplotlib skill page · {{BUILD_ID}}</title>
 <meta name="robots" content="noindex">
 <style>
   body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #2b2b2b; line-height: 1.5; }
@@ -15,30 +15,31 @@
 </head>
 <body>
 <p class="dim">Preview hub. Not shipped: only <code>/matplotlib-demo/</code> goes to the site.</p>
-<h1>matplotlib skill demo: the live playground</h1>
+<h1>matplotlib skill page: the blog-themed 10x build</h1>
 <p>Build <span class="id">{{BUILD_ID}}</span></p>
 <p class="dim">Skill commit <code>{{SKILL_COMMIT}}</code> · Pyodide {{PYODIDE}} · {{SHIPPED_FILES}} shipped files, {{SHIPPED_BYTES}} KB</p>
-<a class="go" href="matplotlib-demo/">Open the demo →</a>
+<a class="go" href="matplotlib-demo/">Open the page →</a>
 
 <h2>What's new in this build</h2>
 <ul>
-  <li>The before/after wipe is gone. In its place: a code editor (skill.py, plain.py, data.csv) beside the live output.</li>
-  <li>Run (Ctrl/⌘ + Enter) redraws the chart in the browser and re-runs the skill's checker on it; Reset restores the shipped code.</li>
-  <li>Four patterns to pick from: P1 ranked bars (FEMTO), P3 time series (global temperature), P5 lollipop (classifier AUC), P7 heatmap (penguins).</li>
-  <li>"Try an edit" buttons change one line of the template (spines back, a smaller font, the legend on the data…) and show what the checker says.</li>
-  <li>Python errors appear next to the code with the line marked; a script that runs over 20 s is stopped and Python restarts.</li>
-  <li>Skill vs. plain thumbnails, and downloads: PNG, SVG, a standalone script, the data.</li>
+  <li>One long page in the blog's look: real before/after pairs at the top, the step ladder, the checker cases, the gallery of every pattern, then the playground, install and the story.</li>
+  <li>The playground is now its own section ("Run it") at the bottom: a night code block (SKILL.PY strip with the line count, Reset and Run) beside the chart on the paper matte, with the live timing as its caption.</li>
+  <li>Pick any chart in the catalog: a chip per pattern (P1 to P9 and other charts), then a dataset menu. P6 and P9 run live from their <code>.npz</code> files; their data tab is a read-only listing of the arrays.</li>
+  <li>Python no longer loads when the page opens. On a computer it starts as you scroll near the playground; on a phone or with Save-Data it waits for the Start button.</li>
+  <li>Every "Runs live", "Run this in the playground" and "Open this step in the playground" link jumps to the playground, starts Python, and opens that chart, preset or step.</li>
+  <li>Checker issues show as ERROR / WARN / STYLE chips; downloads are plain links (PNG, SVG, script, data).</li>
 </ul>
 
 <h2>Your checklist for this build</h2>
 <ol>
-  <li>The chart and code show at once; within a few seconds (about 30 s on a first visit) the "live ✓" chip appears.</li>
-  <li>Change the title in skill.py and press Run: the chart updates and the checker stays green.</li>
-  <li>Click each "Try an edit" button: the changed line is highlighted and the checker reacts.</li>
-  <li>Break the code (a typo in a column name): the error names the line, and the last chart stays, dimmed.</li>
-  <li>Edit a number in data.csv and press Run: the bar, the subtitle and the labels follow the data.</li>
-  <li>Switch patterns; open plain.py to compare.</li>
-  <li>On your phone: "Start Python" appears; after it, the same works.</li>
+  <li>Open the page and stay at the top: nothing says "Loading Python" yet. Scroll down to "Run it": the loader appears in the corner and "live ✓" follows (about 30 s on a first visit).</li>
+  <li>In the gallery, press "Runs live" on a P9 tile: the page jumps to the playground, P9 is selected, and the chart redraws live.</li>
+  <li>Open its data tab: a listing of the arrays, which you cannot edit. The data download gives you the <code>.npz</code> file.</li>
+  <li>Pick P6 from the chips, then another dataset from the menu: each draws live.</li>
+  <li>Back on P1, change the title in skill.py and press Run (Ctrl/⌘ + Enter): the chart updates and the checker stays clean.</li>
+  <li>Press each "Try an edit" chip: the changed line is highlighted and the checker reacts. Then press "Run this in the playground" on a checker card.</li>
+  <li>Break the code (a typo in a column name): the error names the line, and the last chart stays, dimmed. Reset fixes it.</li>
+  <li>On your phone: the playground shows a "Start Python" button; after it, the same works.</li>
 </ol>
 </body>
 </html>

@@ -58,13 +58,19 @@ async function init(msg) {
 
 async function render(msg) {
   const workdir = `/home/pyodide/work/${msg.entry}`;
-  pyodide.FS.mkdirTree(workdir);
+  // data_as is the path the script reads, relative to its working directory; it may be
+  // nested (data/raw/precomputed/p9/x.npz) but never absolute or above the workdir.
+  const rel = String(msg.data_as);
+  if (rel.startsWith("/") || rel.split("/").includes("..")) throw new Error(`bad data path ${rel}`);
+  const dataPath = `${workdir}/${rel}`;
+  pyodide.FS.mkdirTree(dataPath.slice(0, dataPath.lastIndexOf("/")));
   if (typeof msg.data_text === "string") {
-    pyodide.FS.writeFile(`${workdir}/${msg.data_as}`, msg.data_text);
+    pyodide.FS.writeFile(dataPath, msg.data_text);
   } else {
+    // Binary data (.npz): fetched once as bytes and written as is, so np.load reads the shipped file.
     const key = msg.data;
     if (!dataCache.has(key)) dataCache.set(key, await fetchOk(new URL(msg.data, base).href, "bytes"));
-    pyodide.FS.writeFile(`${workdir}/${msg.data_as}`, dataCache.get(key));
+    pyodide.FS.writeFile(dataPath, dataCache.get(key));
   }
   const code = msg.code ?? (await fetchOk(new URL(msg.script, base).href));
   const formats = msg.formats || ["png"];

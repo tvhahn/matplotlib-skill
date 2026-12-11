@@ -42,6 +42,7 @@ def reset_style():
     matplotlib.rcdefaults()
     matplotlib.use("Agg")
     plt.rcParams["svg.hashsalt"] = SVG_SALT
+    np.random.seed(0)  # seeded jitter (P4 strip plots), so live renders match the build
 
 
 def _figure_text(fig):
