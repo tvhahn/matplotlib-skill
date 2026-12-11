@@ -5,16 +5,21 @@ Each chart pattern that currently embeds computation (aggregation, ML models,
 correlation matrices) gets pre-computed outputs so the pattern files contain
 only visualization code.
 
-Output: data/raw/precomputed/{p3,p5,p6,p7,p9}/<dataset>.{csv,npz}
+Output: data/raw/precomputed/{p3,p5,p6,p7,p9,p13}/<dataset>.{csv,npz}
+
+    uv run scripts/generate_precomputed.py           # every generator
+    uv run scripts/generate_precomputed.py p13       # only the named ones
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_curve, roc_curve
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import LabelEncoder
 
@@ -549,30 +554,76 @@ def generate_p9():
 
 
 # ---------------------------------------------------------------------------
+# P13: Classifier diagnostics — out-of-fold predictions
+# Output CSV: y_true, y_pred (confusion matrix) or y_true, y_prob (calibration)
+# ---------------------------------------------------------------------------
+
+# A deliberately weak model (Gaussian naive Bayes on two features) so the
+# confusion matrix has off-diagonal cells and the calibration curve departs
+# from the diagonal. Rows missing a used column are dropped, nothing else.
+P13_SEED = 42
+
+
+def generate_p13():
+    """Generate out-of-fold classifier predictions for P13."""
+    outdir = OUT / "p13"
+    outdir.mkdir(parents=True, exist_ok=True)
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=P13_SEED)
+
+    # Confusion matrix: three penguin species from flipper length and body mass
+    feats = ["flipper_length_mm", "body_mass_g"]
+    df = pd.read_csv(RAW / "public/penguins.csv").dropna(subset=feats + ["species"])
+    y_pred = cross_val_predict(GaussianNB(), df[feats], df["species"], cv=cv)
+    out = pd.DataFrame({"y_true": df["species"].values, "y_pred": y_pred})
+    out.to_csv(outdir / "penguins_predictions.csv", index=False)
+    acc = (out["y_true"] == out["y_pred"]).mean()
+    print(f"  P13/penguins_predictions: {len(out)} rows, accuracy={acc:.3f}")
+
+    # Calibration: P(malignant) from mean texture and mean smoothness.
+    # The source `target` column has 0 = malignant, so y_true is re-derived.
+    feats = ["mean texture", "mean smoothness"]
+    df = pd.read_csv(RAW / "public/breast_cancer.csv").dropna(
+        subset=feats + ["target_name"]
+    )
+    y = (df["target_name"] == "malignant").astype(int).values
+    y_prob = cross_val_predict(
+        GaussianNB(), df[feats], y, cv=cv, method="predict_proba"
+    )[:, 1]
+    out = pd.DataFrame({"y_true": y, "y_prob": y_prob})
+    out.to_csv(
+        outdir / "breast_cancer_predictions.csv", index=False, float_format="%.6f"
+    )
+    print(f"  P13/breast_cancer_predictions: {len(out)} rows, prev={y.mean():.3f}")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 
-def main():
-    print("Generating pre-computed datasets...\n")
+GENERATORS = {
+    "p3": ("P3: Time Series (annual + rolling)", generate_p3),
+    "p5": ("P5: Lollipop (min/avg/max)", generate_p5),
+    "p6": ("P6: Decision Boundary (KNN mesh)", generate_p6),
+    "p7": ("P7: Heatmap (correlation / pivot)", generate_p7),
+    "p9": ("P9: PR/ROC Curves (5-fold CV)", generate_p9),
+    "p13": ("P13: Classifier diagnostics (out-of-fold predictions)", generate_p13),
+}
 
-    print("P3: Time Series (annual + rolling)")
-    generate_p3()
 
-    print("\nP5: Lollipop (min/avg/max)")
-    generate_p5()
-
-    print("\nP6: Decision Boundary (KNN mesh)")
-    generate_p6()
-
-    print("\nP7: Heatmap (correlation / pivot)")
-    generate_p7()
-
-    print("\nP9: PR/ROC Curves (5-fold CV)")
-    generate_p9()
-
+def main(names=None):
+    """Run the named generators (all when ``names`` is empty)."""
+    names = names or list(GENERATORS)
+    unknown = [n for n in names if n not in GENERATORS]
+    if unknown:
+        sys.exit(f"Unknown generator(s): {unknown}; choose from {list(GENERATORS)}")
+    print("Generating pre-computed datasets...")
+    for name in names:
+        title, func = GENERATORS[name]
+        print(f"\n{title}")
+        func()
     print("\nDone! Output in data/raw/precomputed/")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
