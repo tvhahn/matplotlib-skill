@@ -1,1 +1,32 @@
-/* Share link, loader-in-button, strip fades (share.js). */
+/* Share and keep, feel instant (share.js). Classes only: the elements are made by
+   share.js, and G4 holds every #id in site.css to the page's static markup. */
+
+/* The Run button is the loader: a lamp bar along its bottom edge (share.js sets --p,
+   0 to 1, through CSSOM) and the seconds as its label. The floating card is retired. */
+#playground .loader { display: none !important; }
+#playground .strip-run { position: relative; overflow: hidden; }
+#playground .run-label { display: inline-block; min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+#playground .strip-run.loading .run-label { text-transform: none; letter-spacing: 0.04em; }
+#playground .run-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--pg-lamp); transform-origin: left center; transform: scaleX(var(--p, 0));
+  opacity: 0; transition: transform 0.25s linear, opacity 0.35s ease 0.3s; pointer-events: none;
+}
+#playground .strip-run.loading .run-bar { opacity: 1; transition: transform 0.25s linear, opacity 0.15s; }
+#playground .strip-run.loading { border-color: var(--color-steel-600, #475569); }
+/* Opened from a link and not run yet: Run wears the lamp. */
+#playground .strip-run.nudge { border-color: var(--pg-lamp); }
+
+/* The edited dot, when the edits came from a link: a soft lamp ring. */
+#playground .dirty.linked { box-shadow: 0 0 0 3px rgb(242 172 126 / 0.3); }
+
+/* "link" beside the downloads: the same quiet mono underline. */
+#playground .share-link { flex: none; }
+#playground .share-link.ok { color: var(--pg-ok); text-decoration-color: var(--pg-ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  #playground .run-bar, #playground .strip-run.loading .run-bar { transition: none; }
+}
+@media (forced-colors: active) {
+  #playground .run-bar { background: Highlight; }
+}

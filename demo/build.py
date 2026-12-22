@@ -231,6 +231,8 @@ def build(out, native_dir=None):
     js_names, js_tagged = js_files()
     for f in js_names:
         ctx.ship(f, (SRC / "js" / f).read_bytes())
+    # The service worker (share.js registers it) must sit at the folder root: its scope.
+    ctx.ship("sw.js", (SRC / "sw.js").read_bytes())
     ctx.ship("site.css", site_css())
     ship_fonts(ctx)
 

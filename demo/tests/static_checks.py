@@ -226,6 +226,10 @@ def main():
     js_refs = []
     for name in ("app.js", "worker.js"):
         js_refs += [(name, m) for m in re.findall(r"""fetch\(\s*["']([^"']+)["']""", (SHIP / name).read_text())]
+    # share.js registers the service worker, sw.js?b=..., at the folder root.
+    if (SHIP / "share.js").is_file():
+        js_refs += [("share.js", m) for m in re.findall(
+            r"""serviceWorker\.register\(\s*["'`]([^"'`?$]+)""", (SHIP / "share.js").read_text())]
     js_refs += [(f"manifest.{k}", v) for k, v in manifest_paths(manifest)]
     js_refs += [("manifest", manifest["seaborn_bundle"]["path"]), ("worker", "py/runtime.py"),
                 ("worker", "py/check_figure.py")]

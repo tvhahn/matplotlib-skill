@@ -1,2 +1,450 @@
-// Share links, session restore, intent preload, loader in the Run button.
+// Share and keep, and feel instant (plan moves 4 and 5). Everything here goes through
+// window.Playground (app.js); it adds DOM of its own and edits no other file's markup.
+//
+//   link      a "link" button beside the downloads copies a URL whose hash holds the
+//             open chart and whatever of its code (and, when small, its data) differs
+//             from the shipped text:
+//               #mpl=1.<base64url of deflate-raw(JSON)>   (0.<base64url of JSON> where
+//                                                         CompressionStream is missing)
+//               JSON { v: 1, e: entry id, s?: skill.py, b?: plain.py, d?: data text }
+//             The URL is held under MAX_URL characters: the data goes first, then the
+//             button says "too long". Opening such a URL (or pasting one into the address
+//             bar) restores the chart and the texts once Playground.ready() has the
+//             manifest, without starting Python: the pre-render stays until Run or an
+//             edit, the edited dot gets a lamp ring and Run a lamp border. The hash is
+//             untrusted: it is size-capped before and after inflating, the entry id must
+//             be a playable entry of the manifest, and the texts only ever become editor
+//             text (Playground.setText), never markup. The hash is then removed from the
+//             address bar, so a reload keeps later edits (below).
+//   keep      edited texts per chart live in sessionStorage ("mpl-demo:edits:<id>", only
+//             the files that differ from the shipped text) and the open chart in
+//             "mpl-demo:open"; a reload restores both. Reset forgets the chart's edits.
+//             A plain visit with nothing kept fetches nothing.
+//   intent    on desktop (the same rule as app.js's first-edit start: not phones, Save-Data
+//             or reduced-data), the pointer resting on the code or focus landing in it
+//             starts Python (Playground.ensureLive("intent")), so the first edit usually
+//             finds it up. Looking at the chart and flipping the switch download nothing.
+//   loader    the Run button is the progress indicator: a lamp bar along its bottom edge
+//             follows the "progress" events and its label counts the seconds ("▶ 7 s").
+//             The floating #loader card is hidden by share.css.
+//   offline   after Python first goes live (or at once when a service worker already
+//             controls the page), sw.js is registered; see its header.
+//   strip     the chart strip is a toolbar: one tab stop, arrow keys, Home and End move
+//             along it and open the chart they land on; the open chart's thumbnail is
+//             scrolled into the strip's view.
 "use strict";
+
+(() => {
+  const P = window.Playground;
+  if (!P) return;
+  const $ = (id) => document.getElementById(id);
+  const config = JSON.parse($("config").textContent);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const FILES = ["skill", "before", "data"];
+  const KEYS = { skill: "s", before: "b", data: "d" };
+  const HASH = "#mpl=";
+  const MAX_URL = 8000;          // characters, whole URL
+  const MAX_HASH = 24000;        // characters of a hash we try to read
+  const MAX_JSON = 1 << 20;      // bytes after inflating
+  const MAX_TEXT = 400000;       // characters per file
+
+  // ---------------------------------------------------------------- shipped texts
+  const hasBefore = (rec) => !!(rec && rec.variants && rec.variants.before);
+  const isNpz = (rec) => !!rec && (rec.data_kind === "npz" || /\.npz$/i.test(rec.data_as || ""));
+  const originalsOf = new Map();
+  const originalsNow = new Map(); // the same, once loaded (for the synchronous pagehide write)
+  function originals(rec) {
+    if (!originalsOf.has(rec.id)) {
+      const get = (u) => fetch(u).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${u}: HTTP ${r.status}`))));
+      originalsOf.set(rec.id, Promise.all([
+        get(rec.variants.skill.script),
+        hasBefore(rec) ? get(rec.variants.before.script) : "",
+        isNpz(rec) ? null : get(rec.data),
+      ]).then(([skill, before, data]) => { const o = { skill, before, data }; originalsNow.set(rec.id, o); return o; }).catch((err) => { originalsOf.delete(rec.id); throw err; }));
+    }
+    return originalsOf.get(rec.id);
+  }
+  const playableRec = (id) => {
+    const m = P.manifest();
+    return (m && typeof id === "string" && m.entries.find((e) => e.id === id && e.playground !== false)) || null;
+  };
+  // Lines (1-based) of `after` that differ from `before`: what lies between the common
+  // first and last lines, so one inserted line marks one line, not the rest of the file.
+  function changedLines(before, after) {
+    const a = String(before ?? "").split("\n"), b = String(after).split("\n");
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    let j = 0;
+    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    const out = [];
+    for (let k = i; k < b.length - j; k++) out.push(k + 1);
+    return out;
+  }
+  const fileApplies = (rec, f) => (f === "before" ? hasBefore(rec) : f === "data" ? !isNpz(rec) : true);
+
+  // ---------------------------------------------------------------- session keep
+  const store = {
+    get(k) { try { return JSON.parse(sessionStorage.getItem(`mpl-demo:${k}`)); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(`mpl-demo:${k}`, JSON.stringify(v)); } catch { /* full or off */ } },
+    del(k) { try { sessionStorage.removeItem(`mpl-demo:${k}`); } catch { /* off */ } },
+    any() { try { return Object.keys(sessionStorage).some((k) => k.startsWith("mpl-demo:")); } catch { return false; } },
+  };
+  const pending = new Map(); // entry id -> { file: text } not yet written
+  let flushTimer = null;
+  function queueSave(entry, file, value) {
+    if (!pending.has(entry)) pending.set(entry, {});
+    pending.get(entry)[file] = value;
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, 400);
+  }
+  // Keep the files of an entry that differ from the shipped text (all of them when the
+  // shipped text is not loaded yet; a later write trims them).
+  function write(entry, files, rec, orig) {
+    const kept = Object.assign({}, (store.get(`edits:${entry}`) || {}).files, files);
+    const changed = {};
+    for (const f of FILES) {
+      if (typeof kept[f] === "string" && (!rec || fileApplies(rec, f)) && (!orig || kept[f] !== orig[f])) changed[f] = kept[f];
+    }
+    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed });
+    else store.del(`edits:${entry}`);
+  }
+  async function flush() {
+    flushTimer = null;
+    const work = [...pending.entries()];
+    pending.clear();
+    if (!work.length || !(await P.ready())) return;
+    for (const [entry, files] of work) {
+      const rec = playableRec(entry);
+      if (!rec) continue;
+      let orig;
+      try { orig = await originals(rec); } catch { continue; }
+      write(entry, files, rec, orig);
+    }
+  }
+  // The page is going away (a reload inside the debounce): write now, synchronously.
+  window.addEventListener("pagehide", () => {
+    clearTimeout(flushTimer);
+    for (const [entry, files] of pending) write(entry, files, playableRec(entry), originalsNow.get(entry));
+    pending.clear();
+  });
+
+  const restored = new Set();   // entries whose kept edits were applied this page load
+  let linkTarget = null;        // an entry a link is opening: its kept edits are not applied
+  P.on("text", ({ entry, file, value, source }) => {
+    if (source === "session") return;
+    if (source === "reset") {
+      if (pending.has(entry)) delete pending.get(entry)[file];
+      store.del(`edits:${entry}`);
+      if (linked === entry) showLinked(null);
+      return;
+    }
+    if (typeof value === "string") queueSave(entry, file, value);
+  });
+  P.on("entry", ({ id, rec }) => {
+    if (id === config.hero) store.del("open"); else store.set("open", id);
+    strip.sync(true);
+    if (linked && linked !== id) showLinked(null);
+    if (restored.has(id) || linkTarget === id) return;
+    restored.add(id);
+    const kept = store.get(`edits:${id}`);
+    if (!kept || !kept.files) return;
+    for (const f of FILES) {
+      const v = kept.files[f];
+      if (typeof v !== "string" || v.length > MAX_TEXT || !fileApplies(rec, f)) continue;
+      const now = P.text(f);
+      if (now != null && now !== v) P.setText(f, v, { mark: changedLines(now, v), source: "session" });
+    }
+  });
+
+  // ---------------------------------------------------------------- link: encoding
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  function b64url(bytes) {
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64url(str) {
+    const s = atob(str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4));
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  // Pipe bytes through a (de)compression stream, stopping past `cap` output bytes.
+  async function through(bytes, stream, cap) {
+    const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+    const parts = [];
+    let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      n += value.length;
+      if (n > cap) { reader.cancel().catch(() => {}); throw new Error("too large"); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(n);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+  async function encodeState(state) {
+    const raw = enc.encode(JSON.stringify(state));
+    let best = `0.${b64url(raw)}`;
+    try {
+      const z = `1.${b64url(await through(raw, new CompressionStream("deflate-raw"), Infinity))}`;
+      if (z.length < best.length) best = z;
+    } catch { /* no CompressionStream: plain base64url */ }
+    return best;
+  }
+  async function decodeHash(hash) {
+    if (!hash.startsWith(HASH) || hash.length > MAX_HASH) return null;
+    const m = /^([01])\.([A-Za-z0-9_-]+)$/.exec(hash.slice(HASH.length));
+    if (!m) return null;
+    try {
+      let bytes = unb64url(m[2]);
+      if (m[1] === "1") bytes = await through(bytes, new DecompressionStream("deflate-raw"), MAX_JSON);
+      else if (bytes.length > MAX_JSON) return null;
+      const st = JSON.parse(dec.decode(bytes));
+      if (!st || typeof st !== "object" || st.v !== 1 || typeof st.e !== "string" || !/^[\w.-]{1,80}$/.test(st.e)) return null;
+      const files = {};
+      for (const f of FILES) {
+        const v = st[KEYS[f]];
+        if (v === undefined) continue;
+        if (typeof v !== "string" || v.length > MAX_TEXT) return null;
+        files[f] = v;
+      }
+      return { e: st.e, files };
+    } catch { return null; }
+  }
+  const pageUrl = () => location.href.split("#")[0];
+  const dropHash = () => { if (location.hash) history.replaceState(history.state, "", pageUrl()); };
+
+  // ---------------------------------------------------------------- link: open
+  let linked = null; // entry id opened from a link and not reset or left since
+  const dirty = $("dirty");
+  const dirtyText = dirty.querySelector(".visually-hidden");
+  const run = $("run");
+  function showLinked(id) {
+    linked = id;
+    dirty.classList.toggle("linked", !!id);
+    dirty.title = id ? "Edited: opened from a link" : "Edited";
+    if (dirtyText) dirtyText.textContent = id ? "edited, opened from a link" : "edited";
+    run.classList.toggle("nudge", !!id && !P.isLive());
+  }
+  async function openLink() {
+    const st = await decodeHash(location.hash);
+    if (!st) { if (location.hash.startsWith(HASH)) dropHash(); return false; }
+    if (!(await P.ready())) return false;
+    const rec = playableRec(st.e);
+    if (!rec) { dropHash(); return false; }
+    linkTarget = rec.id;
+    try {
+      if (P.entry().id !== rec.id && !(await P.selectEntry(rec.id))) return false;
+      const orig = await originals(rec);
+      for (const f of FILES) {
+        if (!fileApplies(rec, f)) continue;
+        const want = st.files[f] ?? orig[f];
+        if (typeof want === "string" && P.text(f) !== want) P.setText(f, want, { mark: changedLines(P.text(f), want), source: "link" });
+      }
+      restored.add(rec.id);
+      const edited = FILES.some((f) => fileApplies(rec, f) && P.text(f) !== orig[f]);
+      showLinked(edited ? rec.id : null);
+      document.documentElement.dataset.link = edited ? "edited" : "entry";
+      dropHash();
+      return true;
+    } catch { return false; } finally { linkTarget = null; }
+  }
+
+  // ---------------------------------------------------------------- link: copy
+  const row = document.querySelector("#playground .out-row");
+  const linkBtn = document.createElement("button");
+  linkBtn.type = "button";
+  linkBtn.className = "dl share-link";
+  linkBtn.textContent = "link";
+  linkBtn.title = "Copy a link to this chart and your code";
+  row.append(linkBtn);
+  let flashTimer = null;
+  function flash(text, ok) {
+    linkBtn.textContent = text;
+    linkBtn.classList.toggle("ok", !!ok);
+    linkBtn.dataset.state = ok ? "copied" : text.replace(/\s+/g, "-");
+    const status = $("status");
+    if (status) status.textContent = ok ? "Link copied" : `Link: ${text}`;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { linkBtn.textContent = "link"; linkBtn.classList.remove("ok"); delete linkBtn.dataset.state; }, 2200);
+  }
+  async function shareUrl() {
+    if (!(await P.ready())) return null;
+    const rec = P.entry();
+    const orig = await originals(rec);
+    const st = { v: 1, e: rec.id };
+    // A text still loading (null) counts as unchanged.
+    const changed = (f) => fileApplies(rec, f) && typeof P.text(f) === "string" && P.text(f) !== orig[f];
+    for (const f of ["skill", "before"]) if (changed(f)) st[KEYS[f]] = P.text(f);
+    const data = changed("data") ? P.text("data") : null;
+    const url = async (s) => `${pageUrl()}${HASH}${await encodeState(s)}`;
+    if (data != null) {
+      const withData = await url({ ...st, d: data });
+      if (withData.length <= MAX_URL) return { url: withData };
+    }
+    const u = await url(st);
+    return u.length <= MAX_URL ? { url: u, noData: data != null } : { tooLong: true };
+  }
+  linkBtn.addEventListener("click", async () => {
+    let res;
+    try { res = await shareUrl(); } catch { res = null; }
+    if (!res) { flash("no link"); return; }
+    if (res.tooLong) { flash("too long"); return; }
+    linkBtn.dataset.url = res.url; // for tests and for a copy by hand
+    try {
+      await navigator.clipboard.writeText(res.url);
+      flash(res.noData ? "copied, code only" : "copied", true);
+    } catch {
+      history.replaceState(history.state, "", res.url); // the address bar holds it
+      flash("in address bar");
+    }
+  });
+
+  // ---------------------------------------------------------------- start: link, else session
+  if (location.hash.startsWith(HASH)) openLink();
+  else if (store.any()) {
+    const open = store.get("open"); // read now: the first "entry" event rewrites it
+    P.ready().then(async (ok) => {
+      if (ok && open && playableRec(open) && P.entry().id !== open) await P.selectEntry(open);
+    });
+  }
+  window.addEventListener("hashchange", () => { if (location.hash.startsWith(HASH)) openLink(); });
+
+  // ---------------------------------------------------------------- intent preload
+  const saveData = navigator.connection && navigator.connection.saveData;
+  const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
+  const desktop = !(saveData || reducedData || window.matchMedia("(max-width: 599px)").matches);
+  const code = $("code");
+  if (desktop) {
+    let dwell = null;
+    const intent = () => { clearTimeout(dwell); if (!P.isLive()) P.ensureLive("intent"); };
+    code.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      clearTimeout(dwell);
+      dwell = setTimeout(intent, 150); // resting, not crossing to the chart
+    });
+    code.addEventListener("pointerleave", () => clearTimeout(dwell));
+    code.addEventListener("focus", intent);
+  }
+
+  // ---------------------------------------------------------------- loader in Run
+  // Each stage's share of the bar, roughly by bytes and time on a first visit.
+  const SPAN = { boot: [0, 0.05], runtime: [0.05, 0.45], packages: [0.45, 0.86], seaborn: [0.86, 0.9], code: [0.9, 0.93], fonts: [0.93, 1] };
+  const label = document.createElement("span");
+  label.className = "run-label";
+  label.textContent = run.textContent.trim() || "▶ Run";
+  const bar = document.createElement("span");
+  bar.className = "run-bar";
+  bar.setAttribute("aria-hidden", "true");
+  run.replaceChildren(label, bar);
+  const runText = label.textContent;
+  const load = { on: false, t0: 0, frac: 0, hi: 0, ticker: null };
+  const paint = () => bar.style.setProperty("--p", load.frac.toFixed(4));
+  function tick() {
+    load.frac += Math.max(0, load.hi - 0.004 - load.frac) * 0.05; // creep toward the stage's end
+    paint();
+    label.textContent = `▶ ${Math.floor((performance.now() - load.t0) / 1000)} s`;
+  }
+  function startLoad() {
+    if (load.on) return;
+    Object.assign(load, { on: true, t0: performance.now(), frac: 0, hi: SPAN.boot[1] });
+    run.classList.add("loading");
+    run.classList.remove("nudge");
+    run.setAttribute("aria-label", "Run: loading Python");
+    bar.classList.remove("done");
+    paint();
+    tick();
+    load.ticker = setInterval(tick, 250);
+  }
+  function endLoad(ok) {
+    if (!load.on) return;
+    load.on = false;
+    clearInterval(load.ticker);
+    load.frac = ok ? 1 : 0;
+    paint();
+    bar.classList.add("done");
+    run.classList.remove("loading");
+    run.removeAttribute("aria-label");
+    label.textContent = runText;
+    run.dataset.loadMs = String(Math.round(performance.now() - load.t0));
+  }
+  P.on("progress", ({ key, state, step, steps }) => {
+    startLoad();
+    const span = SPAN[key] || [load.frac, load.frac];
+    if (state === "start") load.hi = span[1];
+    else load.frac = Math.max(load.frac, span[1]);
+    paint();
+    if (state === "done" && step >= steps) endLoad(true);
+  });
+  P.on("live", () => { endLoad(true); run.classList.remove("nudge"); });
+  // ensureLive() sets html[data-py-start] before the manifest and worker are fetched:
+  // the bar starts at once. A failed start ends in #run-state[data-state="failed"].
+  new MutationObserver(() => { if (document.documentElement.dataset.pyStart && !P.isLive()) startLoad(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-py-start"] });
+  new MutationObserver(() => { if ($("run-state").dataset.state === "failed") endLoad(false); })
+    .observe($("run-state"), { attributes: true, attributeFilter: ["data-state"] });
+
+  // ---------------------------------------------------------------- service worker
+  // Registered only where it can work (a secure context), after the first live start,
+  // when the browser is idle; at once when a worker already controls the page (a return
+  // visit), so a new build's worker replaces the old one.
+  // The build id and the Pyodide version come from the page itself (no manifest fetch).
+  function registerSW() {
+    const meta = document.querySelector('meta[name="build-id"]');
+    const cdn = String(config.pyodide_cdn || "");
+    const py = (/\/v([^/]+)\/full\/$/.exec(cdn) || [])[1];
+    if (!("serviceWorker" in navigator) || !window.isSecureContext || !meta || !py) return;
+    const q = new URLSearchParams({ b: meta.content, py, cdn });
+    navigator.serviceWorker.register(`sw.js?${q}`, { scope: "./" }).catch(() => {});
+  }
+  const later = (fn) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 5000 }) : fn()), 3000);
+  P.on("live", () => later(registerSW));
+  if ("serviceWorker" in navigator && navigator.serviceWorker.controller) registerSW();
+
+  // ---------------------------------------------------------------- strip
+  const stripEl = $("pg-pattern");
+  const thumbs = [...stripEl.querySelectorAll(".thumb")];
+  stripEl.setAttribute("role", "toolbar");
+  let openTimer = null;
+  const strip = {
+    // One tab stop: the open chart's thumbnail (or the focused one while arrowing).
+    sync(scroll) {
+      const on = thumbs.find((t) => t.getAttribute("aria-pressed") === "true") || thumbs[0];
+      const focused = thumbs.includes(document.activeElement) ? document.activeElement : on;
+      for (const t of thumbs) t.tabIndex = t === focused ? 0 : -1;
+      if (scroll && on) strip.reveal(on);
+    },
+    // Scroll the strip (only the strip, never the page) so a thumbnail is in view and
+    // clear of the fade at its right end.
+    reveal(t) {
+      const s = stripEl.getBoundingClientRect(), r = t.getBoundingClientRect();
+      const pad = 6, fade = 44;
+      let dx = 0;
+      if (r.left < s.left + pad) dx = r.left - s.left - pad;
+      else if (r.right > s.right - fade) dx = r.right - (s.right - fade);
+      if (dx) stripEl.scrollBy({ left: dx, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    },
+  };
+  stripEl.addEventListener("keydown", (e) => {
+    const i = thumbs.indexOf(document.activeElement);
+    if (i < 0) return;
+    const n = thumbs.length;
+    const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    const t = thumbs[to];
+    for (const x of thumbs) x.tabIndex = x === t ? 0 : -1;
+    t.focus({ preventScroll: true });
+    strip.reveal(t);
+    // The chart follows the focus once the keys rest (holding an arrow skims the strip).
+    clearTimeout(openTimer);
+    openTimer = setTimeout(() => { if (document.activeElement === t && t.getAttribute("aria-pressed") !== "true") t.click(); }, 220);
+  });
+  stripEl.addEventListener("focusout", (e) => { if (!stripEl.contains(e.relatedTarget)) strip.sync(false); });
+  strip.sync(false);
+})();
