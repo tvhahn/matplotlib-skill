@@ -43,7 +43,7 @@ NAV_ALLOW = {"../", "https://pyodide.org/", "https://linkedin.com/in/vonhahn",
 NAV_ALLOW_PREFIX = ("https://www.tvhahn.com/", "https://github.com/tvhahn")
 SITE = "https://www.tvhahn.com/matplotlib-demo/"
 # Binary files are allowed only with these extensions, and only under these folders.
-BINARY_EXT = (".woff2", ".png", ".npz")
+BINARY_EXT = (".woff2", ".ttf", ".png", ".jpg", ".npz", ".gz")
 BINARY_DIRS = ("fonts/", "img/", "data/")
 # The self-hosted fonts (same pins as demo/build.py FONTS, kept separately on purpose).
 FONTS = {
@@ -81,10 +81,33 @@ BLOG_TOKENS = {
     "--ps-hairline-soft": "rgb(51 65 85 / 0.55)",
 }
 # Manifest keys whose string values are paths inside the shipped folder.
-MANIFEST_PATH_KEYS = {"data", "script", "prerender", "path", "img", "clean_img", "tile", "src"}
+MANIFEST_PATH_KEYS = {"data", "script", "prerender", "path", "img", "clean_img", "tile", "src",
+                      "url", "thumb"}
+# Budgets (bytes). Measured on the plates build of Dec 22, 2026 (docs/specs/
+# 2026-12-22-playground-v3/README.md, "Foundation"):
+#   first view   unchanged at 600 KB. It is the page, CSS, scripts, two web fonts, the
+#                open chart's static picture (the skill's own atlas/<slug>.jpg for a
+#                plate) and the STRIP_EAGER thumbnails the page loads eagerly.
+#   data file    a pattern's data (data/<entry>/) stays at 200 KB. A plate's data
+#                (data/raw/...) is the file the plate reads, as the skill ships it: up to
+#                1.7 MB (paper-composite's femto_results_summary_all.csv.gz, 1.6 MB).
+#   per plate    what opening and drawing one plate fetches (its picture and its data;
+#                fonts and scipy are shared, counted below): 1.5 MB, except
+#                PLATE_LAZY_EXCEPT (with the reason).
+#   total        24 MB: about 5.7 MB before plates, plus the plates' pictures (about
+#                4.5 MB), data (about 8.5 MB, 3.5 MB of it paper-composite's) and the
+#                skill's fonts (3.6 MB). Only the first view and what a visitor opens
+#                is fetched; the service worker precaches the fonts, not plate data.
 BUDGET_FIRST_VIEW = 600 * 1024
 BUDGET_DATA_FILE = 200 * 1024
-BUDGET_TOTAL = 6 * 1024 * 1024
+BUDGET_PLATE_DATA_FILE = 1700 * 1024
+BUDGET_PLATE_LAZY = 1536 * 1024
+PLATE_LAZY_EXCEPT = {
+    # The composite reads all runs of both experiments (two .csv.gz) to draw its result
+    # panel; the skill ships them so; the browser fetches them only when it is opened.
+    "paper-composite": 4 * 1024 * 1024,
+}
+BUDGET_TOTAL = 24 * 1024 * 1024
 
 results = []
 
@@ -333,10 +356,29 @@ def main():
     fv = sum((SHIP / f).stat().st_size for f in first_view if (SHIP / f).is_file())
     check(f"first view ≤ 600 KB ({fv / 1024:.0f} KB: {', '.join(first_view)})", fv <= BUDGET_FIRST_VIEW)
     big = [f"{rel[p]} {p.stat().st_size // 1024} KB" for p in files
-           if rel[p].startswith("data/") and p.stat().st_size > BUDGET_DATA_FILE]
-    check("each data file ≤ 200 KB", not big, ", ".join(big))
+           if rel[p].startswith("data/") and not rel[p].startswith("data/raw/")
+           and p.stat().st_size > BUDGET_DATA_FILE]
+    check("each pattern data file ≤ 200 KB", not big, ", ".join(big))
+    big = [f"{rel[p]} {p.stat().st_size // 1024} KB" for p in files
+           if rel[p].startswith("data/raw/") and p.stat().st_size > BUDGET_PLATE_DATA_FILE]
+    check("each plate data file ≤ 1.7 MB", not big, ", ".join(big))
+    plates = [e for e in manifest["entries"] if e.get("kind") == "plate"]
+    lazy = {e["id"]: sum((SHIP / u).stat().st_size for u in
+                         {e["variants"]["skill"]["prerender"], *(f["url"] for f in e["data_files"])})
+            for e in plates}
+    over = [f"{k} {v // 1024} KB" for k, v in lazy.items()
+            if v > PLATE_LAZY_EXCEPT.get(k, BUDGET_PLATE_LAZY)]
+    worst = max(lazy.items(), key=lambda kv: kv[1]) if lazy else ("-", 0)
+    check(f"each plate's lazy cost (picture + data) ≤ 1.5 MB, paper-composite ≤ 4 MB "
+          f"(largest {worst[0]} {worst[1] // 1024} KB)", not over, ", ".join(over))
+    fonts_dir = [f for f in rel.values() if f.startswith("fonts/skill/")]
+    font_bytes = sum((SHIP / f).stat().st_size for f in fonts_dir)
+    check(f"the skill's fonts and their two OFL licences ship under fonts/skill/ "
+          f"({len([f for f in fonts_dir if f.endswith('.ttf')])} TTFs, {font_bytes // 1024} KB)",
+          sum(f.endswith(".ttf") for f in fonts_dir) >= 1
+          and sum(f.endswith(".md") and "OFL" in f for f in fonts_dir) == 2)
     total = sum(p.stat().st_size for p in files)
-    check(f"total shipped ≤ 6 MB ({total / 1024:.0f} KB, {len(files)} files)", total <= BUDGET_TOTAL)
+    check(f"total shipped ≤ 24 MB ({total / 1024:.0f} KB, {len(files)} files)", total <= BUDGET_TOTAL)
 
     # --- nothing ships that the page does not use
     scripts = {r for r in refs.resources if r and r.endswith(".js")}

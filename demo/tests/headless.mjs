@@ -1,18 +1,31 @@
 // G3: real Pyodide (npm pyodide@314.0.8 in Node), shipped files only.
 // Mirrors worker.js: loads matplotlib + pandas, unpacks the shipped seaborn bundle,
-// imports the shipped runtime.py + check_figure.py, then renders every catalog entry
-// x variant and compares against the native build (counts, and pixels per R4).
+// imports the shipped runtime.py + check_figure.py, writes the skill's fonts into the
+// repo mirror (/repo), then renders every pattern entry x variant and every atlas plate
+// and compares against the native build (counts, and pixels per R4). Plates: the
+// shipped script must be the plate file byte for byte, its checker findings and PNG size
+// equal the native ones, its text be drawn with the same font files as natively (and
+// with Source Sans or Serif where the plate asks for them), and its PNG pass the raster
+// rule against the native PNG (PLATE_RULES: a looser rule where one is justified).
 //
 //   node demo/tests/headless.mjs            # G3
 //   node demo/tests/headless.mjs --recon    # also R3: PDF, SVG, in-memory zip
+//   G3_DIST=<out> node demo/tests/headless.mjs   # a build made with --out <out>
+//   G3_ONLY=slug,slug ...                        # only these plates (patterns skipped)
 import { loadPyodide } from "pyodide";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SHIP = join(DEMO, "dist", "matplotlib-demo");
+const REPO_DIR = join(DEMO, "..");
+const DIST = process.env.G3_DIST ? resolve(process.env.G3_DIST) : join(DEMO, "dist");
+const SHIP = join(DIST, "matplotlib-demo");
+// Native renders: demo/.cache/native for demo/dist, .cache/builds/<hash>/native for --out.
+const NATIVE = DIST === join(DEMO, "dist") ? join(DEMO, ".cache", "native")
+  : join(DEMO, ".cache", "builds", createHash("sha256").update(DIST).digest("hex").slice(0, 12), "native");
+const ONLY = process.env.G3_ONLY ? new Set(process.env.G3_ONLY.split(",")) : null;
 const OUT = join(DEMO, ".cache", "pyodide");
 const RECON = process.argv.includes("--recon");
 // R4 threshold, set from the measured P1 x FEMTO parity (see docs/site-recon.md).
@@ -66,6 +79,17 @@ const tw = performance.now();
 pyodide.runPython("runtime.warmup()");
 const tWarm = performance.now() - tw;
 const versions = JSON.parse(pyodide.runPython("import json; json.dumps(runtime.versions())"));
+// The skill's fonts in the repo mirror, as worker.js writes them at init.
+const REPO = "/repo";
+const putRepo = (rel, data) => {
+  const full = `${REPO}/${rel}`;
+  pyodide.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
+  pyodide.FS.writeFile(full, data);
+};
+const tf = performance.now();
+for (const f of (manifest.plates?.fonts?.files || []).filter((x) => x.repo_path.endsWith(".ttf"))) putRepo(f.repo_path, shipped(f.url));
+pyodide.FS.mkdirTree(`${REPO}/figures`);
+const tFonts = performance.now() - tf;
 
 pyodide.runPython(`
 import io, json, zipfile
@@ -105,7 +129,8 @@ let failed = false;
 mkdirSync(OUT, { recursive: true });
 // Every playground entry, .npz ones included. data_as may be a nested path (P9), and
 // the data is staged again before every run because an adapter may rewrite data.csv.
-const PLAYABLE = manifest.entries.filter((e) => e.playground !== false);
+const PLAYABLE = manifest.entries.filter((e) => e.playground !== false && e.kind !== "plate" && !ONLY);
+const PLATES = manifest.entries.filter((e) => e.kind === "plate" && (!ONLY || ONLY.has(e.id)));
 const stage = (workdir, e, data) => {
   const full = `${workdir}/${e.data_as}`;
   pyodide.FS.mkdirTree(full.slice(0, full.lastIndexOf("/")));
@@ -126,7 +151,7 @@ for (const e of PLAYABLE) {
     res.destroy();
     const png = out.files.png;
     writeFileSync(join(OUT, `${e.id}-${variant}.png`), png);
-    const native = new Uint8Array(readFileSync(join(DEMO, ".cache", "native", `${e.id}-${variant}.png`)));
+    const native = new Uint8Array(readFileSync(join(NATIVE, `${e.id}-${variant}.png`)));
     const par = pyodide.globals.get("parity")(native, png).toJs({ dict_converter: Object.fromEntries });
     const countsEqual = JSON.stringify(out.counts) === JSON.stringify(v.counts);
     const issuesExact = JSON.stringify(out.issues) === JSON.stringify(v.issues);
@@ -157,6 +182,57 @@ for (const e of PLAYABLE) {
     results.push(row);
   }
 }
+// Atlas plates, as written, in the repo mirror; scipy loaded the first time one needs it.
+// PLATE_RULES: per-plate raster rules where the default does not hold, with the reason.
+const PLATE_RULES = {};
+const plates = [];
+const tScipy = {};
+for (const e of PLATES) {
+  const code = shipped(e.variants.skill.script);
+  const original = readFileSync(join(REPO_DIR, e.run_path));
+  const byteForByte = Buffer.compare(code, original) === 0;
+  for (const need of e.needs || []) {
+    if (tScipy[need] === undefined) {
+      const t = performance.now();
+      await pyodide.loadPackage([need], { messageCallback: () => {} });
+      tScipy[need] = Math.round(performance.now() - t);
+    }
+  }
+  for (const f of e.data_files) putRepo(f.repo_path, shipped(f.url));
+  const t = performance.now();
+  const res = pyodide.globals.get("runtime").render_plate(code.toString("utf8"), REPO, e.run_path);
+  const wall = performance.now() - t;
+  const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+  res.destroy();
+  if (!out.ok) {
+    failed = true;
+    plates.push({ plate: e.id, ok: false, error: out.error });
+    continue;
+  }
+  const v = e.variants.skill;
+  const png = out.files.png;
+  writeFileSync(join(OUT, `${e.id}-skill.png`), png);
+  const native = new Uint8Array(readFileSync(join(NATIVE, `${e.id}-skill.png`)));
+  const par = pyodide.globals.get("parity")(native, png).toJs({ dict_converter: Object.fromEntries });
+  const rule = PLATE_RULES[e.id] || { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING };
+  const parityOk = par.same_size && par.mean_abs_diff <= rule.mean_abs_diff && par.pixels_differing <= rule.pixels_differing;
+  const countsEqual = JSON.stringify(out.counts) === JSON.stringify(v.counts);
+  const issuesEqual = JSON.stringify(out.issues) === JSON.stringify(v.issues);
+  const sizeEqual = JSON.stringify(out.size_px) === JSON.stringify(e.png.size_px);
+  const fontsEqual = JSON.stringify(out.fonts) === JSON.stringify(e.fonts);
+  const asksSource = /Source (Sans|Serif)/.test(code.toString("utf8"));
+  const sourceDrawn = out.fonts.some((f) => /^SourceS(ans|erif)/.test(f));
+  const fontsOk = fontsEqual && (!asksSource || sourceDrawn);
+  const ok = byteForByte && countsEqual && issuesEqual && sizeEqual && fontsOk && parityOk && png.length > 0;
+  if (!ok) failed = true;
+  plates.push({ plate: e.id, ok, byte_for_byte: byteForByte, counts: out.counts, counts_equal_native: countsEqual,
+    issues_equal_native: issuesEqual, live_issues: issuesEqual ? undefined : out.issues,
+    size_px: out.size_px, size_equal_native: sizeEqual, fonts: out.fonts, fonts_equal_native: fontsEqual,
+    native_fonts: fontsEqual ? undefined : e.fonts, source_fonts: sourceDrawn, parity: par, rule, parity_ok: parityOk,
+    render_ms: out.ms, inspect_ms: out.inspect_ms, wall_ms: Math.round(wall), png_bytes: png.length, needs: e.needs });
+  console.error(`plate ${e.id}: ${ok ? "ok" : "FAIL"} ${Math.round(wall)} ms`);
+}
+
 // Presets: the edited skill scripts give the same checker counts in Pyodide as natively.
 const presets = [];
 for (const e of PLAYABLE) {
@@ -181,10 +257,11 @@ const errorOk = errOut.ok === false && errOut.error.line === 2 && errOut.error.t
 if (!errorOk) failed = true;
 const summary = {
   pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING },
-  timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm) },
-  results, presets, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
+  timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm),
+    fonts_to_fs: Math.round(tFonts), load_packages: tScipy },
+  results, plates, presets, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
 };
-writeFileSync(join(DEMO, ".cache", "g3.json"), JSON.stringify(summary, null, 1));
+writeFileSync(join(DEMO, ".cache", ONLY || process.env.G3_DIST ? "g3-partial.json" : "g3.json"), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify(summary, null, 1));
 console.log(failed ? "G3 FAIL" : "G3 PASS");
 process.exit(failed ? 1 : 0);

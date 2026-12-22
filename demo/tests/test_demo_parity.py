@@ -1,11 +1,16 @@
 """G2: native parity under Pyodide's pinned package versions.
 
     uv run --no-project --python 3.14 --with pytest --with matplotlib==3.10.8 \
-        --with pandas==3.0.2 --with numpy==2.4.6 --with seaborn==0.13.2 --with pyyaml \
+        --with pandas==3.0.2 --with numpy==2.4.6 --with seaborn==0.13.2 \
+        --with scipy==1.18.0 --with pillow==12.2.0 --with pyyaml \
         pytest demo/tests -q -W error::FutureWarning
+
+scipy 1.18.0 and pillow 12.2.0 are the versions in Pyodide 314.0.8's pyodide-lock.json
+(matplotlib writes its PNGs through Pillow; four plates import scipy).
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,16 +21,22 @@ import yaml
 
 DEMO = Path(__file__).resolve().parent.parent
 REPO = DEMO.parent
-SHIP = DEMO / "dist" / "matplotlib-demo"
+# G2_DIST=<out> checks a build made with --out <out> (default demo/dist).
+DIST = Path(os.environ.get("G2_DIST") or DEMO / "dist").resolve()
+SHIP = DIST / "matplotlib-demo"
 sys.path[:0] = [str(REPO / "skills" / "matplotlib" / "scripts"), str(DEMO / "src"), str(DEMO)]
 
 import build  # noqa: E402
-import runtime  # noqa: E402
+from buildlib import plates as plates_mod  # noqa: E402
+from buildlib import runtime as native_runtime  # noqa: E402
+
+runtime = native_runtime()  # the shipped runtime.py, with Pyodide's font list
 
 CATALOG = yaml.safe_load((DEMO / "catalog.yaml").read_text())
 DATASETS = {d["name"]: d for d in yaml.safe_load((REPO / "data" / "datasets.yaml").read_text())}
 MANIFEST = json.loads((SHIP / "manifest.json").read_text())
 ENTRIES = {e["id"]: e for e in CATALOG["entries"]}
+PLATES = {e["id"]: e for e in MANIFEST["entries"] if e.get("kind") == "plate"}
 
 
 def run_variant(entry_id, variant, tmp_path):
@@ -143,6 +154,115 @@ def test_manifest_pins_the_committed_skill():
 
 
 def test_build_check_is_byte_identical():
-    r = subprocess.run([sys.executable, str(DEMO / "build.py"), "--check"],
+    r = subprocess.run([sys.executable, str(DEMO / "build.py"), "--out", str(DIST), "--check"],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+# --------------------------------------------------------------------------- atlas plates
+
+def test_every_atlas_plate_is_an_entry_and_plates_come_first():
+    stems = sorted(p.stem for p in (REPO / "skills" / "matplotlib" / "atlas").glob("*.py"))
+    assert sorted(PLATES) == stems
+    kinds = [e.get("kind", "pattern") for e in MANIFEST["entries"]]
+    assert kinds == sorted(kinds, key=lambda k: k != "plate")
+    assert MANIFEST["playground"]["strip"][: len(PLATES)] == [e["id"] for e in MANIFEST["entries"]
+                                                               if e.get("kind") == "plate"]
+
+
+@pytest.mark.parametrize("slug", list(PLATES))
+def test_plate_script_is_the_plate_file_byte_for_byte(slug):
+    rec = PLATES[slug]
+    assert rec["run_path"] == f"skills/matplotlib/atlas/{slug}.py"
+    assert (SHIP / rec["variants"]["skill"]["script"]).read_bytes() == (REPO / rec["run_path"]).read_bytes()
+
+
+@pytest.mark.parametrize("slug", list(PLATES))
+def test_plate_data_files_are_the_repo_files(slug):
+    rec = PLATES[slug]
+    code = (REPO / rec["run_path"]).read_text()
+    assert [f["repo_path"] for f in rec["data_files"]] == plates_mod.data_paths(code, rec["run_path"])
+    for f in rec["data_files"]:
+        assert (SHIP / f["url"]).read_bytes() == (REPO / f["repo_path"]).read_bytes(), f
+    main = rec["data_files"][0] if rec["data_files"] else None
+    assert rec["data"] == (main and main["url"]) and rec["data_as"] == (main and main["repo_path"])
+    assert rec["needs"] == plates_mod.needs_of(code)
+
+
+@pytest.fixture(scope="module")
+def mirror(tmp_path_factory):
+    """One repo mirror for every plate, built from the shipped files (fonts, data). Its
+    path must stay the same for all plates: see buildlib.plates.mirror_root."""
+    root = tmp_path_factory.mktemp("mirror") / "repo"
+    for f in MANIFEST["plates"]["fonts"]["files"]:
+        (root / f["repo_path"]).parent.mkdir(parents=True, exist_ok=True)
+        (root / f["repo_path"]).write_bytes((SHIP / f["url"]).read_bytes())
+    (root / "figures").mkdir()
+    return root
+
+
+@pytest.mark.parametrize("slug", list(PLATES))
+def test_plate_renders_natively_as_the_manifest_says(slug, mirror):
+    rec = PLATES[slug]
+    for f in rec["data_files"]:
+        (mirror / f["repo_path"]).parent.mkdir(parents=True, exist_ok=True)
+        (mirror / f["repo_path"]).write_bytes((SHIP / f["url"]).read_bytes())
+    code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
+    r = runtime.render_plate(code, str(mirror), rec["run_path"])
+    assert r["ok"], r.get("error")
+    assert r["issues"] == rec["variants"]["skill"]["issues"]
+    assert r["counts"]["ERROR"] == 0 and r["counts"]["STYLE"] == 0
+    assert r["size_px"] == rec["png"]["size_px"]
+    assert r["fonts"] == rec["fonts"]
+    if "Source Sans" in code or "Source Serif" in code:
+        assert any(f.startswith(("SourceSans", "SourceSerif")) for f in r["fonts"]), r["fonts"]
+    # The script's own PNG: its size is the figure's inches times its own dpi, no crop.
+    assert len(r["files"]["png"]) == rec["png"]["bytes"]
+
+
+def test_plate_error_keeps_the_structured_error_path(mirror):
+    rel = "skills/matplotlib/atlas/broken.py"
+    r = runtime.render_plate("x = 1\ny = undefined_name\n", str(mirror), rel)
+    assert r["ok"] is False and r["error"]["type"] == "NameError" and r["error"]["line"] == 2
+
+
+def test_plate_pdf_save_is_skipped_and_png_is_the_scripts_own(mirror):
+    rel = "skills/matplotlib/atlas/probe.py"
+    code = (
+        "from pathlib import Path\nimport matplotlib.pyplot as plt\n"
+        "ROOT = Path(__file__).resolve().parents[3]\n"
+        "fig = plt.figure(figsize=(3, 2), facecolor='#102030')\nfig.text(0.1, 0.5, 'hi')\n"
+        "for ext in ('png', 'pdf'):\n    fig.savefig(ROOT / f'figures/probe.{ext}', dpi=100, facecolor='#102030')\n"
+    )
+    (mirror / "figures" / "probe.pdf").unlink(missing_ok=True)
+    r = runtime.render_plate(code, str(mirror), rel)
+    assert r["ok"] and r["size_px"] == [300, 200]
+    assert not (mirror / "figures" / "probe.pdf").exists()
+    assert r["files"]["png"] == (mirror / "figures" / "probe.png").read_bytes()
+
+
+def test_free_look_drops_style_and_the_classic_dimgrey_rule_only():
+    issues = [{"severity": "STYLE", "message": "fonts ['Source Sans 3'] — expected DejaVu Sans"},
+              {"severity": "WARN", "message": "title is not dimgrey — titles and axis labels are color='dimgrey'"},
+              {"severity": "WARN", "message": "text has contrast 1.2:1"},
+              {"severity": "ERROR", "message": "x overlaps y"}]
+    assert [i["severity"] for i in runtime.free_look(issues)] == ["WARN", "ERROR"]
+
+
+def test_data_paths_reads_names_and_fstrings():
+    winter = (REPO / "skills/matplotlib/atlas/winter-sky.py").read_text()
+    assert plates_mod.data_paths(winter, "skills/matplotlib/atlas/winter-sky.py") == [
+        "data/raw/atlas/winter-sky.csv", "data/raw/atlas/winter-sky-lines.csv",
+        "data/raw/atlas/winter-sky-milkyway.npz"]
+    code = 'ROOT = Path(__file__).resolve().parents[3]\nfor n in ("femto", "ims"):\n' \
+           '    pd.read_csv(ROOT / f"data/raw/weibull/{n}_results_summary_all.csv.gz")\n'
+    assert plates_mod.data_paths(code, "skills/matplotlib/atlas/x.py") == [
+        "data/raw/weibull/femto_results_summary_all.csv.gz",
+        "data/raw/weibull/ims_results_summary_all.csv.gz"]
+
+
+def test_palettes_are_the_named_maps_of_the_colour_section():
+    from buildlib.playground import palettes
+
+    assert [p["name"] for p in MANIFEST["playground"]["palettes"]] == ["Blues_d", "rocket", "RdBu_r", "inferno"]
+    assert palettes() == MANIFEST["playground"]["palettes"]
