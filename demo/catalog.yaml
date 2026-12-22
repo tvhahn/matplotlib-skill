@@ -79,22 +79,40 @@ strip_labels:
 #   strip        the label under the strip thumbnail (default: the form name, shortened)
 #   note         why, when a setting is not obvious
 # A plate not listed gets live "pause" and a 30 s watchdog, or "run" and 120 s when it
-# imports scipy.
+# imports scipy. Measured Dec 22, 2026 with demo/tests/plate_times.mjs (headless Chromium,
+# warm, with the checker): "type" up to 1 s, "pause" above that, "run" when a draw
+# without the checker takes over 5 s. Watchdogs: 20 s, 30 s, and for "run" three times
+# the first draw (scipy loading has its own timeout) plus a minute, for a slow laptop.
 plates:
-  alluvial: {live: pause, watchdog_ms: 30000}
-  calendar-tiles: {strip: Calendar}
-  daylight-carpet: {live: pause, watchdog_ms: 30000}
-  horizon: {live: pause, watchdog_ms: 30000}
-  paper-composite: {strip: Journal figure}
-  phase-field: {live: run, watchdog_ms: 180000}
-  quake-globe: {live: pause, watchdog_ms: 30000}
-  relief-before-after: {live: run, watchdog_ms: 120000, strip: Before and after}
-  relief-map: {live: run, watchdog_ms: 120000}
-  ship-tracks: {live: run, watchdog_ms: 90000}
-  spark-table: {strip: Small charts}
-  state-tiles: {live: pause, watchdog_ms: 30000}
-  streamgraph: {live: pause, watchdog_ms: 30000}
-  winter-sky: {live: pause, watchdog_ms: 30000}
+  alluvial: {live: pause, watchdog_ms: 30000, draw_ms: 1877}
+  arc-histogram: {live: type, watchdog_ms: 20000, draw_ms: 419}
+  beeswarm: {live: type, watchdog_ms: 20000, draw_ms: 689}
+  birth-wheel: {live: type, watchdog_ms: 20000, draw_ms: 668}
+  bump: {live: type, watchdog_ms: 20000, draw_ms: 357}
+  calendar-tiles: {live: type, watchdog_ms: 20000, draw_ms: 409, strip: Calendar}
+  climate-poster: {live: type, watchdog_ms: 20000, draw_ms: 671}
+  connected-path: {live: type, watchdog_ms: 20000, draw_ms: 686}
+  cycle-plot: {live: type, watchdog_ms: 20000, draw_ms: 773}
+  daylight-carpet: {live: pause, watchdog_ms: 30000, draw_ms: 2206}
+  elegant-scatter: {live: type, watchdog_ms: 20000, draw_ms: 417}
+  forest: {live: type, watchdog_ms: 20000, draw_ms: 937}
+  horizon: {live: pause, watchdog_ms: 30000, draw_ms: 1907}
+  marimekko: {live: type, watchdog_ms: 20000, draw_ms: 662}
+  paper-composite: {live: pause, watchdog_ms: 30000, draw_ms: 1123, strip: Journal figure}
+  phase-field: {live: run, watchdog_ms: 180000, draw_ms: 31881}
+  pulsar-ridges: {live: type, watchdog_ms: 20000, draw_ms: 838}
+  quake-globe: {live: pause, watchdog_ms: 30000, draw_ms: 1888}
+  raincloud: {live: type, watchdog_ms: 20000, draw_ms: 434}
+  relief-before-after: {live: run, watchdog_ms: 120000, draw_ms: 15931, strip: Before and after}
+  relief-map: {live: run, watchdog_ms: 120000, draw_ms: 14975}
+  ridgeline: {live: type, watchdog_ms: 20000, draw_ms: 673}
+  ship-tracks: {live: run, watchdog_ms: 90000, draw_ms: 7145}
+  spark-table: {live: pause, watchdog_ms: 30000, draw_ms: 1661, strip: Small charts}
+  spotlight-stack: {live: type, watchdog_ms: 20000, draw_ms: 394}
+  state-tiles: {live: pause, watchdog_ms: 30000, draw_ms: 2014}
+  streamgraph: {live: pause, watchdog_ms: 30000, draw_ms: 1076}
+  unit-chart: {live: type, watchdog_ms: 20000, draw_ms: 660}
+  winter-sky: {live: pause, watchdog_ms: 30000, draw_ms: 5703}
 
 uncovered:
   - pattern_file: P7-heatmap.md
@@ -134,6 +152,9 @@ real_outputs:
   - src: docs/gallery/01-final-improvement/P9-pr-roc.png
     group: P9-pr-roc
     caption: Precision-recall and ROC curves for breast cancer classification, five folds.
+
+# The page's first chart (any entry id; default: the hero pattern entry below).
+first_entry: climate-poster
 
 entries:
   # ------------------------------------------------------------------ P1 horizontal bar

@@ -367,7 +367,7 @@ def build(ctx):
             "data_kind": suffix.lstrip(".") or None,
             "data_tab": tab,
             "needs": needs,
-            "live": pol["live"], "watchdog_ms": pol["watchdog_ms"],
+            "live": pol["live"], "watchdog_ms": pol["watchdog_ms"], "draw_ms": conf.get("draw_ms"),
             "policy_measured": pol["measured"],
             "png": {"size_px": r["size_px"], "bytes": len(r["files"]["png"])},
             "svg": pol["live"] != "run" and len(r["files"]["svg"]) <= PLATE_SVG_MAX,
