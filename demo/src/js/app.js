@@ -64,6 +64,18 @@
 //     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
 //     "text"   { entry, file, value, source }   source: edit, api, scrub, preset, reset
 //   Playground.editor             the DemoEditor instance (editor.js)
+//
+// Atlas plates (manifest entries with kind "plate"; contract in demo/README.md): the
+// editor holds the plate file byte for byte (its tab is named <slug>.py) and the worker
+// runs it as written in a mirror of the repo. A plate has no plain.py; its data tab is
+// its main data file when that is text and small (data_tab "edit"; the text is fetched
+// only when the tab is opened or a live draw needs it), a read-only listing for an .npz
+// ("listing"), or hidden ("none"). Its `live` policy decides what redraws it: "type" as
+// for patterns; "pause" redraws typing after LIVE_PAUSE_MS and without the checker (Run
+// checks); "run" draws only on Run or a preset (not on opening, typing, scrubbing, Reset
+// or the live start unless that start was a Run), and an edit waiting for Run puts the
+// lamp border on Run (#run.nudge). Each draw has the entry's own watchdog (watchdog_ms);
+// packages a plate needs (needs: ["scipy"]) are loaded first, with their own timeout.
 "use strict";
 
 (() => {
@@ -73,7 +85,8 @@
   const BASE = new URL(".", location.href).href;
   const STAGES = ["runtime", "packages", "seaborn", "code", "fonts"];
   const START_TIMEOUT_MS = 180000;
-  const RUN_TIMEOUT_MS = 20000;
+  const RUN_TIMEOUT_MS = 20000;      // a pattern's watchdog; a plate has its own
+  const LOAD_TIMEOUT_MS = 180000;    // loading a package a plate needs (scipy)
 
   // ------------------------------------------------------------------ state
   let manifest = null;
@@ -111,10 +124,16 @@
   };
   const entryRec = (id = state.entry) => manifest && manifest.entries.find((e) => e.id === id);
   const hasBefore = (rec) => !!(rec && rec.variants && rec.variants.before);
+  const isPlate = (rec) => !!rec && rec.kind === "plate";
   const isNpz = (rec) => !!rec && (rec.data_kind === "npz" || /\.npz$/i.test(rec.data_as || ""));
+  // The data tab holds editable text: a pattern's CSV, or a plate's small text file.
+  const dataIsText = (rec) => !!rec && (isPlate(rec) ? rec.data_tab === "edit" : !isNpz(rec));
+  const policy = (rec) => (isPlate(rec) && rec.live) || "type";
+  const watchdog = (rec) => (rec && rec.watchdog_ms) || RUN_TIMEOUT_MS;
   const baseName = (p) => String(p || "").split("/").pop();
   const dataName = (rec = entryRec()) => baseName(rec ? rec.data_as : "data.csv") || "data.csv";
-  const fileName = (script) => (script === "skill" ? "skill.py" : script === "before" ? "plain.py" : dataName());
+  const skillName = (rec = entryRec()) => (isPlate(rec) ? `${rec.id}.py` : "skill.py");
+  const fileName = (script) => (script === "skill" ? skillName() : script === "before" ? "plain.py" : dataName());
   const playable = () => manifest.entries.filter((e) => e.playground !== false);
   const groupOf = (rec) => rec.group || baseName(rec.pattern_file || rec.pattern).replace(/\.md$/, "");
 
@@ -161,6 +180,13 @@
     if (file === "data" && isNpz(rec)) {
       editor.set(state.listings[rec.id] || "", "text", { readOnly: true });
       runState(`${dataName(rec)} is binary: read only.`);
+      return;
+    }
+    if (file === "data" && t.data == null && dataIsText(rec)) {
+      // A plate's data text loads when its tab is first opened.
+      editor.set("", "csv", { readOnly: true });
+      ensureData(rec).then(() => { if (state.entry === rec.id && state.file === "data") showFile("data"); })
+        .catch((err) => runState(`Could not load ${dataName(rec)}: ${err.message}`));
       return;
     }
     editor.set(t[file], file === "data" ? "csv" : "python");
@@ -257,7 +283,7 @@
     for (const b of section.querySelectorAll(".sw")) b.setAttribute("aria-pressed", String(b.dataset.file === script));
     const live = state.results[state.entry] && state.results[state.entry][script];
     const img = $("out-img");
-    const prefix = script === "skill" ? "With the skill: " : "Plain matplotlib: ";
+    const prefix = isPlate(rec) ? "" : script === "skill" ? "With the skill: " : "Plain matplotlib: ";
     if (live) {
       setImage(live.url, live.size_px, prefix + live.alt);
       showChecker(live.counts, live.issues);
@@ -293,17 +319,37 @@
     return lines.join("\n") + "\n";
   }
 
+  const fetchText = async (rel) => { const r = await fetch(rel); if (!r.ok) throw new Error(`${rel}: HTTP ${r.status}`); return r.text(); };
   async function loadTexts(rec) {
     if (state.texts[rec.id]) return;
-    const get = async (rel) => { const r = await fetch(rel); if (!r.ok) throw new Error(`${rel}: HTTP ${r.status}`); return r.text(); };
+    const get = fetchText;
     const [skill, before, data] = await Promise.all([
       get(rec.variants.skill.script),
       hasBefore(rec) ? get(rec.variants.before.script) : Promise.resolve(""),
-      isNpz(rec) ? Promise.resolve(null) : get(rec.data),
+      // A plate's data text is not fetched on opening (ensureData).
+      isNpz(rec) || isPlate(rec) ? Promise.resolve(null) : get(rec.data),
     ]);
     if (isNpz(rec)) state.listings[rec.id] = npzListing(rec);
     state.originals[rec.id] = { skill, before, data };
     state.texts[rec.id] = { skill, before, data };
+  }
+  // A plate's data text (data_tab "edit"), fetched once: when its tab is opened, a live
+  // draw needs it, or the API asks for the shipped texts. A text set meanwhile (a link,
+  // a kept edit) is kept.
+  const dataLoads = new Map();
+  function ensureData(rec) {
+    if (!isPlate(rec) || !dataIsText(rec)) return Promise.resolve();
+    const o = state.originals[rec.id];
+    if (!o || o.data != null) return Promise.resolve();
+    if (!dataLoads.has(rec.id)) {
+      dataLoads.set(rec.id, fetchText(rec.data).then((text) => {
+        state.originals[rec.id].data = text;
+        const t = state.texts[rec.id];
+        if (t.data == null) t.data = text;
+        updateDirty();
+      }).catch((err) => { dataLoads.delete(rec.id); throw err; }));
+    }
+    return dataLoads.get(rec.id);
   }
 
   function renderPresets(rec) {
@@ -339,8 +385,14 @@
     const before = hasBefore(rec);
     $("tab-before").hidden = !before;
     $("switch").hidden = !before;
+    $("tab-skill").textContent = skillName(rec);
+    $("out-label").textContent = skillName(rec);
     $("tab-data").textContent = dataName(rec);
+    $("tab-data").hidden = isPlate(rec) && rec.data_tab === "none";
     $("dl-data").textContent = dataName(rec);
+    $("dl-data").hidden = !rec.data;
+    $("dl-svg").hidden = isPlate(rec) && !rec.svg;
+    $("run").classList.remove("nudge");
   }
 
   async function selectEntry(id, opts = {}) {
@@ -364,7 +416,7 @@
     await null;
     if (state.entry !== id) return true;
     // Live: draw both scripts for an entry the first time it is opened.
-    if (opts.autoRun !== false && state.live && !res.skill) await drawEntry(id);
+    if (opts.autoRun !== false && state.live && !res.skill && policy(rec) !== "run") await drawEntry(id);
     return true;
   }
   // plain.py is drawn only while its tab is shown: a feature that hides it (your own
@@ -426,6 +478,7 @@
     const rec = entryRec(id);
     if (!rec) return null;
     await loadTexts(rec);
+    await ensureData(rec).catch(() => {});
     return { ...state.originals[rec.id] };
   }
 
@@ -475,7 +528,7 @@
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  const stem = () => `${state.entry}-${state.script === "skill" ? "skill" : "plain"}`;
+  const stem = () => (isPlate(entryRec()) ? state.entry : `${state.entry}-${state.script === "skill" ? "skill" : "plain"}`);
   $("dl-png").addEventListener("click", () => {
     const r = state.results[state.entry] && state.results[state.entry][state.script];
     if (r) download(`${stem()}.png`, r.blob);
@@ -492,6 +545,8 @@
   $("dl-py").addEventListener("click", needs(() => {
     const t = texts();
     if (!t) return;
+    // A plate is a standalone script already: it downloads as it is.
+    if (isPlate(entryRec())) { download(`${state.entry}.py`, new Blob([t.skill], { type: "text/x-python" })); return; }
     // The page injects plt, sns, np, pd and Path; a standalone script needs the imports.
     const head = "# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"matplotlib\", \"seaborn\", \"numpy\", \"pandas\"]\n# ///\n" +
       `# From the matplotlib skill's live playground. Run it next to ${entryRec().data_as}: uv run chart.py\n` +
@@ -503,7 +558,8 @@
     const t = texts();
     const rec = entryRec();
     if (!t || !rec) return;
-    if (!isNpz(rec)) { download(dataName(rec), new Blob([t.data], { type: "text/csv" })); return; }
+    if (!rec.data) return;
+    if (dataIsText(rec) && t.data != null) { download(dataName(rec), new Blob([t.data], { type: "text/csv" })); return; }
     try {
       const r = await fetch(rec.data);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -565,6 +621,12 @@
     pending.clear();
   }
 
+  // The skill's fonts go into Python's file system at the start, fetched while Pyodide
+  // loads (the plates register them from /repo/skills/matplotlib/fonts themselves).
+  const initMessage = () => ({
+    type: "init", base: BASE, pyodide_cdn: config.pyodide_cdn, seaborn: manifest.seaborn_bundle.path,
+    fonts: ((manifest.plates && manifest.plates.fonts && manifest.plates.fonts.files) || []).filter((f) => /\.ttf$/i.test(f.repo_path)),
+  });
   async function startWorker() {
     const w = await makeWorker();
     let readyResolve, readyReject;
@@ -580,7 +642,7 @@
       }
     };
     w.onerror = (e) => { const err = new Error(e.message || "worker error"); readyReject(err); rejectAll(err); };
-    w.postMessage({ type: "init", base: BASE, pyodide_cdn: config.pyodide_cdn, seaborn: manifest.seaborn_bundle.path });
+    w.postMessage(initMessage());
     const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timed out starting Python")), START_TIMEOUT_MS));
     try {
       const m = await Promise.race([ready, timeout]);
@@ -612,6 +674,7 @@
   async function restartPython() {
     if (worker) worker.terminate();
     worker = null;
+    loaded.clear();
     rejectAll(new Error("Python restarted"));
     state.live = false;
     setStatus("Restarting Python…");
@@ -623,14 +686,32 @@
     return true;
   }
 
-  function callRender(script, formats, check = true) {
+  const loaded = new Set(); // packages loaded in the current worker (a restart forgets)
+  async function ensureNeeds(rec) {
+    const want = (rec.needs || []).filter((p) => !loaded.has(p));
+    if (!want.length) return;
+    runState(`Loading ${want.join(", ")}…`);
+    await call({ type: "load", packages: want }, LOAD_TIMEOUT_MS);
+    for (const p of want) loaded.add(p);
+  }
+  async function callRender(script, formats, check = true) {
     const rec = entryRec();
     const t = texts();
+    if (isPlate(rec)) {
+      await ensureNeeds(rec);
+      if (dataIsText(rec) && t.data == null) await ensureData(rec);
+      return call({
+        type: "render", kind: "plate", entry: rec.id, variant: "skill", code: t.skill,
+        run_path: rec.run_path, files: rec.data_files,
+        data_as: rec.data_as, data_text: dataIsText(rec) ? t.data : null,
+        formats: formats || ["png"], check,
+      }, watchdog(rec));
+    }
     const data = isNpz(rec) ? { data: rec.data } : { data_text: t.data };
     return call({
       type: "render", entry: rec.id, variant: script, code: t[script], ...data,
       data_as: rec.data_as, formats: formats || ["png"], check,
-    }, RUN_TIMEOUT_MS);
+    }, watchdog(rec));
   }
 
   // ------------------------------------------------------------------ live typing
@@ -639,6 +720,7 @@
   // chart stays, the run state shows "…", and the error (message and marked line) shows
   // only after ERROR_IDLE_MS without an edit, or at once on Run.
   const LIVE_DELAY_MS = 350;
+  const LIVE_PAUSE_MS = 1200; // a "pause" plate redraws after this long without a key
   const ERROR_IDLE_MS = 1200;
   const QUIET = new Set(["type", "scrub"]);
   let liveTimer = null;
@@ -652,7 +734,10 @@
   function scheduleLive() {
     clearTimeout(liveTimer);
     if ($("code").readOnly) return;
-    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true }); }, LIVE_DELAY_MS);
+    const p = policy(entryRec());
+    if (p === "run") { $("run").classList.add("nudge"); return; }
+    const pause = p === "pause";
+    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true, fast: pause }); }, pause ? LIVE_PAUSE_MS : LIVE_DELAY_MS);
   }
   const runKey = (script) => {
     const t = texts();
@@ -689,10 +774,18 @@
   // longer open is dropped when its turn comes. Each run reads the texts when it starts,
   // so it always draws the newest code.
   const sched = { inflight: null, queue: [] };
-  const LOUD = new Set(["run", "api", "preset", "reset", "entry", "live"]);
+  const LOUD = new Set(["run", "api", "preset", "reset", "entry", "live", "run-start"]);
+  // What may draw a "run" plate: a press of Run, a preset, and the live start that a Run
+  // asked for. Everything else (typing, scrubbing, Reset, opening, a link) waits for Run.
+  const DRAWS_RUN_PLATE = new Set(["run", "preset", "run-start"]);
   function run(opts = {}) {
     const reason = opts.reason || "run";
     if (!state.live) { ensureLive(reason); return Promise.resolve({ notLive: true }); }
+    if (policy(entryRec()) === "run" && !DRAWS_RUN_PLATE.has(reason)) {
+      $("run").classList.add("nudge");
+      return Promise.resolve({ held: true });
+    }
+    if (reason === "run" || reason === "run-start") $("run").classList.remove("nudge");
     const script = opts.script || currentScript();
     if (!QUIET.has(reason)) { clearTimeout(liveTimer); liveTimer = null; }
     // Typing that ends where the last run started (an undo, a scrub's commit) needs no run.
@@ -748,7 +841,7 @@
     } catch (err) {
       $("out").classList.remove("running");
       const error = err.timeout
-        ? { message: `Stopped: ${fileName(script)} ran for more than ${RUN_TIMEOUT_MS / 1000} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
+        ? { message: `Stopped: ${fileName(script)} ran for more than ${Math.round(watchdog(entryRec()) / 1000)} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
         : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
       showError(script, error);
       emit("error", { entry, script, reason: opts.reason, quiet: false, error });
@@ -848,7 +941,9 @@
     // Draw the open entry live: the skill script, then plain matplotlib for the side-by-side.
     const entry = state.entry;
     const keep = state.file;
-    await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: "live" });
+    // A "run" plate is drawn at the start only when a Run (or a preset) started Python.
+    const asked = /^(run|preset)$/.test(document.documentElement.dataset.pyStart || "");
+    await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: asked && policy(entryRec()) === "run" ? "run-start" : "live" });
     if (state.entry === entry && beforeShown(entry)) await run({ script: "before", quiet: true, reason: "live" });
     // Ready, unless the first draw failed: its error stays named.
     if (!/^(error|pending|restarted)$/.test($("run-state").dataset.state || "")) runState("", "ready");
@@ -864,7 +959,7 @@
         const w = await makeWorker();
         await new Promise((res2, rej) => {
           w.onmessage = (e) => { if (e.data.type === "ready") res2(); else if (e.data.type === "error") rej(new Error(e.data.message)); };
-          w.postMessage({ type: "init", base: BASE, pyodide_cdn: config.pyodide_cdn, seaborn: manifest.seaborn_bundle.path });
+          w.postMessage(initMessage());
         });
         w.terminate();
         return Math.round(performance.now() - t0);
