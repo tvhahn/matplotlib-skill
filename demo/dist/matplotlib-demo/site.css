@@ -1215,11 +1215,11 @@ main > section[id] {
 #playground .pg-strip {
   display: flex; flex-wrap: wrap; align-items: stretch; min-height: var(--pg-strip);
   gap: 0; padding: 0; border-bottom: 1px solid var(--pg-hair);
-  font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase;
+  font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase;
 }
 #playground .tabs { display: flex; align-items: stretch; }
 #playground .tab {
-  padding: 0 0.875rem; min-height: var(--pg-strip); border: 0; border-right: 1px solid var(--pg-hair-soft);
+  padding: 0 0.625rem; min-height: var(--pg-strip); border: 0; border-right: 1px solid var(--pg-hair-soft);
   background: transparent; color: var(--pg-faint); font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
 #playground .tab:hover { color: var(--pg-ink); }
