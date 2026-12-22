@@ -5,6 +5,54 @@
 // on a press of Run. Every Run redraws the chart and re-runs the skill's checker.
 // #run-state carries data-state (loading, ready, running, ok, error, restarted, failed)
 // so tests read the state, not the wording.
+//
+// Public API: window.Playground, for feature scripts (scrub.js and the like). build.py
+// tags every other src/js file after app.js, so they can use it at once. Files are
+// "skill" (skill.py), "before" (plain.py) and "data" (the data file; null for an .npz).
+//
+//   Playground.entry()            the open entry's manifest record; { id } before the
+//                                 manifest has loaded
+//   Playground.manifest()         manifest.json, or null before it has loaded
+//   Playground.ready()            Promise<boolean>: the manifest and the open entry's
+//                                 texts are loaded (fetches them; never starts Python)
+//   Playground.text(file)         the current text of a file of the open entry
+//                                 (the editor's text before ready())
+//   Playground.setText(file, value, { mark, run, fast, preview, source })
+//                                 replace a file's text. mark: line numbers to mark
+//                                 "changed", or true for the lines that differ. run: true
+//                                 redraws (starting Python if needed); fast: true skips the
+//                                 checker for that redraw (see run). preview: true paints
+//                                 the editor without touching the textarea (scrubbing;
+//                                 finish with Playground.editor.commit). Emits "text".
+//   Playground.file()             the file shown in the editor
+//   Playground.showFile(file)     Promise: show a file (needs ready())
+//   Playground.selectEntry(id)    Promise<boolean>: open an entry (needs ready())
+//   Playground.run({ script, reason, quiet, fast })
+//                                 Promise of the outcome: { ok, result } | { ok: false,
+//                                 error } | { superseded: true } | { dropped: true } |
+//                                 { notLive: true }. Latest wins: one render is in flight;
+//                                 a newer request for the same entry and script replaces a
+//                                 queued one (which resolves superseded and never runs). A
+//                                 finished run's chart is shown even when a newer one is
+//                                 queued (so the chart follows a drag); its error is dropped
+//                                 then. Before Python is live it starts Python and resolves
+//                                 notLive; the live start draws the current texts.
+//                                 reason "type" or "scrub" makes errors quiet (see live
+//                                 typing below). fast: true skips the skill's checker (the
+//                                 badge keeps the last checked counts): a scrub's frames.
+//   Playground.ensureLive(reason) Promise: start Python once (reason goes to
+//                                 html[data-py-start])
+//   Playground.isLive()           boolean
+//   Playground.on(event, fn)      subscribe; returns an unsubscribe function. Events:
+//     "result" { entry, script, reason, checked, counts, issues, size_px, ms, url }
+//     "error"  { entry, script, reason, quiet, error: { message, line, traceback } }
+//     "entry"  { id, rec }        after an entry is open (texts loaded, chrome updated),
+//                                 the first one included (when ready() resolves)
+//     "progress" { key, label, state, step, steps, ms }   Python loading: state "start" or
+//                                 "done" per stage; step counts the stages done (0..steps)
+//     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
+//     "text"   { entry, file, value, source }   source: edit, api, scrub, preset, reset
+//   Playground.editor             the DemoEditor instance (editor.js)
 "use strict";
 
 (() => {
@@ -27,11 +75,18 @@
     listings: {},           // entryId -> read-only text shown in the data tab of an .npz entry
     results: {},            // entryId -> { skill, before } latest successful live result
     live: false,
-    busy: null,             // the run in flight (a promise), or null
-    runSeq: 0,
   };
   const blobUrls = new Set();
   let booted = null;      // boot(): the manifest and the first entry's code, loaded once
+  let bootDone = false;   // boot() has resolved true
+
+  // ------------------------------------------------------------------ events
+  const listeners = { result: new Set(), error: new Set(), entry: new Set(), live: new Set(), text: new Set(), progress: new Set() };
+  function emit(event, detail) {
+    for (const fn of listeners[event]) {
+      try { fn(detail); } catch (err) { console.error(`Playground "${event}" listener:`, err); }
+    }
+  }
   // Wrap a handler that needs the manifest: load it first (no Python), then run it.
   const needs = (fn) => (...args) => boot().then((ok) => (ok ? fn(...args) : undefined));
 
@@ -55,12 +110,15 @@
   // ------------------------------------------------------------------ editor
   const editor = window.DemoEditor.create({
     textarea: $("code"), hl: $("hl"), gutter: $("gutter"),
-    onRun: () => run(),
+    onRun: () => run({ reason: "run" }),
     onChange: () => {
       const t = texts();
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
-      if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
+      emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });
+      edited();
+      if (state.live) scheduleLive();
+      else if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
     },
   });
   editor.set($("code").value, "python");
@@ -144,6 +202,38 @@
     return v && v.prerender ? { src: v.prerender, size: v.size_px || [0, 0] } : null;
   }
 
+  // The chart changes with a short cross-fade and no layout shift: the old picture is
+  // copied to a ghost <img> stacked on top (same box), the new one decodes underneath,
+  // then the ghost fades out. Reduced motion: a plain swap.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const ghost = document.createElement("img");
+  ghost.className = "ghost"; ghost.alt = ""; ghost.hidden = true;
+  ghost.setAttribute("aria-hidden", "true");
+  $("out-img").after(ghost);
+  let swapSeq = 0;
+  async function setImage(src, size, alt) {
+    const img = $("out-img");
+    img.alt = alt;
+    if (img.getAttribute("src") === src) return;
+    const seq = ++swapSeq;
+    const fade = !reduceMotion.matches && img.complete && img.naturalWidth > 0;
+    if (fade) {
+      ghost.classList.remove("fading");
+      ghost.width = img.width; ghost.height = img.height;
+      ghost.src = img.currentSrc || img.src;
+      ghost.hidden = false;
+      await ghost.decode().catch(() => {});
+      if (seq !== swapSeq) return;
+    }
+    img.src = src;
+    img.width = size[0]; img.height = size[1];
+    if (!fade) return;
+    await img.decode().catch(() => {});
+    if (seq !== swapSeq) return;
+    ghost.classList.add("fading");
+    setTimeout(() => { if (seq === swapSeq) { ghost.hidden = true; ghost.removeAttribute("src"); } }, 260);
+  }
+
   // Show the live result for a script if there is one, else the build-time pre-render.
   function showOutput(script) {
     const rec = entryRec();
@@ -155,17 +245,15 @@
     const img = $("out-img");
     const prefix = script === "skill" ? "With the skill: " : "Plain matplotlib: ";
     if (live) {
-      img.src = live.url;
-      img.width = live.size_px[0]; img.height = live.size_px[1];
-      img.alt = prefix + live.alt;
+      setImage(live.url, live.size_px, prefix + live.alt);
       showChecker(live.counts, live.issues);
       $("timing-ms").textContent = ` · ${live.ms} ms`;
       $("timing").title = live.timing;
     } else if (rec) {
       const v = rec.variants[script];
       const pre = prerender(rec, script);
-      if (pre) { img.src = pre.src; img.width = pre.size[0]; img.height = pre.size[1]; }
-      img.alt = prefix + (v.alt || "");
+      if (pre) setImage(pre.src, pre.size, prefix + (v.alt || ""));
+      else img.alt = prefix + (v.alt || "");
       showChecker(v.counts, v.issues);
       $("timing-ms").textContent = "";
       $("timing").title = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}`;
@@ -245,6 +333,9 @@
     const rec = entryRec(id);
     if (!rec) return false;
     fillPicker(id);
+    clearPendingError();
+    clearTimeout(liveTimer); liveTimer = null;
+    if ($("run-state").dataset.state === "pending") runState("", "ready");
     state.entry = id;
     try { await loadTexts(rec); } catch (err) { runState(`Could not load the code: ${err.message}`); return false; }
     if (state.entry !== id) return false;
@@ -253,13 +344,14 @@
     const res = state.results[id] || {};
     showFile("skill");
     updateDirty();
+    emit("entry", { id, rec });
     // Live: draw both scripts for an entry the first time it is opened.
     if (opts.autoRun !== false && state.live && !res.skill) await drawEntry(id);
     return true;
   }
   async function drawEntry(id) {
-    await run({ script: "skill", queue: true });
-    if (state.entry === id && hasBefore(entryRec(id))) await run({ script: "before", quiet: true, queue: true });
+    await run({ script: "skill", reason: "entry" });
+    if (state.entry === id && hasBefore(entryRec(id))) await run({ script: "before", quiet: true, reason: "entry" });
   }
   section.querySelector("#pg-pattern").addEventListener("click", needs((e) => {
     const c = e.target.closest("[data-group]");
@@ -290,7 +382,8 @@
     editor.mark(changed, "changed");
     if (changed.length) editor.reveal(changed[0]);
     updateDirty();
-    return run({ script: "skill", keepMarks: true, queue: true });
+    emit("text", { entry: state.entry, file: "skill", value: code, source: "preset" });
+    return run({ script: "skill", keepMarks: true, reason: "preset" });
   }
   $("preset-list").addEventListener("click", needs((e) => {
     const b = e.target.closest(".preset");
@@ -303,8 +396,47 @@
     state.texts[state.entry] = { ...o };
     showFile(state.file);
     updateDirty();
-    if (state.live) run({ script: state.file === "data" ? state.script : state.file });
+    for (const f of ["skill", "before", "data"]) emit("text", { entry: state.entry, file: f, value: o[f], source: "reset" });
+    if (state.live) run({ script: currentScript(), reason: "reset" });
   }));
+
+  // ------------------------------------------------------------------ texts (API)
+  const FILES = ["skill", "before", "data"];
+  const currentScript = () => (state.file === "data" ? state.script : state.file);
+  function getText(file) {
+    const t = texts();
+    if (!t) return file === state.file || (!bootDone && file === "skill") ? editor.value : null;
+    return t[file];
+  }
+  // Lines (1-based) of b that differ from a, compared line by line.
+  function diffLines(a, b) {
+    const x = String(a || "").split("\n"), y = String(b || "").split("\n");
+    const out = [];
+    for (let k = 0; k < y.length; k++) if (x[k] !== y[k]) out.push(k + 1);
+    return out;
+  }
+  function setText(file, value, opts = {}) {
+    if (!FILES.includes(file)) throw new Error(`Playground.setText: unknown file ${file}`);
+    const t = texts();
+    const before = getText(file);
+    const marks = opts.mark === true ? diffLines(before, value) : Array.isArray(opts.mark) ? opts.mark : null;
+    if (t) t[file] = value;
+    if (file === state.file || (!t && file === "skill")) {
+      if (opts.preview) editor.preview(value, marks || []);
+      else {
+        editor.replace(value);
+        if (marks) editor.mark(marks, "changed");
+      }
+    }
+    if (t) updateDirty();
+    edited();
+    emit("text", { entry: state.entry, file, value, source: opts.source || "api" });
+    if (opts.run) {
+      const script = file === "data" ? state.script : file;
+      return run({ script, reason: opts.reason || opts.source || "api", keepMarks: true, fast: !!opts.fast });
+    }
+    return Promise.resolve(null);
+  }
 
   // ------------------------------------------------------------------ downloads
   function download(name, blob) {
@@ -364,6 +496,7 @@
     ticker = setInterval(() => { $("loader-time").textContent = `${((performance.now() - tStart) / 1000).toFixed(0)} s`; }, 250);
   }
   function progress(msg) {
+    emit("progress", { key: msg.key, label: msg.label, state: msg.state, step: STAGES.indexOf(msg.key) + (msg.state === "done" ? 1 : 0), steps: STAGES.length, ms: msg.ms });
     if (msg.state === "start") {
       setStatus(`Loading: ${msg.label}`);
       runState("Loading Python…", "loading");
@@ -461,69 +594,166 @@
     return true;
   }
 
-  function callRender(script, formats) {
+  function callRender(script, formats, check = true) {
     const rec = entryRec();
     const t = texts();
     const data = isNpz(rec) ? { data: rec.data } : { data_text: t.data };
     return call({
       type: "render", entry: rec.id, variant: script, code: t[script], ...data,
-      data_as: rec.data_as, formats: formats || ["png"],
+      data_as: rec.data_as, formats: formats || ["png"], check,
     }, RUN_TIMEOUT_MS);
   }
 
-  // ------------------------------------------------------------------ run
-  // A press of Run while a run is in flight is dropped; the page's own runs (opening an
-  // entry, a preset) pass queue: true and wait their turn instead.
-  async function run(opts = {}) {
-    if (!state.live) { ensureLive("run"); return; }
-    if (state.busy) {
-      if (!opts.queue) return;
-      while (state.busy) await state.busy.catch(() => {});
-      if (!state.live) return;
-    }
-    let done;
-    state.busy = new Promise((res) => { done = res; });
-    try { await runOnce(opts); } finally { const d = done; state.busy = null; d(); }
+  // ------------------------------------------------------------------ live typing
+  // Once Python is live, the chart redraws LIVE_DELAY_MS after the last keystroke. A run
+  // caused by typing or scrubbing ("type", "scrub") is quiet when it fails: the last good
+  // chart stays, the run state shows "…", and the error (message and marked line) shows
+  // only after ERROR_IDLE_MS without an edit, or at once on Run.
+  const LIVE_DELAY_MS = 350;
+  const ERROR_IDLE_MS = 1200;
+  const QUIET = new Set(["type", "scrub"]);
+  let liveTimer = null;
+  let lastEditAt = 0;
+  let pendingError = null; // { timer, script, error, stdout }
+  const lastRunKey = {};   // "entry/script" -> the texts the last run started with
+  function edited() {
+    lastEditAt = performance.now();
+    armPendingError();
+  }
+  function scheduleLive() {
+    clearTimeout(liveTimer);
+    if ($("code").readOnly) return;
+    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true }); }, LIVE_DELAY_MS);
+  }
+  const runKey = (script) => {
+    const t = texts();
+    return t ? `${t[script]}\u0000${t.data}` : "";
+  };
+  function clearPendingError() {
+    if (!pendingError) return;
+    clearTimeout(pendingError.timer);
+    pendingError = null;
+  }
+  function holdError(script, error, stdout) {
+    clearPendingError();
+    pendingError = { script, error, stdout, timer: null };
+    runState("…", "pending");
+    armPendingError();
+  }
+  function armPendingError() {
+    if (!pendingError) return;
+    clearTimeout(pendingError.timer);
+    const wait = Math.max(0, lastEditAt + ERROR_IDLE_MS - performance.now());
+    pendingError.timer = setTimeout(() => {
+      const p = pendingError;
+      pendingError = null;
+      if (!p || p.script !== state.script) return; // the view moved on
+      if (!sched.inflight && !sched.queue.length && !liveTimer) showError(p.script, p.error, p.stdout);
+      else { pendingError = p; armPendingError(); }
+    }, Math.max(wait, 100));
   }
 
+  // ------------------------------------------------------------------ run
+  // Latest wins: one render is in flight at a time. A request waits in a queue that holds
+  // at most one request per (entry, script); a newer one replaces it, and the replaced one
+  // resolves { superseded: true } without running. A queued request whose entry is no
+  // longer open is dropped when its turn comes. Each run reads the texts when it starts,
+  // so it always draws the newest code.
+  const sched = { inflight: null, queue: [] };
+  const LOUD = new Set(["run", "api", "preset", "reset", "entry", "live"]);
+  function run(opts = {}) {
+    const reason = opts.reason || "run";
+    if (!state.live) { ensureLive(reason); return Promise.resolve({ notLive: true }); }
+    const script = opts.script || currentScript();
+    if (!QUIET.has(reason)) { clearTimeout(liveTimer); liveTimer = null; }
+    // Typing that ends where the last run started (an undo, a scrub's commit) needs no run.
+    if (reason === "type" && lastRunKey[`${state.entry}/${script}`] === runKey(script)) {
+      return Promise.resolve({ superseded: true });
+    }
+    return new Promise((resolve) => {
+      const item = { opts: { ...opts, script, reason }, entry: state.entry, resolve };
+      sched.queue = sched.queue.filter((q) => {
+        if (q.entry !== item.entry || q.opts.script !== script) return true;
+        // Keep the stronger flags of the request it replaces (a press of Run stays loud).
+        if (!q.opts.quiet && LOUD.has(q.opts.reason) && !LOUD.has(reason)) item.opts.reason = q.opts.reason;
+        q.resolve({ superseded: true });
+        return false;
+      });
+      sched.queue.push(item);
+      pump();
+    });
+  }
+  async function pump() {
+    if (sched.inflight) return;
+    const item = sched.queue.shift();
+    if (!item) return;
+    if (item.entry !== state.entry || !state.live) { item.resolve({ dropped: true }); pump(); return; }
+    sched.inflight = item;
+    let res;
+    try { res = await runOnce(item.opts); } catch (err) { res = { ok: false, error: { message: String(err && err.message || err) } }; }
+    sched.inflight = null;
+    item.resolve(res || { dropped: true });
+    pump();
+  }
+  // A newer request for the same entry and script is waiting.
+  const newerQueued = (entry, script) => sched.queue.some((q) => q.entry === entry && q.opts.script === script);
+
   async function runOnce(opts) {
-    const script = opts.script || (state.file === "data" ? state.script : state.file);
+    const script = opts.script;
     const entry = state.entry;
-    const seq = ++state.runSeq;
-    $("run").disabled = true;
-    $("out").classList.add("running");
-    runState(`Running ${fileName(script)}…`, "running");
+    const loud = LOUD.has(opts.reason) && !opts.quiet;
+    const quiet = QUIET.has(opts.reason);
+    // fast: no checker (a scrub's frames); the badge keeps the last checked counts until
+    // the run that ends the scrub. Only a checked run counts as "this text was drawn".
+    const fast = !!opts.fast;
+    if (!fast) lastRunKey[`${entry}/${script}`] = runKey(script);
+    $("out").classList.toggle("running", loud);
+    if (loud) runState(`Running ${fileName(script)}…`, "running");
+    else if (!pendingError) runState("", "running");
     let r;
     try {
-      r = await callRender(script);
+      r = await callRender(script, null, !fast);
     } catch (err) {
       $("out").classList.remove("running");
+      const error = err.timeout
+        ? { message: `Stopped: ${fileName(script)} ran for more than ${RUN_TIMEOUT_MS / 1000} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
+        : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
+      showError(script, error);
+      emit("error", { entry, script, reason: opts.reason, quiet: false, error });
       if (err.timeout) {
-        showError(script, { message: `Stopped: ${fileName(script)} ran for more than ${RUN_TIMEOUT_MS / 1000} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null });
-        if (await restartPython()) { $("run").disabled = false; runState("Python restarted.", "restarted"); }
-      } else {
-        $("run").disabled = false;
-        showError(script, { message: `The worker failed: ${err.message}`, traceback: "", line: null });
+        // What waited behind a runaway script would most likely run away too: drop it.
+        for (const q of sched.queue.splice(0)) q.resolve({ dropped: true });
+        clearTimeout(liveTimer); liveTimer = null;
+        if (await restartPython()) runState("Python restarted.", "restarted");
       }
-      return;
+      return { ok: false, error };
     }
-    $("run").disabled = false;
     $("out").classList.remove("running");
-    if (seq !== state.runSeq || entry !== state.entry) return; // a newer run or another entry owns the view
+    if (entry !== state.entry) { // another entry owns the view
+      if (!sched.queue.length && $("run-state").dataset.state === "running") runState("", "ready");
+      return { dropped: true };
+    }
 
     const rec = entryRec();
     if (!r.ok) {
-      if (!opts.quiet || script === state.script) showError(script, r.error, r.stdout);
-      return;
+      if (newerQueued(entry, script)) return { superseded: true, ok: false, error: r.error };
+      if (quiet && script === state.script) holdError(script, r.error, r.stdout);
+      else if (!opts.quiet || script === state.script) { clearPendingError(); showError(script, r.error, r.stdout); }
+      emit("error", { entry, script, reason: opts.reason, quiet, error: r.error });
+      return { ok: false, error: r.error };
     }
+    if (pendingError && pendingError.script === script) clearPendingError();
     const blob = new Blob([r.files.png], { type: "image/png" });
     const url = URL.createObjectURL(blob);
     blobUrls.add(url);
     const store = state.results[entry] || (state.results[entry] = {});
     const old = store[script];
     const py = info.versions.python;
+    const checked = r.counts != null;
+    const counts = checked ? r.counts : (old ? old.counts : entryRec().variants[script].counts);
+    const issues = checked ? r.issues : (old ? old.issues : entryRec().variants[script].issues);
     store[script] = {
-      url, blob, size_px: r.size_px, counts: r.counts, issues: r.issues, alt: r.alt, ms: r.ms,
+      url, blob, size_px: r.size_px, counts, issues, alt: r.alt, ms: r.ms,
       timing: `Drawn in your browser by CPython ${py} in WebAssembly (Pyodide ${info.pyodide}, matplotlib ${info.versions.matplotlib}): ` +
         `${r.ms} ms to run, ${r.inspect_ms} ms to check.` + (r.nfigs > 1 ? ` The script made ${r.nfigs} figures; this is the last one.` : ""),
     };
@@ -536,8 +766,11 @@
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
     runState("", "ok");
-    if (!opts.quiet) setStatus(`${fileName(script)} ran. Checker: ${countsText(r.counts)}.`);
-    if (rec) window.__demo.last = { entry, script, counts: r.counts, size_px: r.size_px };
+    if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
+    if (rec && checked) window.__demo.last = { entry, script, counts, size_px: r.size_px };
+    const result = { entry, script, reason: opts.reason, checked, counts, issues, size_px: r.size_px, ms: r.ms, url };
+    emit("result", result);
+    return { ok: true, result };
   }
 
   function showError(script, err, stdout) {
@@ -555,7 +788,7 @@
     window.__demo.lastError = { script, ...err };
   }
 
-  $("run").addEventListener("click", () => run());
+  $("run").addEventListener("click", () => run({ reason: "run" }));
 
   // ------------------------------------------------------------------ start Python
   window.__demo = { results: {} };
@@ -583,8 +816,8 @@
     // Draw the open entry live: the skill script, then plain matplotlib for the side-by-side.
     const entry = state.entry;
     const keep = state.file;
-    await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, queue: true });
-    if (state.entry === entry && hasBefore(entryRec(entry))) await run({ script: "before", quiet: true, queue: true });
+    await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: "live" });
+    if (state.entry === entry && hasBefore(entryRec(entry))) await run({ script: "before", quiet: true, reason: "live" });
     runState("", "ready");
     setStatus("Live ✓"); // after the first draws, which announce their own results
     const res = state.results[config.hero] || {};
@@ -605,6 +838,7 @@
       },
     });
     document.documentElement.dataset.live = "1";
+    emit("live", { versions: info.versions, pyodide: info.pyodide });
   }
 
   // ------------------------------------------------------------------ boot
@@ -627,8 +861,32 @@
     // Keep any typing that happened before the shipped text arrived.
     if ($("code").value !== state.texts[rec.id].skill) state.texts[rec.id].skill = $("code").value;
     updateDirty();
+    bootDone = true;
+    emit("entry", { id: rec.id, rec });
     return true;
   }
+
+  // ------------------------------------------------------------------ public API
+  // Documented at the top of this file.
+  window.Playground = Object.freeze({
+    entry: () => entryRec() || { id: state.entry },
+    manifest: () => manifest,
+    ready: () => boot(),
+    text: (file) => getText(file),
+    setText: (file, value, opts) => setText(file, value, opts),
+    file: () => state.file,
+    showFile: (file) => boot().then((ok) => { if (ok) showFile(file); return ok; }),
+    selectEntry: (id) => boot().then((ok) => (ok ? selectEntry(id) : false)),
+    run: (opts = {}) => run(opts),
+    ensureLive: (reason) => ensureLive(reason || "api"),
+    isLive: () => state.live,
+    on(event, fn) {
+      if (!listeners[event]) throw new Error(`Playground.on: unknown event ${event}`);
+      listeners[event].add(fn);
+      return () => listeners[event].delete(fn);
+    },
+    editor,
+  });
 
   {
     // Python (about 30 MB on a first visit) loads only when the visitor asks for it:

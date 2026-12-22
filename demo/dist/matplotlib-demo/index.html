@@ -8,7 +8,7 @@
 <meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="b63d8ec-2cd755746e">
+<meta name="build-id" content="b63d8ec-463d1bccc0">
 <meta property="og:title" content="A playground for matplotlib">
 <meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
@@ -24,6 +24,7 @@
 <script src="page.js" defer></script>
 <script src="editor.js" defer></script>
 <script src="app.js" defer></script>
+<script src="scrub.js" defer></script>
 </head>
 <body>
 <header class="site-header ps-site-header">
@@ -101,7 +102,7 @@
           <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">data.csv</button>
         </div>
         <span class="strip-actions">
-          <span id="dirty" class="dirty" hidden>edited</span>
+          <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
           <button type="button" id="reset" class="code-strip-btn strip-btn">Reset</button>
           <button type="button" id="run" class="code-strip-btn strip-btn strip-run" title="Run (Ctrl + Enter)" disabled>▶ Run</button>
         </span>
@@ -110,7 +111,7 @@
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
         <div class="ed-wrap">
           <pre class="hl" id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
+          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
 # run on raw/weibull/femto_count_results.csv. Lines marked &#x27;# demo:&#x27; are the only changes.
 # --- demo: data adapter (from catalog.yaml) ---
 df = pd.read_csv(&quot;data.csv&quot;)
@@ -156,6 +157,10 @@ sns.despine(left=True, bottom=True)
 </textarea>
         </div>
       </div>
+      <div id="scrub-tip" class="scrub-tip" aria-hidden="true" hidden></div>
+      <button type="button" id="scrub-chip" class="scrub-chip" tabindex="-1" hidden></button>
+      <input type="color" id="scrub-color" class="scrub-color" tabindex="-1" aria-label="Colour" value="#4575b4">
+      <div id="pal-pop" class="pal-pop" role="dialog" aria-label="Palettes" hidden></div>
     </div>
     <div class="code-foot">
       <p id="run-state" class="run-state" aria-live="polite"></p>
@@ -224,7 +229,7 @@ sns.despine(left=True, bottom=True)
 mkdir -p ~/.claude/skills
 ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit b63d8ec. Build b63d8ec-2cd755746e.</p>
+  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill at commit b63d8ec. Build b63d8ec-463d1bccc0.</p>
 </section>
 </main>
 <footer class="site-footer">

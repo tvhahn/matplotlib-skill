@@ -1,5 +1,5 @@
 {
- "build_id": "b63d8ec-2cd755746e",
+ "build_id": "b63d8ec-463d1bccc0",
  "skill_commit": "b63d8ec6c7dd713f48b746cc5fa2bc4c7a854b4a",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -2809,10 +2809,82 @@
    "P12-area-band",
    "P13-confusion-calibration",
    "other-charts"
+  ],
+  "palettes": [
+   {
+    "name": "Blues_d",
+    "use": "ranked horizontal bars",
+    "colors": [
+     "#8ebddc",
+     "#71abd3",
+     "#5499ca",
+     "#3787c0",
+     "#36729c",
+     "#355d79",
+     "#344755"
+    ],
+    "cmap": false
+   },
+   {
+    "name": "rocket",
+    "use": "ranked vertical bars, pivot heatmaps",
+    "colors": [
+     "#30173a",
+     "#611f53",
+     "#971c5b",
+     "#cb1b4f",
+     "#ec4c3e",
+     "#f58860",
+     "#f6bc99"
+    ],
+    "cmap": true
+   },
+   {
+    "name": "RdBu_r",
+    "use": "correlation heatmaps (vmin=-1, vmax=1, center=0)",
+    "colors": [
+     "#2a71b2",
+     "#6bacd1",
+     "#c2ddec",
+     "#f7f6f6",
+     "#fbccb4",
+     "#e48066",
+     "#ba2832"
+    ],
+    "cmap": true
+   },
+   {
+    "name": "inferno",
+    "use": "spectrograms / pcolormesh",
+    "colors": [
+     "#210c4a",
+     "#57106e",
+     "#8a226a",
+     "#bc3754",
+     "#e45a31",
+     "#f98e09",
+     "#f9cb35"
+    ],
+    "cmap": true
+   },
+   {
+    "name": "Greys_r",
+    "use": "monochrome bars",
+    "colors": [
+     "#252525",
+     "#525252",
+     "#737373",
+     "#979797",
+     "#bebebe",
+     "#dadada",
+     "#f0f0f0"
+    ],
+    "cmap": true
+   }
   ]
  },
  "files": {
-  "app.js": "f8ade6bdcabeffef6add8a10b0b40bbfa38c9be6b9f222e51244c8ed3ef4c8a6",
+  "app.js": "9a275a0b97c98026418ad2de04da319cd532883c8445699eccb56e464b26da9c",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -2847,7 +2919,7 @@
   "data/P9-penguins/dataset.npz": "7fd9c29d2d400b855522f62e491ae19bc5484d68dee512e0b08b37da2de05a97",
   "data/P9-titanic/dataset.npz": "e8b08861b8f311e33d8c1085cb459ca53df7b5bfca9d303395ebd9c5037724c7",
   "data/other-stocks/data.csv": "1977e5125c12c0611a61f364b51c1904976a820751e061097af837c357e83cfb",
-  "editor.js": "384f07cb32293a3f5d3a1dc2d6357c072d9c8ec196e47247145a3e28d1c7040a",
+  "editor.js": "3dc47048b4395ec8652b3521969e92c9228ff4b8521caad5e90eeb58a47af71d",
   "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
   "fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
   "fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
@@ -2923,7 +2995,7 @@
   "img/thumbs/P8-multi-panel.png": "3a8a30b54560d618f1ba5dad89c2aa9bb597dbc613c043aa234ee5fbb36a41bd",
   "img/thumbs/P9-pr-roc.png": "5a984508f8b84b674b7b6f0e4ecfbd7113eb7b15e9292ef804287d2021e7aa76",
   "img/thumbs/other-charts.png": "33513ab932773b842a006e99abca0c341303f333bde8302b4f1b936513025277",
-  "index.html": "764b1c42edb3f7388cf9ae1418032683a2f3ea45a17bb6d5e399206c29ee37dd",
+  "index.html": "96f7af9e59d90e9b01afc4b1ccf8a954891fae3b37de854fe54ffcfef6579d19",
   "page.js": "3ecbfb8c2c43ceb43b70239cb32daa00eff78daa11f3d500355fe00e2fc7aee0",
   "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
   "py/before/P10-gapminder-dumbbell.py": "3e921bf1ffc91b60d8d226a81801a04c60d4b7b69c384a6dfc20f52021b30b4c",
@@ -2982,9 +3054,10 @@
   "py/charts/other-stocks.py": "5f483a2cea65f2bbb9df4e3dac97fb345e8f24e92b328f775ee86267b2f5b371",
   "py/charts/other-titanic.py": "67b22630c5813bdd44e387a8c6b811847cab6bb861e5e95fd6f2c550bc32b85a",
   "py/check_figure.py": "3af3791d7e7ac2613bf9997cd0e1386043baf92d0132255a9017ccbcada8f5ef",
-  "py/runtime.py": "b9eb96a0d3b51a4971c110a3fec49e501893d65768d6c07bbd77e72d38cede70",
-  "site.css": "874717bd7b931598671f344ceddace0be6f54f5eae404f6877c6c3d40542d8af",
+  "py/runtime.py": "9b2b5b7720558089831cdf9eeec390759e92489332d4fdccbd23a8daee0278ad",
+  "scrub.js": "5216c5a1fcf57af5cd5fa76ca452b6ce13457553e53fb852641df0829592c327",
+  "site.css": "e208f2aafc3a9ef90d49b50b815ca6064886b1c8d5a078d15d58c130933e86b0",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "85132646115390bbdea71e0b9f528d4b726b96590e6dc943e01d3d903b9e35f0"
+  "worker.js": "205acbb51ea74334b7e3f5793103263a97722ea9b0153af7ce61eafb3b30f45b"
  }
 }
