@@ -1,8 +1,10 @@
 // Scrub the code: the editor's literals are handles you can play with, and the chart
-// follows (window.Playground runs are latest-wins, so only one render is in flight).
+// follows (window.Playground runs are latest-wins, so only one render is in flight; the
+// frames skip the skill's checker, and letting go runs it once on the final value).
 //
 //   numbers   drag left or right (a mouse or pen; touch keeps scrolling). One step per
-//             STEP_PX: 1 for an int, one unit of the last decimal place for a float;
+//             STEP_PX: 1 for an int, one unit of the last decimal place for a float
+//             (about 1% of the value for a float with more than 3 decimals);
 //             Shift is 10x, Alt is 0.1x. Escape during a drag restores the value.
 //   colours   "#4575b4", "dimgrey": a swatch under the string; its chip opens the
 //             native colour picker.
@@ -56,10 +58,15 @@
   ta.addEventListener("focus", loadPalettes);
 
   // ---------------------------------------------------------------- numbers
+  // A long float (data such as 15.463917525773196) steps by about 1% of its size, not by
+  // its last digit, so a drag visibly moves it.
   function numInfo(text) {
     const body = text.replace(/^-/, "");
     const dot = body.indexOf(".");
-    return { value: parseFloat(text), dec: dot < 0 ? 0 : body.length - dot - 1, isFloat: dot >= 0 };
+    const value = parseFloat(text);
+    let dec = dot < 0 ? 0 : body.length - dot - 1;
+    if (dec > 3 && value !== 0) dec = Math.min(dec, Math.max(1, 2 - Math.floor(Math.log10(Math.abs(value)))));
+    return { value, dec, isFloat: dot >= 0 };
   }
   function formatNum(v, dec, isFloat) {
     if (!isFloat) return String(Math.round(v));
@@ -99,7 +106,7 @@
     pv.text = text;
     const full = pv.orig.slice(0, pv.start) + text + pv.orig.slice(pv.end);
     ed.setHot(pv.start, "live");
-    P.setText(pv.file, full, { preview: true, run: true, reason: "scrub", source: "scrub", mark: [pv.line] });
+    P.setText(pv.file, full, { preview: true, run: true, fast: true, reason: "scrub", source: "scrub", mark: [pv.line] });
   }
   // Commit the previewed token as one undoable edit (or drop it when unchanged).
   function finishPreview() {
@@ -116,8 +123,9 @@
     }
     ed.commit(p.start, p.end, p.text);
     ed.mark([p.line], "changed");
-    // The commit's input event would redraw after the typing delay; this text was drawn
-    // (or is drawing) already, and Playground skips a run of the same text.
+    // The frames skipped the checker; this run checks the final value (and the commit's
+    // own typing run is then skipped as the same text).
+    P.run({ reason: "scrub", keepMarks: true });
   }
   function cancelPreview() {
     const p = pv;

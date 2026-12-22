@@ -80,7 +80,7 @@ async function render(msg) {
   const fmts = pyodide.toPy(formats);
   let res;
   try {
-    res = run.callKwargs(code, workdir, { name: `${msg.entry}-${msg.variant}.py`, formats: fmts });
+    res = run.callKwargs(code, workdir, { name: `${msg.entry}-${msg.variant}.py`, formats: fmts, check: msg.check !== false });
   } finally {
     fmts.destroy();
     run.destroy();

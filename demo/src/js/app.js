@@ -17,16 +17,17 @@
 //                                 texts are loaded (fetches them; never starts Python)
 //   Playground.text(file)         the current text of a file of the open entry
 //                                 (the editor's text before ready())
-//   Playground.setText(file, value, { mark, run, preview, source })
+//   Playground.setText(file, value, { mark, run, fast, preview, source })
 //                                 replace a file's text. mark: line numbers to mark
 //                                 "changed", or true for the lines that differ. run: true
-//                                 redraws (starting Python if needed). preview: true paints
+//                                 redraws (starting Python if needed); fast: true skips the
+//                                 checker for that redraw (see run). preview: true paints
 //                                 the editor without touching the textarea (scrubbing;
 //                                 finish with Playground.editor.commit). Emits "text".
 //   Playground.file()             the file shown in the editor
 //   Playground.showFile(file)     Promise: show a file (needs ready())
 //   Playground.selectEntry(id)    Promise<boolean>: open an entry (needs ready())
-//   Playground.run({ script, reason, quiet })
+//   Playground.run({ script, reason, quiet, fast })
 //                                 Promise of the outcome: { ok, result } | { ok: false,
 //                                 error } | { superseded: true } | { dropped: true } |
 //                                 { notLive: true }. Latest wins: one render is in flight;
@@ -36,12 +37,14 @@
 //                                 queued (so the chart follows a drag); its error is dropped
 //                                 then. Before Python is live it starts Python and resolves
 //                                 notLive; the live start draws the current texts.
-//                                 reason "type" or "scrub" makes errors quiet (see Move 1).
+//                                 reason "type" or "scrub" makes errors quiet (see live
+//                                 typing below). fast: true skips the skill's checker (the
+//                                 badge keeps the last checked counts): a scrub's frames.
 //   Playground.ensureLive(reason) Promise: start Python once (reason goes to
 //                                 html[data-py-start])
 //   Playground.isLive()           boolean
 //   Playground.on(event, fn)      subscribe; returns an unsubscribe function. Events:
-//     "result" { entry, script, reason, counts, issues, size_px, ms, url }
+//     "result" { entry, script, reason, checked, counts, issues, size_px, ms, url }
 //     "error"  { entry, script, reason, quiet, error: { message, line, traceback } }
 //     "entry"  { id, rec }        after an entry is open (texts loaded, chrome updated)
 //     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
@@ -427,7 +430,7 @@
     emit("text", { entry: state.entry, file, value, source: opts.source || "api" });
     if (opts.run) {
       const script = file === "data" ? state.script : file;
-      return run({ script, reason: opts.reason || opts.source || "api", keepMarks: true });
+      return run({ script, reason: opts.reason || opts.source || "api", keepMarks: true, fast: !!opts.fast });
     }
     return Promise.resolve(null);
   }
@@ -587,13 +590,13 @@
     return true;
   }
 
-  function callRender(script, formats) {
+  function callRender(script, formats, check = true) {
     const rec = entryRec();
     const t = texts();
     const data = isNpz(rec) ? { data: rec.data } : { data_text: t.data };
     return call({
       type: "render", entry: rec.id, variant: script, code: t[script], ...data,
-      data_as: rec.data_as, formats: formats || ["png"],
+      data_as: rec.data_as, formats: formats || ["png"], check,
     }, RUN_TIMEOUT_MS);
   }
 
@@ -696,13 +699,16 @@
     const entry = state.entry;
     const loud = LOUD.has(opts.reason) && !opts.quiet;
     const quiet = QUIET.has(opts.reason);
-    lastRunKey[`${entry}/${script}`] = runKey(script);
+    // fast: no checker (a scrub's frames); the badge keeps the last checked counts until
+    // the run that ends the scrub. Only a checked run counts as "this text was drawn".
+    const fast = !!opts.fast;
+    if (!fast) lastRunKey[`${entry}/${script}`] = runKey(script);
     $("out").classList.toggle("running", loud);
     if (loud) runState(`Running ${fileName(script)}…`, "running");
     else if (!pendingError) runState("", "running");
     let r;
     try {
-      r = await callRender(script);
+      r = await callRender(script, null, !fast);
     } catch (err) {
       $("out").classList.remove("running");
       const error = err.timeout
@@ -714,7 +720,10 @@
       return { ok: false, error };
     }
     $("out").classList.remove("running");
-    if (entry !== state.entry) return { dropped: true }; // another entry owns the view
+    if (entry !== state.entry) { // another entry owns the view
+      if (!sched.queue.length && $("run-state").dataset.state === "running") runState("", "ready");
+      return { dropped: true };
+    }
 
     const rec = entryRec();
     if (!r.ok) {
@@ -731,8 +740,11 @@
     const store = state.results[entry] || (state.results[entry] = {});
     const old = store[script];
     const py = info.versions.python;
+    const checked = r.counts != null;
+    const counts = checked ? r.counts : (old ? old.counts : entryRec().variants[script].counts);
+    const issues = checked ? r.issues : (old ? old.issues : entryRec().variants[script].issues);
     store[script] = {
-      url, blob, size_px: r.size_px, counts: r.counts, issues: r.issues, alt: r.alt, ms: r.ms,
+      url, blob, size_px: r.size_px, counts, issues, alt: r.alt, ms: r.ms,
       timing: `Drawn in your browser by CPython ${py} in WebAssembly (Pyodide ${info.pyodide}, matplotlib ${info.versions.matplotlib}): ` +
         `${r.ms} ms to run, ${r.inspect_ms} ms to check.` + (r.nfigs > 1 ? ` The script made ${r.nfigs} figures; this is the last one.` : ""),
     };
@@ -745,9 +757,9 @@
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
     runState("", "ok");
-    if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(r.counts)}.`);
-    if (rec) window.__demo.last = { entry, script, counts: r.counts, size_px: r.size_px };
-    const result = { entry, script, reason: opts.reason, counts: r.counts, issues: r.issues, size_px: r.size_px, ms: r.ms, url };
+    if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
+    if (rec && checked) window.__demo.last = { entry, script, counts, size_px: r.size_px };
+    const result = { entry, script, reason: opts.reason, checked, counts, issues, size_px: r.size_px, ms: r.ms, url };
     emit("result", result);
     return { ok: true, result };
   }

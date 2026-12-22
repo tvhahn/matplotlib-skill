@@ -142,24 +142,26 @@ def png_size(png):
     return int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
 
 
-def render(code, workdir, name="chart.py", formats=("png",)):
+def render(code, workdir, name="chart.py", formats=("png",), check=True):
     """Run a script, inspect its figure, and return everything the page shows.
 
     A failing script returns {"ok": False, "error": {...}, "stdout": ...} instead
-    of raising, so the page can show the error next to the code.
+    of raising, so the page can show the error next to the code. check=False skips
+    the checker (issues and counts are None): the page's frames while a value is
+    being scrubbed, where the checker can cost more than the render.
     """
     try:
         fig, stdout, ms = run_script(code, workdir, name)
     except ScriptError as err:
         return {"ok": False, "error": err.info, "stdout": err.stdout}
     t0 = time.perf_counter()
-    report = check_figure.inspect(fig)
+    report = check_figure.inspect(fig) if check else None
     inspect_ms = (time.perf_counter() - t0) * 1000
     files = {fmt: figure_bytes(fig, fmt) for fmt in formats}
     result = {
         "ok": True,
-        "issues": report["issues"],
-        "counts": counts(report["issues"]),
+        "issues": report["issues"] if report else None,
+        "counts": counts(report["issues"]) if report else None,
         "alt": _figure_text(fig),
         "ms": round(ms),
         "inspect_ms": round(inspect_ms),
