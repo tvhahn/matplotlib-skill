@@ -1,5 +1,5 @@
 {
- "build_id": "b63d8ec-463d1bccc0",
+ "build_id": "b63d8ec-671ca1352a",
  "skill_commit": "b63d8ec6c7dd713f48b746cc5fa2bc4c7a854b4a",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -83,6 +83,42 @@
      "issues": [],
      "alt": "Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined"
     }
+   },
+   "roles": {
+    "hand": "df",
+    "fields": {
+     "category": {
+      "type": "label"
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean"
+    },
+    "top": {
+     "by": "value",
+     "n": 15
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "f\"{p.get_width():.1f}%\"",
+      "new": "f\"{p.get_width():<fmt value>}<pct value>\"",
+      "count": 1,
+      "note": "label format from your values"
+     }
+    ],
+    "script": "py/own/P1-horizontal-bar-0.py"
    },
    "prerender_kind": "svg",
    "presets": [
@@ -188,6 +224,42 @@
      "alt": "Loss Function Usage Across IMS Experiments. Weibull-RMSLE Combined is 4.3x Weibull-RMSE Combined"
     }
    },
+   "roles": {
+    "hand": "df",
+    "fields": {
+     "category": {
+      "type": "label"
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean"
+    },
+    "top": {
+     "by": "value",
+     "n": 15
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "f\"{p.get_width():.1f}%\"",
+      "new": "f\"{p.get_width():<fmt value>}<pct value>\"",
+      "count": 1,
+      "note": "label format from your values"
+     }
+    ],
+    "script": "py/own/P1-horizontal-bar-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -226,6 +298,42 @@
      "issues": [],
      "alt": "Drivers in Fatal Collisions per Billion Miles: Top 10 States. ND is 1.2x SD"
     }
+   },
+   "roles": {
+    "hand": "df",
+    "fields": {
+     "category": {
+      "type": "label"
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean"
+    },
+    "top": {
+     "by": "value",
+     "n": 15
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "f\"{p.get_width():.1f}%\"",
+      "new": "f\"{p.get_width():<fmt value>}<pct value>\"",
+      "count": 1,
+      "note": "label format from your values"
+     }
+    ],
+    "script": "py/own/P1-horizontal-bar-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -266,6 +374,42 @@
      "alt": "Titanic Survival Rate by Class and Passenger. Second class, child is 12.4x Second class, man"
     }
    },
+   "roles": {
+    "hand": "df",
+    "fields": {
+     "category": {
+      "type": "label"
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean"
+    },
+    "top": {
+     "by": "value",
+     "n": 15
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "f\"{p.get_width():.1f}%\"",
+      "new": "f\"{p.get_width():<fmt value>}<pct value>\"",
+      "count": 1,
+      "note": "label format from your values"
+     }
+    ],
+    "script": "py/own/P1-horizontal-bar-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -304,6 +448,41 @@
      "issues": [],
      "alt": "Average Horsepower by Number of Cylinders. 8.0 averages 2.0x 4.0"
     }
+   },
+   "roles": {
+    "hand": "raw",
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 12,
+      "chars": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Category label\"",
+      "new": "\"<category>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P2-vertical-bar-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -344,6 +523,41 @@
      "alt": "Average Diamond Weight (carat) by Clarity Grade. I1 averages 3.0x VVS1"
     }
    },
+   "roles": {
+    "hand": "raw",
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 12,
+      "chars": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Category label\"",
+      "new": "\"<category>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P2-vertical-bar-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -382,6 +596,41 @@
      "issues": [],
      "alt": "Iowa Net Electricity Generation per Year by Source, 2001 to 2017 (GWh). Fossil Fuels averages 7.7x Nuclear Energy"
     }
+   },
+   "roles": {
+    "hand": "raw",
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 12,
+      "chars": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "category"
+     ],
+     "value": "mean",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Category label\"",
+      "new": "\"<category>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P2-vertical-bar-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -453,6 +702,52 @@
      "issues": [],
      "alt": "Global Surface Temperature Anomaly, 1880 to 2025"
     }
+   },
+   "roles": {
+    "fields": {
+     "year": {
+      "type": "year|date",
+      "levels": [
+       8,
+       100000
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "year"
+     ],
+     "value": "mean"
+    },
+    "rolling": {
+     "of": "value",
+     "window": 10,
+     "min": 5
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by Year\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Y-Axis Label (unit)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"10-year rolling mean\"",
+      "new": "\"10-point rolling mean\"",
+      "count": 1,
+      "note": "the window counts rows of your data"
+     }
+    ],
+    "script": "py/own/P3-time-series-0.py"
    },
    "prerender_kind": "svg",
    "presets": [
@@ -526,6 +821,52 @@
      "alt": "Dow Jones Industrial Average, 1915 to 1968"
     }
    },
+   "roles": {
+    "fields": {
+     "year": {
+      "type": "year|date",
+      "levels": [
+       8,
+       100000
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "year"
+     ],
+     "value": "mean"
+    },
+    "rolling": {
+     "of": "value",
+     "window": 10,
+     "min": 5
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by Year\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Y-Axis Label (unit)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"10-year rolling mean\"",
+      "new": "\"10-point rolling mean\"",
+      "count": 1,
+      "note": "the window counts rows of your data"
+     }
+    ],
+    "script": "py/own/P3-time-series-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -564,6 +905,52 @@
      "issues": [],
      "alt": "Atmospheric CO2 Concentration, 1958 to 2019"
     }
+   },
+   "roles": {
+    "fields": {
+     "year": {
+      "type": "year|date",
+      "levels": [
+       8,
+       100000
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "year"
+     ],
+     "value": "mean"
+    },
+    "rolling": {
+     "of": "value",
+     "window": 10,
+     "min": 5
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by Year\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Y-Axis Label (unit)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"10-year rolling mean\"",
+      "new": "\"10-point rolling mean\"",
+      "count": 1,
+      "note": "the window counts rows of your data"
+     }
+    ],
+    "script": "py/own/P3-time-series-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -613,6 +1000,44 @@
      "alt": "Penguin Body Mass by Species. Gentoo median is 1,300 g above Chinstrap"
     }
    },
+   "roles": {
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "repeats": {
+     "by": [
+      "category"
+     ],
+     "min": 3
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "units above",
+      "new": "higher than",
+      "count": 1,
+      "note": "no unit known"
+     }
+    ],
+    "script": "py/own/P4-violin-strip-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -652,6 +1077,44 @@
      "alt": "Diamond Price by Colour Grade. I median is 1,412 USD above E"
     }
    },
+   "roles": {
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "repeats": {
+     "by": [
+      "category"
+     ],
+     "min": 3
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "units above",
+      "new": "higher than",
+      "count": 1,
+      "note": "no unit known"
+     }
+    ],
+    "script": "py/own/P4-violin-strip-0.py"
+   },
    "prerender_kind": "png",
    "presets": []
   },
@@ -690,6 +1153,44 @@
      "issues": [],
      "alt": "Restaurant Bill by Day of the Week. Sun median is 4 USD above Fri"
     }
+   },
+   "roles": {
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 10
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "repeats": {
+     "by": [
+      "category"
+     ],
+     "min": 3
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <Category>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "units above",
+      "new": "higher than",
+      "count": 1,
+      "note": "no unit known"
+     }
+    ],
+    "script": "py/own/P4-violin-strip-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -761,6 +1262,123 @@
      "issues": [],
      "alt": "AUC by Classifier: Min, Average and Max. random_forest_classifier has the best average; random_forest_classifier varies most (0.28 from min to max)"
     }
+   },
+   "roles": {
+    "fields": {
+     "name": {
+      "type": "label"
+     },
+     "min": {
+      "type": "number",
+      "named": true,
+      "hint": "^min|min$|minimum|lowest"
+     },
+     "max": {
+      "type": "number",
+      "named": true,
+      "hint": "^max|max$|maximum|highest"
+     },
+     "avg": {
+      "type": "number",
+      "named": true,
+      "hint": "avg|mean|average"
+     }
+    },
+    "top": {
+     "by": "avg",
+     "n": 12
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Avg> by <Name>: Min, Average and Max\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Score (units)\"",
+      "new": "\"<avg>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "    for x in (r[\"min\"], r[\"max\"]):",
+      "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+      "count": 1,
+      "note": "no min and max labels where they would touch"
+     },
+     {
+      "old": "ax.set_yticks(df.index, df[\"name\"])",
+      "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+      "count": 1,
+      "note": "room under the bottom row's labels"
+     }
+    ],
+    "alt": {
+     "fields": {
+      "name": {
+       "type": "label"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "repeats": {
+      "by": [
+       "name"
+      ],
+      "min": 2
+     },
+     "agg": {
+      "by": [
+       "name"
+      ],
+      "min": [
+       "value",
+       "min"
+      ],
+      "max": [
+       "value",
+       "max"
+      ],
+      "avg": [
+       "value",
+       "mean"
+      ],
+      "always": true
+     },
+     "top": {
+      "by": "avg",
+      "n": 12
+     },
+     "replace": [
+      {
+       "old": "\"Chart Title\"",
+       "new": "\"<Value> by <Name>: Min, Average and Max\"",
+       "count": 1,
+       "note": "title from your columns"
+      },
+      {
+       "old": "\"Score (units)\"",
+       "new": "\"<value>\"",
+       "count": 1,
+       "note": "axis label from your columns"
+      },
+      {
+       "old": "    for x in (r[\"min\"], r[\"max\"]):",
+       "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+       "count": 1,
+       "note": "no min and max labels where they would touch"
+      },
+      {
+       "old": "ax.set_yticks(df.index, df[\"name\"])",
+       "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+       "count": 1,
+       "note": "room under the bottom row's labels"
+      }
+     ]
+    },
+    "script": "py/own/P5-lollipop-0.py"
    },
    "prerender_kind": "svg",
    "presets": [
@@ -834,6 +1452,123 @@
      "alt": "Health Spending per Person, 1970 to 2020: Min, Average and Max. USA has the best average; USA varies most (11,532 from min to max)"
     }
    },
+   "roles": {
+    "fields": {
+     "name": {
+      "type": "label"
+     },
+     "min": {
+      "type": "number",
+      "named": true,
+      "hint": "^min|min$|minimum|lowest"
+     },
+     "max": {
+      "type": "number",
+      "named": true,
+      "hint": "^max|max$|maximum|highest"
+     },
+     "avg": {
+      "type": "number",
+      "named": true,
+      "hint": "avg|mean|average"
+     }
+    },
+    "top": {
+     "by": "avg",
+     "n": 12
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Avg> by <Name>: Min, Average and Max\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Score (units)\"",
+      "new": "\"<avg>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "    for x in (r[\"min\"], r[\"max\"]):",
+      "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+      "count": 1,
+      "note": "no min and max labels where they would touch"
+     },
+     {
+      "old": "ax.set_yticks(df.index, df[\"name\"])",
+      "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+      "count": 1,
+      "note": "room under the bottom row's labels"
+     }
+    ],
+    "alt": {
+     "fields": {
+      "name": {
+       "type": "label"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "repeats": {
+      "by": [
+       "name"
+      ],
+      "min": 2
+     },
+     "agg": {
+      "by": [
+       "name"
+      ],
+      "min": [
+       "value",
+       "min"
+      ],
+      "max": [
+       "value",
+       "max"
+      ],
+      "avg": [
+       "value",
+       "mean"
+      ],
+      "always": true
+     },
+     "top": {
+      "by": "avg",
+      "n": 12
+     },
+     "replace": [
+      {
+       "old": "\"Chart Title\"",
+       "new": "\"<Value> by <Name>: Min, Average and Max\"",
+       "count": 1,
+       "note": "title from your columns"
+      },
+      {
+       "old": "\"Score (units)\"",
+       "new": "\"<value>\"",
+       "count": 1,
+       "note": "axis label from your columns"
+      },
+      {
+       "old": "    for x in (r[\"min\"], r[\"max\"]):",
+       "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+       "count": 1,
+       "note": "no min and max labels where they would touch"
+      },
+      {
+       "old": "ax.set_yticks(df.index, df[\"name\"])",
+       "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+       "count": 1,
+       "note": "room under the bottom row's labels"
+      }
+     ]
+    },
+    "script": "py/own/P5-lollipop-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -873,6 +1608,123 @@
      "alt": "GLUE Benchmark Scores Across Tasks, by Model. ERNIE has the best average; BiLSTM varies most (71.2 from min to max)"
     }
    },
+   "roles": {
+    "fields": {
+     "name": {
+      "type": "label"
+     },
+     "min": {
+      "type": "number",
+      "named": true,
+      "hint": "^min|min$|minimum|lowest"
+     },
+     "max": {
+      "type": "number",
+      "named": true,
+      "hint": "^max|max$|maximum|highest"
+     },
+     "avg": {
+      "type": "number",
+      "named": true,
+      "hint": "avg|mean|average"
+     }
+    },
+    "top": {
+     "by": "avg",
+     "n": 12
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Avg> by <Name>: Min, Average and Max\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Score (units)\"",
+      "new": "\"<avg>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "    for x in (r[\"min\"], r[\"max\"]):",
+      "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+      "count": 1,
+      "note": "no min and max labels where they would touch"
+     },
+     {
+      "old": "ax.set_yticks(df.index, df[\"name\"])",
+      "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+      "count": 1,
+      "note": "room under the bottom row's labels"
+     }
+    ],
+    "alt": {
+     "fields": {
+      "name": {
+       "type": "label"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "repeats": {
+      "by": [
+       "name"
+      ],
+      "min": 2
+     },
+     "agg": {
+      "by": [
+       "name"
+      ],
+      "min": [
+       "value",
+       "min"
+      ],
+      "max": [
+       "value",
+       "max"
+      ],
+      "avg": [
+       "value",
+       "mean"
+      ],
+      "always": true
+     },
+     "top": {
+      "by": "avg",
+      "n": 12
+     },
+     "replace": [
+      {
+       "old": "\"Chart Title\"",
+       "new": "\"<Value> by <Name>: Min, Average and Max\"",
+       "count": 1,
+       "note": "title from your columns"
+      },
+      {
+       "old": "\"Score (units)\"",
+       "new": "\"<value>\"",
+       "count": 1,
+       "note": "axis label from your columns"
+      },
+      {
+       "old": "    for x in (r[\"min\"], r[\"max\"]):",
+       "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+       "count": 1,
+       "note": "no min and max labels where they would touch"
+      },
+      {
+       "old": "ax.set_yticks(df.index, df[\"name\"])",
+       "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+       "count": 1,
+       "note": "room under the bottom row's labels"
+      }
+     ]
+    },
+    "script": "py/own/P5-lollipop-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -911,6 +1763,123 @@
      "issues": [],
      "alt": "Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone. I has the best average; I varies most (18,401 from min to max)"
     }
+   },
+   "roles": {
+    "fields": {
+     "name": {
+      "type": "label"
+     },
+     "min": {
+      "type": "number",
+      "named": true,
+      "hint": "^min|min$|minimum|lowest"
+     },
+     "max": {
+      "type": "number",
+      "named": true,
+      "hint": "^max|max$|maximum|highest"
+     },
+     "avg": {
+      "type": "number",
+      "named": true,
+      "hint": "avg|mean|average"
+     }
+    },
+    "top": {
+     "by": "avg",
+     "n": 12
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Avg> by <Name>: Min, Average and Max\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Score (units)\"",
+      "new": "\"<avg>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "    for x in (r[\"min\"], r[\"max\"]):",
+      "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+      "count": 1,
+      "note": "no min and max labels where they would touch"
+     },
+     {
+      "old": "ax.set_yticks(df.index, df[\"name\"])",
+      "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+      "count": 1,
+      "note": "room under the bottom row's labels"
+     }
+    ],
+    "alt": {
+     "fields": {
+      "name": {
+       "type": "label"
+      },
+      "value": {
+       "type": "number"
+      }
+     },
+     "repeats": {
+      "by": [
+       "name"
+      ],
+      "min": 2
+     },
+     "agg": {
+      "by": [
+       "name"
+      ],
+      "min": [
+       "value",
+       "min"
+      ],
+      "max": [
+       "value",
+       "max"
+      ],
+      "avg": [
+       "value",
+       "mean"
+      ],
+      "always": true
+     },
+     "top": {
+      "by": "avg",
+      "n": 12
+     },
+     "replace": [
+      {
+       "old": "\"Chart Title\"",
+       "new": "\"<Value> by <Name>: Min, Average and Max\"",
+       "count": 1,
+       "note": "title from your columns"
+      },
+      {
+       "old": "\"Score (units)\"",
+       "new": "\"<value>\"",
+       "count": 1,
+       "note": "axis label from your columns"
+      },
+      {
+       "old": "    for x in (r[\"min\"], r[\"max\"]):",
+       "new": "    for x in (r[\"min\"], r[\"max\"]) if r[\"max\"] - r[\"min\"] > 0.012 * len(format(r[\"max\"], fmt)) * (df[\"max\"].max() * 1.02 - df[\"min\"].min() * 0.98) else ():",
+       "count": 1,
+       "note": "no min and max labels where they would touch"
+      },
+      {
+       "old": "ax.set_yticks(df.index, df[\"name\"])",
+       "new": "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)",
+       "count": 1,
+       "note": "room under the bottom row's labels"
+      }
+     ]
+    },
+    "script": "py/own/P5-lollipop-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -1312,6 +2281,27 @@
      "alt": "How Penguin Measurements Correlate. bill_length_mm is most strongly related to flipper_length_mm (r = 0.66)"
     }
    },
+   "roles": {
+    "hand": "corr",
+    "fields": {
+     "columns": {
+      "type": "number",
+      "many": [
+       3,
+       12
+      ]
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"How the Numbers in <file> Correlate\"",
+      "count": 1,
+      "note": "title from your file"
+     }
+    ],
+    "script": "py/own/P7-heatmap-0.py"
+   },
    "prerender_kind": "svg",
    "presets": [
     {
@@ -1384,6 +2374,27 @@
      "alt": "How Fuel Economy Relates to Engine and Weight. mpg is most strongly related to weight (r = -0.83)"
     }
    },
+   "roles": {
+    "hand": "corr",
+    "fields": {
+     "columns": {
+      "type": "number",
+      "many": [
+       3,
+       12
+      ]
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"How the Numbers in <file> Correlate\"",
+      "count": 1,
+      "note": "title from your file"
+     }
+    ],
+    "script": "py/own/P7-heatmap-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -1422,6 +2433,27 @@
      "issues": [],
      "alt": "How Diamond Attributes Correlate. carat is most strongly related to x (r = 0.97)"
     }
+   },
+   "roles": {
+    "hand": "corr",
+    "fields": {
+     "columns": {
+      "type": "number",
+      "many": [
+       3,
+       12
+      ]
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"How the Numbers in <file> Correlate\"",
+      "count": 1,
+      "note": "title from your file"
+     }
+    ],
+    "script": "py/own/P7-heatmap-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -1462,6 +2494,27 @@
      "alt": "How the Chemistry of 178 Italian Wines Correlates. alcohol is most strongly related to proline (r = 0.64)"
     }
    },
+   "roles": {
+    "hand": "corr",
+    "fields": {
+     "columns": {
+      "type": "number",
+      "many": [
+       3,
+       12
+      ]
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"How the Numbers in <file> Correlate\"",
+      "count": 1,
+      "note": "title from your file"
+     }
+    ],
+    "script": "py/own/P7-heatmap-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -1501,6 +2554,101 @@
      "alt": "Health Spending per Person, 1970 to 2020. $\\bf{(a)}$ USA. $\\bf{(b)}$ Germany. $\\bf{(c)}$ Canada. $\\bf{(d)}$ France. $\\bf{(e)}$ Great Britain. $\\bf{(f)}$ Japan"
     }
    },
+   "roles": {
+    "fields": {
+     "group": {
+      "type": "label",
+      "levels": [
+       2,
+       200
+      ]
+     },
+     "x": {
+      "type": "year|step",
+      "levels": [
+       5,
+       100000
+      ]
+     },
+     "y": {
+      "type": "number"
+     }
+    },
+    "keep": {
+     "group": 9
+    },
+    "repeats": {
+     "by": [
+      "group"
+     ],
+     "min": 2
+    },
+    "agg": {
+     "by": [
+      "group",
+      "x"
+     ],
+     "y": "mean"
+    },
+    "replace": [
+     {
+      "old": "n_rows, n_cols = 3, 2",
+      "new": "n_rows, n_cols = (2, 2) if df[\"group\"].nunique() <= 4 else (3, 2) if df[\"group\"].nunique() <= 6 else (3, 3)",
+      "count": 1,
+      "note": "grid from your groups"
+     },
+     {
+      "old": "all_values.min()",
+      "new": "df[\"y\"].min()",
+      "count": 1,
+      "note": "shared y range from the data"
+     },
+     {
+      "old": "all_values.max()",
+      "new": "df[\"y\"].max()",
+      "count": 1,
+      "note": "shared y range from the data"
+     },
+     {
+      "old": "titles = [\"Dataset 1\", \"Dataset 2\", \"Dataset 3\", \"Dataset 4\", \"Dataset 5\", \"Dataset 6\"]",
+      "new": "titles = df.sort_values(\"x\").groupby(\"group\")[\"y\"].last().sort_values(ascending=False).index.tolist()",
+      "count": 1,
+      "note": "one panel per group",
+      "highest last value first": null
+     },
+     {
+      "old": "end_values = {}",
+      "new": "end_values = {}\nfor ax in axes_list[len(titles):]:\n    ax.set_visible(False)",
+      "count": 1,
+      "note": "hide panels without a group"
+     },
+     {
+      "old": "    row, col = divmod(i, n_cols)",
+      "new": "    row, col = divmod(i, n_cols)\n    g = df[df[\"group\"] == title].sort_values(\"x\")\n    x_data, y_data = g[\"x\"].values, g[\"y\"].values\n    x_last, y_last = x_data[-1], y_data[-1]",
+      "count": 1,
+      "note": "this panel's series"
+     },
+     {
+      "old": "\"Main Title\"",
+      "new": "\"<Mean><Y> by <Group>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Y Label\"",
+      "new": "\"<y>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"X Label\"",
+      "new": "\"<x>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P8-multi-panel-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -1539,6 +2687,101 @@
      "issues": [],
      "alt": "Average Chick Weight by Diet, First 21 Days. $\\bf{(a)}$ Diet 1. $\\bf{(b)}$ Diet 2. $\\bf{(c)}$ Diet 3. $\\bf{(d)}$ Diet 4"
     }
+   },
+   "roles": {
+    "fields": {
+     "group": {
+      "type": "label",
+      "levels": [
+       2,
+       200
+      ]
+     },
+     "x": {
+      "type": "year|step",
+      "levels": [
+       5,
+       100000
+      ]
+     },
+     "y": {
+      "type": "number"
+     }
+    },
+    "keep": {
+     "group": 9
+    },
+    "repeats": {
+     "by": [
+      "group"
+     ],
+     "min": 2
+    },
+    "agg": {
+     "by": [
+      "group",
+      "x"
+     ],
+     "y": "mean"
+    },
+    "replace": [
+     {
+      "old": "n_rows, n_cols = 3, 2",
+      "new": "n_rows, n_cols = (2, 2) if df[\"group\"].nunique() <= 4 else (3, 2) if df[\"group\"].nunique() <= 6 else (3, 3)",
+      "count": 1,
+      "note": "grid from your groups"
+     },
+     {
+      "old": "all_values.min()",
+      "new": "df[\"y\"].min()",
+      "count": 1,
+      "note": "shared y range from the data"
+     },
+     {
+      "old": "all_values.max()",
+      "new": "df[\"y\"].max()",
+      "count": 1,
+      "note": "shared y range from the data"
+     },
+     {
+      "old": "titles = [\"Dataset 1\", \"Dataset 2\", \"Dataset 3\", \"Dataset 4\", \"Dataset 5\", \"Dataset 6\"]",
+      "new": "titles = df.sort_values(\"x\").groupby(\"group\")[\"y\"].last().sort_values(ascending=False).index.tolist()",
+      "count": 1,
+      "note": "one panel per group",
+      "highest last value first": null
+     },
+     {
+      "old": "end_values = {}",
+      "new": "end_values = {}\nfor ax in axes_list[len(titles):]:\n    ax.set_visible(False)",
+      "count": 1,
+      "note": "hide panels without a group"
+     },
+     {
+      "old": "    row, col = divmod(i, n_cols)",
+      "new": "    row, col = divmod(i, n_cols)\n    g = df[df[\"group\"] == title].sort_values(\"x\")\n    x_data, y_data = g[\"x\"].values, g[\"y\"].values\n    x_last, y_last = x_data[-1], y_data[-1]",
+      "count": 1,
+      "note": "this panel's series"
+     },
+     {
+      "old": "\"Main Title\"",
+      "new": "\"<Mean><Y> by <Group>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Y Label\"",
+      "new": "\"<y>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"X Label\"",
+      "new": "\"<x>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P8-multi-panel-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -1950,6 +3193,45 @@
      "alt": "Life Expectancy at Birth, 1980 vs 2020. USA: +3.3 from 1980 to 2020; the other 5 changed by +6.5 to +8.6"
     }
    },
+   "roles": {
+    "chart": "slope",
+    "fields": {
+     "item": {
+      "type": "label"
+     },
+     "period": {
+      "type": "year|label",
+      "levels": [
+       2,
+       400
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "item",
+      "period"
+     ],
+     "value": "mean"
+    },
+    "ends": "period",
+    "top": {
+     "by": "value",
+     "n": 8
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Item>, <first period> vs <last period>\"",
+      "count": 1,
+      "note": "title from your columns"
+     }
+    ],
+    "script": "py/own/P10-slope-dumbbell-0.py"
+   },
    "prerender_kind": "svg",
    "presets": [
     {
@@ -2034,6 +3316,61 @@
      "alt": "Life Expectancy Gains in the 12 Most Populous Countries, 1952 to 2007. Vietnam changed most (+33.8), United States least (+9.8); median +24.7 from 1952 to 2007"
     }
    },
+   "roles": {
+    "chart": "dumbbell",
+    "fields": {
+     "item": {
+      "type": "label"
+     },
+     "period": {
+      "type": "year|label",
+      "levels": [
+       2,
+       400
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "item",
+      "period"
+     ],
+     "value": "mean"
+    },
+    "ends": "period",
+    "wide": [
+     "start",
+     "end"
+    ],
+    "top": {
+     "by": "end",
+     "n": 20
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Item>, <first period> to <last period>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "start_name, end_name = \"Start\", \"End\"",
+      "new": "start_name, end_name = str(p0), str(p1)",
+      "count": 1,
+      "note": "the first and last period of your data"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P10-slope-dumbbell-1.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -2108,6 +3445,41 @@
      "issues": [],
      "alt": "Seattle Days by Weather Type, 2012 to 2015. Rain is 66% of the total in Feb and 13% in Jul"
     }
+   },
+   "roles": {
+    "fields": {
+     "category": {
+      "type": "label",
+      "levels": 24,
+      "chars": 10
+     },
+     "segment": {
+      "type": "label",
+      "levels": 6
+     },
+     "value": {
+      "type": "number",
+      "optional": "count",
+      "ge": 0
+     }
+    },
+    "agg": {
+     "by": [
+      "category",
+      "segment"
+     ],
+     "value": "sum",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <Category>: Share of Each <Segment>\"",
+      "count": 1,
+      "note": "title from your columns"
+     }
+    ],
+    "script": "py/own/P11-stacked-bar-0.py"
    },
    "prerender_kind": "svg",
    "presets": [
@@ -2201,6 +3573,60 @@
      "alt": "Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (x = 6); bands = 95% CI of the mean across 14 subjects"
     }
    },
+   "roles": {
+    "chart": "line with band",
+    "fields": {
+     "x": {
+      "type": "step|number",
+      "levels": [
+       5,
+       100000
+      ]
+     },
+     "series": {
+      "type": "label",
+      "levels": 6,
+      "optional": true
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "repeats": {
+     "by": [
+      "series",
+      "x"
+     ],
+     "min": 2
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <X>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"X (units)\"",
+      "new": "\"<x>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "n_label = \"subjects\"",
+      "new": "n_label = \"rows\"",
+      "count": 1,
+      "note": "one row of your file"
+     }
+    ],
+    "script": "py/own/P12-area-band-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -2267,6 +3693,53 @@
      "issues": [],
      "alt": "Iowa Net Electricity Generation by Source, 2001 to 2017. Renewables grew from 3.5% to 38.8% of the total between 2001 and 2017"
     }
+   },
+   "roles": {
+    "chart": "stacked area",
+    "fields": {
+     "x": {
+      "type": "year|date|step",
+      "levels": [
+       5,
+       100000
+      ]
+     },
+     "series": {
+      "type": "label",
+      "levels": 6
+     },
+     "value": {
+      "type": "number",
+      "ge": 0,
+      "levels": [
+       3,
+       1000000000
+      ]
+     }
+    },
+    "agg": {
+     "by": [
+      "x",
+      "series"
+     ],
+     "value": "sum",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Value> by <Series>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/P12-area-band-1.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -2338,6 +3811,40 @@
      "issues": [],
      "alt": "Penguin Species: Naive Bayes Confusion Matrix. Accuracy 80% on 342 predictions; 71% of Chinstrap (48 of 68) are predicted as Adelie"
     }
+   },
+   "roles": {
+    "chart": "confusion matrix",
+    "fields": {
+     "y_true": {
+      "type": "label",
+      "levels": [
+       2,
+       12
+      ],
+      "hint": "true|actual|truth|label|target|class|observed"
+     },
+     "y_pred": {
+      "type": "label",
+      "levels": [
+       2,
+       12
+      ],
+      "hint": "pred|guess|estimate"
+     }
+    },
+    "same": [
+     "y_true",
+     "y_pred"
+    ],
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"Confusion Matrix: <Y_true> vs <Y_pred>\"",
+      "count": 1,
+      "note": "title from your columns"
+     }
+    ],
+    "script": "py/own/P13-confusion-calibration-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -2414,6 +3921,28 @@
      "alt": "Breast Cancer: Calibration of P(malignant). Scores of 0.40–0.50 (mean 0.44) are positive 57% of the time: predicted too low"
     }
    },
+   "roles": {
+    "chart": "calibration",
+    "fields": {
+     "y_true": {
+      "type": "binary",
+      "hint": "true|actual|truth|label|target|outcome|observed"
+     },
+     "y_prob": {
+      "type": "prob",
+      "hint": "prob|score|pred|p_"
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"Calibration of <Y_prob>\"",
+      "count": 1,
+      "note": "title from your columns"
+     }
+    ],
+    "script": "py/own/P13-confusion-calibration-1.py"
+   },
    "prerender_kind": "svg",
    "presets": [
     {
@@ -2470,6 +3999,44 @@
      "alt": "Monthly Share Price of Five Tech Stocks, 2000 to 2010"
     }
    },
+   "roles": {
+    "chart": "lines",
+    "fields": {
+     "date": {
+      "type": "date|year"
+     },
+     "series": {
+      "type": "label",
+      "levels": 6,
+      "optional": true
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "series",
+      "date"
+     ],
+     "value": "mean"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> over Time\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-0.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -2508,6 +4075,44 @@
      "issues": [],
      "alt": "Iowa Net Electricity Generation by Source, 2001 to 2017"
     }
+   },
+   "roles": {
+    "chart": "lines",
+    "fields": {
+     "date": {
+      "type": "date|year"
+     },
+     "series": {
+      "type": "label",
+      "levels": 6,
+      "optional": true
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "series",
+      "date"
+     ],
+     "value": "mean"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> over Time\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-0.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -2548,6 +4153,43 @@
      "alt": "Penguin Body Mass Against Flipper Length"
     }
    },
+   "roles": {
+    "chart": "scatter",
+    "fields": {
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     },
+     "group": {
+      "type": "label",
+      "levels": 6,
+      "optional": true
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Y> against <X>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"X (units)\"",
+      "new": "\"<x>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"Y (units)\"",
+      "new": "\"<y>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-1.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -2587,6 +4229,29 @@
      "alt": "Distribution of Diamond Prices, 2,000 Stones"
     }
    },
+   "roles": {
+    "chart": "histogram",
+    "fields": {
+     "value": {
+      "type": "number"
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"Distribution of <Value>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-2.py"
+   },
    "prerender_kind": "svg",
    "presets": []
   },
@@ -2625,6 +4290,61 @@
      "issues": [],
      "alt": "Titanic Survival Rate by Class and Sex"
     }
+   },
+   "roles": {
+    "chart": "grouped bars",
+    "fields": {
+     "group": {
+      "type": "label",
+      "levels": 8,
+      "chars": 12
+     },
+     "subgroup": {
+      "type": "label",
+      "levels": [
+       2,
+       2
+      ]
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "agg": {
+     "by": [
+      "group",
+      "subgroup"
+     ],
+     "value": "mean",
+     "where": "template"
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Mean><Value> by <Group> and <Subgroup>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"<value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "fmt=\"{:.0%}\"",
+      "new": "fmt=\"{:<fmt value>}\"",
+      "count": 1,
+      "note": "label format from your values"
+     },
+     {
+      "old": "ax.set_yticks([])",
+      "new": "ax.set_yticks([])\nax.set_ylim(top=ax.get_ylim()[1] * 1.25)",
+      "count": 1,
+      "note": "headroom so the legend sits clear of the bars"
+     }
+    ],
+    "script": "py/own/other-charts-3.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -2700,6 +4420,44 @@
      "issues": [],
      "alt": "Fuel Economy Falls as Horsepower Rises"
     }
+   },
+   "roles": {
+    "chart": "fit line",
+    "fields": {
+     "x": {
+      "type": "number"
+     },
+     "y": {
+      "type": "number"
+     }
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"<Y> against <X>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"X (units)\"",
+      "new": "\"<x>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "\"Y (units)\"",
+      "new": "\"<y>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     },
+     {
+      "old": "per unit",
+      "new": "per <x>",
+      "count": 1,
+      "note": "unit from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-4.py"
    },
    "prerender_kind": "svg",
    "presets": [
@@ -2788,6 +4546,39 @@
      "issues": [],
      "alt": "Penguin Body Mass by Species and Sex. Dot = mean; line = 95% confidence interval; n = 34 to 73 per group"
     }
+   },
+   "roles": {
+    "chart": "mean and interval",
+    "fields": {
+     "group": {
+      "type": "label",
+      "levels": 12
+     },
+     "value": {
+      "type": "number"
+     }
+    },
+    "repeats": {
+     "by": [
+      "group"
+     ],
+     "min": 2
+    },
+    "replace": [
+     {
+      "old": "\"Chart Title\"",
+      "new": "\"Average <Value> by <Group>\"",
+      "count": 1,
+      "note": "title from your columns"
+     },
+     {
+      "old": "\"Value (units)\"",
+      "new": "\"Mean <value>\"",
+      "count": 1,
+      "note": "axis label from your columns"
+     }
+    ],
+    "script": "py/own/other-charts-5.py"
    },
    "prerender_kind": "svg",
    "presets": []
@@ -2884,7 +4675,7 @@
   ]
  },
  "files": {
-  "app.js": "9a275a0b97c98026418ad2de04da319cd532883c8445699eccb56e464b26da9c",
+  "app.js": "81653e750c759b1098959509663efda442a634da48c5671d4e65cdc31f4bae94",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -2919,7 +4710,7 @@
   "data/P9-penguins/dataset.npz": "7fd9c29d2d400b855522f62e491ae19bc5484d68dee512e0b08b37da2de05a97",
   "data/P9-titanic/dataset.npz": "e8b08861b8f311e33d8c1085cb459ca53df7b5bfca9d303395ebd9c5037724c7",
   "data/other-stocks/data.csv": "1977e5125c12c0611a61f364b51c1904976a820751e061097af837c357e83cfb",
-  "editor.js": "3dc47048b4395ec8652b3521969e92c9228ff4b8521caad5e90eeb58a47af71d",
+  "editor.js": "83bfb7b63155258fbdd9e16ba3bc3dcc29f879a238441cef5f06b9a78baa5510",
   "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
   "fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
   "fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
@@ -2995,7 +4786,8 @@
   "img/thumbs/P8-multi-panel.png": "3a8a30b54560d618f1ba5dad89c2aa9bb597dbc613c043aa234ee5fbb36a41bd",
   "img/thumbs/P9-pr-roc.png": "5a984508f8b84b674b7b6f0e4ecfbd7113eb7b15e9292ef804287d2021e7aa76",
   "img/thumbs/other-charts.png": "33513ab932773b842a006e99abca0c341303f333bde8302b4f1b936513025277",
-  "index.html": "96f7af9e59d90e9b01afc4b1ccf8a954891fae3b37de854fe54ffcfef6579d19",
+  "index.html": "101d3586c566ef4a4569bcc09145f21165c5e7f816abff124819d5d1940f6128",
+  "owndata.js": "572f4e6ed23f5e97c59808b6f97afb13b1e35c167760acdaae66ec85a217c597",
   "page.js": "3ecbfb8c2c43ceb43b70239cb32daa00eff78daa11f3d500355fe00e2fc7aee0",
   "py/before/P1-femto.py": "9ea4cfc3e94b6e68158418bdad1909a0f9b402d3a3dd804bb305931aba9ea9b2",
   "py/before/P10-gapminder-dumbbell.py": "3e921bf1ffc91b60d8d226a81801a04c60d4b7b69c384a6dfc20f52021b30b4c",
@@ -3054,9 +4846,31 @@
   "py/charts/other-stocks.py": "5f483a2cea65f2bbb9df4e3dac97fb345e8f24e92b328f775ee86267b2f5b371",
   "py/charts/other-titanic.py": "67b22630c5813bdd44e387a8c6b811847cab6bb861e5e95fd6f2c550bc32b85a",
   "py/check_figure.py": "3af3791d7e7ac2613bf9997cd0e1386043baf92d0132255a9017ccbcada8f5ef",
+  "py/own/P1-horizontal-bar-0.py": "77d49d11620fda86944d715678796379ca5520866cfa36b9c4eb88369a1be0f4",
+  "py/own/P10-slope-dumbbell-0.py": "6d9700c9a60f8064ffd7435796e841bfae3023b5e2d9c7133db4397588ba2298",
+  "py/own/P10-slope-dumbbell-1.py": "dc0257d58304a652ee3844d93b31da3c1f861a8fa1ba7d8896b16fdd87b927d6",
+  "py/own/P11-stacked-bar-0.py": "ca4995d2aeb20cc7cdf9f23178b3caacac2389738352d8e9c969b6815fbf3294",
+  "py/own/P12-area-band-0.py": "5dfd9f35c370f8e37289d7833450eba274e16fa244f2408fbfabb3094ee09b7b",
+  "py/own/P12-area-band-1.py": "31c25d9392e0945a6be68a377e1f919fda24bd41500c3db9bceece8b3627ef25",
+  "py/own/P13-confusion-calibration-0.py": "34a15862b3fdd70c325a45d4a82fb2a7bd0f1c287663f9e6a5fd51baf0c732a6",
+  "py/own/P13-confusion-calibration-1.py": "4547f2017bce60dd155a312be4f622e8414d95f9767b6d9d7498c4cbc9a0608a",
+  "py/own/P2-vertical-bar-0.py": "21aeb9e684988cba3dd239f1d998a74787b604812fba8a79362866bc567e9ec5",
+  "py/own/P3-time-series-0.py": "1582388ddf9b05fb07fc8fc4628e43749885ac7b81bce4d4a12b325b2f40d78d",
+  "py/own/P4-violin-strip-0.py": "d1ded2317b095d4e96b6fe15b0c4d18ac933d2af1fcd9963665456ee5ee87056",
+  "py/own/P5-lollipop-0.py": "d1df281dd46c672330f8ff59f6a3f8d98a1a08b619e3cd5828940c5caa6864b3",
+  "py/own/P7-heatmap-0.py": "021010598983f5ad970ec84d1c2c9038b29809bce19f46896d441e93fe971af5",
+  "py/own/P8-multi-panel-0.py": "b39a9b72349dd1431346b11f71754ec8d0caa8d1830a0fd928c11e289b01fc3f",
+  "py/own/other-charts-0.py": "fd2e034f2f2dd0d4d90e2fd6ebe9a4ddf47f09d69698dc270992c0bf811aa640",
+  "py/own/other-charts-1.py": "cf27f6b2ba93599a633c64953cd9e1364107966da5a1e16b65145a0cea0777de",
+  "py/own/other-charts-2.py": "df7ab5f84da41a967d5486dacca707068e2509af6c613a5cca620d3d09079b14",
+  "py/own/other-charts-3.py": "b11bb23de675119b8312bea3a0a0fe00b472743de037c2819a2b7d0e0fa7601e",
+  "py/own/other-charts-4.py": "36ea0288702f0d624606e80221bf86cb8afd21718190cd0f2166c66510ce66fa",
+  "py/own/other-charts-5.py": "b3be459679ad1ef59a1aefc656b54b3d1b6f99334ccf6198724aa888b8d92e3e",
   "py/runtime.py": "9b2b5b7720558089831cdf9eeec390759e92489332d4fdccbd23a8daee0278ad",
   "scrub.js": "5216c5a1fcf57af5cd5fa76ca452b6ce13457553e53fb852641df0829592c327",
-  "site.css": "e208f2aafc3a9ef90d49b50b815ca6064886b1c8d5a078d15d58c130933e86b0",
+  "share.js": "fb3eeba65ff12deb88e894a35b35dc8549b2da6600101ca7e670b6f2eebdc9eb",
+  "site.css": "72fd10131aa4a7729109568f7ae69e446471564dc16006ca3ef7138f052f7b97",
+  "sw.js": "ef39f3fb528d4dfaceab01c7feb43c9e40fc70868dac52ecaf97b3d3d201d928",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
   "worker.js": "205acbb51ea74334b7e3f5793103263a97722ea9b0153af7ce61eafb3b30f45b"
  }

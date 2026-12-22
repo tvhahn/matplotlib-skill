@@ -26,7 +26,16 @@
 //                                 finish with Playground.editor.commit). Emits "text".
 //   Playground.file()             the file shown in the editor
 //   Playground.showFile(file)     Promise: show a file (needs ready())
-//   Playground.selectEntry(id)    Promise<boolean>: open an entry (needs ready())
+//   Playground.selectEntry(id, { autoRun })
+//                                 Promise<boolean>: open an entry (needs ready()). Live,
+//                                 an entry opened for the first time is drawn; autoRun:
+//                                 false opens it without drawing (the caller runs it).
+//   Playground.originals(id)      Promise of an entry's shipped texts { skill, before,
+//                                 data } (the open entry when id is left out; null for
+//                                 an unknown id). Never starts Python.
+//   Playground.eager()            true where a keystroke or the pointer resting on the
+//                                 code may start Python: not on phones and tablets
+//                                 (narrow or touch-only screens), Save-Data or reduced-data
 //   Playground.run({ script, reason, quiet, fast })
 //                                 Promise of the outcome: { ok, result } | { ok: false,
 //                                 error } | { superseded: true } | { dropped: true } |
@@ -45,6 +54,8 @@
 //   Playground.isLive()           boolean
 //   Playground.on(event, fn)      subscribe; returns an unsubscribe function. Events:
 //     "result" { entry, script, reason, checked, counts, issues, size_px, ms, url }
+//                                 plain.py is drawn (on opening an entry, or at the live
+//                                 start) only while its tab is shown.
 //     "error"  { entry, script, reason, quiet, error: { message, line, traceback } }
 //     "entry"  { id, rec }        after an entry is open (texts loaded, chrome updated),
 //                                 the first one included (when ready() resolves)
@@ -113,6 +124,9 @@
     onRun: () => run({ reason: "run" }),
     onChange: () => {
       const t = texts();
+      // Typing while a newly opened entry's texts load edits the old entry's code, which
+      // is about to be replaced: it is not the new entry's text (nor kept under its name).
+      if (!t && bootDone) return;
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
       emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });
@@ -345,13 +359,20 @@
     showFile("skill");
     updateDirty();
     emit("entry", { id, rec });
+    // An "entry" listener may move on at once to another entry (your data does, from a
+    // chart that cannot draw the file to a sibling that can): then this one is not drawn.
+    await null;
+    if (state.entry !== id) return true;
     // Live: draw both scripts for an entry the first time it is opened.
     if (opts.autoRun !== false && state.live && !res.skill) await drawEntry(id);
     return true;
   }
+  // plain.py is drawn only while its tab is shown: a feature that hides it (your own
+  // data, which plain.py cannot read) saves a run that is bound to fail.
+  const beforeShown = (id) => hasBefore(entryRec(id)) && !$("tab-before").hidden;
   async function drawEntry(id) {
     await run({ script: "skill", reason: "entry" });
-    if (state.entry === id && hasBefore(entryRec(id))) await run({ script: "before", quiet: true, reason: "entry" });
+    if (state.entry === id && beforeShown(id)) await run({ script: "before", quiet: true, reason: "entry" });
   }
   section.querySelector("#pg-pattern").addEventListener("click", needs((e) => {
     const c = e.target.closest("[data-group]");
@@ -399,6 +420,14 @@
     for (const f of ["skill", "before", "data"]) emit("text", { entry: state.entry, file: f, value: o[f], source: "reset" });
     if (state.live) run({ script: currentScript(), reason: "reset" });
   }));
+
+  // An entry's shipped texts (loads them, like opening it would; no Python).
+  async function originalsOf(id) {
+    const rec = entryRec(id);
+    if (!rec) return null;
+    await loadTexts(rec);
+    return { ...state.originals[rec.id] };
+  }
 
   // ------------------------------------------------------------------ texts (API)
   const FILES = ["skill", "before", "data"];
@@ -708,8 +737,11 @@
     const fast = !!opts.fast;
     if (!fast) lastRunKey[`${entry}/${script}`] = runKey(script);
     $("out").classList.toggle("running", loud);
+    // A quiet run of a script not on view (plain.py drawn beside skill.py) leaves the run
+    // line alone: its outcome is not what the line is about.
+    const offView = !!opts.quiet && script !== state.script;
     if (loud) runState(`Running ${fileName(script)}…`, "running");
-    else if (!pendingError) runState("", "running");
+    else if (!pendingError && !offView) runState("", "running");
     let r;
     try {
       r = await callRender(script, null, !fast);
@@ -765,7 +797,7 @@
     const out = $("stdout-box");
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
-    runState("", "ok");
+    if (!offView) runState("", "ok");
     if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
     if (rec && checked) window.__demo.last = { entry, script, counts, size_px: r.size_px };
     const result = { entry, script, reason: opts.reason, checked, counts, issues, size_px: r.size_px, ms: r.ms, url };
@@ -817,8 +849,9 @@
     const entry = state.entry;
     const keep = state.file;
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: "live" });
-    if (state.entry === entry && hasBefore(entryRec(entry))) await run({ script: "before", quiet: true, reason: "live" });
-    runState("", "ready");
+    if (state.entry === entry && beforeShown(entry)) await run({ script: "before", quiet: true, reason: "live" });
+    // Ready, unless the first draw failed: its error stays named.
+    if (!/^(error|pending|restarted)$/.test($("run-state").dataset.state || "")) runState("", "ready");
     setStatus("Live ✓"); // after the first draws, which announce their own results
     const res = state.results[config.hero] || {};
     window.__demo = Object.assign(window.__demo, {
@@ -876,7 +909,9 @@
     setText: (file, value, opts) => setText(file, value, opts),
     file: () => state.file,
     showFile: (file) => boot().then((ok) => { if (ok) showFile(file); return ok; }),
-    selectEntry: (id) => boot().then((ok) => (ok ? selectEntry(id) : false)),
+    selectEntry: (id, opts) => boot().then((ok) => (ok ? selectEntry(id, opts || {}) : false)),
+    originals: (id) => boot().then((ok) => (ok ? originalsOf(id || state.entry) : null)),
+    eager: () => onDemandEdit,
     run: (opts = {}) => run(opts),
     ensureLive: (reason) => ensureLive(reason || "api"),
     isLive: () => state.live,
@@ -895,7 +930,9 @@
     runState("Run loads Python · 30 MB", "idle");
     const saveData = navigator.connection && navigator.connection.saveData;
     const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
-    // On phones, Save-Data and reduced-data a keystroke is not consent; Run and Try still are.
-    onDemandEdit = !(saveData || reducedData || window.matchMedia("(max-width: 599px)").matches);
+    // On phones and tablets (narrow, or a touch screen with no hover), Save-Data and
+    // reduced-data a keystroke is not consent; Run and Try still are.
+    const handheld = window.matchMedia("(max-width: 599px), (hover: none) and (pointer: coarse)").matches;
+    onDemandEdit = !(saveData || reducedData || handheld);
   }
 })();

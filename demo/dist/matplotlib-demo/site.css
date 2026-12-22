@@ -1264,6 +1264,9 @@ main > section[id] {
 }
 #playground .code::selection { background: rgb(242 172 126 / 0.28); color: transparent; }
 #playground .code[readonly] { caret-color: transparent; }
+/* A data text too big to highlight (editor.js PLAIN_OVER): the textarea shows it. */
+#playground .code.raw { color: var(--pg-ink); }
+#playground .code.raw::selection { color: var(--pg-strong); }
 #playground .pg-code:focus-within { border-color: var(--color-steel-500, #64748b); }
 #playground .ln { display: block; min-height: 1.6em; }
 #playground .ln.err { background: rgb(248 113 113 / 0.16); box-shadow: inset 3px 0 0 #f87171; }
@@ -1448,4 +1451,131 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 @media (forced-colors: active) {
   #playground .ln.err, #playground .ln.changed { forced-color-adjust: none; }
   #playground .thumb[aria-pressed="true"] .thumb-img, #playground .sw[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+
+/* ---- css/owndata.css ---- */
+/* Your own data (owndata.js): the page-wide drop overlay, the "+ csv" button in the
+   code strip, the one-row mapper under the code, and the dimmed strip thumbnails.
+   Blog tokens from theme.css (the overlay sits on <body>, outside #playground, so it
+   uses the :root tokens, not --pg-*). Quiet by design: one lamp accent, no new words
+   until a file is in use. */
+
+/* --- the "+ csv" button: a quiet sibling of the file tabs ----------------------- */
+#playground .od-pick {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  padding: 0 0.875rem; min-height: var(--pg-strip); border: 0;
+  background: transparent; color: var(--pg-faint);
+  font: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap;
+}
+#playground .od-pick::before {
+  content: ""; width: 0.5rem; height: 0.5rem; flex: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+#playground .od-pick:hover { color: var(--pg-ink); }
+/* In use: brighter ink, not the lamp (the mapper's file dot carries the accent). */
+html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
+#playground .od-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* --- the mapper row: file, then a small select per field that has a choice ---------- */
+#playground .od-map {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem;
+  padding: 0.625rem 0 0.25rem;
+  font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.4; color: var(--pg-dim);
+}
+#playground .od-file { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--pg-ink); }
+#playground .od-file::before {
+  content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--pg-lamp); flex: none;
+}
+#playground .od-roles { display: contents; }
+#playground .od-role { display: inline-flex; align-items: center; gap: 0.4375rem; }
+#playground .od-role-name {
+  color: var(--pg-faint); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+#playground .od-sel {
+  min-height: 1.75rem; max-width: 11rem; padding: 0.125rem 0.375rem;
+  border: 1px solid var(--pg-hair); border-radius: 0; background: var(--pg-inlet); color: var(--pg-strong);
+  font-family: var(--pg-mono); font-size: 0.75rem;
+}
+#playground .od-sel:hover { border-color: var(--color-steel-500, #64748b); }
+#playground .od-msg { color: var(--color-steel-300, #cbd5e1); }
+#playground .od-msg:empty { display: none; }
+@media (pointer: coarse) {
+  #playground .od-sel { min-height: 2.25rem; }
+}
+
+/* --- strip: charts that cannot draw the file fade back ---------------------------- */
+#playground .thumb.od-off .thumb-img { opacity: 0.16; filter: grayscale(1); }
+/* The label keeps the faint ink (4.5:1 on the inlet): the chart stays one click away. */
+#playground .thumb.od-off { color: var(--pg-faint); }
+#playground .thumb.od-off:hover .thumb-img { opacity: 0.3; }
+
+/* --- the chart while your file's first draw is on its way -------------------------- */
+#playground .pg-fig .pg-matte { transition: opacity 0.2s; }
+#playground .pg-fig.od-wait .pg-matte { opacity: 0.45; }
+
+/* --- the drop overlay: the whole window is the target ------------------------------- */
+.od-drop {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: rgb(14 21 29 / 0.8); /* --color-inlet */
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+  animation: od-in 0.14s ease-out;
+}
+.od-drop[hidden] { display: none; }
+.od-drop-box {
+  display: grid; place-content: center; justify-items: center; gap: 0.5rem;
+  width: calc(100% - 3rem); height: calc(100% - 3rem);
+  border: 1px dashed var(--color-lamp, #f2ac7e);
+}
+.od-drop-head {
+  margin: 0; color: var(--color-steel-50, #f8fafc);
+  font-family: var(--font-heading, system-ui, sans-serif); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em;
+}
+.od-drop-sub {
+  margin: 0; color: var(--color-steel-400, #94a3b8);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+@keyframes od-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .od-drop { animation: none; }
+  #playground .pg-fig .pg-matte { transition: none; }
+}
+
+/* ---- css/share.css ---- */
+/* Share and keep, feel instant (share.js). Classes only: the elements are made by
+   share.js, and G4 holds every #id in site.css to the page's static markup. */
+
+/* The Run button is the loader: a lamp bar along its bottom edge (share.js sets --p,
+   0 to 1, through CSSOM) and the seconds as its label. The floating card is retired. */
+#playground .loader { display: none !important; }
+#playground .strip-run { position: relative; overflow: hidden; }
+#playground .run-label { display: inline-block; min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
+#playground .strip-run.loading .run-label { text-transform: none; letter-spacing: 0.04em; }
+#playground .run-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--pg-lamp); transform-origin: left center; transform: scaleX(var(--p, 0));
+  opacity: 0; transition: transform 0.25s linear, opacity 0.35s ease 0.3s; pointer-events: none;
+}
+#playground .strip-run.loading .run-bar { opacity: 1; transition: transform 0.25s linear, opacity 0.15s; }
+#playground .strip-run.loading { border-color: var(--color-steel-600, #475569); }
+/* Opened from a link and not run yet: Run wears the lamp. */
+#playground .strip-run.nudge { border-color: var(--pg-lamp); }
+
+/* The edited dot, when the edits came from a link: a soft lamp ring. */
+#playground .dirty.linked { box-shadow: 0 0 0 3px rgb(242 172 126 / 0.3); }
+
+/* "link" beside the downloads: the same quiet mono underline. */
+#playground .share-link { flex: none; }
+#playground .share-link.ok { color: var(--pg-ok); text-decoration-color: var(--pg-ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  #playground .run-bar, #playground .strip-run.loading .run-bar { transition: none; }
+}
+@media (forced-colors: active) {
+  #playground .run-bar { background: Highlight; }
 }
