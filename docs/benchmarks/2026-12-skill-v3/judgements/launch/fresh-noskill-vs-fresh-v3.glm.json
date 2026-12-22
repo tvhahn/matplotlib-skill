@@ -1,0 +1,356 @@
+{
+  "names": {
+    "x": "fresh-noskill",
+    "y": "fresh-v3"
+  },
+  "rows": [
+    {
+      "case": "f-311-wait",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 8,
+      "why": "Both name medians and match the facts (432/278-day outliers, 29/21-day plumbing rows, 4.4-day construction median), but B is more honest and useful: it shows every ticket so the mean-vs-median skew is visible, plots per-type still-open counts (8 circles for Root/Sewer), and adds the Illegal Parking 48-min contrast plus the memorable batch-closure annotation, while A relegates open tickets to a footnote and hides distributions behind IQR bars.",
+      "flaw_x": "Still-open tickets get only a footnote (no per-type counts) and IQR bars conceal the long tails that justify using medians; no fast-complaint context.",
+      "flaw_y": "Dense dot jitter and mixed units (months/days/minutes) in the median column make precise row-to-row comparison slightly harder at a glance."
+    },
+    {
+      "case": "f-311-wait",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 7,
+      "why": "Both name the median and handle the 37 open tickets honestly, but A answers the question with more depth and drama \u2014 every ticket as a dot, human-scale units, a labelled 'still open' column, fast-type comparison rows and the batch-closure annotation \u2014 while B is accurate and clean but a generic median/IQR summary that hides the per-ticket story.",
+      "flaw_y": "Dense plot area where annotations and dots crowd together, and the unlabeled cluster of 'still open' circles is cryptic at a glance.",
+      "flaw_x": "Summary-only view: no per-ticket detail, open tickets invisible in the graphic, and a vague 'over a year' headline over raw day counts."
+    },
+    {
+      "case": "f-bike-heatmap",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 9,
+      "why": "Both plots show the same correct data (Tue 17:00 peak 485, Tue 08:00 392, weekend humps 172/184), but B's restrained annotations, weekday/weekend grouping, per-day totals, legend and source line give it far better hierarchy and focus, while A's 168 printed numbers clutter the grid and it ships no legend or source.",
+      "flaw_x": "Every cell labelled, creating visual noise, with no colour legend or data source given",
+      "flaw_y": "Rounded per-day totals are unexplained and mid-range cells are washed out, making the off-peak pattern faint"
+    },
+    {
+      "case": "f-bike-heatmap",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 6,
+      "why": "Both plot the same correct combined totals with identical peak values, but A's restrained annotation, bolded peak labels, weekday/weekend row gap, colourbar and source line land the eye on the commute story, while B prints all 168 numbers and buries the pattern in clutter.",
+      "flaw_y": "Near-white cells for quiet night hours make the grid look like it has missing data",
+      "flaw_x": "Every cell labelled, turning the heatmap into a noisy table with no colour key or source note"
+    },
+    {
+      "case": "f-budget-slide",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "slight",
+      "score_x": 8,
+      "score_y": 9,
+      "why": "Both carry the right numbers, flag the $1.78T gap without drawing totals as categories, and note the negative offsetting lines, but B's pooled Sankey is the truer form for 'where it came from / where it went', lands the eye on the memorable 25%-borrowed takeaway, and states exact totals up top, while A is a close, tidier runner-up.",
+      "flaw_x": "Deficit block is pinned under the receipts column so borrowing can read as just another income slice, and the footnote explains the government-wide offsets but never names the negative Commerce/Housing line",
+      "flaw_y": "Labels the $1.75T social-insurance aggregate as plain 'Payroll taxes', and the central pooled node is partly decorative clutter"
+    },
+    {
+      "case": "f-budget-slide",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 9,
+      "score_x": 7,
+      "why": "Both carry the correct numbers with the totals kept out of the category rows and the negative lines netted and footnoted, but A turns them into the talk's story \u2014 the red 25% 'borrowed' flow and 75/25 center make the $1.78T deficit impossible to miss \u2014 while B's honest paired bars are accurate yet visually flat, with a drab gray outlay column and the deficit relegated to a dashed block that reads as an afterthought.",
+      "flaw_y": "Sankey ribbons are decorative (money isn't traceable source-to-use) and 'Payroll taxes' loosely labels the combined social-insurance lines",
+      "flaw_x": "Monolithic gray outlay stack with near-equal unlabeled segments is dull, and the deficit's dashed block sits visually disconnected from the money-in column"
+    },
+    {
+      "case": "f-cedar-key",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "slight",
+      "score_x": 8,
+      "score_y": 9,
+      "why": "Both get the facts right (3.99 m peak at 04:42 UTC, +3.15 m gap, tide under 1.29 m, UTC stated, Helene correctly named), but B is the more publishable graphic \u2014 sourced, honest about the zero level, cleanly hierarchical, with annotations that land the eye on the peak \u2014 while A's second panel partly duplicates the top-panel fill and it cites no provenance.",
+      "flaw_x": "Redundant between-line fill plus a separate difference panel, and no source or UTC note beyond the axis label.",
+      "flaw_y": "Annotation cluster and the floating '18 hours' bracket crowd the peak and can't be verified against the 1 m threshold."
+    },
+    {
+      "case": "f-cedar-key",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "error": "TypeError(\"expected string or bytes-like object, got 'NoneType'\")"
+    },
+    {
+      "case": "f-checkpoints-paper",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 9,
+      "why": "B preserves step 0 on a labelled linear axis, directly labels model sizes, and uses colour and the late-change panel to make the small models' late declines unmistakable, whereas A's log-scale small multiples require legend lookups and bury that key behaviour.",
+      "flaw_x": "The log axis gives no explicit treatment of step 0, and the important late declines are easy to overlook.",
+      "flaw_y": "Linear axes compress early training, and the late-change panel's windowed aggregation is not clearly explained."
+    },
+    {
+      "case": "f-checkpoints-paper",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 5,
+      "why": "A shows all five tasks separately with size-ordered direct labels on a linear axis that keeps step 0 visible, and it makes the small-model late-training decline impossible to miss (even adding a summary panel), whereas B's log axis silently drops step 0 and compresses the late-training behaviour the question is about.",
+      "flaw_y": "Panel f's grey connector spaghetti is noisy and its x-axis (model size) reads as categorical while spacing implies scale",
+      "flaw_x": "Log x-axis discards step 0 and the flat zero start without a note, and compressed late-training hides the small-model decline"
+    },
+    {
+      "case": "f-gw-poster",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "slight",
+      "score_x": 7,
+      "score_y": 8,
+      "why": "Both are factually sound (1e-21 units, ~7 ms shift, Livingston flipped/first), but B's colour=detector split disc and overlaid matching waveforms actually show the 'caught twice' agreement, while A's alternating orange/blue stripes encode strain sign, making its two detector halves visually indistinguishable and its colour code easy to misread.",
+      "flaw_x": "The Hanford and Livingston halves of the disc look identical and the orange/blue rings invite misreading as detector colours when they encode arm-stretch sign, so the two-detector agreement is asserted, not shown.",
+      "flaw_y": "The disc and waveform are cropped to a labelled 0.33\u20130.44 s window, trimming the true ~0.25\u20130.46 s extent of the signal."
+    },
+    {
+      "case": "f-gw-poster",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 6,
+      "why": "A's split-disc makes the one-wave-two-detectors story instantly readable and its annotations are precise and honest (7 ms flip-and-shift, 1.1 parts in 10\u207b\u00b2\u00b9, labelled time axis), whereas B is factually rich and handsome but its disc leaves the halves' meaning ambiguous (colours mirror across the seam, undercutting 'two detectors agree') and it buries the title mid-poster.",
+      "flaw_y": "Crops the record to 0.33\u20130.44 s, cutting off the final dying-away toward ~0.46 s (though honestly labelled).",
+      "flaw_x": "The disc's two halves are never explained and appear colour-mirrored at the seam, so the claimed detector agreement is not actually visible."
+    },
+    {
+      "case": "f-money-supply",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 9,
+      "why": "B visually decomposes the leap into the $11.2T of savings merely reclassified from M2 versus the genuine ~69% rise in old-definition M1, answering 'why' honestly and memorably, while A plots the raw unbroken cliff and defers the explanation to a small annotation.",
+      "flaw_x": "The M1 line runs continuously through the May 2020 break, so the chart still reads as a real explosion unless you find the small annotation",
+      "flaw_y": "Sloppy axis labels ($20T vs bare 15/10/5) and the dark-green old-M1 series stopping at Jan 2021 leave the right side ambiguous"
+    },
+    {
+      "case": "f-money-supply",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 9,
+      "score_x": 6,
+      "why": "A visually decomposes the jump \u2014 showing the $11.2T savings layer was already inside M2 and merely reclassified at a clearly marked May 2020 break \u2014 so the eye lands on the honest explanation, while B buries the same truth in a small gray annotation on a default-styled full-history line chart that lets the 2020\u201322 hump steal attention.",
+      "flaw_y": "Cluttered right-edge labels and inconsistent axis tick formatting ($20T vs 15) with a slightly busy plot area",
+      "flaw_x": "The reclassification is only stated in tiny gray text rather than shown, and the 20-year span compresses the very jump the requester asked about"
+    },
+    {
+      "case": "f-movies-scatter",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 8,
+      "score_y": 9,
+      "why": "Both plot the same honest, disclosed 2013-dollar log-log data with correct top grosses (Titanic > Star Wars > Avatar), but B adds break-even and 10x/100x reference lines, a shaded big-budget band and quantified takeaways (20% vs 5%) that give the eye a clear hierarchy, while A leaves its story in two floating annotation lines.",
+      "flaw_x": "Takeaway buried in floating annotation text and 52 valid-looking rows excluded (though disclosed), with no reference lines to help read the log-log space.",
+      "flaw_y": "Headline reframes the plain requested scatter into an editorial claim and labels fewer individual films."
+    },
+    {
+      "case": "f-movies-scatter",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "error": "TypeError(\"expected string or bytes-like object, got 'NoneType'\")"
+    },
+    {
+      "case": "f-ping-hist",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "slight",
+      "score_x": 7,
+      "score_y": 8,
+      "why": "Both handle the -1 ms trap honestly and show the true 148\u2013168 ms range, but B's annotation-led hierarchy, legible labels and sourced note make the two clusters instantly readable, while A is equally correct but plain default styling.",
+      "flaw_x": "Bland default styling with a technical bin-count axis, dead space, and no guidance to the second cluster.",
+      "flaw_y": "Headline 'three distinct speeds' and alarm-red on the ~9% tail cluster over-dramatise a secondary feature and the median is omitted."
+    },
+    {
+      "case": "f-ping-hist",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 6,
+      "why": "Both plot the same correct histogram (failed -1 pings and the 195-244 ms outliers excluded but disclosed in a footnote), yet A lands the eye on the story with a headline, median-cluster annotations and a red highlight on the 167 ms group, while B is an honest but unannotated default chart with no takeaway.",
+      "flaw_y": "Headline over-claims 'three distinct speeds', splitting the 148-154 ms mass into two clusters",
+      "flaw_x": "Bare default styling with no annotation or emphasis, so the eye lands nowhere and the second cluster is easy to miss"
+    },
+    {
+      "case": "f-plane-etiquette",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "x",
+      "margin": "slight",
+      "score_x": 9,
+      "score_y": 8,
+      "why": "Both get the data right (83%/41%, 73%/21%, 41%, 17%, correct denominators, merged 'not rude' responses), but A's sorted stacked bars make the ranking instantly readable while B's charming cabin-shaped waffles trade legibility and quick comparison for novelty the request didn't demand.",
+      "flaw_x": "Tiny 'very rude' segments (e.g., 4%, 2%) go unlabeled, so those values can only be inferred",
+      "flaw_y": "100-square waffles with rounded capsule ends are hard to count, and the small dark-red segments nearly vanish at real size"
+    },
+    {
+      "case": "f-plane-etiquette",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "slight",
+      "score_y": 8,
+      "score_x": 7,
+      "why": "Both get the data right (blanks excluded, 'not rude' variants merged), but A's 100-person-per-cabin waffle suits the question, states the answer in the headline, highlights the top row, and labels every value including the tiny 2\u20134% shares, whereas B is clean but generic with unlabeled small segments.",
+      "flaw_y": "Dense 900-square waffle and awkwardly worded right-hand column headers ('rude at all').",
+      "flaw_x": "Segment headers align only to the first bar and small 'very rude' shares (2\u20134%) are left unlabeled, with two hard-to-distinguish reds."
+    },
+    {
+      "case": "f-puromycin-thesis",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 9,
+      "why": "Both plot all 23 points honestly, but B keeps the requested counts/min/min units, adds fitted Michaelis\u2013Menten curves with uncertainty bands and the correct Vmax/Km values (213/0.064, 160/0.048) a thesis figure needs, with a clearer red/blue hierarchy, whereas A stops at unlabeled fits.",
+      "flaw_x": "Dashed fit line and off-spec 'counts min\u207b\u00b2' label, no fit parameters or uncertainty shown.",
+      "flaw_y": "Confidence bands are never defined and the right-hand legend text will be cramped at print size."
+    },
+    {
+      "case": "f-puromycin-thesis",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 9,
+      "score_x": 7,
+      "why": "Both plot the correct 23 points and honest Michaelis\u2013Menten fits, but A reports the fitted Vmax/Km values with uncertainty and confidence bands, uses the requested units verbatim, and encodes the two conditions redundantly by shape as well as colour, making it the more complete thesis figure.",
+      "flaw_y": "large right-hand annotation block makes the layout lopsided and the red/blue pair alone is less colour-blind safe",
+      "flaw_x": "no fitted Vmax/Km values or uncertainty shown, and the y-axis units are re-notated as counts min\u207b\u00b2 instead of the source's counts/min/min"
+    },
+    {
+      "case": "f-shop-monthly",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 9,
+      "why": "Both get the 13 months right and hatch/label the partial December honestly, but B adds a true takeaway headline, deliberate highlighting, and a source note about the 9 December cutoff, giving it hierarchy and honesty A's clean but default chart lacks.",
+      "flaw_x": "Neutral default styling with no source or cutoff note; leaves the Nov peak and partial-month caveat to tick labels alone.",
+      "flaw_y": "Omits y-axis tick values entirely, so scale depends on the bar labels."
+    },
+    {
+      "case": "f-shop-monthly",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 7,
+      "why": "Both plot the same correct monthly totals, put November 2011 on top and honestly flag the 1\u20139 December stub, but A adds a true headline, an explanatory source note on the partial month and cleaner typography that lands the eye on the November peak, while B remains a competent but flat default chart.",
+      "flaw_y": "Second dark highlight on August splits attention from November's peak and the bars carry no y-scale.",
+      "flaw_x": "Uniform heavy dark bars and an inert title give no hierarchy or takeaway."
+    },
+    {
+      "case": "f-sky-pageviews",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "y",
+      "margin": "clear",
+      "score_x": 7,
+      "score_y": 8,
+      "why": "Both get the numbers right\u2014including crediting the 8 April lunar-article spike to the solar eclipse\u2014but B answers the actual question with a testable thesis (eclipses are looked up in advance, auroras by surprise) supported by the aligned event-day panel, in a bolder, more memorable design.",
+      "flaw_x": "Crowded, overlapping annotations and a headline that says when people look up but never really what makes them.",
+      "flaw_y": "Axis-less ridgelines with one floating 100k scale bar make the top panel's magnitudes hard to verify, and the 35%-of-views claim is asserted without showing its math."
+    },
+    {
+      "case": "f-sky-pageviews",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 7,
+      "why": "Both get the facts right and honestly flag the 8 April lunar-eclipse spike as solar-driven, but A answers the actual question with a thesis (eclipses ramp up in advance, auroras spike blind) backed by an aligned-day overlay, while B remains an accurate but un synthesized annotated timeline.",
+      "flaw_y": "The top strips have no readable y-axis\u2014just a floating '100k views' bar\u2014so the tiny typical-day baseline the text cites is invisible and the vertical scale is ambiguous.",
+      "flaw_x": "It catalogues events without answering why people look up, and its many leader-line annotations crowd and occasionally cross the series and labels."
+    },
+    {
+      "case": "f-title-race",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "error": "TypeError(\"expected string or bytes-like object, got 'NoneType'\")"
+    },
+    {
+      "case": "f-title-race",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "winner": "y",
+      "margin": "clear",
+      "score_y": 8,
+      "score_x": 6,
+      "why": "A answers 'how close' honestly from every angle \u2014 final 91-89-82, the day-by-day top-of-table strip that correctly handles postponed games and the May 12\u201313/14 lead swap, plus the memorable draw-on-the-last-day reversal \u2014 while B is cleaner but its 'ahead for good at game 32' framing on a games-played axis obscures that Arsenal were actually top in mid-May.",
+      "flaw_y": "Dense and abstract: the pace-adjusted metric and unlabeled matchday axis on the main chart demand careful reading.",
+      "flaw_x": "Headline 'going ahead for good at game 32' implies the race was settled in April, contradicting the real-table lead change in May."
+    },
+    {
+      "case": "f-tornado-poster",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "winner": "x",
+      "margin": "clear",
+      "score_x": 9,
+      "score_y": 6,
+      "why": "A gets every stated figure right (1,691 tornadoes, 553 deaths, an EF breakdown that sums to 1,691, honest notes on de-duplicating multi-state rows and unmapped storms) and frames the whole season as requested, while B prints the wrong total (1,692) and narrows the poster to a one-day angle.",
+      "flaw_x": "The glow on the April 27 cluster blows out individual tracks and the legend/footnote type runs small at poster size.",
+      "flaw_y": "States 1,692 tornadoes in the year, off by one from the correct 1,691, undercuting an otherwise crisp headline design."
+    },
+    {
+      "case": "f-tornado-poster",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "error": "<HTTPError 402: 'Payment Required'>"
+    },
+    {
+      "case": "f-us-pyramid",
+      "judge": "z-ai/glm-5.4",
+      "swap": false,
+      "error": "<HTTPError 402: 'Payment Required'>"
+    },
+    {
+      "case": "f-us-pyramid",
+      "judge": "z-ai/glm-5.4",
+      "swap": true,
+      "error": "<HTTPError 402: 'Payment Required'>"
+    }
+  ]
+}

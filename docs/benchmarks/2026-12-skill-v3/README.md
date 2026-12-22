@@ -1,5 +1,75 @@
 # Skill v3 benchmark, December 2026
 
+Two rounds. The launch round (first below) tested the finished skill on requests it was not written against. The build round compared v3 with the old skill while v3 was being made.
+
+# Launch round
+
+## Result
+
+Pairs won by majority of four blind judgements (two judges, sides swapped). "Final" is the skill as released; "earlier" is a build from the day before, with a shorter poster section and no "take things away" step.
+
+| Author | Build | Against | Requests | Won | Lost | Tied | Mean score |
+|---|---|---|---|---|---|---|---|
+| Opus 5.6 | final | no skill | set one, 16 | **13** | 2 | 1 | 7.9 / 7.1 |
+| Opus 5.6 | final | no skill | set two, 12 | **10** | 1 | 1 | 8.0 / 7.1 |
+| Sonnet 5.6 | final | no skill | set one, 16 | **14** | 0 | 2 | 7.9 / 6.2 |
+| Sonnet 5.6 | final | no skill | set two, 12 | **8** | 4 | 0 | 7.7 / 7.0 |
+| Opus 5.6 | final | one paragraph of advice | set one, 16 | **9** | 6 | 1 | 7.4 / 7.6 |
+| Opus 5.6 | earlier | one paragraph of advice | set one, 16 | **9** | 3 | 4 | 7.9 / 7.5 |
+| Opus 5.6 | earlier | no skill | set one, 16 | **13** | 3 | 0 | 8.3 / 7.0 |
+| Opus 5.6 | earlier | no skill, judged by GLM-5.4 | set one, 16 | **13** | 1 | 2 | 8.4 / 7.0 |
+| Opus 5.6 | earlier | old skill (v2) | set one, 16 | **14** | 0 | 2 | 8.5 / 6.4 |
+| Opus 5.6 | earlier | v3 without the atlas | set one, 16 | **10** | 6 | 0 | 7.9 / 7.6 |
+| DeepSeek V4.1 Flash | earlier | no skill | build round, 12 | **8** | 4 | 0 | 6.0 / 5.8 |
+
+Sonnet 5.6 with the skill against Opus 5.6 without it: 11 won, 4 lost, 1 tied on set one, and 2 won, 9 lost, 1 tied on set two, where half the requests are posters.
+
+One pair in set one has no chart to judge: asked for the rudest thing you can do on a plane, both models answered in words when they had the skill, and Opus drew a chart when it did not. It counts as a loss.
+
+## The same request eight times
+
+Opus 5.6 only. Each try was judged against the try with the same number.
+
+| Request | Build | Won | Lost | Tied | What the eight look like |
+|---|---|---|---|---|---|
+| Climate poster | final | 1 | **6** | 1 | Without: the same dark bar chart. With: line, bar and circular forms |
+| Air passengers | final | **8** | 0 | 0 | Without: spirals and ridges. With: seven near-identical ridges |
+
+The climate poster is the skill's weakest known request. Three versions of the poster advice were tried on it, and none beat plain Opus 5.6.
+
+## Cost
+
+| | No skill | Final v3 | One paragraph |
+|---|---|---|---|
+| Opus 5.6, set one | $0.34, 51 s | $0.55, 70 s | $0.59, 93 s |
+| Opus 5.6, set two | $0.56, 102 s | $0.81, 145 s | |
+| Sonnet 5.6, set one | $0.21, 34 s | $0.33, 56 s | |
+| Sonnet 5.6, set two | $0.19, 65 s | $0.34, 87 s | |
+
+DeepSeek V4.1 Flash cost about 5 cents a chart. With the skill it hit the 40-turn limit in 11 of 12 runs, so many of its charts are unfinished.
+
+## Are the numbers right?
+
+`scripts/audit_numbers.py` recomputes every number printed on a chart from the data file. The skill makes no difference: serious errors are rare either way (none in 260 numbers with the earlier build and none in 379 without the skill on set one).
+
+## One paragraph
+
+The control was this text, added to the request:
+
+> Make it excellent, not just correct. Find the main finding first and state it as the title. Pick the chart form that shows that finding best, even if it is not the usual one. Label the data directly instead of using a legend, use few colours with one that stands out, and add the one or two notes a reader would want. Check every number you print against the file. Then look at the rendered image, fix what is weakest, and repeat until nothing is.
+
+## Read it with care
+
+- The requests were written by an agent that had not read the skill, on data the skill was not tuned on. The skill text was still edited after earlier builds had been run on both sets, so they are less fresh for the final build than for the first.
+- One run per request, except for the eight-times test.
+- The judges are models, and one of them is also an author model.
+- The Claude clean rooms sit outside the repo with no user settings or other skills. The atlas's own source notes (`data/raw/atlas/`) were in the clean room for the build round and for set one of the earlier build; they are left out now.
+- Five data files in set two and two in set one are not in the repository for licence reasons. Each folder's `SOURCES.md` says where they come from.
+
+Requests: `scripts/benchmark_prompts_fresh.yaml` (set one) and `scripts/benchmark_prompts_fresh2.yaml` (set two). Judgements: `judgements/launch/`.
+
+# Build round
+
 Question: does the skill still help the current top model, and does version 3 help more? Compared here: no skill, the skill as it stood on `skill/next-patterns` (13 patterns, called v2 below), and v3.
 
 ![Three requests drawn three ways](three-ways.jpg)

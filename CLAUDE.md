@@ -15,7 +15,7 @@ This repo doubles as evidence for a blog article. See `docs/blog/building-a-clau
 - `skills/matplotlib/atlas/` — 27 plates: one self-contained script and one `.jpg` each, plus `index.jpg` and `index.md`, all built by `scripts/build_atlas.py`. Data in `data/raw/atlas/`; `<slug>.source.md` there holds source, licence and how each number was checked. The brief for a new plate is `docs/specs/2026-12-21-skill-v3/atlas-brief.md`
 - `skills/matplotlib/` — SKILL.md, style-reference.md, patterns/P1–P13 + other-charts.md, fonts/ (SIL OFL), scripts/check_figure.py (linter) and scripts/proof.py (lint, facts and proof sheet in one call) (canonical; `.claude/skills/matplotlib` is a symlink)
 - `data/` — datasets.yaml manifest, raw/ datasets
-- `scripts/` — benchmark.py (+ benchmark_prompts.yaml for everyday asks, benchmark_prompts_ambitious.yaml for open and showpiece ones, judge_rubric.md), judge_pairs.py (blind A/B judging of two runs), build_atlas.py, chart-test-container.sh, evaluate_skill.py
+- `scripts/` — benchmark.py (+ benchmark_prompts.yaml for everyday asks, benchmark_prompts_ambitious.yaml for open and showpiece ones, judge_rubric.md), judge_pairs.py (blind A/B judging of two runs), audit_numbers.py (fact check of printed numbers), build_atlas.py, chart-test-container.sh, evaluate_skill.py
 - `tests/test_patterns.py` — executes every pattern template on real data and lints the figure; per-pattern fixtures in `tests/pattern_fixtures/<stem>.py`
 - `tests/test_check_figure.py` — synthetic trigger/pass figures for the checker's colour, axis and page-text rules (C1–C7)
 - `tests/test_atlas.py` — every plate runs, has its docstring fields, picture and source note, and has no checker ERROR
@@ -65,6 +65,10 @@ uv run scripts/benchmark.py --label noskill --no-skill --models claude-sonnet-5-
 uv run scripts/benchmark.py --label amb --models claude-opus-5-6 --prompts scripts/benchmark_prompts_ambitious.yaml
 uv run scripts/benchmark.py --recheck logs/bench/v2             # re-score with current checker
 uv run scripts/judge_pairs.py logs/bench/amb logs/bench/noskill # blind A/B, two judge models, sides swapped
+uv run scripts/benchmark.py --label var --models claude-opus-5-6 --prompts scripts/benchmark_prompts_ambitious.yaml --only s-climate --repeat 8
+uv run scripts/audit_numbers.py logs/bench/amb                  # recompute every number printed on the charts
+# benchmark_prompts_fresh.yaml and _fresh2.yaml: 28 requests kept for testing; do not tune the skill on them
+# a model name with a slash runs through OpenRouter inside Docker and costs money
 
 # Pattern templates and checker rules must run clean (fast, no Claude calls)
 uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with scipy --with pyyaml --with pillow \
