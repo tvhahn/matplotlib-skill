@@ -48,6 +48,10 @@ The climate poster is the skill's weakest known request. Three versions of the p
 
 DeepSeek V4.1 Flash cost about 5 cents a chart. With the skill it hit the 40-turn limit in 11 of 12 runs, so many of its charts are unfinished.
 
+## Outside Claude Code
+
+On 2026-12-22 four of the set two requests (kittens, refugees, UK election, eggs) were run in Codex 0.163.0 with GPT-6 Luna, with and without the skill in `.agents/skills`. With it, Luna read the skill, opened the atlas and ran `proof.py` on the first three. It answered the egg question in words in both runs. These charts were not judged, so they show that the skill runs in Codex and nothing about how much it helps. GPT-6.3 Astra was not available on the login used.
+
 ## Are the numbers right?
 
 `scripts/audit_numbers.py` recomputes every number printed on a chart from the data file. The skill makes no difference: serious errors are rare either way (none in 260 numbers with the earlier build and none in 379 without the skill on set one).

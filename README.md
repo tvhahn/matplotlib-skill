@@ -1,6 +1,6 @@
-# matplotlib -- Claude Code Skill
+# A matplotlib skill for coding agents
 
-You type one line and point at a file. You get a finished figure for a wall, a paper or a slide, drawn in plain matplotlib, with the script that made it.
+You type one line to Claude Code, Codex or another agent that reads skills, and point at a file. You get a finished figure for a wall, a paper or a slide, drawn in plain matplotlib, with the script that made it.
 
 <table>
 <tr>
@@ -42,6 +42,7 @@ A few things to know before you install it:
 - **Posters are the closest call.** With Opus 5.6 the skill won 5 of the 9 poster-type requests, lost 2 and tied 2. On the other 19 it won 18.
 - **The numbers on the charts are no more accurate.** Opus 5.6 and Sonnet 5.6 rarely get one wrong either way.
 - **A chart costs about one and a half times as much,** and takes about 100 seconds instead of 75 on Opus 5.6.
+- **It isn't only for Claude, but Claude is where I tested it properly.** In Codex, GPT-6 Luna found the skill, used the atlas and ran the proof step on three of four requests (it answered the fourth in words). I haven't measured whether it helps there.
 - **Small models may struggle.** DeepSeek V4.1 Flash mostly ran out of steps before it finished.
 - **The judges are models too** (Fable 5.2 and Opus 5.6). On an earlier build a third one, GLM-5.4, agreed with them.
 
@@ -57,21 +58,28 @@ The method, every judgement and the caveats are in [`docs/benchmarks/2026-12-ski
 
 ## Install
 
-As a plugin, inside Claude Code:
-
-```
-/plugin marketplace add tvhahn/matplotlib-skill
-/plugin install matplotlib
-```
-
-Or clone it and link it for all your projects:
+The skill is one folder, `skills/matplotlib`, in the open [Agent Skills](https://agentskills.io) format. Clone the repo, then link that folder to where your agent looks for skills:
 
 ```bash
 git clone https://github.com/tvhahn/matplotlib-skill.git
-ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib
 ```
 
-To try it for one session only, with nothing installed: `claude --plugin-dir /path/to/matplotlib-skill`, then `/matplotlib:matplotlib`.
+| Agent | Link it for all your projects |
+|---|---|
+| Codex | `mkdir -p ~/.agents/skills && ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib` |
+| Claude Code | `mkdir -p ~/.claude/skills && ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib` |
+| Others | Link or copy the same folder to the place your agent's docs give for skills (often `~/.agents/skills`) |
+
+It needs Python, and [uv](https://docs.astral.sh/uv/) makes it easier: the scripts list their own packages, so `uv run` installs them.
+
+Claude Code can also install it as a plugin:
+
+```
+/plugin marketplace add tvhahn/matplotlib-skill
+/plugin install matplotlib@matplotlib-skill
+```
+
+To try it there for one session only, with nothing installed: `claude --plugin-dir /path/to/matplotlib-skill`, then `/matplotlib:matplotlib`.
 
 ## Use
 
