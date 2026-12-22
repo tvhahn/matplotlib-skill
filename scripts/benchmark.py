@@ -22,6 +22,9 @@ Usage:
     uv run scripts/benchmark.py --summarize logs/bench/baseline
     uv run scripts/benchmark.py --recheck logs/bench/baseline  # re-score
 
+A model id with a slash (deepseek/deepseek-v4.1-flash) runs through OpenRouter with
+OPENROUTER_API_KEY, in the same CLI, inside a Docker container.
+
 Results go to logs/bench/<label>/<model>/<prompt-id>/.
 """
 
@@ -41,6 +44,7 @@ REPO = Path(__file__).resolve().parent.parent
 DEFAULT_MODELS = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]
 CHECKER = REPO / "skills" / "matplotlib" / "scripts" / "check_figure.py"
 WORK_ROOT = Path("/tmp/matplotlib-skill-bench")
+BENCH_IMAGE = "matplotlib-skill-bench"
 
 # Host-integration variables that would leak the parent session's skills,
 # artifacts, or messaging channel into the child run.
@@ -68,7 +72,34 @@ def child_env(config_dir=None):
         env["CLAUDE_CONFIG_DIR"] = str(config_dir)
     env["CLAUDE_CODE_DISABLE_BUNDLED_SKILLS"] = "1"
     env["CLAUDE_CODE_DISABLE_POLICY_SKILLS"] = "1"
+    env.pop("OPENROUTER_API_KEY", None)
     return env
+
+
+def in_container(cmd, room, name):
+    """Wrap a run for another provider's model: Docker, and only the room is mounted.
+
+    Auto mode checks each command with an Anthropic model, which such a run lacks, so
+    it runs with permissions off and must not see the host. The container gets the
+    OpenRouter key and no Anthropic credential.
+    """
+    key = os.environ.get("OPENROUTER_API_KEY") or sys.exit("set OPENROUTER_API_KEY")
+    env = {
+        "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+        "ANTHROPIC_API_KEY": "",
+        "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1",
+        "CLAUDE_CODE_DISABLE_POLICY_SKILLS": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "DISABLE_AUTOUPDATER": "1",
+    }
+    claude = Path(shutil.which("claude")).resolve()
+    args = ["docker", "run", "--rm", "--name", name, "--memory", "6g", "--cpus", "4"]
+    args += ["--cap-drop", "ALL", "--security-opt", "no-new-privileges"]
+    args += ["-v", f"{room}:/workspace", "-v", f"{claude}:/usr/local/bin/claude:ro"]
+    for k, v in env.items():
+        args += ["-e", f"{k}={v}"]
+    args += ["-e", "ANTHROPIC_AUTH_TOKEN", BENCH_IMAGE, *cmd]
+    return args, {**child_env(), "ANTHROPIC_AUTH_TOKEN": key}
 
 
 def build_clean_room(room, skill_dir):
@@ -83,7 +114,12 @@ def build_clean_room(room, skill_dir):
         shutil.copytree(
             skill_dir, room / ".claude" / "skills" / "matplotlib", symlinks=False
         )
-    shutil.copytree(REPO / "data" / "raw", room / "data" / "raw")
+    # Source notes give away the traps in a file, and atlas data belongs to the skill.
+    shutil.copytree(
+        REPO / "data" / "raw",
+        room / "data" / "raw",
+        ignore=shutil.ignore_patterns("atlas", "SOURCES.md", "*.source.md"),
+    )
     shutil.copytree(REPO / "scripts" / "fixtures", room / "scripts" / "fixtures")
     (room / "CLAUDE.md").write_text(
         "# matplotlib-skill\n\n"
@@ -170,17 +206,21 @@ def run_checker(room):
     return reports
 
 
-def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
-    run_dir = out_root / model / case["id"]
+def run_one(
+    case, model, skill_dir, out_root, max_turns, timeout, fresh_config, append=""
+):
+    slug = model.replace("/", "--")
+    openrouter = "/" in model
+    run_dir = out_root / slug / case["id"]
     if run_dir.exists():
         shutil.rmtree(run_dir)
     run_dir.mkdir(parents=True)
-    room = WORK_ROOT / out_root.name / model / case["id"] / "workspace"
+    room = WORK_ROOT / out_root.name / slug / case["id"] / "workspace"
     cfg = build_clean_room(room, skill_dir)
     cmd = [
         "claude",
         "-p",
-        case["prompt"],
+        case["prompt"] + append,
         "--model",
         model,
         "--max-turns",
@@ -192,14 +232,18 @@ def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
         "project",
         "--strict-mcp-config",
         "--permission-mode",
-        "auto",
+        "bypassPermissions" if openrouter else "auto",
     ]
+    env = child_env(cfg if fresh_config else None)
+    name = f"bench-{out_root.name}-{slug}-{case['id']}".replace(".", "-")
+    if openrouter:
+        cmd, env = in_container(cmd, room, name)
     t0 = time.time()
     try:
         proc = subprocess.run(
             cmd,
             cwd=room,
-            env=child_env(cfg if fresh_config else None),
+            env=env,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -212,6 +256,8 @@ def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
             else (e.stdout or "")
         )
         stderr, timed_out = "TIMEOUT", True
+        if openrouter:
+            subprocess.run(["docker", "kill", name], capture_output=True)
     wall = time.time() - t0
     (run_dir / "transcript.jsonl").write_text(stdout)
     if stderr.strip():
@@ -233,6 +279,7 @@ def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
         "prompt": case["prompt"],
         "checks": case.get("checks", []),
         "model": model,
+        "append": append,
         "skill": str(skill_dir) if skill_dir else None,
         "cost_usd": result.get("total_cost_usd"),
         "turns": result.get("num_turns"),
@@ -245,7 +292,8 @@ def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
         "tool_counts": tools,
         "final_message": (result.get("result") or "")[-1500:],
     }
-    meta["checker"] = run_checker(room)
+    # The checker executes the script, so an outside model's script is not checked.
+    meta["checker"] = None if openrouter else run_checker(room)
     shutil.rmtree(cfg, ignore_errors=True)
     for junk in (room / ".venv", room / "__pycache__", room / "data"):
         shutil.rmtree(junk, ignore_errors=True)
@@ -345,6 +393,12 @@ def main():
         "--prompts", default=str(REPO / "scripts" / "benchmark_prompts.yaml")
     )
     ap.add_argument("--only", help="comma-separated prompt ids")
+    ap.add_argument(
+        "--repeat", type=int, default=1, help="runs per prompt, stored as <id>.1, .2"
+    )
+    ap.add_argument(
+        "--append", default="", help="text added to every prompt (hidden from judges)"
+    )
     ap.add_argument("--parallel", type=int, default=6)
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=1200, help="seconds per run")
@@ -393,10 +447,21 @@ def main():
     if args.only:
         wanted = set(args.only.split(","))
         cases = [c for c in cases if c["id"] in wanted]
+    if args.repeat > 1:
+        cases = [
+            {**c, "id": f"{c['id']}.{k + 1}"} for c in cases for k in range(args.repeat)
+        ]
     skill_dir = None if args.no_skill else Path(args.skill_dir).resolve()
     out_root = REPO / "logs" / "bench" / args.label
     out_root.mkdir(parents=True, exist_ok=True)
     models = args.models.split(",")
+    if any("/" in m for m in models):
+        dockerfile = REPO / "scripts" / "bench-container.Dockerfile"
+        subprocess.run(
+            ["docker", "build", "-q", "-t", BENCH_IMAGE, "-"],
+            stdin=dockerfile.open(),
+            check=True,
+        )
     jobs = [(c, m) for m in models for c in cases]
     print(f"{len(jobs)} runs → {out_root}", flush=True)
 
@@ -411,6 +476,7 @@ def main():
                 args.max_turns,
                 args.timeout,
                 args.fresh_config,
+                args.append,
             ): (c, m)
             for c, m in jobs
         }

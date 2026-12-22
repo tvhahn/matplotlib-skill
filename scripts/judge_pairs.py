@@ -12,6 +12,9 @@ files, user settings, skills or MCP servers.
 Each pair is judged twice by each model with A and B swapped, so a preference
 for the first image cancels out.
 
+A model id with a slash (z-ai/glm-5.4) is a judge from another provider, asked through
+OpenRouter with OPENROUTER_API_KEY. It sees the same prompt and pictures.
+
 Usage:
     uv run scripts/judge_pairs.py DIR_X DIR_Y [--models claude-fable-5-2,claude-opus-5-6]
 
@@ -20,10 +23,13 @@ to logs/bench/judged/<X>-vs-<Y>.json.
 """
 
 import argparse
+import base64
 import json
+import os
 import re
 import subprocess
 import tempfile
+import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -55,6 +61,40 @@ def first_png(run):
     return pngs[0] if pngs else None
 
 
+def ask_claude(text, model, cwd, files):
+    cmd = ["claude", "-p", text, "--model", model, "--max-turns", "8"]
+    cmd += ["--setting-sources", "project", "--strict-mcp-config"]
+    cmd += ["--allowedTools", "Read", "--output-format", "json"]
+    proc = subprocess.run(
+        cmd, cwd=cwd, env=child_env(), capture_output=True, text=True, timeout=600
+    )
+    return json.loads(proc.stdout.strip().splitlines()[-1])["result"]
+
+
+def ask_openrouter(text, model, cwd, files):
+    content = [{"type": "text", "text": text}]
+    for f in files:
+        data = base64.b64encode((Path(cwd) / f).read_bytes()).decode()
+        url = f"data:image/png;base64,{data}"
+        content.append({"type": "text", "text": f"{f}:"})
+        content.append({"type": "image_url", "image_url": {"url": url}})
+    body = {
+        "model": model,
+        "messages": [{"role": "user", "content": content}],
+        "max_tokens": 8000,  # without a cap, the whole context is held as credit
+    }
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={
+            "Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}",
+            "Content-Type": "application/json",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=600) as resp:
+        return json.load(resp)["choices"][0]["message"]["content"]
+
+
 def judge(job):
     x, y, model, swap = job
     meta = json.loads((x / "meta.json").read_text())
@@ -78,34 +118,13 @@ def judge(job):
             files=" and ".join(files),
             missing=" ".join(missing),
         )
-        proc = subprocess.run(
-            [
-                "claude",
-                "-p",
-                text,
-                "--model",
-                model,
-                "--max-turns",
-                "8",
-                "--setting-sources",
-                "project",
-                "--strict-mcp-config",
-                "--allowedTools",
-                "Read",
-                "--output-format",
-                "json",
-            ],  # fmt: skip
-            cwd=tmp,
-            env=child_env(),
-            capture_output=True,
-            text=True,
-            timeout=600,
-        )
-    try:
-        out = json.loads(proc.stdout.strip().splitlines()[-1])["result"]
-        v = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
-    except Exception as e:  # keep the batch going; the count shows the loss
-        return {"case": x.name, "judge": model, "swap": swap, "error": repr(e)[:200]}
+        try:
+            ask = ask_openrouter if "/" in model else ask_claude
+            out = ask(text, model, tmp, files)
+            v = json.loads(re.search(r"\{.*\}", out, re.S).group(0))
+        except Exception as e:  # keep the batch going; the count shows the loss
+            err = repr(e)[:200]
+            return {"case": x.name, "judge": model, "swap": swap, "error": err}
     a, b = ("y", "x") if swap else ("x", "y")
     return {
         "case": x.name,
@@ -129,11 +148,15 @@ def main():
     ap.add_argument("y", type=Path)
     ap.add_argument("--models", default="claude-fable-5-2,claude-opus-5-6")
     ap.add_argument("--author", default="claude-opus-5-6", help="model that drew them")
+    ap.add_argument("--author-y", help="model that drew Y, when it is not the same one")
+    ap.add_argument("--tag", default="", help="added to the result file's name")
     ap.add_argument("--parallel", type=int, default=6)
     args = ap.parse_args()
 
-    xs = {p.parent.name: p.parent for p in args.x.glob(f"{args.author}/*/meta.json")}
-    ys = {p.parent.name: p.parent for p in args.y.glob(f"{args.author}/*/meta.json")}
+    author = args.author.replace("/", "--")
+    author_y = (args.author_y or args.author).replace("/", "--")
+    xs = {p.parent.name: p.parent for p in args.x.glob(f"{author}/*/meta.json")}
+    ys = {p.parent.name: p.parent for p in args.y.glob(f"{author_y}/*/meta.json")}
     cases = sorted(xs.keys() & ys.keys())
     jobs = [
         (xs[c], ys[c], m, swap)
@@ -168,7 +191,7 @@ def main():
     print(f"judgements: {len(ok)} of {len(rows)}")
     out = args.x.parent / "judged"
     out.mkdir(exist_ok=True)
-    (out / f"{names['x']}-vs-{names['y']}.json").write_text(
+    (out / f"{names['x']}-vs-{names['y']}{args.tag}.json").write_text(
         json.dumps({"names": names, "rows": rows}, indent=2)
     )
 
