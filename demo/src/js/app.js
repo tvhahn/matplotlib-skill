@@ -320,8 +320,17 @@
   }
 
   const fetchText = async (rel) => { const r = await fetch(rel); if (!r.ok) throw new Error(`${rel}: HTTP ${r.status}`); return r.text(); };
-  async function loadTexts(rec) {
-    if (state.texts[rec.id]) return;
+  // One load per entry: opening it and asking for its shipped texts at the same moment
+  // share one fetch, so a text set in between is never overwritten by a second load.
+  const textLoads = new Map();
+  function loadTexts(rec) {
+    if (state.texts[rec.id]) return Promise.resolve();
+    if (!textLoads.has(rec.id)) {
+      textLoads.set(rec.id, fetchTexts(rec).finally(() => textLoads.delete(rec.id)));
+    }
+    return textLoads.get(rec.id);
+  }
+  async function fetchTexts(rec) {
     const get = fetchText;
     const [skill, before, data] = await Promise.all([
       get(rec.variants.skill.script),

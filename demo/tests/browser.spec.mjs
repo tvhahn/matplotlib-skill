@@ -715,6 +715,15 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
     await page.locator("#tab-data").click();
     await expect(page.locator("#tab-data")).toHaveText(opening.data_as.split("/").pop());
     await expect.poll(() => page.locator("#code").inputValue()).toBe(readFileSync(join(OUT, "matplotlib-demo", opening.data), "utf8"));
+    if (opening.id === "climate-poster") {
+      // A data edit reaches the run: one hot month in 1880 breaks the plate's own check.
+      const csv = await page.locator("#code").inputValue();
+      await page.locator("#code").fill(csv.replace("\n1880,1,-0.19\n", "\n1880,1,40.0\n"));
+      await runAndWait(page, () => page.locator("#run").click());
+      await expect(page.locator("#err-head")).toContainText("the title is no longer true");
+      await runAndWait(page, () => page.locator("#reset").click());
+      await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok");
+    }
     await page.locator("#tab-skill").click();
   }
   // The download is the plate file as it is.

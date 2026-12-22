@@ -58,7 +58,9 @@ async function openEntry(page, e) {
   await page.locator(`#pg-pattern [data-group="${groupOf(e)}"]`).click();
   await expect(page.locator(`#pg-pattern [data-group="${groupOf(e)}"]`)).toHaveAttribute("aria-pressed", "true");
   if ((await page.inputValue("#pg-entry")) !== e.id) await page.selectOption("#pg-entry", e.id);
-  await expect.poll(() => page.evaluate(() => window.Playground.text("skill") !== null && window.Playground.entry().id)).toBe(e.id);
+  // Playground.text() gives the editor's text while an entry's own texts load: wait for
+  // the texts themselves (originals() shares the opening's load).
+  await expect.poll(() => page.evaluate(async (id) => { await window.Playground.originals(id); return window.Playground.entry().id; }, e.id)).toBe(e.id);
 }
 const goLive = async (page) => {
   await page.locator("#run").click();
