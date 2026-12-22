@@ -35,4 +35,4 @@ The table is in [`docs/benchmarks/2026-12-skill-v3/`](../../benchmarks/2026-12-s
 
 ## Launch film
 
-`film/film.py` draws the 28-second film of the atlas figures, and `film/loop.sh` cuts the loop used in the README. If the film is posted, credit the pulsar data (CC BY-NC-SA) and the HYG star catalogue (CC BY-SA).
+`film/film.py` draws the 28-second film of the atlas figures, and `film/readme_webp.py` makes the copy at the top of the README. If the film is posted, credit the pulsar data (CC BY-NC-SA), the HYG star catalogue (CC BY-SA) and Our World in Data for UK electricity (CC BY).

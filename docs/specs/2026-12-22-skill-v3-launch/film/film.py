@@ -979,7 +979,7 @@ class Sky(Scene):
         self.card = [
             self.say(W / 2, 566, "matplotlib", 330, ha="center", color="white",
                      **DISPLAY),
-            self.say(W / 2, 780, "a skill for Claude Code", 86, ha="center",
+            self.say(W / 2, 780, "a skill for coding agents", 86, ha="center",
                      color=self.WHITE),
             self.say(W / 2, 940, "github.com/tvhahn/matplotlib-skill", 48, ha="center",
                      color=self.SOFT),

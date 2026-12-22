@@ -1,5 +1,9 @@
 # A matplotlib skill for coding agents
 
+<img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes and the winter sky" />
+
+<sub>Seven of the skill's 27 example figures, animated. Every frame is plain matplotlib. Data credits are under <a href="#license">License</a>.</sub>
+
 You type one line to Claude Code, Codex or another agent that reads skills, and point at a file. You get a finished figure for a wall, a paper or a slide, drawn in plain matplotlib, with the script that made it.
 
 <table>
@@ -94,8 +98,6 @@ To try it there for one session only, with nothing installed: `claude --plugin-d
 It saves a PDF, a PNG and the script to your project. Say "quick" to skip the polish.
 
 ## What is in it
-
-<img src="docs/readme/atlas.webp" width="100%" alt="Atlas figures drawing themselves: a relief map of Mount Baker, then a streamgraph of girls' names" />
 
 | Part | What it does |
 |---|---|
@@ -222,4 +224,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on modifying patterns, add
 
 ## License
 
-[MIT](LICENSE) for the code. The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts carry no stated licence.
+[MIT](LICENSE) for the code. The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the HYG star database (CC BY-SA 4.0) and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts carry no stated licence.
