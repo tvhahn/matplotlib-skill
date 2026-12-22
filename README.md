@@ -2,7 +2,7 @@
 
 <img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes and the winter sky" />
 
-<sub>Seven of the skill's 27 example figures, animated. Every frame is plain matplotlib. Data credits are under <a href="#license">License</a>.</sub>
+<sub>Seven of the skill's 27 example figures, animated. Every frame is plain matplotlib.</sub>
 
 You type one line to Claude Code, Codex or another agent that reads skills, and point at a file. You get a finished figure for a wall, a paper or a slide, drawn in plain matplotlib, with the script that made it.
 
