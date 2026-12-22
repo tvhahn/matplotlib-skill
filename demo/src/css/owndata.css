@@ -18,7 +18,8 @@
     linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
 }
 #playground .od-pick:hover { color: var(--pg-ink); }
-html[data-owndata] #playground .od-pick { color: var(--pg-lamp); }
+/* In use: brighter ink, not the lamp (the mapper's file dot carries the accent). */
+html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 #playground .od-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
