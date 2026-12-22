@@ -1,4 +1,9 @@
-# A matplotlib skill for coding agents
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.jpg">
+    <img src="docs/readme/banner-light.jpg" width="100%" alt="A matplotlib skill for coding agents">
+  </picture>
+</h1>
 
 <img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes and the winter sky" />
 
@@ -224,4 +229,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on modifying patterns, add
 
 ## License
 
-[MIT](LICENSE) for the code. The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the HYG star database (CC BY-SA 4.0) and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts and the ships' logbook positions in `ship-tracks.npz` carry no stated licence.
+[MIT](LICENSE) for the code. The stars in the banner are from the [HYG star database](https://codeberg.org/astronexus/hyg) by David Nash (CC BY-SA 4.0), and its Milky Way outline is from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD). The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the same star database and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts and the ships' logbook positions in `ship-tracks.npz` carry no stated licence.
