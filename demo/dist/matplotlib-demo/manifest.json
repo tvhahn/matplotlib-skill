@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-6d81c4062e",
+ "build_id": "24d5cf8-1ff790e452",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -7173,7 +7173,7 @@
   ]
  },
  "files": {
-  "app.js": "a389365661f47fcc51d401e5f88e7388248c00327cab218598204edab72e55e1",
+  "app.js": "9a41c1f8429365440710d8d7dc5f89333e245720e7b376d0a5032520cfcef68c",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -7383,7 +7383,7 @@
   "img/thumbs/streamgraph.jpg": "1d0e0e04734ca830165266cabee1d5bddb08d02155b73611a488deee91f7f94b",
   "img/thumbs/unit-chart.jpg": "58a261a93dd955afb2e5e29340e3a7b4c66861aec8b1512f42d0a93fbaaff439",
   "img/thumbs/winter-sky.jpg": "fdbfe56f1c2f1b18ffb41c551c5cad2ea91f489c29d0648bd84743eb33a7dbd8",
-  "index.html": "da5388076b7b6c56c5b95a026df91074690995787ccc6ab2dfac842455cee844",
+  "index.html": "3b32306c32e28e3c38e4e63ad77957ea006ae2a3f7898afa612b8a756aac5688",
   "owndata.js": "572f4e6ed23f5e97c59808b6f97afb13b1e35c167760acdaae66ec85a217c597",
   "page.js": "3ecbfb8c2c43ceb43b70239cb32daa00eff78daa11f3d500355fe00e2fc7aee0",
   "py/atlas/alluvial.py": "99cfabc9ff06020d433635ed82ce26429fce8c6ccd0a6d78328c6e92b16649ce",
@@ -7492,7 +7492,7 @@
   "py/own/other-charts-3.py": "b11bb23de675119b8312bea3a0a0fe00b472743de037c2819a2b7d0e0fa7601e",
   "py/own/other-charts-4.py": "36ea0288702f0d624606e80221bf86cb8afd21718190cd0f2166c66510ce66fa",
   "py/own/other-charts-5.py": "b3be459679ad1ef59a1aefc656b54b3d1b6f99334ccf6198724aa888b8d92e3e",
-  "py/runtime.py": "a3f6f93a31b041edfed2f2f03ce64b8db0b2f6df65b4b3bb6f53e472218983f9",
+  "py/runtime.py": "8c060550f529c9985e053d1a57870452f8b4e87408cd7bcdc51137e647308000",
   "scrub.js": "5216c5a1fcf57af5cd5fa76ca452b6ce13457553e53fb852641df0829592c327",
   "share.js": "a568129bd9c13a6a6f4ee2fe8e0433fd4b9fd02b26a03cfb334778ff3ca00d26",
   "site.css": "9caebfa236597c14c5b4703868fcfdcced280c6e2dadf032ceea3a0cee6b893b",

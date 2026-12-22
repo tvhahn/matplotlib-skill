@@ -228,6 +228,23 @@ def _save_format(fname, kwargs):
     return (fmt or matplotlib.rcParams["savefig.format"]).lower()
 
 
+def dedupe_fonts():
+    """Drop repeats from matplotlib's font list: the plates add the skill's fonts on
+    every run (font_manager.addfont appends without checking), so without this the
+    list would grow by eleven entries a draw for as long as the page is open."""
+    from matplotlib import font_manager as fm
+
+    seen, keep = set(), []
+    for f in fm.fontManager.ttflist:
+        key = (f.fname, f.name, f.style, f.variant, f.weight, f.stretch)
+        if key not in seen:
+            seen.add(key)
+            keep.append(f)
+    if len(keep) != len(fm.fontManager.ttflist):
+        fm.fontManager.ttflist = keep
+        fm.fontManager._findfont_cached.cache_clear()
+
+
 def run_plate(code, root, rel_path, formats=("png",), check=True):
     """Run a plate as written; return (saved, stdout, ms, inspect_ms).
 
@@ -300,6 +317,7 @@ def run_plate(code, root, rel_path, formats=("png",), check=True):
         error = describe_error(exc, name)
     finally:
         Figure.savefig = original
+        dedupe_fonts()
         ms = (time.perf_counter() - t0 - timing["inspect"]) * 1000
         sys.stdout, sys.stderr = old_out, old_err
         os.chdir(old_cwd)

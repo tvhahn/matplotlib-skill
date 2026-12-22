@@ -39,7 +39,8 @@
 //   Playground.run({ script, reason, quiet, fast })
 //                                 Promise of the outcome: { ok, result } | { ok: false,
 //                                 error } | { superseded: true } | { dropped: true } |
-//                                 { notLive: true }. Latest wins: one render is in flight;
+//                                 { notLive: true } | { held: true } (a "run" plate, below).
+//                                 Latest wins: one render is in flight;
 //                                 a newer request for the same entry and script replaces a
 //                                 queued one (which resolves superseded and never runs). A
 //                                 finished run's chart is shown even when a newer one is
@@ -790,9 +791,14 @@
   // What may draw a "run" plate: a press of Run, a preset, and the live start that a Run
   // asked for. Everything else (typing, scrubbing, Reset, opening, a link) waits for Run.
   const DRAWS_RUN_PLATE = new Set(["run", "preset", "run-start"]);
+  let runAsked = null; // the entry a Run or preset asked to draw while Python loaded
   function run(opts = {}) {
     const reason = opts.reason || "run";
-    if (!state.live) { ensureLive(reason); return Promise.resolve({ notLive: true }); }
+    if (!state.live) {
+      if (reason === "run" || reason === "preset") runAsked = state.entry;
+      ensureLive(reason);
+      return Promise.resolve({ notLive: true });
+    }
     if (policy(entryRec()) === "run" && !DRAWS_RUN_PLATE.has(reason)) {
       $("run").classList.add("nudge");
       return Promise.resolve({ held: true });
@@ -953,8 +959,10 @@
     // Draw the open entry live: the skill script, then plain matplotlib for the side-by-side.
     const entry = state.entry;
     const keep = state.file;
-    // A "run" plate is drawn at the start only when a Run (or a preset) started Python.
-    const asked = /^(run|preset)$/.test(document.documentElement.dataset.pyStart || "");
+    // A "run" plate is drawn at the start only when a Run (or a preset) asked for it
+    // there: the one that started Python, or one pressed while Python loaded.
+    const asked = runAsked === entry;
+    runAsked = null;
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: asked && policy(entryRec()) === "run" ? "run-start" : "live" });
     if (state.entry === entry && beforeShown(entry)) await run({ script: "before", quiet: true, reason: "live" });
     // Ready, unless the first draw failed: its error stays named.
