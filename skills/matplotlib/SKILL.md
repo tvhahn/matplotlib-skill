@@ -16,6 +16,8 @@ The skill gives you four things you do not have on your own:
 - **`patterns/`**: fill-in templates for everyday charts, with the traps already handled.
 - **`scripts/proof.py`**: runs your script, lints it, and builds a proof sheet that shows what a shrunken picture hides.
 
+Paths here start at `${CLAUDE_SKILL_DIR}`, the folder that holds this file. If that shows as a variable name, use the folder's real path instead.
+
 # How to work
 
 ## 1. Find the claim in the data
