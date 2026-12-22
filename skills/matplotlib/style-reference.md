@@ -1,218 +1,154 @@
-# Style Reference
-
-The aesthetic every chart follows. Read it before writing chart code.
+# Style reference
 
 ## Contents
-- Invariants (every chart)
-- Identity vs. defaults
-- Colour: choosing a palette, palette definitions
-- Spines, grid, panel frames
-- Typography, titles and takeaways
-- Annotations
-- Legends
-- Multi-panel conventions
-- Figure sizing
-- Saving
+- The house look (default)
+- Type and the headline block
+- Colour: ground, palettes, choosing
+- Lines, grid, frames
+- Labels, notes and legends
+- Page shapes
+- Print sizes
+- Other looks: classic, night, the subject's own
 
-## Invariants
+## The house look (default)
 
-Every chart includes these. Pattern files say "Apply style-reference invariants"
-instead of repeating them.
+Quiet greys, dark ink for the claim, one or two decided colours, no box around the plot. This block is the starting point for everyday charts; put in the real path of this skill, and it falls back to DejaVu Sans where the fonts are absent. The hexes here and below are examples: take the accent from the subject, and give a showpiece its own ground, ink and type.
 
-1. `sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")`
-2. `sns.despine(left=True, bottom=True)` — all spines removed
-3. `ax.tick_params(axis="both", which="both", length=0, labelcolor="dimgrey")`
-4. All text other than data colours is `"dimgrey"`: title, axis labels, annotations, legend text, colorbar label and ticks
-5. Legend frame: `frameon=True, facecolor="white", framealpha=0.8, edgecolor="lightgrey", labelcolor="dimgrey"`
-6. `savefig(..., dpi=150, bbox_inches="tight")` to both PDF and PNG (300 DPI only on explicit publication request; PNG only for "quick"/"exploratory")
-7. Data is read from the file and aggregated in code; missing values are dropped only in the plotted columns (`df.dropna(subset=[...])`)
+```python
+# --- Look ---
+FONTS = Path("/ABSOLUTE/PATH/TO/THIS/SKILL/fonts")
+for ttf in FONTS.glob("*.ttf"):
+    font_manager.fontManager.addfont(ttf)
+have = {f.name for f in font_manager.fontManager.ttflist}
+SANS = "Source Sans 3" if "Source Sans 3" in have else "DejaVu Sans"
+INK, TEXT, QUIET, RULE = "#1b1f24", "#4b5158", "#6b7178", "#dcdfe2"
+plt.rcParams.update({
+    "font.family": SANS, "font.size": 11,
+    "text.color": TEXT, "axes.labelcolor": TEXT, "axes.edgecolor": RULE,
+    "xtick.labelcolor": TEXT, "ytick.labelcolor": TEXT,
+    "xtick.major.size": 0, "ytick.major.size": 0,
+    "axes.spines.top": False, "axes.spines.right": False,
+    "axes.spines.left": False, "axes.spines.bottom": False,
+    "axes.grid": False, "grid.color": RULE, "grid.linewidth": 0.8,
+    "axes.axisbelow": True, "pdf.fonttype": 42, "svg.fonttype": "none",
+})
+```
 
-## Identity vs. defaults
+Fonts in `fonts/`: Source Sans 3 (weights "light", "normal", "semibold", "bold", and italic), Source Serif 4 and "Source Serif 4 Display" (normal, semibold, italic) for headlines with an editorial voice. Pick one voice per figure. Do not call `sns.set_theme()` after this block: it resets all of it.
 
-**Identity (keep):** the palette families and hex codes below, DejaVu Sans, the
-despine convention, dimgrey text, the legend frame, zero-length ticks, 150/300 DPI,
-PDF+PNG with tight bbox, and the lightgrey panel frame when one is used.
+## Type and the headline block
 
-**Defaults (adapt):** font sizes, alpha, figsize, padding and spacing, marker and
-line sizes, number formats. Template values are starting points; scale them to
-category count, label length, value range, and point density. Only a pattern's
-**Signature** items are fixed.
+Sizes for a figure about 9 to 11 inches wide; scale with the page.
 
-## Colour
-
-### Choosing a palette
-
-Match the palette to what colour encodes:
-
-| Colour encodes | Use | Avoid |
+| Role | Size | Weight and colour |
 |---|---|---|
-| Nothing (one series) | One colour: `pal[3]` cubehelix, a mid `Blues_d` shade, or grey | Gradients that only repeat bar length |
-| Emphasis on one or two items | Grey (`#bdbdbd`) for the rest + `ACCENT_RED` or `#4575b4` | Many saturated colours |
-| Unordered categories (≤ 6) | `CATEGORICAL`, taken in order; add marker or line style from the 4th category on | Sequential palettes (cubehelix, rocket, Blues) — adjacent shades are indistinguishable |
-| Ordered magnitude / rank | Sequential: cubehelix, `Blues_d`, `rocket` | — |
-| Signed values around zero | Diverging: `RdBu_r` centred at 0, or red/blue from `DIVERGING_COLORBLIND` | — |
+| Claim (title) | 18 to 24 (showpiece 28 to 48) | semibold or bold, `INK` |
+| Line under it | 12 to 13.5 | normal, `TEXT` |
+| Direct labels, value labels | 10.5 to 12 | semibold, in the series colour or `INK` |
+| Axis text, notes | 9.5 to 11 | normal, `TEXT` |
+| Source, small print | 8.5 to 9 | normal, `QUIET` |
 
-With more than six categories, colour stops working: highlight the few that matter
-and grey the rest, facet (P8), or label directly. When a sequential palette's light
-end nears white, trim it: `sns.color_palette("rocket", n + 2)[:n]`.
+At least a 1.5x step between the claim and everything else. If the title and the labels look alike from across the room, the hierarchy is not there yet.
 
-### Palette definitions
+The headline sits on the page, not on the axes: flush left with the leftmost thing on the figure (usually the tick or category labels), with room under it.
 
 ```python
-DIVERGING_COLORBLIND = ["#d73027", "#fc8d59", "#fee090", "#4575b4"]  # red, orange, yellow, blue (ColorBrewer RdYlBu)
-pal = sns.cubehelix_palette(6, rot=-0.25, light=0.7)
-# ['#90c1c6', '#72a5b4', '#58849f', '#446485', '#324465', '#1f253f']; pal[3] medium, pal[5] darkest
-CATEGORICAL = ["#d73027", "#4575b4", "#555555", "#fc8d59", "#91bfdb", "#1f253f"]
-# red, blue, dark grey, orange, light blue, navy — ordered so the first 3 are maximally distinct
-ACCENT_RED = "#bd0c0c"                    # emphasis on one element among grey
-TRAFFIC_LIGHT = ["#33a02c", "#fdbf6f", "#e31a1c"]  # pass / warn / fail
-# Named seaborn/matplotlib maps:
-# "Blues_d"  ranked horizontal bars     "rocket"  ranked vertical bars, pivot heatmaps
-# "RdBu_r"   correlation heatmaps (vmin=-1, vmax=1, center=0)
-# "inferno"  spectrograms / pcolormesh   "Greys_r" monochrome bars
+def headline(fig, title, sub=None, source=None, x=0.02, top=0.97, size=20, gap=6):
+    """Claim, scope line and source on one left edge. Returns the top for the axes."""
+    def below(t, pts):                       # figure fraction `pts` points under text t
+        box = t.get_window_extent(fig.canvas.get_renderer())
+        return (box.y0 - pts * fig.dpi / 72) / fig.bbox.height
+    y = below(fig.text(x, top, title, size=size, weight="semibold", color=INK,
+                       va="top", linespacing=1.1), gap)
+    if sub:
+        y = below(fig.text(x, y, sub, size=12.5, va="top", linespacing=1.35), 0)
+    if source:
+        fig.text(x, 0.015, source, size=8.5, color=QUIET, va="bottom")
+    return y - 0.6 * size / (fig.get_size_inches()[1] * 72)
+
+top = headline(fig, ...)
+fig.subplots_adjust(top=top, bottom=0.10, left=..., right=...)
+# with layout="constrained", which ignores fig.text, instead:
+# fig.get_layout_engine().set(rect=(0, 0.06, 1, top - 0.06))
 ```
 
-`#fee090` (yellow) is too light for thin lines or small markers on white; use it
-only for filled areas or swap in `#555555`.
+- The title is a sentence with the finding in it, in sentence case: "Rent rose twice as fast as wages", not "Rent and Wages by Year".
+- Units live once: in the scope line, or on the top tick label ("60%", "$500"), not on every number.
+- Two weights and two or three sizes carry a figure. Italic for asides and names in nature, not for emphasis.
+- Write literal dollars as `r"\$5"`: two bare `$` in one string start mathtext.
+- Halo text that must cross marks: `path_effects=[pe.withStroke(linewidth=3, foreground=ground)]`.
 
-## Spines, grid, panel frames
+## Colour: ground, palettes, choosing
 
-Despine everything, then add back only what the reader needs:
+Decide in this order: what is loudest, what is context (greys), what the ground is. Then pick hues.
 
-```python
-sns.despine(left=True, bottom=True)
-ax.grid(False)                                  # default when values are labelled
-ax.grid(axis="y", alpha=0.7, linewidth=1)       # value axis only, when no value labels
-```
-
-Horizontal bars with value labels: no grid, a baseline instead —
-`ax.axvline(0, color="lightgrey", linewidth=0.8, zorder=0)`.
-Spectrograms and heatmaps: `sns.despine(left=True, bottom=True, right=True)`.
-
-**Panel frame** — a lightgrey border from the axes patch (spines stay off):
-
-```python
-ax.patch.set_edgecolor("lightgrey")
-ax.patch.set_linewidth(0.8)
-```
-
-Use for multi-panel layouts, curves or point clouds that float in the plot area, and
-bounded axes such as 0–1 probabilities. Omit for bars, lollipops, and heatmaps,
-which define their own edges.
-
-## Typography, titles and takeaways
-
-- DejaVu Sans throughout (set by `sns.set_theme`)
-- Title 12–16 pt, `loc="left"`, `color="dimgrey"`, `weight="semibold"`
-- Axis labels 11–13 pt, dimgrey; include units: "Revenue ($M)"
-- Value labels `"semibold"`/`"medium"`; descriptive text `"normal"`
-- Math with raw strings: `r"$R^2$"`, panel labels `r"$\bf{(a)}$"`
-- Escape literal dollar signs in any text as `\$` (`f"\${v:,.0f}"`): two unescaped `$` in one string switch on mathtext and render "$6 to $230" as italic "6to230"
-
-**Title + subtitle.** The title names what is plotted ("On-Time Rate by
-Airline"). When the chart has a clear takeaway, state it in a one-line subtitle
-directly under the title, where the reader starts:
-
-```python
-ax.set_title("On-Time Rate by Airline", loc="left", fontsize=14,
-             color="dimgrey", weight="semibold", pad=26)
-ax.annotate("Only two airlines beat the 80% target; the worst misses it by 14 points",
-            xy=(0, 1), xycoords="axes fraction", xytext=(0, 8),
-            textcoords="offset points", ha="left", va="bottom",
-            fontsize=10.5, color="dimgrey")
-```
-
-Increase `pad` if the subtitle wraps to two lines. For multi-panel figures, put the
-takeaway under `fig.suptitle` with `fig.text`, and check the spacing.
-
-## Annotations
-
-An annotation earns its place when it tells the reader something they would not
-get from the marks and axis alone: a comparison ("3x"), a turning point, a record,
-an outlier, a caveat. Place it **at the data it describes**:
-
-```python
-ax.annotate(f"Peak: {peak_val:,.0f} ({peak_year})", xy=(peak_year, peak_val), xytext=(-60, 10),
-            textcoords="offset points", ha="right", fontsize=10, color="dimgrey",
-            arrowprops=dict(arrowstyle="-", color="dimgrey", lw=0.8))
-```
-
-- Compute annotated values from the data; never type them in.
-- One to three annotations per panel. If every mark is labelled, the reader cannot
-  tell what matters.
-- Don't restate a value that is already printed on a bar.
-- Avoid a detached footer sentence in a figure corner; use the subtitle or put the
-  note at the data.
-- Supporting marks (raw points, fold curves, context lines): grey, `alpha≈0.4`.
-
-**Value labels on bar ends** (horizontal bars):
-
-```python
-for p in ax.patches:
-    ax.text(p.get_width() + pad, p.get_y() + p.get_height() / 2, f"{p.get_width():.1f}%",
-            ha="left", va="center", weight="semibold", size=11, color="dimgrey")
-```
-
-`ax.bar_label(container, fmt=..., padding=3, color="dimgrey")` is equivalent and
-handles grouped bars. Match format to data: `f"{v:,.0f}"` large integers,
-`f"{v:.2f}"` small decimals, `$` for currency, `%` for rates.
-
-**Metric box** (RMSE/R², AUC) in the top-left of a panel:
-
-```python
-ax.text(0.03, 0.95, f"RMSE = {rmse:.3f}\n$R^2$ = {r2:.3f}", transform=ax.transAxes,
-        va="top", ha="left", fontsize=9, color="dimgrey")
-```
-
-## Legends
-
-```python
-ax.legend(frameon=True, facecolor="white", framealpha=0.8, edgecolor="lightgrey",
-          labelcolor="dimgrey", loc="upper left")
-```
-
-- Prefer direct labels (text at line ends, labels on bars) when there are few series;
-  then drop the legend rather than showing both.
-- Place the legend where it covers no data — an empty corner, or outside with
-  `bbox_to_anchor`. A horizontal legend above the plot (`ncol=n`) works well for
-  2–4 entries.
-- Single-series charts need no legend.
-
-## Multi-panel conventions
-
-- Bold panel letters in titles: `ax.set_title(r"$\bf{(a)}$" + "  Description", loc="left", fontsize=12)`,
-  generated with `chr(ord("a") + i)`.
-- `gridspec.GridSpec(rows, cols)`; tune `wspace`/`hspace` to the content.
-- Share y-limits when panels show the same metric so they can be compared.
-- y-label on the left column only, x-label on the bottom row only.
-- Hide unused grid cells with `ax.set_visible(False)`.
-
-## Figure sizing
-
-| Chart | figsize |
+| Colour encodes | Use |
 |---|---|
-| Horizontal bars | (6–8, 0.5 × n + 1.5) |
-| Vertical bars | (max(6, 4 + n), 6) |
-| Line / time series | (11, 6) |
-| Scatter | (10, 6.5) |
-| Violin + strip | (10–12, 1.2 × n + 2) |
-| Lollipop | (10, 0.9 × n + 1) |
-| Heatmap | (1.2 × n + 2, n + 1) |
-| PR/ROC pair | (12, 5.5) |
-| Slope chart | (7, 6) |
-| Dumbbell | (10, 0.5 × n + 1.8) |
-| Stacked bar | (max(7, 0.6 × n + 3), 6) |
-| Line with band / stacked area | (11, 6) |
-| Confusion matrix | (max(6, 1.3 × n + 3), max(5, 1.1 × n + 2.2)) |
-| Calibration curve + histogram | (6.5, 8.4) |
-| Grids 2x2 / 3x2 / 3x3 | (10, 8) / (14, 9) / (14, 12) |
-
-## Saving
+| Nothing, or the one or two that matter | One decided colour for the point, `#b9bec4` to `#d5d8dc` for the rest |
+| Up to six unordered groups | `CATEGORICAL` in order, labelled directly; different markers for points, solid lines for noisy series (dashes turn to jitter) |
+| More than six groups | Highlight, facet, or label; colour has stopped working |
+| Order or magnitude | One-hue or cubehelix ramp, trimmed so that the light end still shows on the ground; diverging and centred when there is a midpoint |
 
 ```python
-Path("./figures").mkdir(exist_ok=True)
-for ext in ("pdf", "png"):
-    fig.savefig(f"./figures/chart_name.{ext}", dpi=150, bbox_inches="tight")
+ACCENT = "#bd0c0c"
+CATEGORICAL = ["#d73027", "#4575b4", "#555555", "#fc8d59", "#91bfdb", "#1f253f"]
+DIVERGING_COLORBLIND = ["#d73027", "#fc8d59", "#fee090", "#4575b4"]
+pal = sns.cubehelix_palette(6, rot=-0.25, light=0.7)   # house ramp: teal to navy
+TRAFFIC_LIGHT = ["#33a02c", "#fdbf6f", "#e31a1c"]      # pass, warn, fail
+# maps: "Blues_d" and "rocket" (ranks), "RdBu_r" (signed), "inferno" (spectrograms)
 ```
 
-Publication request: `dpi=300`. Quick/exploratory: PNG only.
+A palette taken from the subject (ice, ore, kelp, a flag, a season) beats a stock one in a showpiece: choose three to five anchors, interpolate with `LinearSegmentedColormap.from_list`, and check that lightness runs one way.
+
+The ground is part of the palette, and white under the sans is where to start. The stock answers of generated design are a tinted "paper" ground under a serif headline (cream with terracotta, pale grey-blue with navy and gold), purple-to-blue gradients, and neon on black. Some atlas plates use a serif or a tint because their subject asked for it; that is not the house look. Move off white and the sans only for a reason you could say in the hand-over.
+
+## Lines, grid, frames
+
+- Grid on the value axis only, thin, behind the data, and none where values are printed. Three to five gridlines are enough.
+- Give floating data a floor: a baseline (`ax.axhline(0, color=INK, lw=0.8)`) for bars and areas.
+- Data lines 1.8 to 2.6 pt for the point, 0.8 to 1.2 for context. White separators (`ec="white", lw=0.8`) between touching fills.
+- A light frame suits bounded axes (0 to 1) and point clouds that float.
+
+## Labels, notes and legends
+
+- End labels for lines, at the last point, in the line's colour, with the value when it matters. Push close labels apart (sort by y, enforce a gap of 1.2 line heights) and connect moved ones with a hairline.
+- Group names inside their area or cluster when it fits, beside it when not.
+- A note is a short sentence at the data with a thin leader (`arrowprops=dict(arrowstyle="-", color=QUIET, lw=0.7)`, or a curved `connectionstyle="arc3,rad=0.2"`), `ha` turned away from the data.
+- In-text colour can replace a legend: draw the key word of the scope line in the series colour with a second `fig.text`, placed from the first one's `get_window_extent()`.
+- When a legend is needed, put it in an empty corner or in one row above the plot, frame light or absent, entries in the order the eye meets the data.
+- An unusual form gets a small "how to read" key, drawn with one real example.
+
+## Page shapes
+
+Fit the page to the data: ranked rows about 0.4 inches each, time series long (10.5 x 5.5), scatter nearly square (9 x 7), heat-map cells near square, small multiples three to five across on shared scales with axis text on the outer edge only. A poster (12 x 16 or 16 x 10) is designed as a page.
+
+## Print sizes
+
+Draw at true size and save **without** `bbox_inches="tight"`, which changes the width. Check the journal's current guide; as of late 2026:
+
+| Journal | Widths in mm | Type and panel letters |
+|---|---|---|
+| Nature | 89 (one column), 183 (two); height up to 170 | 5 to 7 pt, Arial or Helvetica; letters 8 pt bold, a, b, c |
+| Science | 57 (one of three columns), 121 (two), 184 (three) | about 7 pt, not below 5, Helvetica; letters 10 pt bold, A, B, C |
+| Science Advances | 90, 184 | as Science |
+| Cell Press | 85, 114 (one and a half), 174 | 6 to 8 pt, Arial; letters A, B, C |
+| PNAS | 87, 114 (one and a half), 178 | 6 to 12 pt; letters A, B, C |
+| IEEE | 88.9, 182 | see the journal's guide |
+
+```python
+MM = 1 / 25.4
+fig = plt.figure(figsize=(183 * MM, 110 * MM), layout="constrained")  # height to suit
+axs = fig.subplot_mosaic("AAB\nCDB")                    # shape the page by argument
+for key, ax in axs.items():
+    ax.text(-0.12, 1.04, key.lower(), transform=ax.transAxes, size=8, weight="bold")
+```
+
+A journal figure does not use the house block. Turn the left and bottom spines and the ticks back on, use Arial or Helvetica, keep text black and key colour with a swatch or marker, and leave out background grids; `atlas/paper-composite.py` has the full settings. Lines 0.5 to 1 pt, one colour per group across every panel, `n` and the meaning of every interval stated, vector PDF with live text. The claim goes in the caption, so panels carry short descriptive titles or none: give the user a draft caption.
+
+## Other looks
+
+**Classic**: the skill's original look. Use it when the user asks for the classic or whitegrid look, or is adding to a set already in it: `sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")`, `sns.despine(left=True, bottom=True)`, all text `"dimgrey"`, semibold left title 12 to 16 pt with the takeaway beneath, legend `frameon=True, facecolor="white", framealpha=0.8, edgecolor="lightgrey", labelcolor="dimgrey"`. Lint it with `proof.py --look classic`.
+
+**Night**: for data that is itself light or dark (sky, depth, heat, power use). A ground with a hue in it (`#0d1524`, not black), text at about 85% white, luminous marks with small size or low alpha, hardly any grid. Set `facecolor` in `savefig`.
+
+**The user's own**: when they show an existing figure, brand or slide, match it: read its fonts, colours and proportions first.
