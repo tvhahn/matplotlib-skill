@@ -252,6 +252,208 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   await ctx.close();
 });
 
+// --- scrubbing helpers: scroll a handle into view, then drag it with the mouse ---------
+// The centre of the handle span whose text is `tok` on the first editor line containing
+// `lineText` (a string handle's span includes its quotes), after scrolling it into view.
+async function handleAt(page, lineText, tok) {
+  await page.evaluate((lineText) => {
+    const ta = document.querySelector("#code");
+    const lns = [...document.querySelectorAll("#hl .ln")];
+    const k = lns.findIndex((l) => l.textContent.includes(lineText));
+    const lh = parseFloat(getComputedStyle(ta).lineHeight);
+    ta.scrollTop = Math.max(0, k * lh - ta.clientHeight / 3);
+    ta.scrollLeft = 0;
+  }, lineText);
+  await page.waitForTimeout(80); // the textarea's scroll event syncs the highlight layer
+  return page.evaluate(([lineText, tok]) => {
+    const ta = document.querySelector("#code");
+    const ln = [...document.querySelectorAll("#hl .ln")].find((l) => l.textContent.includes(lineText));
+    const sp = ln && [...ln.querySelectorAll(".sc")].find((x) => x.textContent === tok);
+    if (!sp) return null;
+    const box = document.querySelector("#hl").getBoundingClientRect();
+    let r = sp.getBoundingClientRect();
+    if (r.right > box.right - 16) { ta.scrollLeft = r.left - box.left - box.width / 2; ta.dispatchEvent(new Event("scroll")); r = sp.getBoundingClientRect(); }
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, [lineText, tok]);
+}
+async function dragBy(page, at, dx, { steps = 10, dy = 0, before } = {}) {
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  for (let k = 1; k <= steps; k++) await page.mouse.move(at.x + (dx * k) / steps, at.y + (dy * k) / steps);
+  if (before) await before();
+  await page.mouse.up();
+  await page.waitForTimeout(50);
+}
+const lineWith = (code, s) => code.split("\n").find((l) => l.includes(s));
+
+test("live: scrubbing starts Python, typing and scrubbing redraw without Run", async ({ browser }) => {
+  const ctx = await browser.newContext(DESKTOP);
+  const page = await ctx.newPage();
+  const w = watch(page);
+  await page.goto(PATH);
+  const code = page.locator("#code");
+  const original = await code.inputValue();
+
+  // The first scrub starts Python and lands once it is live: figsize 7 -> 10.
+  let h = await handleAt(page, "figsize=(7", "7");
+  expect(h).not.toBeNull();
+  await dragBy(page, h, 15, { steps: 6 });
+  expect(lineWith(await code.inputValue(), "figsize=(")).toContain("figsize=(10, 0.55");
+  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("scrub");
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
+  const wide = await page.evaluate(() => window.__demo.results.skill.size_px); // the live start drew the scrubbed code
+  expect(wide[0]).toBeGreaterThan(hero.variants.skill.size_px[0] + 300); // 10 in wide, not 7
+  await expect(page.locator(".hl .ln.changed")).toHaveCount(1);
+  // One Ctrl+Z restores the code from before the drag.
+  await code.press("Control+z");
+  await expect(code).toHaveValue(original);
+
+  // Live typing: a new title reaches the chart with no Run.
+  await code.fill(original.replace("Loss Function Usage Across FEMTO Experiments", "Typed, not run"));
+  await expect(page.locator("#out-img")).toHaveAttribute("alt", /Typed, not run/, { timeout: 30000 });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok");
+  expect(await page.$eval("#out-img", (i) => i.src.startsWith("blob:"))).toBe(true);
+
+  // A half-typed edit is quiet: the last good chart stays and the state is "pending";
+  // the error and its line show after a pause.
+  const alt = await page.locator("#out-img").getAttribute("alt");
+  await code.press("Control+End");
+  await code.pressSequentially('\nax.set_title("half');
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "pending", { timeout: 10000 });
+  await expect(page.locator("#run-error")).toBeHidden();
+  await expect(page.locator("#out")).not.toHaveClass(/stale/);
+  expect(await page.locator("#out-img").getAttribute("alt")).toBe(alt);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "error", { timeout: 5000 });
+  await expect(page.locator("#err-head")).toContainText("SyntaxError");
+  await expect(page.locator(".hl .ln.err")).toHaveCount(1);
+  await code.pressSequentially('")');
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok", { timeout: 10000 });
+  await expect(page.locator("#run-error")).toBeHidden();
+  await runAndWait(page, () => page.locator("#reset").click());
+  await expect(code).toHaveValue(original);
+
+  // Scrub a float while live: the chart follows during the drag; Escape restores.
+  h = await handleAt(page, "fontsize=10.5", "10.5");
+  const src0 = await page.$eval("#out-img", (i) => i.src);
+  await page.mouse.move(h.x, h.y);
+  await page.mouse.down();
+  for (let k = 1; k <= 12; k++) await page.mouse.move(h.x + k * 5, h.y);
+  await expect(page.locator("#scrub-tip")).toBeVisible();
+  await expect(page.locator("#scrub-tip")).toHaveText("11.7"); // 12 steps of 0.1
+  await expect.poll(() => page.$eval("#out-img", (i) => i.src), { timeout: 20000 }).not.toBe(src0);
+  await expect(page.locator("#hl")).toContainText("fontsize=11.7");
+  expect(await code.inputValue()).toBe(original); // the textarea changes only on release
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator("#scrub-tip")).toBeHidden();
+  await expect(page.locator("#hl")).toContainText("fontsize=10.5");
+  expect(await code.inputValue()).toBe(original);
+
+  // Past zero, int and float: linewidth 0.8 -> negative; pad 26 (int) stays an int.
+  h = await handleAt(page, "linewidth=0.8", "0.8");
+  await dragBy(page, h, -60, { steps: 12 });
+  expect(lineWith(await code.inputValue(), "axvline")).toMatch(/linewidth=-0\.4,/);
+  await code.press("Control+z");
+  h = await handleAt(page, 'weight="semibold", pad=26', "26");
+  await dragBy(page, h, 200, { steps: 3 }); // a fast drag
+  expect(lineWith(await code.inputValue(), 'weight="semibold", pad=')).toMatch(/pad=66\)/);
+  await code.press("Control+z");
+  await expect(code).toHaveValue(original);
+
+  // Numbers in strings, f-strings and comments are not handles; a drag there selects.
+  const strayHandles = await page.evaluate(() => [...document.querySelectorAll("#hl .sc-num")].filter((s) => !s.classList.contains("tok-number")).length);
+  expect(strayHandles).toBe(0);
+  const inStrings = await page.evaluate(() => [...document.querySelectorAll("#hl .tok-string, #hl .tok-comment")].filter((s) => s.classList.contains("sc-num")).length);
+  expect(inStrings).toBe(0);
+  await handleAt(page, ":.1f}%", "2");
+  const fpos = await page.evaluate(() => {
+    const ln = [...document.querySelectorAll("#hl .ln")].find((l) => l.textContent.includes(":.1f}%"));
+    const sp = [...ln.querySelectorAll(".tok-string")].find((s) => s.textContent.includes(":.1f"));
+    const ta = document.querySelector("#code");
+    const box = document.querySelector("#hl").getBoundingClientRect();
+    let r = sp.getBoundingClientRect();
+    ta.scrollLeft += r.left - box.left - 40; ta.dispatchEvent(new Event("scroll"));
+    r = sp.getBoundingClientRect();
+    return { x: r.left + 4, y: r.top + r.height / 2 };
+  });
+  await page.mouse.move(fpos.x + 60, fpos.y);
+  await expect(code).not.toHaveClass(/on-num/); // no resize cursor over a number in a string
+  await dragBy(page, fpos, 80);
+  expect(await code.inputValue()).toBe(original);
+  expect(await page.evaluate(() => { const t = document.querySelector("#code"); return t.selectionEnd - t.selectionStart; })).toBeGreaterThan(5);
+  // A drag that starts on a number but goes down is a selection too; a click places the caret.
+  h = await handleAt(page, "figsize=(7", "7");
+  await dragBy(page, h, 2, { dy: 50, steps: 5 });
+  expect(await code.inputValue()).toBe(original);
+  expect(await page.evaluate(() => { const t = document.querySelector("#code"); return t.selectionEnd - t.selectionStart; })).toBeGreaterThan(20);
+  await page.mouse.click(h.x, h.y);
+  expect(await page.evaluate(() => { const t = document.querySelector("#code"); return t.selectionStart === t.selectionEnd; })).toBe(true);
+  expect(await code.inputValue()).toBe(original);
+
+  // Keyboard: Alt+Up steps the number at the caret.
+  const at = original.indexOf("labelsize=11") + "labelsize=1".length;
+  await code.evaluate((t, p) => t.setSelectionRange(p, p), at);
+  await code.press("Alt+ArrowUp");
+  await code.press("Alt+ArrowUp");
+  expect(lineWith(await code.inputValue(), "labelsize=")).toContain("labelsize=13");
+  await runAndWait(page, () => page.locator("#reset").click());
+
+  // A boolean's chip toggles it.
+  h = await handleAt(page, "legend=False", "False");
+  await page.mouse.move(h.x, h.y);
+  await expect(page.locator("#scrub-chip")).toBeVisible();
+  await expect(page.locator("#scrub-chip")).toHaveText("True");
+  await page.locator("#scrub-chip").click();
+  expect(lineWith(await code.inputValue(), "legend=")).toContain("legend=True");
+  await code.press("Control+z");
+
+  // A palette name opens the skill's palettes; picking one redraws.
+  h = await handleAt(page, 'color_palette("Blues_d"', '"Blues_d"');
+  await page.mouse.move(h.x, h.y);
+  await expect(page.locator("#scrub-chip")).toBeVisible();
+  await page.locator("#scrub-chip").click();
+  await expect(page.locator("#pal-pop")).toBeVisible();
+  expect(await page.$$eval("#pal-pop .pal-opt", (o) => o.map((x) => x.dataset.name))).toEqual(manifest.playground.palettes.map((p) => p.name));
+  await page.screenshot({ path: join(SHOTS, "desktop-palette-popover.png") });
+  const vs = await axeRun(page); // the popover open, the chip just used
+  expect(serious(vs)).toEqual([]);
+  await page.locator('#pal-pop [data-name="rocket"]').click();
+  await expect(page.locator("#pal-pop")).toBeHidden();
+  expect(lineWith(await code.inputValue(), "color_palette(")).toContain('sns.color_palette("rocket", 6)');
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok", { timeout: 20000 });
+  await code.press("Control+z");
+
+  // A colour string's chip opens the native picker; its value lands in the code.
+  h = await handleAt(page, "ax.axvline", '"lightgrey"');
+  await page.mouse.move(h.x, h.y);
+  await expect(page.locator("#scrub-chip")).toBeVisible();
+  await page.locator("#scrub-chip").click();
+  await page.locator("#scrub-color").evaluate((c) => {
+    c.value = "#d73027";
+    c.dispatchEvent(new Event("input", { bubbles: true }));
+    c.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(lineWith(await code.inputValue(), "axvline")).toContain('color="#d73027"');
+  await page.keyboard.press("Escape"); // closes the native picker where one opened
+  await runAndWait(page, () => page.locator("#reset").click());
+
+  // data.csv numbers scrub too, and redraw skill.py.
+  await page.locator("#tab-data").click();
+  const data = await code.inputValue();
+  // The first row's percent (28.1786941580756): a long float steps by 0.1 and is the top bar.
+  const d = await page.evaluate(() => { const sp = [...document.querySelectorAll("#hl .sc-num")].find((x) => x.textContent.startsWith("28.")); const r = sp.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, t: sp.textContent }; });
+  const alt0 = await page.locator("#out-img").getAttribute("alt");
+  await dragBy(page, d, 200, { steps: 8 });
+  expect(await code.inputValue()).toContain("\nCombined\",32.2\n"); // 28.2 + 40 steps of 0.1
+  await expect(page.locator("#out-img")).not.toHaveAttribute("alt", alt0, { timeout: 20000 });
+  await expect(page.locator("#out-label")).toHaveText("skill.py");
+  await page.screenshot({ path: join(SHOTS, "desktop-data-scrub.png") });
+  expect(w.errors).toEqual([]);
+  expect(w.csp).toEqual([]);
+  await ctx.close();
+});
+
 test("runaway code: the watchdog stops it, Python restarts, Run works again", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
