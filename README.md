@@ -2,7 +2,7 @@
 
 <img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes and the winter sky" />
 
-<sub>Seven of the skill's 27 example figures, animated. Every frame is plain matplotlib.</sub>
+<sub>Seven of the skill's 29 example figures, animated. Every frame is plain matplotlib.</sub>
 
 You type one line to Claude Code, Codex or another agent that reads skills, and point at a file. You get a finished figure for a wall, a paper or a slide, drawn in plain matplotlib, with the script that made it.
 
@@ -29,7 +29,7 @@ Each picture is what Claude Opus 5.6 made with this skill from the request under
 
 Fair question. Opus 5.6 makes good charts with no help. The old version of this skill told it which colours and spines to use, and that made things worse: on 12 open requests, plain Opus 5.6 won 11 and tied one.
 
-So version 3 was rebuilt for frontier models. It gives them pictures in place of rules. The model looks at a sheet of 27 finished figures before it picks a form, puts a finding in the title, and then proofs its own work: phone size, greyscale, colour-blind, collisions, and a list of every number it printed.
+So version 3 was rebuilt for frontier models. It gives them pictures in place of rules. The model looks at a sheet of 29 finished figures before it picks a form, puts a finding in the title, and then proofs its own work: phone size, greyscale, colour-blind, collisions, and a list of every number it printed.
 
 ### Does it help?
 
@@ -101,12 +101,12 @@ It saves a PDF, a PNG and the script to your project. Say "quick" to skip the po
 
 | Part | What it does |
 |---|---|
-| [`atlas/`](skills/matplotlib/atlas/index.md) | 27 finished figures on real data, made by hand over many rounds: pictures to choose a form from, scripts to take a technique from |
+| [`atlas/`](skills/matplotlib/atlas/index.md) | 29 finished figures on real data, made by hand over many rounds: pictures to choose a form from, scripts to take a technique from |
 | [`style-reference.md`](skills/matplotlib/style-reference.md) | Type, colour, layout, posters, and true sizes for journals |
 | `scripts/proof.py` | Runs the chart script, lists collisions and low contrast, prints every number a reader will take as fact, and builds a proof sheet |
 | `patterns/` | 13 templates for everyday charts, with the traps handled |
 
-<img src="skills/matplotlib/atlas/index.jpg" width="100%" alt="All 27 atlas figures" />
+<img src="skills/matplotlib/atlas/index.jpg" width="100%" alt="All 29 atlas figures" />
 
 The atlas owes its idea and several techniques to Nicolas P. Rougier's [Scientific Visualization: Python + Matplotlib](https://github.com/rougier/scientific-visualization-book); each script names what it borrowed.
 
@@ -224,4 +224,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on modifying patterns, add
 
 ## License
 
-[MIT](LICENSE) for the code. The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the HYG star database (CC BY-SA 4.0) and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts carry no stated licence.
+[MIT](LICENSE) for the code. The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the HYG star database (CC BY-SA 4.0) and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts and the ships' logbook positions in `ship-tracks.npz` carry no stated licence.
