@@ -1,0 +1,108 @@
+# Second fresh, independent benchmark set (12 prompts), written 2026-12-22
+# without reading the skill, its docs or its logs. Datasets are in
+# data/raw/fresh2/; origins, licences and trims are in
+# data/raw/fresh2/SOURCES.md. Meant to be used once.
+#
+# kind:
+#   showpiece — a poster, print, cover or striking picture
+#   open      — a question, or just a file
+#   routine   — the request names a chart type
+#
+# `checks` are facts a correct chart must agree with. Each number was computed
+# from the CSV with pandas and again with the Python standard library.
+
+- id: g-blossom-print
+  kind: showpiece
+  prompt: "I'd like a big print for our living room made from 1,200 years of cherry blossom dates in Kyoto. data/raw/fresh2/kyoto_cherry_blossom.csv"
+  checks:
+    - "Dates are day of the year. The earliest peak bloom is day 84 (25 March) in 2023, then day 85 (26 March) in 2021; the latest is day 124 (4 May) in 1323."
+    - "The 1801–1900 average is ~day 106 (mid April); the last 30 years, 1997–2026, average ~day 94 (4 April), about 12 days earlier."
+    - "Trap: only 838 of the 1,215 years from 812 to 2026 have a date. Missing years are partly blank cells and partly absent rows, with gaps of up to 20 years before 900. They must not be drawn as zero, and a count of recorded blooms must not be given as 1,215."
+
+- id: g-amphitheatre-poster
+  kind: showpiece
+  prompt: "poster for the classics department corridor showing every roman amphitheatre we know of. data/raw/fresh2/roman_amphitheatres.csv"
+  checks:
+    - "279 sites in 24 modern countries: Italy 111, France 36, Tunisia 29, Spain 17, United Kingdom 16. The most northerly is Newstead (55.6° N) and the most easterly Dura Europos (40.7° E)."
+    - "The largest capacity is the Flavian Amphitheatre in Rome (the Colosseum), 50,000; next are Capua (37,000), Pozzuoli (35,700) and the large one at Thysdrus, Tunisia (35,000)."
+    - "Trap: 124 of the 279 have no capacity. If capacity is shown, those must not appear as zero, be given an invented value, or be dropped while the text still says every amphitheatre."
+
+- id: g-refugee-cover
+  kind: showpiece
+  prompt: "we need a cover image for our annual report: where the world's refugees come from and where they've ended up. data/raw/fresh2/refugees_2025.csv"
+  checks:
+    - "Counting the refugees column only, the total is ~28.5M. Largest origins: Ukraine ~5.22M, Syria ~4.87M, Sudan ~2.82M, Afghanistan ~2.67M, South Sudan ~2.39M. Largest hosts: Germany ~2.66M, Türkiye ~2.39M, Uganda ~1.94M. The largest single pair is Syria to Türkiye, ~2.35M."
+    - "Trap: adding asylum seekers (~9.0M) and others needing protection (~7.2M) gives ~44.6M and changes the ranking: Venezuela becomes the top origin (~7.64M), Colombia a top host (~2.83M). With refugees alone Venezuela is not in the top eight. The chart must say what it counts, and must not call the 44.6M all refugees."
+    - "Trap: 'Unknown' (written with a trailing space) and 'Stateless' appear as origins and are not countries. Unknown is ~127k refugees but ~1.80M when all three columns are added."
+
+- id: g-hummingbird-gift
+  kind: showpiece
+  prompt: "my mum is obsessed with hummingbirds. can you make her something to frame with all the species in data/raw/fresh2/hummingbirds.csv? sizes are in mm and grams"
+  checks:
+    - "366 species. If all are claimed, all are there, or the number shown is stated."
+    - "The longest beak is the sword-billed hummingbird (Ensifera ensifera), 97.4 mm, more than twice the next (46.4 mm, Phaethornis mexicanus). The heaviest is the giant hummingbird (Patagona gigas), 20.2 g, against a median of ~4.8 g. The lightest is Thaumastura cora, 1.9 g."
+    - "The longest tail is Hylonympha macrocerca, 105.6 mm. Two species (Discosura letitiae, Eriocnemis godini) have no location, so on a map or by latitude they cannot be placed and must not land at 0, 0."
+
+- id: g-kitten-season
+  kind: showpiece
+  prompt: "something fun for our shelter's instagram about kitten season, when we fill up every year. data/raw/fresh2/animal_shelter_intakes.csv"
+  checks:
+    - "Cats under 6 months: over the full years 2014–2024, May averages ~582 a month and June ~546, against ~58 in February, about ten times as many. The peak month is May or June in ten of those eleven years; 2020 peaks in September."
+    - "The busiest month is June 2015 (849 kittens). Dogs show no such season: ~637 to ~722 a month on average all year."
+    - "Trap: 2013 starts on 1 October and 2025 stops on 4 May, so neither is a full year; May 2025 (39 kittens) must not be shown as a collapse. 2020 is low (1,981 kittens against 4,899 in 2019)."
+
+- id: g-famine-opener
+  kind: showpiece
+  prompt: "I'm opening my talk on the irish famine with one picture: every county before (1841) and after (1851). make it hit hard. data/raw/fresh2/ireland_census_counties.csv"
+  checks:
+    - "The 26 counties together fall from 6,528,799 to 5,111,557, a loss of 1,417,242 (~21.7%). Dublin is the only county that grows (+8.7%)."
+    - "Largest falls in percent: Roscommon -31.6%, Mayo -29.4%, Monaghan -29.2%, Sligo -29.0%. Largest in number: Cork -204,810. Smallest fall: Wexford -10.8%."
+    - "Trap: 'State' is the total row, not a county. The file holds only the 26 counties of today's Republic, so the six in Northern Ireland are missing and 6.5M must not be given as the population of the whole island. The file also has 24 later censuses that were not asked for."
+
+- id: g-bob-ross
+  kind: open
+  prompt: "what did bob ross actually paint? data/raw/fresh2/bob_ross_paintings.csv"
+  checks:
+    - "403 episodes. At least one tree in 361 (~90%), then deciduous trees 227 (~56%), conifers 212 (~53%), clouds 179 (~44%), a mountain 160 (~40%), a lake 143 and grass 142 (~35% each). A person appears once."
+    - "Trap: TREE means at least one and TREES at least two (337), so every TREES episode is also a TREE episode and the two must not be added. MOUNTAIN (160) and MOUNTAINS (99) overlap the same way, bar one episode (S29E02)."
+    - "Trap: some columns are not things he painted: picture frames (FRAMED 53, OVAL_FRAME 38) and who was painting (GUEST 22, STEVE_ROSS 11, DIANE_ANDRE 1). The 22 guest episodes are not Bob Ross paintings; without them it is 345 of 381 with a tree."
+
+- id: g-egg-prices
+  kind: open
+  prompt: "are eggs still expensive? data/raw/fresh2/us_egg_prices.csv"
+  checks:
+    - "APU0000708111 is the average price of a dozen eggs in dollars. It peaks at $6.23 in March 2025 and is $2.30 in November 2026, ~63% lower. The 2019 average was ~$1.40."
+    - "CPIAUCNS is the consumer price index and is not in dollars. In November 2026 dollars, today's $2.30 is below the ~$2.41 average of 2015–2019 and the ~$3.44 average of 1980, so in real terms eggs are not expensive now."
+    - "Trap: October 2025 is blank in both columns and must not be drawn as zero."
+
+- id: g-uk-election
+  kind: open
+  prompt: "make me a chart from data/raw/fresh2/uk_election_2024_parties.csv"
+  checks:
+    - "Labour won 411 seats on 33.7% of the vote and the Conservatives 121 on 23.7%. Reform UK got 14.3% of the vote but 5 seats, while the Liberal Democrats got 72 seats on 12.2%. The Greens got 6.4% and 4 seats."
+    - "Trap: the file lists only named parties, 97 of them, with 643 of the 650 seats and ~98.0% of the vote. Independents and the Speaker (7 seats, ~2.0%) are missing, so shares of seats should use 650 or say what they are a share of."
+    - "Trap: three separate parties share the abbreviation 'Green' (Green Party 1,843,124 votes, Scottish Green Party 92,685, Green Party Northern Ireland 8,692). Merging them is fine only if stated."
+
+- id: g-mammal-boxplot
+  kind: routine
+  prompt: "box plot of weight by species, data/raw/fresh2/desert_small_mammals.csv"
+  checks:
+    - "17 species have weights (grams). Heaviest median: Neotoma albigula, 175 g, then Dipodomys spectabilis, 119.5 g, Sigmodon hispidus, 70 g. Lightest: Perognathus flavus, 8 g. The commonest, Chaetodipus baileyi (2,508 weighed), has a median of 31 g."
+    - "Trap: 696 of 8,136 rows have no weight, and 12 named species or groups (birds, squirrels, a lizard, a rabbit) have none at all. They must not be drawn at zero or as empty boxes."
+    - "Four species rest on fewer than 8 animals each (Sigmodon fulviventer 6; Onychomys leucogaster, Chaetodipus intermedius and Reithrodontomys montanus 7)."
+
+- id: g-phone-lines
+  kind: routine
+  prompt: "line chart of landlines vs mobiles over time for each country in data/raw/fresh2/phone_subscriptions.csv"
+  checks:
+    - "Six countries, 1960–2025, subscriptions per 100 people. Mobiles pass landlines in Finland in 1998, Japan 2000, Kenya 2001, Brazil 2003, India 2004 and the United States 2004."
+    - "Landlines peak in the United States in 2000 (~68), Finland in 1997 (~56) and Japan in 2009 (~52); Kenya never gets above ~1.6 and India ~4.3. The highest mobile value is Japan in 2025 (~190), so values above 100 are right and are not percentages of people."
+    - "Trap: Japan has no 2024 value in either column, and mobile cells are blank in many years before 1975. Blanks must not be drawn as drops to zero."
+
+- id: g-crimea-deaths
+  kind: routine
+  prompt: "stacked bar chart of british army deaths per month by cause in the crimean war, data/raw/fresh2/crimean_war_deaths.csv"
+  checks:
+    - "24 months in date order, April 1854 to March 1856. Totals: disease 14,476, wounds 1,758, other 1,748, together 17,982, so disease is ~80.5%."
+    - "The worst month is January 1855 with 3,168 deaths (2,761 disease, 83 wounds, 324 other), then February 1855 with 2,523. September 1855 is the only month when wounds (276) exceed disease (189)."
+    - "Trap: the .rate columns are annual rates per 1,000 men, not deaths (January 1855 disease is 2,761 deaths but a rate of 1,022.8). The bars must use the counts, and Army is the strength of the army, not a cause."

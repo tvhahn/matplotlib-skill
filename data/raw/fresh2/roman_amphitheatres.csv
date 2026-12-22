@@ -1,0 +1,280 @@
+title,label,latintoponym,buildingtype,chronogroup,secondcentury,capacity,modcountry,romanregion,arenamajor,arenaminor,extmajor,extminor,longitude,latitude,elevation
+Amphitheater at Dura Europos,Dura Europos,Dura Europus,amphitheater,severan,False,1000.0,Syria,syria,31.0,25.0,50.0,44.0,40.728926,34.749855,223
+Amphitheater at Arles,Arles,Arelate,amphitheater,flavian,True,23354.0,France,narbonensis,47.0,32.0,136.0,107.0,4.631111,43.677778,21
+Amphitheater at Lyon,Lyon,Lugdunum,amphitheater,second-century,True,27454.0,France,lugdunensis,67.6,42.0,143.0,117.0,4.830556,45.770556,206
+Ludus Magnus Arena,Ludus Magnus,Ludus Magnus,practice-arena,imperial,False,,Italy,regio-i,63.0,42.0,,,12.494913,41.88995,22
+Flavian Amphitheater at Rome,Flavian Amphitheater,Roma,amphitheater,flavian,True,50000.0,Italy,regio-i,83.0,48.0,189.0,156.0,12.492269,41.890169,22
+Amphitheatrum Castrense (Rome),Amph. Castrense,Roma,amphitheater,severan,False,7000.0,Italy,regio-i,,,88.0,75.8,12.515144,41.887715,48
+Amphitheater at Eleutheropolis,Eleutheropolis,Eleutheropolis,amphitheater,second-century,True,3500.0,Israel,judaea,47.0,38.0,71.0,56.0,34.893845,31.608189,253
+Amphitheater at Pompeii,Pompeii,Pompeii,amphitheater,republican,False,20000.0,Italy,regio-i,66.0,35.0,135.0,104.0,14.495262,40.751213,21
+Amphitheater at Mérida,Mérida,Emerita Augusta,amphitheater,julio-claudian,True,15000.0,Spain,lusitania,64.0,41.0,126.0,102.0,-6.337952,38.916168,231
+Amphitheater at Newstead,Newstead,Trimontium,amphitheater,flavian,True,1500.0,United Kingdom,britannia,37.0,23.0,70.0,60.0,-2.6919,55.6026,83
+Amphitheater at Conimbriga,Conimbriga,Conimbriga,amphitheater,julio-claudian,True,4000.0,Portugal,lusitania,54.0,40.0,94.0,80.0,-8.49333,40.099444,100
+Amphitheater at Cumae,Cumae,Cumae,amphitheater,republican,True,,Italy,regio-i,,,114.0,84.0,14.056,40.841847,19
+Flavian Amphitheater at Pozzuoli,Pozzuoli (Flavian),Puteoli,amphitheater,flavian,True,35700.0,Italy,regio-i,74.8,42.0,149.0,116.0,14.125315,40.825929,41
+Early Amphitheater at Pozzuoli,Pozzuoli (Early),Puteoli,amphitheater,republican,False,,Italy,regio-i,,,,,14.127615,40.826239,58
+Amphitheater at Syracuse,Syracuse,Syracusae,amphitheater,julio-claudian,True,28773.0,Italy,sicilia,69.8,39.7,146.8,118.7,15.278934,37.074132,23
+Amphitheater at Carthage,Carthage,Carthago,amphitheater,second-century,True,30000.0,Tunisia,proconsularis,64.0,36.0,156.0,128.0,10.314924,36.856078,14
+Amphitheater at Hadrian's Villa at Tivoli,Tivoli Villa,Villa Hadriani,amphitheater,hadrianic,True,,Italy,regio-i,,,25.0,,12.778916,41.94164,99
+Amphitheater at Corinth,Corinth,Corinthus,amphitheater,caesarean,True,14000.0,Greece,achaea,58.0,30.0,98.0,70.0,22.892126,37.909629,98
+Amphitheater at Marcianopolis (Devnya),Marcianopolis,Marcianopolis,amphitheater,severan,True,4000.0,Bulgaria,thracia,50.0,40.0,70.0,60.0,27.556674,43.218689,120
+Amphitheater at Porolissum,Porolissum,Porolissum,amphitheater,second-century,True,,Romania,dacia,64.0,52.0,84.0,75.0,23.154052,47.177552,441
+Amphitheater at Nijmegen,Nijmegen,Ulpia Noviomagus,amphitheater,second-century,True,,Netherlands,germania-inferior,60.0,40.0,,,5.878859,51.838523,46
+Military Amphitheater at Carnuntum,Carnuntum (Mil.),Carnuntum,amphitheater,first-century,True,8000.0,Austria,pannonia,71.0,43.0,99.5,81.5,16.892619,48.126824,164
+Carnuntum (Ludus),Carnuntum Ludus,Carnuntum,practice-arena,imperial,False,,Austria,pannonia,19.0,19.0,,,16.848689,48.109807,185
+Civilian Amphitheater at Carnuntum,Carnuntum (Civ.),Carnuntum,amphitheater,second-century,True,13000.0,Austria,pannonia,66.0,50.0,129.0,113.0,16.850943,48.110019,185
+Amphitheater at Leptis Magna,Leptis Magna,Leptis Magna,amphitheater,neronian,True,16000.0,Libya,proconsularis,57.0,47.0,100.0,90.0,14.309452,32.63234,18
+Amphitheater at Empuries,Empuries,Emporiae,amphitheater,first-century,True,3343.0,Spain,tarraconensis,71.0,42.0,86.0,54.0,3.117431,42.130042,27
+Amphitheater at Tarragona,Tarragona,Tarraco,amphitheater,second-century,True,15000.0,Spain,tarraconensis,62.0,39.0,95.0,69.5,1.25878,41.114522,13
+Amphitheater at Cagliari,Cagliari,Carales,amphitheater,second-century,True,12283.0,Italy,corsica-et-sardinia,46.8,33.2,92.8,79.2,9.113228,39.223908,60
+Amphitheater at Italica,Italica,Italica,amphitheater,second-century,True,25000.0,Spain,baetica,70.0,44.0,160.0,136.0,-6.046742,37.443893,17
+Amphitheater at Segobriga,Segobriga,Segobriga,amphitheater,flavian,True,7500.0,Spain,tarraconensis,47.0,31.0,75.0,64.0,-2.813944,39.886018,817
+Amphitheater at Catania,Catania,Catina,amphitheater,imperial,True,16000.0,Italy,sicilia,52.0,38.0,90.0,70.0,15.085323,37.507096,31
+Amphitheater at Paestum,Paestum,Paestum,amphitheater,republican,True,4500.0,Italy,regio-iii,56.0,35.0,79.0,59.0,15.006449,40.422354,18
+Amphitheater at Luni,Luni,Luna,amphitheater,second-century,True,3326.0,Italy,regio-vii,52.0,34.5,87.0,71.0,10.022386,44.062656,4
+Amphitheater at Cassino,Cassino,Casinum,amphitheater,imperial,True,7840.0,Italy,regio-i,51.0,33.0,84.0,66.0,13.823575,41.482933,73
+Amphitheater at Viminacium,Viminacium,Viminacium,amphitheater,second-century,True,6900.0,Serbia,moesia-superior,55.0,45.0,84.0,74.0,21.220083,44.737985,72
+Amphitheater at Flavia Solva,Flavia Solva,Flavia Solva,amphitheater,imperial,True,2729.0,Austria,noricum,85.0,35.0,97.0,45.0,15.5657773,46.76715349,266
+Amphitheater at Roselle,Roselle,Rusellae,amphitheater,julio-claudian,True,2309.0,Italy,regio-vii,30.0,20.0,48.0,37.0,11.159132,42.828405,165
+Amphitheater at Paris,Paris,Lutetia Parisiorum,gallo-roman-amphitheater,flavian,True,15000.0,France,lugdunensis,52.0,46.0,,,2.352855,48.845097,46
+Amphitheater at Octodurus/Forum Claudii Vallensium,Octodorus,Octodurus,amphitheater,imperial,True,15550.0,Switzerland,alpes-poeninae,74.0,62.0,118.0,106.0,7.073493,46.094356,480
+Amphitheater at Cyrene,Cyrene,Cyrene,half-amphitheater,imperial,False,,Libya,crete-et-cyrenaica,33.0,28.0,,,21.850808,32.824526,550
+Amphitheater at Libarna,Libarna,Libarna,amphitheater,imperial,True,5380.0,Italy,regio-ix,66.0,36.6,88.0,58.7,8.867967,44.706013,225
+Amphitheater at Lucera,Lucera,Luceria,amphitheater,augustan,True,17149.0,Italy,regio-ii,72.2,43.2,126.8,94.5,15.344984,41.508249,196
+Amphitheater at Abella,Abella,Abella,amphitheater,republican,True,,Italy,regio-i,63.0,35.0,108.0,70.0,14.608415,40.961526,224
+Amphitheater at Nimes,Nimes,Nemausus,amphitheater,flavian,True,24000.0,France,narbonensis,69.1,38.4,133.4,101.4,4.359599,43.834876,50
+Amphitheater at Charterhouse,Charterhouse,Ischalis,amphitheater,imperial,True,,United Kingdom,britannia,32.0,24.0,70.0,61.0,-2.720301,51.305437,296
+Amphitheater at Chester,Chester,Deva Victrix,amphitheater,flavian,True,10861.0,United Kingdom,britannia,56.7,48.3,95.5,86.6,-2.886928,53.189079,23
+Amphitheater at Gennes,Gennes,Geinum,gallo-roman-amphitheater,second-century,True,5000.0,France,lugdunensis,44.0,39.0,,,-0.2386057,47.3352194,47
+Amphitheater at Scythopolis/Nysa,Scythopolis,Scythopolis,arena-in-hippodrome,imperial,False,,Israel,judaea,95.0,44.0,,,35.501631,32.498395,-121
+Amphitheater at Roccelletta di Borgia,Roccelletta di Borgia,Scylletium,amphitheater,first-century,True,,Italy,regio-iii,,,88.0,64.0,16.59232919,38.80688779,44
+Amphitheater at Bordeaux,Bordeaux,Burdigala,amphitheater,second-century,True,22130.0,France,aquitania,69.8,46.7,132.3,110.6,-0.582476,44.847382,17
+Amphitheater at Oudna,Uthina,Uthina,amphitheater,second-century,True,11832.0,Tunisia,proconsularis,52.5,37.5,96.0,81.0,10.169215,36.608597,112
+Amphitheater at Carthago Nova/Col. Urbs Iulia,Carthago Nova,Carthago Nova,amphitheater,imperial,True,,Spain,tarraconensis,,,69.0,69.0,-0.9801609,37.600645499,23
+Amphitheater at Virunum,Virunum,Virunum,amphitheater,second-century,True,,Austria,noricum,,,96.0,42.0,14.366995899,46.697877699,479
+Amphitheater at Carsulae,Carsulae,Carsulae,amphitheater,late-first-century,True,5945.0,Italy,regio-vi,62.1,37.6,86.5,62.0,12.559172,42.639468,438
+Amphitheater at Florence,Florence,Florentia,amphitheater,hadrianic,True,,Italy,regio-vii,64.0,40.0,113.0,89.0,11.2595198,43.7687303,47
+Amphitheater at Ocriculum,Ocriculcum,Ocricoli,amphitheater,imperial,True,17812.0,Italy,regio-vi,64.0,42.0,120.0,98.0,12.467190499,42.4115648,86
+Amphitheater at Lixus,Lixus,Lixus,amphitheater,imperial,True,,Morocco,mauretania,34.0,28.0,,,-6.1084683,35.19990039,52
+Amphitheater at Arezzo,Arezzo,Arretium,amphitheater,flavian,True,8000.0,Italy,regio-vii,71.9,42.7,109.4,80.0,11.88037,43.460491,263
+Amphitheater at Larinum,Larinum,Larinum,amphitheater,imperial,True,,Italy,regio-ii,57.0,40.0,98.0,86.0,14.9159226,41.8058428,406
+Amphitheater at Lucus Feroniae,Lucus Feroniae,Lucus Feroniae,amphitheater,julio-claudian,True,1844.0,Italy,regio-vii,34.0,32.0,46.0,44.0,12.594868,42.129831,52
+Amphitheater at Ferento,Ferento,Ferentium,amphitheater,republican,True,,Italy,regio-vii,,,68.0,40.0,12.139272,42.491986,288
+Amphitheater at Allifae,Allifae,Allifae,amphitheater,imperial,True,,Italy,regio-i,72.0,48.0,107.0,84.0,14.334997,41.325601,106
+Amphitheater at Cimiéz,Cimiez,Cemenelum,amphitheater,julio-claudian,True,4245.0,France,narbonensis,46.0,34.0,67.0,56.0,7.2752435,43.71967279,112
+Amphitheater at Hydata Hypsitana/Forum Traiani,Forum Traiani,Forum Traiani,amphitheater,imperial,True,,Italy,corsica-et-sardinia,40.0,32.0,,,8.804698,39.993171,49
+Amphitheater at Lucca,Lucca,Luca,amphitheater,imperial,True,15048.0,Italy,regio-vii,80.0,53.0,124.0,96.0,10.505772199,43.8455202,19
+Amphitheater at Spello,Spello,Hispellum,amphitheater,first-century,True,,Italy,regio-vi,,,82.0,,12.6662021,42.9957909,211
+Amphitheater at Verona,Verona,Verona,amphitheater,julio-claudian,True,30000.0,Italy,regio-x,75.68,44.43,152.43,123.42,10.99435,45.43904,62
+Civil Amphitheater at Budapest,Aquincum (Civilian),Aquincum,amphitheater,imperial,True,8617.0,Hungary,pannonia,51.0,42.0,86.5,75.5,19.047985,47.567577,105
+Military Amphitheater at Budapest,Aquincum (Military),Aquincum,amphitheater,imperial,True,16049.0,Hungary,pannonia,88.0,42.0,131.0,107.0,19.03906599,47.532947,101
+Amphitheater at Aldborough,Aldburough,Isurium Brigantium,amphitheater,imperial,True,,United Kingdom,britannia,58.0,47.0,,,-1.3796295999,54.0881157,41
+Amphitheater at Perigueux,Périgueux,Vesunna Petrucoriorum,amphitheater,first-century,True,21413.0,France,aquitania,65.0,41.0,129.0,105.0,0.713249,45.18274,97
+Amphitheater at Cividate Camuno,Cividate Camuno,Civitas Camunnorum,amphitheater,imperial,True,,Italy,regio-x,,,73.0,60.0,10.280644,45.94381289,283
+Amphitheater at Grumento,Grumento,Grumentum,amphitheater,imperial,True,7657.0,Italy,regio-iii,60.0,40.0,90.0,70.0,15.9115794,40.2876404,579
+Amphitheater at Alba Fucens,Alba Fucens,Alba Fucens,amphitheater,julio-claudian,True,10720.0,Italy,regio-iv,64.0,37.0,103.0,76.0,13.412289,42.0772,977
+Amphitheater at Augst,Augst,Augusta Raurica,amphitheater,late-second-century,True,14313.0,Switzerland,germania-superior,48.0,33.0,102.0,87.0,7.72061,47.529294,285
+Amphitheater at Sutrium,Sutrium,Sutrium,amphitheater,republican,True,8500.0,Italy,regio-vii,,,77.0,,12.2293009,42.2393124,271
+Amphitheater at Ulpia Traiana Sarmizegetusa,Sarmizegetusa,Ulpia Traiana Sarmizegetusa,amphitheater,second-century,True,5831.0,Romania,dacia,66.0,47.0,88.0,69.0,22.785320599,45.51667729,491
+Amphitheater at Salona,Salona,Salona,amphitheater,second-century,True,13380.0,Croatia,dalmatia,64.0,40.0,125.0,101.0,16.473893,43.5381718,8
+Amphitheater at London,London,Londinium,amphitheater,flavian,True,6500.0,United Kingdom,britannia,60.0,40.0,100.0,85.0,-0.092136,51.515522,29
+Amphitheater at Tibur,Tibur,Tibur,amphitheater,hadrianic,True,,Italy,regio-i,,,85.0,,12.798114,41.960571,248
+Amphitheater at Caerleon,Caerleon,Isca Augusta,amphitheater,imperial,True,6000.0,United Kingdom,britannia,55.0,41.0,80.0,66.0,-2.956878,51.6080589,13
+Amphitheater at Telesia,Telesia,Telesia,amphitheater,republican,True,9000.0,Italy,regio-i,,,112.0,,14.500496,41.223911,68
+Amphitheater at Urbs Salvia,Urbs Salvia,Urbs Saglia,amphitheater,flavian,True,5150.0,Italy,regio-v,59.0,35.0,98.0,71.0,13.387224,43.200877,219
+Amphitheater at Saintes,Saintes,Mediolanum Santonum,amphitheater,imperial,True,20197.0,France,aquitania,65.2,39.2,126.4,101.6,-0.6433512,45.7453926,20
+Amphitheater at Assisi,Assisi,Asisium,amphitheater,first-century,True,,Italy,regio-vi,60.0,35.0,,,12.620454,43.071077,445
+Amphitheater at Durrës,Durrës,Dyrrachium,amphitheater,second-century,True,20000.0,Albania,macedonia,61.4,42.2,132.4,113.2,19.445131,41.312241,15
+Amphitheater at Lambaesis,Lambaesis,Lambaesis,amphitheater,second-century,True,15400.0,Algeria,mauretania,68.0,55.0,104.6,94.0,6.2599349,35.4892469,1170
+Amphitheater at Mactaris,Mactaris,Mactaris,amphitheater,second-century,True,5000.0,Tunisia,proconsularis,38.4,24.8,63.2,49.6,9.2066727,35.8556279,911
+Amphitheater at Cirencester,Cirencester,Corinium Dobunnorum,amphitheater,second-century,True,10210.0,United Kingdom,britannia,46.0,41.0,89.0,81.0,-1.972188,51.71151,119
+Amphitheater at Vindonissa,Vindonissa,Vindonissa,amphitheater,flavian,True,15142.0,Switzerland,germania-superior,64.0,51.0,112.0,98.0,8.213605,47.47629,361
+Small Amphitheater at Thysdrus,Thysdrus (Sm.),Thysdrus,amphitheater,second-century,True,9000.0,Tunisia,proconsularis,60.0,40.0,92.0,72.0,10.707911,35.290106,116
+Amphitheater at Thysdrus,Thysdrus (lg.),Thysdrus,amphitheater,post-severan,False,35000.0,Tunisia,proconsularis,65.0,39.0,148.0,122.0,10.706939,35.29639,111
+Amphitheater Fréjus,Fréjus,Forum Julii,amphitheater,flavian,True,13854.0,France,narbonensis,67.7,39.7,113.7,85.7,6.72871,43.43446,12
+Amphitheater at Gortyn,Gortyn,Gortyna,amphitheater,second-century,True,,Greece,crete-et-cyrenaica,,,85.0,,24.953076,35.056454,150
+Amphitheater at Leptiminus,Leptiminus,Leptiminus,amphitheater,second-century,True,9100.0,Tunisia,proconsularis,45.0,26.0,81.0,62.0,10.866282,35.678077,9
+Amphitheater at Micia,Micia,Micia,amphitheater,second-century,True,1722.0,Romania,dacia,44.0,26.0,56.0,37.0,22.81731,45.915008,183
+Amphitheater at Gemellae,Gemellae,Gemellae,amphitheater,hadrianic,True,3204.0,Algeria,mauretania,52.0,32.0,72.0,52.0,5.522992,34.635435,83
+Amphitheater at Cherchell,Cherchel,Caesarea Mauretaniae,amphitheater,augustan,True,,Algeria,mauretania,98.0,37.0,145.0,78.0,2.198958,36.60878,29
+Amphitheater at Pula,Pula,Colonia Pietas Iulia Pola Pollentia Herculanea,amphitheater,julio-claudian,True,26000.0,Croatia,regio-x,67.95,41.65,132.45,105.1,13.850243,44.873229,16
+Amphitheater at Carmona,Carmona,Carmo,amphitheater,caesarean,True,18350.0,Spain,baetica,58.0,39.0,108.0,98.0,-5.650907,37.469674,223
+Amphitheater at Caesarea,Caesarea,Caesarea Maritima,amphitheater,imperial,True,,Israel,judaea,95.0,62.0,,,34.897451,32.506473,11
+Amphitheater at Pergamum,Bergama,Pergamum,amphitheater,second-century,True,23016.0,Turkey,asia,53.0,37.0,136.2,107.4,27.174177,39.125751,100
+Amphitheater at Anazarbus,Anazarbus,Anazarbus,amphitheater,imperial,True,,Turkey,cilicia,60.0,43.0,109.0,80.0,35.894673,37.244094,42
+Amphitheater at Antioch,Antioch,Antiochia,amphitheater,caesarean,True,,Turkey,syria,,,,,36.160437,36.202624,89
+Amphitheater at Cyzicus,Cyzicus,Cyzicus,amphitheater,imperial,True,,Turkey,asia,,,150.0,100.0,27.884552,40.398213,54
+Amphitheater at Sabratha,Sabratha,Sabratha,amphitheater,second-century,True,20700.0,Libya,proconsularis,65.0,49.0,115.0,99.0,12.49404,32.803879,11
+Amphitheater at Salamis,Salamis,Salamis,amphitheater,imperial,True,,Cyprus,cyprus,,,,,33.902435,35.185517,6
+Amphitheater at Paphos,Paphos,Nea Paphos,amphitheater,imperial,True,,Cyprus,cyprus,,,70.0,,32.405344,34.754942,6
+Amphitheater at Carmarthen,Carmarthen,Moridunum,amphitheater,second-century,True,,United Kingdom,britannia,46.0,27.0,92.0,67.0,-4.296651,51.862005,29
+Amphitheater at Caerwent,Caerwent,Venta Silurum,amphitheater,imperial,True,3532.0,United Kingdom,britannia,44.0,35.0,63.0,53.0,-2.766307,51.612173,25
+Amphitheater at Tomen y Mur,Tomen y Mur,,amphitheater,imperial,True,2772.0,United Kingdom,britannia,35.0,28.0,52.0,46.0,-3.9235,52.931893,295
+Amphitheater at Thaenae,Thaenae,Thaenae,amphitheater,second-century,True,8700.0,Tunisia,proconsularis,62.0,33.0,90.0,61.0,10.673126,34.655481,7
+Amphitheater at Sbeitla,Sbeitla,Sufetula,amphitheater,second-century,True,6500.0,Tunisia,proconsularis,47.0,37.0,72.0,60.0,9.114582,35.243617,556
+Amphitheater at Theveste,Tebessa,Theveste,amphitheater,flavian,True,9400.0,Algeria,proconsularis,52.8,39.5,83.0,70.0,8.123809,35.401171,877
+Amphitheater at Trier,Trier,Augusta Treverorum,amphitheater,third-century,True,8742.0,Germany,belgica,71.0,49.0,100.0,79.0,6.649088,49.748052,168
+Amphitheater at Susa,Susa,Segusio,amphitheater,augustan,True,3015.0,Italy,alpes-cottiae,44.0,36.0,60.0,52.0,7.04497,45.133185,546
+Amphitheater at Ivrea,Ivrea,Eporedia,amphitheater,late-first-century,True,8046.0,Italy,regio-xi,67.0,42.0,96.0,72.0,7.887734,45.467767,240
+Amphitheater at Bararus,Rougga,Bararus,amphitheater,severan,False,12100.0,Tunisia,proconsularis,63.75,37.5,98.0,73.5,10.791226,35.211828,68
+Amphitheater at Castra Albana,Albana Laziale,Castra Albana,amphitheater,severan,False,15538.0,Italy,regio-i,67.5,45.0,116.5,94.0,12.66501,41.732637,454
+Amphitheater at Sophia,Sophia,Ulpia Serdica,amphitheater,post-severan,False,20000.0,Bulgaria,thracia,60.5,43.0,,,23.32865,42.697178,554
+Amphitheater at Ptolemais,Ptolemais,Ptolemais,amphitheater,imperial,True,10878.0,Libya,crete-et-cyrenaica,47.5,44.5,89.0,86.0,20.945728,32.707953,12
+Amphitheater at Toulouse,Toulouse,Tolosa,amphitheater,imperial,True,16336.0,France,narbonensis,59.0,49.0,111.0,101.0,1.397664,43.614808,149
+Amphitheater at Caparra,Caparra,Municipium Flavium Caparense,amphitheater,imperial,True,,Spain,lusitania,30.0,19.0,,,-6.100049,40.164159,405
+Amphitheater at Cordoba,Cordoba,Colonia Patricia,amphitheater,first-century,True,,Spain,baetica,,,178.0,145.0,-4.788888,37.884183,125
+Amphitheater at Ancient Ategua,Ategua,Ategua,amphitheater,first-century,True,6000.0,Spain,baetica,27.0,,44.0,,-4.573101,37.755197,295
+Amphitheater at Lillebonne,Lillebonne,Iuliobona,gallo-roman-amphitheater,first-century,False,7245.0,France,lugdunensis,48.0,45.0,78.0,75.0,0.536724,49.517759,19
+Amphitheater at Besançon,Besançon,Vesontio,amphitheater,second-century,True,13816.0,France,germania-superior,62.0,37.0,110.0,85.0,6.015942,47.239027,246
+Amphitheater at Limoges,Limoges,Augustoritum,amphitheater,second-century,True,24795.0,France,aquitania,68.0,48.0,137.0,116.0,1.251841,45.830474,304
+Amphitheater at Poitiers,Poitiers,Limonum Pictonum,amphitheater,julio-claudian,True,33250.0,France,aquitania,72.0,47.0,156.0,130.0,0.339589,46.57815,119
+Amphitheater at Reims,Reims,Durocortorum,amphitheater,imperial,True,,France,belgica,,,122.0,100.0,4.018775,49.261265,80
+Amphitheater at Rodez,Rodez,Segodunum,amphitheater,imperial,True,18546.0,France,aquitania,42.0,30.0,110.0,97.0,2.571162,44.353698,611
+Amphitheater at Milan,Milan,Mediolanum,amphitheater,first-century,True,31649.0,Italy,regio-xi,74.0,44.0,155.0,125.0,9.178518,45.456898,116
+Amphitheater at Aquileia,Aquileia,Aquileia,amphitheater,flavian,True,26114.0,Italy,regio-x,72.0,46.0,142.0,118.0,13.370713,45.768239,2
+Amphitheater at Padua,Padua,Patavium,amphitheater,julio-claudian,True,7256.0,Italy,regio-x,76.4,39.5,102.5,65.5,11.879039,45.411483,17
+Amphitheater at Lecce,Lecce,Lupiae,amphitheater,trajanic,True,13440.0,Italy,regio-ii,53.1,34.2,101.9,83.0,18.172733,40.352463,51
+Amphitheater at Termini Imerese,Termini,Thermae Himerae,amphitheater,flavian,True,26114.0,Italy,sicilia,53.0,30.0,98.0,75.0,13.695186,37.983696,76
+Amphitheater at San Benedetto dei Marsi,San Benedetto,Marruvium,amphitheater,imperial,True,,Italy,regio-iv,,,101.0,,13.627505,42.006504,683
+Amphitheater at Monteleone,Monteleone,Trebula Mutuesca,amphitheater,second-century,True,,Italy,regio-iv,61.0,35.0,94.0,66.0,12.867528,42.228444,495
+Amphitheater at Bolsena,Bolsena,Volsinii Novi,amphitheater,flavian,True,11000.0,Italy,regio-vii,59.0,42.0,100.0,84.0,11.990158,42.650243,417
+Amphitheater at Ancona,Ancona,Ancona,amphitheater,julio-claudian,True,14168.0,Italy,regio-v,67.0,53.0,111.0,97.0,13.511791,43.624604,54
+Amphitheater at Ascoli Picenum,Ascoli,Asculum Picenum,amphitheater,imperial,True,,Italy,regio-v,,,148.0,125.0,13.570767,42.855655,157
+Amphitheater at Benevento,Benevento,Beneventum,amphitheater,republican,True,,Italy,regio-ii,,,,,14.781523,41.130009,166
+Amphitheater at Calvi Risorta,Calvi Risorto,Cales,amphitheater,republican,True,,Italy,regio-i,87.0,,110.0,72.0,14.137993,41.202429,89
+Amphitheater at San Vittorino,San Vittorino,Amiternum,amphitheater,first-century,True,20000.0,Italy,regio-iv,64.0,42.0,90.0,68.0,13.306027,42.400531,672
+Amphitheater at Béziers,Béziers,Baeterrae,amphitheater,imperial,True,13700.0,France,narbonensis,74.0,44.0,104.0,74.0,3.214026,43.339589,56
+Amphitheater at Agen,Agen,Aginnum,amphitheater,imperial,True,,France,aquitania,,,,,0.622122,44.206545,52
+Amphitheater at Narbonne,Narbonne,Narbo,amphitheater,flavian,True,,France,narbonensis,75.0,46.6,121.6,93.2,3.010181,43.184873,14
+Amphitheater at Amiens,Amiens,Samarobriva Ambianorum,amphitheater,second-century,True,17848.0,France,belgica,55.0,42.0,114.0,100.0,2.293485,49.8944,32
+Amphitheater at Meaux,Meaux,Iatinon,amphitheater,imperial,True,,France,lugdunensis,,,,,2.883491,48.970006,50
+Amphitheater at Chartres,Chartres,Autricum,amphitheater,imperial,True,,France,lugdunensis,,,,,1.48926,48.450069,140
+Amphitheater at Senlis,Senlis,Augustomagus,amphitheater,first-century,True,10000.0,France,belgica,41.5,34.45,90.0,83.0,2.575376,49.205169,64
+Amphitheater at Taneto,Taneto,Tannetum,amphitheater,imperial,True,,Italy,regio-viii,40.0,25.0,50.0,38.0,10.446891,44.76949,49
+Amphitheater at Tours,Tours,Caesarodunum Turonum,amphitheater,hadrianic,True,34000.0,France,lugdunensis,68.0,50.0,156.0,134.0,0.696233,47.395342,59
+Amphitheater at Caistor Saint Edmund,Caistor St. Edmund,Venta Icenorum,amphitheater,imperial,True,,United Kingdom,britannia,38.0,32.0,,,1.288445,52.579764,7
+Republican Amphitheater at Capua,Capua I,Capua,amphitheater,republican,False,,Italy,regio-i,,,112.0,81.0,14.250309,41.084593,37
+Imperial Amphitheater at Capua,Capua II,Capua,amphitheater,flavian,True,37000.0,Italy,regio-i,76.12,45.83,165.0,135.0,14.250089,41.085935,34
+Amphitheater at Literno,Literno,Liternum,amphitheater,republican,True,,Italy,regio-i,,,,,14.0304,40.920949,9
+Amphitheater at Nole,Nole,Nola,amphitheater,republican,True,,Italy,regio-i,,,138.0,108.0,14.52054,40.927702,35
+Amphitheater at Silchester,Silchester,Calleva Atrebatum,amphitheater,second-century,True,7147.0,United Kingdom,britannia,49.0,40.0,80.0,70.0,-1.07547,51.358881,91
+Amphitheater at Dorchester / Maumbury Henge,Maumbury,Durnovaria,amphitheater,flavian,True,7952.0,United Kingdom,britannia,58.0,47.0,80.0,77.0,-2.440246,50.708044,78
+Amphitheater at Braga,Braga,Bracara Augusta,amphitheater,imperial,True,,Portugal,tarraconensis,,,,,-8.430075,41.546669,175
+Amphitheater at Sisapo,Sisapo,Sisapo,amphitheater,imperial,True,,Spain,baetica,,,,,-4.516667,38.645833,659
+Amphitheater at León,León,Legio,amphitheater,imperial,True,,Spain,tarraconensis,60.0,40.0,90.0,70.0,-5.566944,42.598889,846
+Amphitheater at Autun,Autun,Augustodunum,amphitheater,flavian,True,32189.0,France,lugdunensis,74.0,49.0,154.0,130.0,4.310856,46.953003,317
+Amphitheater at Xanten,Xanten,Colonia Ulpia Traiana,amphitheater,imperial,True,10000.0,Germany,germania-inferior,58.5,49.0,96.5,87.0,6.451386,51.667172,21
+Amphitheater at Arnsburg,Arnsburg,,amphitheater,imperial,True,,Germany,germania-superior,,,32.0,,8.787954,50.485657,163
+Amphitheater at Ierapetra,Ierapetra,Hierapytna,amphitheater,imperial,True,,Greece,crete-et-cyrenaica,,,107.0,87.0,25.745132,35.011385,4
+Amphitheater at Künzing,Künzing,Quintana,amphitheater,imperial,True,,Germany,raetia,,26.0,42.0,31.0,13.082821,48.667088,308
+Amphitheater at Nocera Superiore,Nocera,Nuceria Alfaterna,amphitheater,imperial,True,21162.0,Italy,regio-i,58.0,34.0,125.0,102.0,14.657022,40.74575,50
+Amphitheater at Perugia,Perugia,Perusia,amphitheater,imperial,True,,Italy,regio-vi,,,,,12.389066,43.107941,451
+Amphitheater at Bobadela,Bobadela,Elbocoris,amphitheater,flavian,True,,Portugal,lusitania,50.0,40.0,,,-7.893572,40.361088,383
+Amphitheater at Sopron,Sopron,Scarabantia,amphitheater,imperial,True,,Hungary,pannonia,,,93.0,,16.589397,47.692813,237
+Amphitheater at Nyon,Nyon,Noviodunum,amphitheater,imperial,True,,Switzerland,germania-superior,,,56.0,40.0,6.241301,46.383464,391
+Amphitheater at Bern,Bern,Bremodorum,amphitheater,imperial,True,1946.0,Switzerland,germania-superior,27.6,23.5,42.6,38.5,7.451179,46.975715,547
+Amphitheater at “Dambach”,Dambach,,oval-structure,imperial,True,,Germany,raetia,,,49.5,48.5,10.58318,49.104033,463
+Amphitheater at Burnum,Burnum,Burnum,amphitheater,imperial,True,,Croatia,dalmatia,43.0,32.0,80.0,65.0,16.018169,44.019098,250
+Amphitheater at Gleisdorf,Gleisdorf,,amphitheater,imperial,True,,Austria,noricum,,,,,15.707727,47.111055,365
+Amphitheater at Skikda,Skikda,Rusicade,amphitheater,second-century,True,8000.0,Algeria,mauretania,57.0,38.5,77.3,58.8,6.91383,36.876413,38
+Amphitheater at Bosra,Bosra,Nova Trajana Bostra,amphitheater,imperial,True,,Syria,syria,,,120.0,75.0,36.479844,32.517923,845
+Possible Amphitheater at Palmyra,Palmyra,Palmyra,amphitheater,imperial,True,,Syria,syria,,,,,38.273763,34.553789,408
+Amphitheater at Saint Marcel,St. Marcel,Argentomagus,amphitheater,imperial,True,,France,aquitania,,,80.0,,1.518328,46.601549,150
+Amphitheater at Metz,Metz,Divodurum,amphitheater,late-first-early-second-century,True,30816.0,France,belgica,65.0,41.0,148.0,125.0,6.181932,49.107645,171
+Half Amphitheater at Grand,Grand,Grannum,gallo-roman-amphitheater,third-century,False,17000.0,France,belgica,50.0,41.0,179.0,,5.49096,48.385217,371
+Amphitheater at Albenga,Albenga,Albingaunum,amphitheater,imperial,True,3926.0,Italy,regio-vii,50.0,30.0,70.0,50.0,8.211019,44.043709,44
+Amphitheater at Aquino,Aquino,Aquinum,amphitheater,imperial,True,17789.0,Italy,regio-i,55.0,36.0,115.0,96.0,13.691338,41.49469,111
+Amphitheater at Bourges,Bourges,Avaricum,amphitheater,imperial,True,,France,aquitania,,,108.0,70.0,2.390815,47.084496,133
+Amphitheater at Chassenon,Chassenon,Cassinomagus,gallo-roman-amphitheater,imperial,False,,France,aquitania,60.0,40.0,,,0.768913,45.850749,217
+Amphitheater at Drevant,Drevant,Derventum,gallo-roman-amphitheater,imperial,True,,France,aquitania,25.0,,56.0,,2.522625,46.693079,164
+Amphitheater at Seressi,Seressi,Seressi,amphitheater,second-century,True,7200.0,Tunisia,proconsularis,51.5,40.7,76.0,65.2,9.775766,36.16351,471
+Amphitheater at Chemtou,Chemtou,Simmithus,amphitheater,second-century,True,6500.0,Tunisia,proconsularis,37.6,22.5,60.0,44.8,8.580552,36.490426,171
+Amphitheater at Bekalta,Bekalta,Thapsus,amphitheater,second-century,True,4400.0,Tunisia,proconsularis,67.0,43.0,80.0,58.0,11.042371,35.619149,3
+Amphitheater at Sidi bou Arkoub,Sidi bou Arkoub,Thimisua,amphitheater,imperial,True,3200.0,Tunisia,proconsularis,38.0,22.0,56.0,38.0,9.31926,36.310778,277
+Private Amphitheater at Genzano,Genzano,,amphitheater,second-century,True,1300.0,Italy,regio-i,,,61.0,40.0,12.696433,41.69286,370
+Amphitheater at Ain Hedjah,Ain Hedjah,Agbia,amphitheater,second-century,True,3000.0,Tunisia,proconsularis,43.0,28.0,57.0,42.0,9.230632,36.391031,412
+Amphitheater at Terracina,Terracina,Tarracina,amphitheater,first-century,True,,Italy,regio-i,,,90.0,68.0,13.247049,41.287691,10
+Amphitheater at Utica,Utica,Utica,amphitheater,hadrianic,True,17100.0,Tunisia,proconsularis,80.0,60.0,118.0,98.0,10.057188,37.052472,29
+Amphitheater at Thuburbo Minus,Thuburbo Minus,Thuburbo Minus,amphitheater,second-century,True,,Tunisia,proconsularis,,,,,9.835436,36.827708,43
+Amphitheater at Henchir el Kasbat,Thuburbo Maius,Thuburbo Maius,amphitheater,second-century,True,7500.0,Tunisia,proconsularis,46.0,33.0,74.0,61.0,9.905668,36.398153,201
+Amphitheater at Espejo,Espejo,Ucubi,amphitheater,caesarean,True,,Spain,baetica,35.0,,,,-4.554198,37.683989,352
+Amphitheater at Henchir Zembra,Ulisippira,Ulisippira,amphitheater,second-century,True,5400.0,Tunisia,proconsularis,48.0,32.0,69.0,53.0,10.441193,35.958583,21
+Amphitheater at Botria,Acholla,Acholla,amphitheater,second-century,True,11600.0,Tunisia,proconsularis,58.0,54.0,90.0,86.0,11.018944,35.075962,2
+Amphitheater at Tipasa,Tipasa,Tipasentium,amphitheater,late-second-century,True,4398.0,Algeria,mauretania,57.0,35.0,77.0,55.0,2.445456,36.593152,16
+Amphitheater at Bulla Regia,Bulla Regia,Bulla Regia,amphitheater,late-second-century,True,9700.0,Tunisia,proconsularis,34.0,30.0,74.0,66.0,8.762598,36.564169,227
+Amphitheater at Pupput,Pupput,Pupput,amphitheater,imperial,True,,Tunisia,proconsularis,45.0,36.0,,,10.5626,36.3929,4
+Amphitheater at Sicca Veneria,Sicca Veneria,Sicca Veneria,amphitheater,imperial,True,11300.0,Tunisia,proconsularis,70.0,50.0,100.0,80.0,8.715302,36.18536115302,748
+Amphitheater at Thibari,Thibari,Thibari,amphitheater,imperial,True,6300.0,Tunisia,proconsularis,30.8,21.0,61.2,51.5,9.083712,36.504836,282
+Oval Structure at Portus,Portus Oval Structure,Portus,oval-structure,second-century,False,2000.0,Italy,regio-i,,,42.0,38.0,12.25809,41.781816,2
+Gallo-Roman Amphitheater at Montbouy,Montbouy,,gallo-roman-amphitheater,imperial,False,,France,lugdunensis,48.0,31.0,,,2.819017,47.87286,122
+Amphitheater of Statilius Taurus,Statilius Taurus,Roma,amphitheater,augustan,False,,Italy,regio-i,,,,,12.469869,41.899614,22
+Amphitheater at Hisarya,Hisarya,Diocletianopolis,amphitheater,imperial,True,,Bulgaria,thracia,41.0,,,,24.703104,42.500071,362
+Amphitheater at Mesarfelta,Mesarfelta,Mesarfelta,amphitheater,second-century,True,,Algeria,mauretania,,,,,5.592835,35.036203,271
+Amphitheater at Tigava Castra,Tigava Castra,Tigava Castra,amphitheater,second-century,True,2300.0,Algeria,mauretania,44.0,26.0,56.0,37.0,1.651389,36.23195,151
+Amphitheater at Carpis,Carpis,Carpis,amphitheater,second-century,True,,Tunisia,proconsularis,,,,,10.557673,36.760727,29
+Amphitheater at Altinum,Altinum,Altinum,amphitheater,imperial,True,,Italy,regio-x,80.0,58.0,143.0,103.0,12.399911,45.548996,1
+Amphitheater at Augusta Benniorum,Augusta Bagiennorum,Augusta Bagiennorum,amphitheater,julio-claudian,True,,Italy,regio-ix,,,104.0,78.0,7.85031,44.556438,340
+Amphitheater at Aosta,Aosta,Augusta Praetoria,amphitheater,julio-claudian,True,9770.0,Italy,regio-xi,42.0,31.0,86.0,76.0,7.323481,45.740914,595
+Amphitheater at Falerii Novi,Falerii Novi,Falerii Novi,amphitheater,augustan,True,7986.0,Italy,regio-vii,54.3,32.7,88.0,66.4,12.361043,42.302681,198
+Amphitheater at Rimini,Rimini,Ariminum,amphitheater,hadrianic,True,13967.0,Italy,regio-viii,73.76,42.52,117.72,88.08,12.575144,44.060057,5
+Amphitheater at Imola,Imola,Forum Cornelii,amphitheater,imperial,True,11914.0,Italy,regio-viii,67.0,40.0,108.0,81.0,11.711992,44.353673,53
+Amphitheater at Venosa,Venosa,Venusia,amphitheater,imperial,True,10602.0,Italy,regio-ii,58.0,37.0,98.0,77.0,15.826303,40.969693,402
+Amphitheater at Teramo,Teramo,Interamnia Praetuttiorum,amphitheater,imperial,True,,Italy,regio-v,,,73.93,56.16,13.703278,42.658183,273
+Amphitheater at Velleia,Velleia,Veleia,amphitheater,julio-claudian,True,2901.0,Italy,regio-viii,37.0,25.5,54.85,44.1,9.723475,44.785084,476
+Amphitheater at Ordona,Ordona,Herdoniae,amphitheater,first-century,True,6318.0,Italy,regio-ii,44.6,28.4,74.5,59.4,15.6231,41.3105,127
+Amphitheater at Bevagna,Bevagna,Mevania,amphitheater,first-century,True,6251.0,Italy,regio-vi,44.0,24.0,80.0,53.0,12.615587,42.936903,215
+Amphitheater at Minturno,Minturno,Minturnae,amphitheater,first-century,True,,Italy,regio-i,,,130.0,,13.763859,41.241734,10
+Amphitheater at Sinuessa,Sinuessa,Sinuessa,amphitheater,imperial,True,,Italy,regio-i,,,80.0,45.0,13.846372,41.153584,5
+Late Roman Amphitheater at Geyre (Aphrodisias),Geyre (Aphrodisias),Aphrodisias,arena-in-stadium,fourth-century,False,,Turkey,asia,59.0,30.0,,,28.723061,37.712553,526
+Djerba Amphitheater,Djerba,Meninge,amphitheater,imperial,True,,Tunisia,proconsularis,,,68.0,,10.913907,33.685822,1
+Zagarolo Ludus,Zagarolo,,practice-arena,imperial,False,,Italy,regio-i,,,40.0,,12.819255,41.858402,275
+Tusculum Amphitheater,Tusculum,Tusculum,amphitheater,second-century,True,4853.0,Italy,regio-i,49.0,30.0,73.0,54.0,12.702103,41.798372,582
+Forum Novum Amphitheater,Forum Novum,Forum Novum,amphitheater,first-century,True,2000.0,Italy,regio-iv,45.0,25.0,,,12.603363,42.329875,137
+Todi Amphitheater,Todi,Tuder,amphitheater,imperial,True,,Italy,regio-vi,,,90.0,60.0,12.413528,42.778653,330
+Terni Amphitheater,Terni,Interamna Nahars,amphitheater,first-century,True,10890.0,Italy,regio-vi,65.0,36.0,95.0,73.0,12.64336,42.559785,240
+Spoleto Amphitheater,Spoleto,Spoletium,amphitheater,first-century,True,,Italy,regio-vi,,,115.0,85.0,12.738992,42.738427,327
+Aquae Neri Amphitheater,Aquae Neri,Neriomagus,amphitheater,first-century,True,3926.0,France,aquitania,50.0,30.0,70.0,50.0,2.658224,46.289891,489
+Aurelium Commodianum Amphitheater,Aurelium Commodianum,Aurelium Commodianum,amphitheater,second-century,True,,Tunisia,proconsularis,,,65.0,55.0,9.889218,36.527797,205
+Jebel Moraba Amphitheater,Jebel Moraba,,amphitheater,imperial,True,,Tunisia,proconsularis,,,61.0,,9.860836,36.597655,311
+Falerone Amphitheater,Falerone,Falerio,amphitheater,julio-claudian,True,,Italy,regio-v,,,88.8,80.0,13.495903,43.101106,222
+Fermo Amphitheater,Fermo,Firmum Picenum,amphitheater,imperial,True,,Italy,regio-v,,,,,13.718231,43.161433,290
+Frosinone Amphitheater,Frosinone,Frusino,amphitheater,imperial,True,,Italy,regio-i,,,78.0,57.0,13.353417,41.64507,213
+Rugge Amphitheater,Rugge,Rudiae,amphitheater,imperial,True,,Italy,regio-ii,,,83.0,66.0,18.146729,40.334316,38
+Egnazia Amphitheater,Egnazia,Egnatia,amphitheater,third-century,False,,Italy,regio-ii,37.0,25.0,,,17.391188,40.887891,2
+Canosa Amphitheater,Canosa,Canusium,amphitheater,imperial,False,,Italy,regio-ii,,,138.0,106.0,16.05603,41.221739,81
+Siponto Amphitheater,Siponto,Sipous,amphitheater,imperial,True,,Italy,regio-ii,,,,,15.888896,41.611536,18
+Chieti Amphitheater,Chieti,Teate Marrucinorum,amphitheater,first-century,True,,Italy,regio-iv,59.0,41.0,,,14.16255,42.345021,343
+Amphitheater at Teano,Teano,Teanum Sidicinum,amphitheater,republican,True,,Italy,regio-ii,,,,,14.065098,41.251661,191
+Henchir Douama Amphitheater,Henchir Douama,Uchi Maius,amphitheater,imperial,True,,Tunisia,proconsularis,,,55.0,43.0,9.085182,36.412511,418
+Ain Tounga Amphitheater,Ain Tounga,Thignica,amphitheater,second-century,True,3000.0,Tunisia,proconsularis,39.0,26.5,56.0,46.0,9.361924,36.52782,226
+Aleria Amphitheater,Aleria,Alalia,amphitheater,imperial,True,1248.0,France,corsica-et-sardinia,29.6,24.0,39.6,34.0,9.5102,42.100889,41
+Volterra Amphitheater,Volterra,Volaterrae,amphitheater,first-century,True,10000.0,Italy,regio-vii,,,87.0,68.0,10.862152,43.407162,456
+Amphitheater at Vasto,Vasto,Histonium,amphitheater,imperial,True,,Italy,regio-iv,,,100.0,80.0,14.708095,42.111291,150
+Amphitheater at Suasa,Suasa,Suasa,amphitheater,imperial,True,,Italy,regio-vi,58.0,36.0,99.0,75.0,12.986831,43.624682,139
+Amphitheater at Pollenzo,Pollenzo,Pollentia,amphitheater,imperial,True,,Italy,regio-ix,,,120.0,93.0,7.895993,44.684698,200
+Amphitheater at Vercelli,Vercelli,Vercellae,amphitheater,late-first-early-second-century,True,,Italy,regio-xi,,,107.0,90.0,8.426863,45.319277,126
+Amphitheater at San Giovanni in Carico,San Giovanni in Carico,Fabrateria Nova,amphitheater,imperial,True,,Italy,regio-i,,,75.0,,13.552957,41.518993,87
+Amphitheater at Megiddo,Megiddo,Legio,amphitheater,imperial,True,,Israel,judaea,,,70.0,50.0,35.183968,32.58102,141
+Amphitheater at Suessa Arunca,Suessa Arunca,Suessa,amphitheater,republican,True,,Italy,regio-i,,,,,13.933458,41.230843,128
+Amphitheater at Altripalda,Altripalda,Abellinum,amphitheater,republican,True,,Italy,regio-i,,,,,14.825649,40.917353,303
+Amphitheater at Compsa,Compsa,Compsa,amphitheater,republican,True,,Italy,regio-ii,,,,,15.330556,40.870278,572
+Amphitheater at York,York,Eboracum,amphitheater,imperial,True,,United Kingdom,britannia,,,,,-1.080278,53.958333,21
+Amphitheater at Barcelona,Barcelona,Barcino,amphitheater,imperial,True,,Spain,tarraconensis,,,117.0,93.0,2.182077,41.383003,3
+Amphitheater at Istanbul,Istanbul,Byzantium,amphitheater,imperial,True,,Turkey,thracia,,,,,28.985442,41.014686,32
+Amphitheater at Chichester,Chichester,Noviomagus Reginorum,amphitheater,flavian,True,,United Kingdom,britannia,56.0,47.0,,,-0.771186,50.835394,14
+Amphitheater at Reggio Emilia,Reggio Emilia,Regium Lepidi,amphitheater,imperial,True,,Italy,regio-viii,,,,,10.629951,44.702888,59
+Amphitheater at Tharros,Tharros,Tharros,amphitheater,imperial,True,,Italy,corsica-et-sardinia,32.0,32.0,50.0,46.0,8.440713,39.876577,27
+Amphitheater at Torreparedones,Torreparedones,Colonia Virtus Iulia,amphitheater,flavian,True,,Spain,baetica,,,69.0,61.0,-4.3806,37.752468,510
+Amphitheater at Nazilli,Nazilli,Mastaura,amphitheater,severan,False,20000.0,Turkey,asia,,,,,28.338099,37.955596,604
+Amphitheater at Trento,Trento,Tridentum,amphitheater,second-century,True,,Italy,regio-x,62.0,48.0,,,11.125334,46.069205,248
+Amphitheater at Avenches,Avenches,Aventicum,amphitheater,second-century,True,13006.0,Switzerland,germania-superior,51.0,39.0,99.0,87.0,7.042646,46.880971,470
+Amphitheater at Venafro,Venafro,Venafrum,amphitheater,imperial,True,15000.0,Italy,regio-i,60.0,35.0,110.0,85.0,14.046835,41.48255,176
+Amphitheater at Saint-Georges-du-Bois,Saint-Georges-du-Bois,,amphitheater,first-century,True,3000.0,France,aquitania,54.0,30.0,65.0,50.0,-0.749919,46.142723,39
+Amphitheater at Toledo,Toledo,Toletum,amphitheater,imperial,True,,Spain,tarraconensis,,,,,-4.022888,39.865349,482
+Amphitheater at Kaiseraugst,Kaiseraugst,Castrum Rauracense,amphitheater,fourth-century,False,,Switzerland,germania-superior,,,50.0,40.0,7.721596,47.540822,482
+Amphitheater at Ammaia,Ammaia,Ammaia,amphitheater,imperial,True,,Portugal,lusitania,,,60.0,,-7.39197,39.369905,566
+Amphitheater at Contributa Iulia Ugultunia,Contributa,Contributa Iulia Ugultunia,amphitheater,imperial,True,,Spain,baetica,,,72.0,65.0,-6.38932,38.347751,501
+Amphitheater at Formia,Formia,Formiae,amphitheater,imperial,True,,Italy,regio-i,,,,,13.607631,41.258366,24
+Amphitheater at Richborough,Richborough,Rutupiae,amphitheater,late-first-century,True,,United Kingdom,britannia,62.0,50.0,,,1.326782,51.290169,56
+Amphitheater at St. Pantaleon-Erla,St. Pantaleon-Erla,Claudivium,amphitheater,late-first-early-second-century,True,8000.0,Austria,noricum,,,80.0,50.0,14.5655,48.222,238
+Amphitheater at Sant'Antioco,Sant'Antioco,Sulci,amphitheater,early-second-century,True,800.0,Italy,corsica-et-sardinia,29.0,19.0,,,8.451625,39.071152,27

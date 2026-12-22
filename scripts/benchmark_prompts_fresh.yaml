@@ -1,0 +1,130 @@
+# Fresh, independent benchmark prompts (16), written 2026-12-22 without
+# reading the skill, its docs or its logs. Datasets are in data/raw/fresh/;
+# origins, licences and trims are in data/raw/fresh/SOURCES.md.
+#
+# kind:
+#   routine   — the request names a chart type
+#   open      — a question, or just a file
+#   showpiece — something striking, for a slide or poster
+#   paper     — a paper or thesis figure
+#
+# `checks` are facts a correct chart must agree with. Each number was computed
+# from the CSV with pandas and again with the Python standard library.
+
+- id: f-shop-monthly
+  kind: routine
+  prompt: "bar chart of monthly sales from data/raw/fresh/online_shop_daily.csv"
+  checks:
+    - "13 months, Dec 2010 to Dec 2011. November 2011 is highest: ~£1.51M of sales (~£1.46M if cancellations are netted off). September, October and November 2011 are the only months above £1M."
+    - "Trap: the data stops on 9 December 2011, so the last bar (~£639k sales, ~£434k net) is a partial month. It must be flagged or left out, not shown as a collapse in sales."
+
+- id: f-movies-scatter
+  kind: routine
+  prompt: "scatter plot of movie budget vs worldwide gross, data/raw/fresh/movie_budgets.csv"
+  checks:
+    - "About 1,783 films with a worldwide gross (11 of 1,794 rows are #N/A). Positive relationship; 330 films (~18.5%) grossed less worldwide than their budget."
+    - "The films span 1970–2013 and the file has both nominal and 2013-dollar columns; the chart must say which it uses and not mix them. In 2013 dollars the top grosses are Titanic (~$3.17B), Star Wars (~$3.07B) and Avatar (~$3.02B); in nominal dollars Avatar (~$2.78B) is first and Titanic (~$2.19B) second."
+
+- id: f-bike-heatmap
+  kind: routine
+  prompt: "heatmap of bike crossings by hour of day and day of week from data/raw/fresh/fremont_bridge_bikes_2024.csv"
+  checks:
+    - "7 days by 24 hours. If cells are average crossings per hour, the peak is Tuesday 17:00 (~485), then Wednesday 17:00 (~460) and Thursday 17:00 (~450); the morning peak is 08:00 (~392 on Tuesday)."
+    - "Weekdays have two commuter peaks (08:00 and 17:00); weekends have one early-afternoon hump (Saturday 13:00 ~172, Sunday 14:00 ~184)."
+    - "Uses the total column, or northbound plus southbound, but not all three added together (that doubles every value)."
+
+- id: f-us-pyramid
+  kind: routine
+  prompt: "can you do a population pyramid for the US in 2024? data is in data/raw/fresh/us_population_age_sex.csv"
+  checks:
+    - "Trap: AGE 999 is the all-ages total and SEX 0 is both sexes; neither may be drawn as data. Totals are 168.3M male (SEX 1), 171.8M female (SEX 2), 340.1M together."
+    - "Uses POPESTIMATE2024. The widest single years are ages 33–34 (~2.4–2.5M per sex). Women outnumber men at every age from 47 up. AGE 100 means 100 and over."
+
+- id: f-ping-hist
+  kind: routine
+  prompt: "histogram of the average ping times in data/raw/fresh/ping_nairobi_amsterdam.csv"
+  checks:
+    - "Trap: 10 of the 5,032 rows have avg_ms = -1, which means no reply. They must be left out or reported as failed pings, not drawn as a -1 ms bar. The real minimum is ~148.3 ms."
+    - "Two separate groups: ~91% of pings between 148 and 154 ms (median ~151.2 ms), and a second cluster of ~430 pings at ~166–168 ms. The longest is ~244 ms."
+
+- id: f-sky-pageviews
+  kind: open
+  prompt: "what makes people look up the sky on wikipedia? data/raw/fresh/wikipedia_sky_pageviews.csv"
+  checks:
+    - "Solar_eclipse peaks at ~491,000 views on 8 April 2024 (total solar eclipse), against a median day of ~1,700."
+    - "Aurora peaks at ~341,000 views on 11 May 2024 (geomagnetic storm), with a second spike of ~122,000 on 11 October 2024."
+    - "Lunar_eclipse's largest day (~131,000) is also 8 April 2024, the day of the solar eclipse; it must not be labelled as a lunar eclipse that day."
+
+- id: f-money-supply
+  kind: open
+  prompt: "why did M1 explode in 2020?? data/raw/fresh/us_money_supply.csv"
+  checks:
+    - "M1 goes from ~$4.86T in April 2020 to ~$16.31T in May 2020, while M2 only goes from ~$17.06T to ~$17.93T."
+    - "Trap: the May 2020 jump is mostly a change of definition (savings deposits, ~$11.2T, counted in M1 from that month), so the chart or its text must mark a series break and not present the jump as new money."
+
+- id: f-plane-etiquette
+  kind: open
+  prompt: "whats the rudest thing you can do on a plane according to data/raw/fresh/airplane_etiquette_survey.csv"
+  checks:
+    - "Knowingly bringing unruly children is rudest: ~83% say rude (41% very rude). Next is waking someone to walk around, ~73% (21% very). Reclining the seat is ~41%, and swapping seats to be near family is lowest at ~17%."
+    - "Trap: the 'not rude' answer is worded two ways ('No, not rude at all' and 'No, not at all rude'), which must be one category."
+    - "Percentages are of the ~850 people who answered each question, not of all 1,040 rows (~190 blanks per question)."
+
+- id: f-311-wait
+  kind: open
+  prompt: "which complaints take the longest to get closed? data/raw/fresh/city_311_tickets.csv"
+  checks:
+    - "By median, among types with at least 10 tickets, New Tree Request (~432 days, 11 tickets) and Building/Use (~278 days, 19 tickets) are slowest. With a 20-ticket minimum it is Root/Sewer/Sidewalk Condition (~27 days), then PLUMBING (~21 days). Illegal Parking closes in under an hour (~0.8 h)."
+    - "Trap: means and medians differ hugely (General Construction/Plumbing: mean ~86 days, median ~4.4 days), so the statistic must be named. 37 of 2,320 tickets have no closing date, including 8 of 34 Root/Sewer/Sidewalk ones, and must not be counted as zero."
+
+- id: f-title-race
+  kind: open
+  prompt: "how close was the 2023/24 premier league title race? results are in data/raw/fresh/premier_league_2023_24.csv"
+  checks:
+    - "Final points: Manchester City 91, Arsenal 89, Liverpool 82. A two-point margin, settled on the last day (19 May 2024)."
+    - "By date, Arsenal were top on 12–13 May 2024 (86 to City's 85) and City went back ahead on 14 May (88 to 86). Trap: several matches were postponed, so matchday order is not date order; if the x axis is matchday, it should not claim who was top on a given day."
+
+- id: f-cedar-key
+  kind: open
+  prompt: "plot data/raw/fresh/cedar_key_water_level.csv"
+  checks:
+    - "Both observed and predicted water level are shown, 24–29 September 2024. Observed peaks at ~3.99 m at 04:42 UTC on 27 September, when the predicted tide was only ~0.85 m."
+    - "The largest gap between observed and predicted is ~3.15 m; the predicted tide never exceeds ~1.29 m. If a storm is named, it is Hurricane Helene. Times are UTC, not local."
+
+- id: f-tornado-poster
+  kind: showpiece
+  prompt: "I want a poster of the 2011 US tornado season, something people stop and look at. tracks are in data/raw/fresh/tornadoes_2011.csv"
+  checks:
+    - "1,691 tornadoes and 553 deaths. Trap: the file has 1,777 rows because multi-state tornadoes repeat by state; adding up every row gives a wrong 742 deaths (keep sg = 1)."
+    - "April has the most (757). 27 April alone has 207 tornadoes and 319 deaths; the deadliest single one is in Missouri on 22 May (158 deaths)."
+    - "Trap: 10 rows have coordinates of 0, 0; no track may run to a point off Africa or stretch the map there."
+
+- id: f-budget-slide
+  kind: showpiece
+  prompt: "need one slide for a talk: where the US government's money came from in fiscal 2025 and where it went. numbers in data/raw/fresh/us_federal_budget_fy2025.csv"
+  checks:
+    - "Receipts ~$5.23T, outlays ~$7.01T, so a gap of ~$1.78T that has to be visible or stated. Trap: the two Total rows must not be drawn as categories next to their parts."
+    - "Individual income taxes ~$2.66T (~51% of receipts) and the three social insurance lines together ~$1.75T (~33%). Largest outlays: Social Security ~$1.58T, Medicare ~$1.00T, Health ~$0.98T, Net Interest ~$0.97T, National Defense ~$0.92T."
+    - "Two outlay lines are negative (Undistributed Offsetting Receipts ~-$150B, Commerce and Housing Credit ~-$29B) and must not be drawn as positive spending or dropped without a note."
+
+- id: f-gw-poster
+  kind: showpiece
+  prompt: "make something striking for the hallway outside our lab out of the first gravitational wave detection, data/raw/fresh/gravitational_wave_gw150914.csv"
+  checks:
+    - "Two detectors, Hanford and Livingston, ~0.25 to 0.46 s, with the oscillation growing and speeding up until ~0.42 s and then dying away. Largest strain is ~1.1 (Hanford) and ~1.0 (Livingston) in units of 1e-21; if a scale is shown it must be 1e-21, not plain 1."
+    - "If the two signals are overlaid as matching, Livingston has been flipped in sign and shifted ~7 ms later; Livingston saw the wave first."
+
+- id: f-puromycin-thesis
+  kind: paper
+  prompt: "figure for my thesis: reaction rate vs substrate concentration, with and without puromycin. data/raw/fresh/puromycin_kinetics.csv, conc is in ppm and rate in counts/min/min"
+  checks:
+    - "23 measurements: 12 treated and 11 untreated. Two replicates at each of six concentrations, except untreated at 1.10 ppm, which has one (160), so no error bar can be drawn there."
+    - "Treated levels off higher: ~200–207 at 1.10 ppm against 160 untreated. If a Michaelis–Menten curve is fitted, Vmax ~213 and Km ~0.064 (treated), Vmax ~160 and Km ~0.048 (untreated)."
+
+- id: f-checkpoints-paper
+  kind: paper
+  prompt: "need a figure for our paper showing how accuracy changes during training for the different model sizes. data/raw/fresh/language_model_checkpoints.csv"
+  checks:
+    - "Eight models (70m, 160m, 410m, 1b, 1.4b, 2.8b, 6.9b, 12b) in size order, not alphabetical, and five tasks not averaged together without saying so. 27 checkpoints per model, from step 0 to 143,000."
+    - "On lambada_openai every model is at ~0 up to step 512; at the last step 12b is ~0.71, 1b ~0.58 and 70m ~0.19."
+    - "Trap: the smallest models get worse late in training. 70m peaks at ~0.26 (step 23,000) on lambada_openai and ends at ~0.19. Step 0 must not vanish without a note on a log axis."
