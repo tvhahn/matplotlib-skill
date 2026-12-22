@@ -124,6 +124,9 @@
     onRun: () => run({ reason: "run" }),
     onChange: () => {
       const t = texts();
+      // Typing while a newly opened entry's texts load edits the old entry's code, which
+      // is about to be replaced: it is not the new entry's text (nor kept under its name).
+      if (!t && bootDone) return;
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
       emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });
@@ -734,10 +737,11 @@
     const fast = !!opts.fast;
     if (!fast) lastRunKey[`${entry}/${script}`] = runKey(script);
     $("out").classList.toggle("running", loud);
-    // A quiet run whose outcome stays out of view puts the line back as it was.
-    const was = { text: $("run-state").textContent, state: $("run-state").dataset.state };
+    // A quiet run of a script not on view (plain.py drawn beside skill.py) leaves the run
+    // line alone: its outcome is not what the line is about.
+    const offView = !!opts.quiet && script !== state.script;
     if (loud) runState(`Running ${fileName(script)}…`, "running");
-    else if (!pendingError) runState("", "running");
+    else if (!pendingError && !offView) runState("", "running");
     let r;
     try {
       r = await callRender(script, null, !fast);
@@ -767,10 +771,6 @@
       if (newerQueued(entry, script)) return { superseded: true, ok: false, error: r.error };
       if (quiet && script === state.script) holdError(script, r.error, r.stdout);
       else if (!opts.quiet || script === state.script) { clearPendingError(); showError(script, r.error, r.stdout); }
-      else if ($("run-state").dataset.state === "running") {
-        // Kept out of view (plain.py drawn quietly beside the open skill.py).
-        runState(was.state === "running" ? "" : was.text, was.state === "running" || !was.state ? "ready" : was.state);
-      }
       emit("error", { entry, script, reason: opts.reason, quiet, error: r.error });
       return { ok: false, error: r.error };
     }
@@ -797,7 +797,7 @@
     const out = $("stdout-box");
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
-    runState("", "ok");
+    if (!offView) runState("", "ok");
     if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
     if (rec && checked) window.__demo.last = { entry, script, counts, size_px: r.size_px };
     const result = { entry, script, reason: opts.reason, checked, counts, issues, size_px: r.size_px, ms: r.ms, url };
@@ -850,7 +850,8 @@
     const keep = state.file;
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: "live" });
     if (state.entry === entry && beforeShown(entry)) await run({ script: "before", quiet: true, reason: "live" });
-    runState("", "ready");
+    // Ready, unless the first draw failed: its error stays named.
+    if (!/^(error|pending|restarted)$/.test($("run-state").dataset.state || "")) runState("", "ready");
     setStatus("Live ✓"); // after the first draws, which announce their own results
     const res = state.results[config.hero] || {};
     window.__demo = Object.assign(window.__demo, {
