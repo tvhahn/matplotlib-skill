@@ -1,4 +1,4 @@
-"""Synthetic figures that trigger, and must not trigger, checker rules C1-C6.
+"""Synthetic figures that trigger, and must not trigger, checker rules C1-C7.
 
     uv run --no-project --with pytest --with matplotlib --with seaborn \
         --with pandas --with numpy --with pyyaml pytest tests/test_check_figure.py -q
@@ -26,6 +26,7 @@ RULE = {
     "C4": "leaves out zero",
     "C5": "unescaped '$' pairs",
     "C6": "bar segment",
+    "C7": "start the axes lower",
 }
 
 
@@ -249,3 +250,25 @@ def test_c6_passes_label_that_fits_and_edge_labels_outside():
     ax.text(0.3, 0, "60%", ha="center", va="center", color="white")
     ax.bar_label(bars, labels=["", "30%"], padding=3, color="dimgrey")
     assert not hits(fig, "C6")
+
+
+# --- C7 page text that runs into a panel's marks -----------------------------
+
+
+def bars_with_scope_line(y, **text_kw):
+    fig, ax = clean_axes()
+    ax.set_title("")
+    ax.bar(range(5), [3, 5, 6, 5, 4], color="#4575b4")
+    fig.subplots_adjust(top=0.8)
+    fig.text(0.02, y, "A scope line as wide as the page, " * 2, size=12, **text_kw)
+    return fig
+
+
+def test_c7_triggers_on_scope_line_over_the_bars():
+    assert len(hits(bars_with_scope_line(0.70), "C7")) == 1
+
+
+def test_c7_passes_scope_line_above_the_axes_or_with_a_halo():
+    assert not hits(bars_with_scope_line(0.90), "C7")
+    boxed = bars_with_scope_line(0.70, bbox=dict(fc="white", ec="none"))
+    assert not hits(boxed, "C7")

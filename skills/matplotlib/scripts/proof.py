@@ -20,7 +20,7 @@ phone. The proof sheet puts those views on one image:
 
 Usage:
     uv run proof.py chart.py                 # lint + proof sheet
-    uv run proof.py chart.py --look free     # skip the house-style rules
+    uv run proof.py chart.py --look classic  # also hold it to the classic look
     uv run proof.py chart.py --out DIR       # where to put the sheets
 
 Prints the check_figure.py report, the saved size, every number printed in
@@ -84,7 +84,9 @@ def fit(img, w=None, h=None):
 def busy_regions(fig, img, n=N_CROPS):
     """Pick the crop windows holding the most text and ink, without repeats."""
     r = fig.canvas.get_renderer()
-    boxes = [Text.get_window_extent(t, r) for _, t, _ in cf._collect_texts(fig)]
+    boxes = [
+        Text.get_window_extent(t, r) for _, t, _ in cf._collect_texts(fig, cells=True)
+    ]
     if not boxes:
         return []
     # The saved image is cropped (bbox tight) and rescaled; map through both.
@@ -127,7 +129,12 @@ def busy_regions(fig, img, n=N_CROPS):
 def sheet(fig, path):
     buf = io.BytesIO()
     cf._orig_savefig(
-        fig, buf, format="png", dpi=150, bbox_inches="tight", facecolor=fig.get_facecolor()
+        fig,
+        buf,
+        format="png",
+        dpi=150,
+        bbox_inches="tight",
+        facecolor=fig.get_facecolor(),
     )
     full = Image.open(buf).convert("RGB")
     side_w, gap, cap = PHONE_W, 24, 22
@@ -174,7 +181,7 @@ def sheet(fig, path):
 def printed_numbers(fig):
     """Every string with a digit in it that a reader would take as a fact."""
     seen = []
-    for kind, t, _ in cf._collect_texts(fig):
+    for kind, t, _ in cf._collect_texts(fig, cells=True):
         text = " ".join(t.get_text().split())
         if "tick" in kind or not any(c.isdigit() for c in text):
             continue
@@ -199,19 +206,22 @@ def main():
     ap.add_argument("script")
     ap.add_argument(
         "--look",
-        choices=["house", "free"],
-        default="house",
-        help="'free' drops the STYLE rules, for figures that leave the house style",
+        choices=["free", "classic"],
+        default="free",
+        help="'classic' also checks the skill's original look (DejaVu Sans, dimgrey)",
     )
     ap.add_argument("--out", help="directory for the proof sheets (default: temp)")
     args = ap.parse_args()
+    cf.with_script_deps(args.script)
 
     run_error = cf.run_script(args.script)
     reports = cf.collect_reports(keep_figs=True)
     if args.look == "free":
         for rep in reports:
             rep["issues"] = [i for i in rep["issues"] if i["severity"] != "STYLE"]
-            rep["issues"] = [i for i in rep["issues"] if "not dimgrey" not in i["message"]]
+            rep["issues"] = [
+                i for i in rep["issues"] if "color='dimgrey'" not in i["message"]
+            ]
     cf.print_report(run_error, reports)
 
     out = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="proof-"))
@@ -222,7 +232,7 @@ def main():
         fig = rep["fig"]
         saves = cf._saves.get(id(fig), [{}])
         w, h = saved_size(fig, saves[0].get("bbox_inches"))
-        sizes = [t.get_fontsize() for _, t, _ in cf._collect_texts(fig)]
+        sizes = [t.get_fontsize() for _, t, _ in cf._collect_texts(fig, cells=True)]
         print(f"Saved size: {w} x {h} mm; smallest text {min(sizes, default=0):.1f} pt")
         facts = printed_numbers(fig)
         if facts:

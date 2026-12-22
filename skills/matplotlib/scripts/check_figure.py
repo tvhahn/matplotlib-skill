@@ -19,12 +19,13 @@ Colour, axis and text rules (all WARN):
         colour (CIELAB distance < 15) and the same style; greys and sequential
         ramps (3+ colours of one hue stepping in lightness) are exempt
     C3  a chromatic line or marker, or any text, has contrast under 1.6:1
-        against what is behind it (white, or the bar or box it sits in); grey
+        against what is really behind it (page, panel, bar, image, halo or box); grey
         lines (reference lines, baselines) are exempt
     C4  bars on a linear value axis whose range leaves out zero
     C5  a string with unescaped '$' pairs that look like currency, which
         mathtext would render in italic with the spaces dropped
     C6  a label inside a bar segment that is wider or taller than the segment
+    C7  page text (headline, scope line) that runs over a panel's points or bars
 
 Usage:
     uv run check_figure.py chart.py          # human-readable report
@@ -38,9 +39,12 @@ Exit code is 1 if any ERROR was found, else 0.
 import argparse
 import json
 import logging
+import os
 import re
 import runpy
+import shutil
 import sys
+import tomllib
 from pathlib import Path
 
 import matplotlib
@@ -79,7 +83,10 @@ def _is_colorbar(ax):
 
 
 def _is_heatmap(ax):
-    return any(isinstance(c, QuadMesh) for c in ax.collections) or bool(ax.images)
+    """A mesh, or an image coarse enough for its pixels to be labelled cells."""
+    if any(isinstance(c, QuadMesh) for c in ax.collections):
+        return True
+    return any(np.prod(np.shape(im.get_array())[:2]) <= 2500 for im in ax.images)
 
 
 def _visible_ticklabels(axis):
@@ -96,8 +103,11 @@ def _visible_ticklabels(axis):
     return out
 
 
-def _collect_texts(fig):
-    """Every visible, non-empty text item as (kind, label, Text, axes_index)."""
+def _collect_texts(fig, cells=False):
+    """Every visible, non-empty text as (kind, Text, axes index).
+
+    Labels in heatmap cells are left out unless `cells` is true.
+    """
     items = []
     axes = fig.get_axes()
     if fig._suptitle is not None:
@@ -115,7 +125,9 @@ def _collect_texts(fig):
             items.append(("x tick", t, i))
         for t in _visible_ticklabels(ax.yaxis):
             items.append(("y tick", t, i))
-        if not _is_heatmap(ax):  # heatmap cell labels are meant to sit on cells
+        if cells or not _is_heatmap(
+            ax
+        ):  # heatmap cell labels are meant to sit on cells
             for t in ax.texts:
                 items.append(("annotation", t, i))
     seen, out = set(), []
@@ -383,17 +395,80 @@ def _named(label):
     return bool(label) and not str(label).startswith("_")
 
 
-def _background(ax, t, tb, r):
-    """Colour behind a text: its own bbox, else the bar it sits in, else white."""
+def _without_texts(fig, texts):
+    """The page as pixels with these texts left out, to see what is behind them."""
+    for t in texts:
+        t.draw = lambda *_, **__: None  # shadows the method on this one object
+    try:
+        fig.canvas.draw()
+        page = np.asarray(fig.canvas.buffer_rgba()).copy()
+    finally:
+        for t in texts:
+            del t.draw
+    return page
+
+
+def _background(page, t, tb):
+    """Colour behind a text: its own box, else its halo, else the page's pixels."""
     patch = t.get_bbox_patch()
     if patch is not None and patch.get_visible() and patch.get_facecolor()[3] > 0:
         return _over_white(patch.get_facecolor())
-    if ax is not None:
-        cx, cy = (tb.x0 + tb.x1) / 2, (tb.y0 + tb.y1) / 2
-        for p in reversed(_bars(ax)):  # topmost first
-            if p.get_window_extent(r).contains(cx, cy) and p.get_facecolor()[3] > 0:
-                return _over_white(p.get_facecolor())
+    for effect in t.get_path_effects():
+        halo = getattr(effect, "_gc", {}).get("foreground")
+        if halo is not None:
+            return to_rgb(halo)
+    h, w = page.shape[:2]
+    x0, x1 = (int(np.clip(v, 0, w)) for v in (tb.x0, tb.x1 + 1))
+    y0, y1 = (int(np.clip(h - v, 0, h)) for v in (tb.y1 + 1, tb.y0))
+    if x1 <= x0 or y1 <= y0:
+        return WHITE
+    px = page[y0:y1, x0:x1].reshape(-1, 4) / 255.0
+    return _over_white(tuple(np.median(px, axis=0)))
+
+
+def _ground(ax):
+    """Colour of the panel, or of the page where the panel is transparent."""
+    for patch in (ax.patch, ax.figure.patch):
+        if patch.get_visible() and patch.get_facecolor()[3] > 0.5:
+            return _over_white(patch.get_facecolor())
     return WHITE
+
+
+def _ink(fig, t):
+    """Mask of the pixels a text's own letters cover (no halo, box or arrow)."""
+    from matplotlib.backends.backend_agg import RendererAgg
+
+    w, h = fig.canvas.get_width_height(physical=True)
+    r = RendererAgg(w, h, fig.dpi)
+    effects = t.get_path_effects()
+    t.set_path_effects([])
+    try:
+        Text.draw(t, r)
+    finally:
+        t.set_path_effects(effects)
+    return np.asarray(r.buffer_rgba())[..., 3] > 60
+
+
+def _letters_clear(fig, ta, tb):
+    """True for two stacked lines whose boxes meet but whose letters do not.
+
+    A text's box includes room for ascenders and descenders, so the tightly set
+    lines of a large headline overlap as boxes. Lines whose letters share more
+    than a third of their height are still a collision, touching or not.
+    """
+    if ta.get_rotation() or tb.get_rotation():
+        return False
+    a, b = _ink(fig, ta), _ink(fig, tb)
+    near = a.copy()
+    for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        near |= np.roll(a, step, axis=axis)
+    if (near & b).any():
+        return False
+    ra, rb = (np.flatnonzero(m.any(axis=1)) for m in (a, b))
+    if not len(ra) or not len(rb):
+        return False
+    shared = min(ra[-1], rb[-1]) - max(ra[0], rb[0])
+    return shared < min(np.ptp(ra), np.ptp(rb)) / 3
 
 
 def _math_trap(s):
@@ -459,7 +534,7 @@ def _colour_rules(fig, r, vis, boxes, add, where):
         ]
         if _is_ramp([c for _, c, _ in series]):
             series = []  # ordered magnitude: neighbours are meant to be close
-        flagged = set()
+        flagged, near = set(), []
         for a in range(len(series)):
             for b in range(a + 1, len(series)):
                 la, ca, ka = series[a]
@@ -479,14 +554,18 @@ def _colour_rules(fig, r, vis, boxes, add, where):
                     if _named(la) and _named(lb)
                     else f"{pair[0]} and {pair[1]}"
                 )
-                add(
-                    "WARN",
-                    f"panel {j}: series {names} have nearly the same colour "
-                    f"(ΔE {d:.0f}) and style — pick more distinct colours or vary "
-                    "linestyle/marker",
-                )
+                near.append(f"{names} (ΔE {d:.0f})")
+        if near:
+            more = f", and {len(near) - 2} more pairs" if len(near) > 2 else ""
+            add(
+                "WARN",
+                f"panel {j}: series {'; '.join(near[:2])}{more} have nearly the same "
+                "colour and style — pick more distinct colours or vary "
+                "linestyle/marker, unless the colour runs along an order",
+            )
 
-        # C3 data marks too pale to read against white
+        # C3 data marks too pale to read against the panel
+        ground = _ground(ax)
         pale = set()
         for line in ax.lines:
             if _is_data_line(ax, line):
@@ -497,9 +576,9 @@ def _colour_rules(fig, r, vis, boxes, add, where):
                         to_rgb(line.get_markeredgecolor()),
                     ]
                 if (
-                    all(c != WHITE for c in cols)
+                    all(c != ground for c in cols)
                     and max(map(_chroma, cols)) >= GREY_CHROMA  # grey = reference
-                    and max(map(_contrast, cols)) < MIN_CONTRAST
+                    and max(_contrast(c, ground) for c in cols) < MIN_CONTRAST
                 ):
                     pale.add(_hex(cols[0]))
         for coll in ax.collections:
@@ -509,13 +588,16 @@ def _colour_rules(fig, r, vis, boxes, add, where):
                 and len(coll.get_offsets())
             ):
                 for c in _collection_colors(coll)[:12]:
-                    if _chroma(c) >= GREY_CHROMA and _contrast(c) < MIN_CONTRAST:
+                    if (
+                        _chroma(c) >= GREY_CHROMA
+                        and _contrast(c, ground) < MIN_CONTRAST
+                    ):
                         pale.add(_hex(c))
         if pale:
             add(
                 "WARN",
                 f"panel {j}: lines or markers in {sorted(pale)} have contrast "
-                f"under {MIN_CONTRAST}:1 on white — use a darker colour "
+                f"under {MIN_CONTRAST}:1 on their ground — use a stronger colour "
                 "(#fee090 is for filled areas only)",
             )
 
@@ -569,8 +651,9 @@ def _colour_rules(fig, r, vis, boxes, add, where):
         for t in leg.get_texts():
             if t.get_visible() and t.get_text().strip():
                 texts.append((t, None, Text.get_window_extent(t, r)))
+    page = _without_texts(fig, [t for t, _, _ in texts])
     for t, i, tb in texts:
-        bg = _background(axes[i] if i is not None else None, t, tb, r)
+        bg = _background(page, t, tb)
         if _contrast(to_rgb(t.get_color()), bg) < MIN_CONTRAST:
             pale_text.append(
                 f"'{_short(t.get_text(), 20)}' ({_hex(to_rgb(t.get_color()))})"
@@ -629,6 +712,8 @@ def inspect(fig):
                     (ta.get_text(), tb.get_text())
                 )
                 continue
+            if _letters_clear(fig, ta, tb):
+                continue
             add(
                 "ERROR",
                 f"{ka} '{_short(ta.get_text())}' ({where(ia)}) overlaps "
@@ -674,7 +759,7 @@ def inspect(fig):
             continue
         ax = axes[i]
         n = _points_in(tb, _data_points(ax))
-        if n:
+        if n and not (t.get_bbox_patch() or t.get_path_effects()):  # boxed or haloed
             add(
                 "WARN",
                 f"annotation '{_short(t.get_text())}' sits on {n} data points "
@@ -682,12 +767,33 @@ def inspect(fig):
             )
         for j, other in enumerate(axes):
             if j != i and other.get_visible() and not _is_colorbar(other):
+                if _overlap_frac(ax.get_window_extent(r), other.get_window_extent(r)):
+                    continue  # an inset, or panels that share the page on purpose
                 if _overlap_frac(tb, other.get_window_extent(r)) > 0.3:
                     add(
                         "ERROR",
                         f"annotation '{_short(t.get_text())}' from {where(i)} "
                         f"spills into {where(j)}",
                     )
+
+    # --- page text (title, scope line, source) running into a panel's marks ---
+    for k, t, _, tb in boxes:
+        if k != "figure text" or t.get_bbox_patch() or t.get_path_effects():
+            continue
+        for j, ax in enumerate(axes):
+            if not ax.get_visible() or _is_colorbar(ax) or not ax.axison:
+                continue
+            n = _points_in(tb, _data_points(ax))
+            nbars = sum(
+                _overlap_frac(p.get_window_extent(r), tb) > 0.02 for p in _bars(ax)
+            )
+            if n or nbars:
+                what = f"{n} data points" if n else f"{nbars} bars"
+                add(
+                    "WARN",
+                    f"figure text '{_short(t.get_text())}' runs over {what} in "
+                    f"{where(j)} — start the axes lower",
+                )
 
     # --- panels overlapping each other ---
     vis = [
@@ -850,6 +956,39 @@ def print_report(run_error, reports):
             print(f"  {i['severity']:<5} {i['message']}")
 
 
+def with_script_deps(path):
+    """Start again with the packages the chart script itself asks for.
+
+    A chart script names its packages in a PEP 723 header, and `uv run` on this
+    file installs only this file's. Without uv, or without a header, carry on.
+    """
+    block = re.search(r"(?m)^# /// script\n((?:^#.*\n)+?)^# ///$", _read(path))
+    uv = shutil.which("uv")
+    if not block or not uv or os.environ.get("CHECK_FIGURE_DEPS"):
+        return
+    toml = "\n".join(line[2:] for line in block[1].splitlines())
+    try:
+        wanted = tomllib.loads(toml).get("dependencies", [])
+    except tomllib.TOMLDecodeError:
+        return
+    extra = [
+        d for d in wanted if not re.match(r"(matplotlib|seaborn|numpy|pandas)\b", d)
+    ]
+    if not extra:
+        return
+    base = ["matplotlib", "seaborn", "numpy", "pandas", "pillow", *extra]
+    withs = [part for d in base for part in ("--with", d)]
+    os.environ["CHECK_FIGURE_DEPS"] = "1"
+    os.execv(uv, [uv, "run", "--no-project", *withs, "python", *sys.argv])
+
+
+def _read(path):
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -857,6 +996,7 @@ def main():
     ap.add_argument("script")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
+    with_script_deps(args.script)
 
     run_error = run_script(args.script)
     reports = collect_reports()
