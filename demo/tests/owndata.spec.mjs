@@ -60,12 +60,21 @@ function watch(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }
+// The page opens on an atlas plate (catalog first_entry); these tests start from the
+// pattern hero (P1-femto), opened from the strip (no Python).
+const HERO = manifest.entries.find((e) => e.hero);
+async function toHero(page) {
+  if (manifest.entries.find((e) => e.featured)?.id === HERO.id) return;
+  await page.locator(`#pg-pattern [data-group="${HERO.group}"]`).click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(HERO.id);
+}
 async function open(browser, opts) {
   const ctx = await browser.newContext(opts);
   const page = await ctx.newPage();
   const errors = watch(page);
   await page.goto(PATH);
   await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  await toHero(page);
   return { ctx, page, errors };
 }
 const shot = async (page, name) => {
@@ -702,6 +711,7 @@ test("together: your file on two charts, both edited, a reload: each keeps its e
   const errors = watch(page);
   await page.goto(PATH);
   await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  await toHero(page);
   await page.evaluate((t) => window.OwnData.useText(t, "missing.csv"), FILES["missing.csv"]);
   const edit = (tag) => page.evaluate((tag) => {
     const t = window.Playground.text("skill") + `# ${tag}\n`;

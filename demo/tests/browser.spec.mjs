@@ -9,8 +9,13 @@ const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.DEMO_OUT || join(DEMO, "dist");
 const SHOTS = join(DEMO, ".cache", "screens");
 const manifest = JSON.parse(readFileSync(join(OUT, "matplotlib-demo", "manifest.json"), "utf8"));
-const hero = manifest.entries.find((e) => e.featured) || manifest.entries.find((e) => e.hero);
+// The page opens on `opening` (catalog first_entry: an atlas plate). The pattern tests
+// open `hero`, the first pattern entry (catalog hero: P1-femto), from the strip first.
+const opening = manifest.entries.find((e) => e.featured) || manifest.entries.find((e) => e.hero);
+const hero = manifest.entries.find((e) => e.hero);
 const PLAYABLE = manifest.entries.filter((e) => e.playground !== false);
+const PATTERNS = PLAYABLE.filter((e) => e.kind !== "plate");
+const PLATES = PLAYABLE.filter((e) => e.kind === "plate");
 const groupOf = (e) => e.group || e.pattern_file.replace(/\.md$/, "");
 const GROUPS = [...new Set(PLAYABLE.map(groupOf))];
 const inGroup = (g) => PLAYABLE.filter((e) => groupOf(e) === g);
@@ -64,6 +69,16 @@ async function runAndWait(page, trigger) {
   await doneRun(page);
 }
 const thumb = (page, g) => page.locator(`#pg-pattern [data-group="${g}"]`);
+// Open the page, then the pattern hero from the strip (no Python: the manifest and the
+// entry's texts load, nothing else).
+async function openHero(page) {
+  await page.goto(PATH);
+  if (opening.id !== hero.id) {
+    await thumb(page, groupOf(hero)).click();
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(hero.id);
+  }
+  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+}
 // A static page: the CDN never answers, so Python never arrives and the build's markup stays.
 async function staticPage(browser, opts) {
   const ctx = await browser.newContext(opts);
@@ -102,9 +117,7 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   // Static first paint: the pre-rendered chart, the code and the checker result, from the HTML.
   await expect.poll(() => page.$eval("#out-img", (i) => i.complete && i.naturalWidth > 0)).toBe(true);
   record("first_paint_ms", Date.now() - t0);
-  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
-  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
-  await expect(page.locator("#issues")).toBeHidden(); // nothing to report
+  await expect(page.locator("#check-count")).toHaveText(badgeText(opening.variants.skill.counts));
   await expect(page.locator("#timing-ms")).toHaveText("");
 
   // Nothing loads Python until the visitor asks: not the manifest, not the worker, not the CDN.
@@ -112,6 +125,14 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   await page.waitForTimeout(1500);
   expect(pyRequests(reqs)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBeUndefined();
+  // Opening the pattern hero from the strip is free too.
+  if (opening.id !== hero.id) {
+    await thumb(page, groupOf(hero)).click();
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(hero.id);
+  }
+  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+  await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
+  await expect(page.locator("#issues")).toBeHidden(); // nothing to report
   // Picking a chart and flipping the switch are free too.
   await page.locator('#switch [data-file="before"]').click();
   await expect(page.locator("#out-label")).toHaveText("plain.py");
@@ -202,10 +223,11 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   await expect(page.locator("#tab-skill")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#check-count")).toHaveText(badgeText(hero.variants.skill.counts));
 
-  // Every other playground entry draws live (.npz ones included) and matches its native
-  // checker counts and size; picked with the strip and the dataset select.
-  const npz = PLAYABLE.find((e) => e.data_kind === "npz" && e.data_as.includes("/")) || PLAYABLE.find((e) => e.data_kind === "npz");
-  for (const e of PLAYABLE.filter((x) => x.id !== hero.id)) {
+  // Every other pattern entry draws live (.npz ones included) and matches its native
+  // checker counts and size; picked with the strip and the dataset select. (The plates
+  // have their own test below.)
+  const npz = PATTERNS.find((e) => e.data_kind === "npz" && e.data_as.includes("/")) || PATTERNS.find((e) => e.data_kind === "npz");
+  for (const e of PATTERNS.filter((x) => x.id !== hero.id)) {
     const last = e.variants.before ? "before" : "skill";
     await thumb(page, groupOf(e)).click();
     await expect(thumb(page, groupOf(e))).toHaveAttribute("aria-pressed", "true");
@@ -290,7 +312,7 @@ test("live: resting on a number starts Python, scrubbing lands live, typing and 
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   const w = watch(page);
-  await page.goto(PATH);
+  await openHero(page);
   const code = page.locator("#code");
   const original = await code.inputValue();
 
@@ -467,7 +489,7 @@ test("runaway code: the watchdog stops it, Python restarts, Run works again", as
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   const w = watch(page);
-  await page.goto(PATH);
+  await openHero(page);
   await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await page.locator("#code").fill("while True:\n    pass\n");
@@ -490,7 +512,7 @@ test("phone: nothing loads until Run; typing alone does not start Python", async
   const reqs = [];
   page.on("request", (r) => reqs.push(r.url()));
   await page.goto(PATH);
-  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+  await expect(page.locator("#code")).toHaveValue(new RegExp(`^${opening.kind === "plate" ? "# /// script" : "#"}`));
   await page.locator("#code").focus();
   await page.keyboard.type("# a note\n");
   await page.waitForTimeout(1500);
@@ -564,12 +586,13 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
     expect(row.bottom).toBeLessThanOrEqual(900);
     expect(foot.bottom).toBeLessThanOrEqual(900);
   };
-  await inView(hero.id);
+  await inView(opening.id);
   const area = (e) => e.variants.skill.size_px[1] / e.variants.skill.size_px[0];
   const tall = [...PLAYABLE].sort((a, b) => area(b) - area(a))[0];
   const wide = [...PLAYABLE].sort((a, b) => area(a) - area(b))[0];
   for (const e of [tall, wide]) {
     await thumb(page, groupOf(e)).click();
+    await expect(thumb(page, groupOf(e))).toHaveAttribute("aria-pressed", "true");
     if ((await page.inputValue("#pg-entry")) !== e.id) await page.selectOption("#pg-entry", e.id);
     await expect(page.locator("#out-img")).toHaveAttribute("src", e.variants.skill.prerender);
     await expect.poll(() => page.$eval("#out-img", (i) => i.complete && i.naturalWidth > 0)).toBe(true);
@@ -591,7 +614,7 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
     await expect(page.locator("#switch")).toBeVisible({ visible: !!lead.variants.before });
   }
   // The switch before Python: the plain pre-render, its code and its checker counts.
-  const withPlain = PLAYABLE.find((e) => e.variants.before && e.id !== hero.id);
+  const withPlain = PLAYABLE.find((e) => e.variants.before && e.id !== opening.id);
   await thumb(page, groupOf(withPlain)).click();
   if ((await page.inputValue("#pg-entry")) !== withPlain.id) await page.selectOption("#pg-entry", withPlain.id);
   await page.locator("#show-before").click();
@@ -613,7 +636,9 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   await expect(copyBtn).toContainText("Copied");
   const want = await page.locator("#install-cmds").innerText();
   expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe(want.trim());
-  expect(want).toContain("ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib");
+  // The install commands are the README's (skill v3 at 3d1e827): agents' folder and Claude Code's.
+  expect(want).toContain('ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib');
+  expect(want).toContain('ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib');
   await expect(copyBtn).not.toContainText("Copied", { timeout: 4000 });
   expect(w.csp).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -645,12 +670,96 @@ test("noscript: static chart, strip and the message", async ({ browser }) => {
   await expect(page.locator("#live-chip")).toBeHidden();
   await expect(page.locator("#loader")).toBeHidden();
   await expect.poll(() => page.$eval("#out-img", (i) => i.complete && i.naturalWidth > 0)).toBe(true);
-  await expect.poll(() => page.$$eval("#pg-pattern img", (imgs) => imgs.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
-  await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
+  // The eager thumbnails have loaded (lazy ones load as the strip scrolls).
+  await expect.poll(() => page.$$eval("#pg-pattern img:not([loading=lazy])", (imgs) => imgs.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
+  expect(await page.locator("#code").inputValue()).toBe(readFileSync(join(OUT, "matplotlib-demo", opening.variants.skill.script), "utf8"));
   // Install: commands are selectable text; Copy buttons are hidden.
   await expect(page.locator("#install-cmds")).toContainText("git clone");
   await expect(page.locator("button.copy").first()).toBeHidden();
   await page.screenshot({ path: join(SHOTS, "desktop-noscript.png"), fullPage: true });
+  await ctx.close();
+});
+
+// Atlas plates: the default plate draws live as written; a "pause" plate redraws a
+// typed edit after a pause and without the checker, and Run checks it; a "run" plate
+// that needs scipy waits for Run, then loads scipy and draws.
+const pausePlate = PLATES.find((e) => e.live === "pause" && !e.needs.length && e.data_tab === "edit");
+const runPlate = [...PLATES].filter((e) => e.live === "run" && e.needs.includes("scipy"))
+  .sort((a, b) => a.watchdog_ms - b.watchdog_ms)[0];
+test("plates: the default plate draws live as written, a pause plate, a scipy plate on Run", async ({ browser }) => {
+  test.setTimeout(480000);
+  const ctx = await browser.newContext(DESKTOP);
+  const page = await ctx.newPage();
+  const w = watch(page);
+  await page.goto(PATH);
+  const shipped = (e) => readFileSync(join(OUT, "matplotlib-demo", e.variants.skill.script), "utf8");
+  // The editor holds the plate file byte for byte, before and after the manifest loads.
+  expect(await page.locator("#code").inputValue()).toBe(shipped(opening));
+  await expect(page.locator("#tab-skill")).toHaveText(`${opening.id}.py`);
+  await expect(page.locator("#tab-before")).toBeHidden();
+  await expect(page.locator("#switch")).toBeHidden();
+  await expect(page.locator("#out-img")).toHaveAttribute("src", opening.variants.skill.prerender);
+  await page.locator("#run").click();
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
+  expect(await page.evaluate(() => window.Playground.text("skill"))).toBe(shipped(opening));
+  await expect(page.locator("#dirty")).toBeHidden();
+  const last = await page.evaluate(() => window.__demo.last);
+  expect(last.entry).toBe(opening.id);
+  expect(last.counts).toEqual(opening.variants.skill.counts); // live == native, free look
+  expect(last.size_px).toEqual(opening.png.size_px); // the script's own PNG, not a re-crop
+  await expect(page.locator("#check-count")).toHaveText(badgeText(opening.variants.skill.counts));
+  expect(await page.$eval("#out-img", (i) => i.src.startsWith("blob:") && i.naturalWidth > 0)).toBe(true);
+  // The data tab is the plate's own file; an edit to it reaches the run.
+  if (opening.data_tab === "edit") {
+    await page.locator("#tab-data").click();
+    await expect(page.locator("#tab-data")).toHaveText(opening.data_as.split("/").pop());
+    await expect.poll(() => page.locator("#code").inputValue()).toBe(readFileSync(join(OUT, "matplotlib-demo", opening.data), "utf8"));
+    await page.locator("#tab-skill").click();
+  }
+  // The download is the plate file as it is.
+  const [py] = await Promise.all([page.waitForEvent("download"), page.locator("#dl-py").click()]);
+  expect(py.suggestedFilename()).toBe(`${opening.id}.py`);
+  expect(readFileSync(await py.path(), "utf8")).toBe(shipped(opening));
+
+  // A "pause" plate: typing redraws after a pause, unchecked; Run checks.
+  await thumb(page, pausePlate.id).click();
+  await page.waitForFunction((id) => window.__demo.last && window.__demo.last.entry === id, pausePlate.id, { timeout: 60000 });
+  await expect(page.locator("#check-count")).toHaveText(badgeText(pausePlate.variants.skill.counts));
+  const src0 = await page.$eval("#out-img", (i) => i.src);
+  const code = page.locator("#code");
+  await code.focus();
+  await code.press("Control+End");
+  await page.keyboard.type("\n# a note\n");
+  await page.waitForTimeout(600); // inside the pause: nothing has run
+  expect(await page.$eval("#out-img", (i) => i.src)).toBe(src0);
+  await expect.poll(() => page.$eval("#out-img", (i) => i.src), { timeout: 60000 }).not.toBe(src0);
+  await runAndWait(page, () => page.locator("#run").click());
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok");
+  await expect(page.locator("#check-count")).toHaveText(badgeText(pausePlate.variants.skill.counts));
+
+  // A "run" plate that needs scipy: opening and typing draw nothing; Run loads scipy, draws.
+  const reqs = [];
+  page.on("request", (r) => reqs.push(r.url()));
+  await thumb(page, runPlate.id).click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(runPlate.id);
+  await expect(page.locator("#out-img")).toHaveAttribute("src", runPlate.variants.skill.prerender);
+  await code.focus();
+  await code.press("Control+End");
+  await page.keyboard.type("\n# a note\n");
+  await page.waitForTimeout(1500);
+  await expect(page.locator("#run")).toHaveClass(/nudge/);
+  await expect(page.locator("#out-img")).toHaveAttribute("src", runPlate.variants.skill.prerender);
+  expect(reqs.some((u) => /scipy/.test(u))).toBe(false);
+  const t0 = Date.now();
+  await runAndWait(page, () => page.locator("#run").click());
+  record("scipy_plate_run_ms", { plate: runPlate.id, ms: Date.now() - t0 });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok");
+  expect(reqs.some((u) => /scipy-.*\.whl/.test(u))).toBe(true);
+  expect(await page.evaluate(() => window.__demo.last)).toMatchObject({ entry: runPlate.id, counts: runPlate.variants.skill.counts, size_px: runPlate.png.size_px });
+  await expect(page.locator("#run")).not.toHaveClass(/nudge/);
+  expect(w.errors).toEqual([]);
+  expect(w.csp).toEqual([]);
   await ctx.close();
 });
 
@@ -668,7 +777,7 @@ test("accessibility: axe-core, no serious or critical violations, live at 1440",
   // so this runs on the real, CSP-enforced page after it has gone live.
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
-  await page.goto(PATH);
+  await openHero(page);
   await page.locator("#run").click();
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await page.locator("#show-before").click(); // the issues list is on screen too

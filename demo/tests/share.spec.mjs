@@ -18,10 +18,12 @@ const PLAYABLE = manifest.entries.filter((e) => e.playground !== false);
 const groupOf = (e) => e.group || e.pattern_file.replace(/\.md$/, "");
 const GROUPS = [...new Set(PLAYABLE.map(groupOf))];
 const npz = (e) => e.data_kind === "npz" || /\.npz$/.test(e.data_as || "");
-const first = PLAYABLE[0];
+// The chart the page opens on (catalog first_entry, an atlas plate).
+const first = manifest.entries.find((e) => e.featured) || PLAYABLE[0];
 const other = PLAYABLE.find((e) => groupOf(e) !== groupOf(first) && !npz(e));
 // An entry whose data file is small enough to travel in a link with it.
-const small = PLAYABLE.find((e) => !npz(e) && statSync(join(OUT, "matplotlib-demo", e.data)).size < 2500);
+// (A pattern entry: their data text is loaded with the chart; a plate's loads on demand.)
+const small = PLAYABLE.find((e) => e.kind !== "plate" && !npz(e) && statSync(join(OUT, "matplotlib-demo", e.data)).size < 2500);
 const PATH = "/matplotlib-demo/";
 const LIVE_MS = 120000;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
