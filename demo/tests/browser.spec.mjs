@@ -16,8 +16,8 @@ const GROUPS = [...new Set(PLAYABLE.map(groupOf))];
 const inGroup = (g) => PLAYABLE.filter((e) => groupOf(e) === g);
 const LIVE_BUDGET_MS = 90000;
 const PATH = "/matplotlib-demo/";
-// Visible static words of the page, counted by visibleWords().
-// Static copy is 68 words; the live timing and run-state lines add up to 3 depending on when Python arrives.
+// Visible words of the page, counted by visibleWords(): the static copy is 70 words at 1440
+// (up to 3 more while live: the timing and run-state lines), recorded in .cache/g5-facts.json.
 const WORD_LIMIT = 75;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
@@ -286,7 +286,7 @@ async function dragBy(page, at, dx, { steps = 10, dy = 0, before } = {}) {
 }
 const lineWith = (code, s) => code.split("\n").find((l) => l.includes(s));
 
-test("live: scrubbing starts Python, typing and scrubbing redraw without Run", async ({ browser }) => {
+test("live: resting on a number starts Python, scrubbing lands live, typing and scrubbing redraw without Run", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   const w = watch(page);
@@ -294,9 +294,13 @@ test("live: scrubbing starts Python, typing and scrubbing redraw without Run", a
   const code = page.locator("#code");
   const original = await code.inputValue();
 
-  // The first scrub starts Python and lands once it is live: figsize 7 -> 10.
+  // On desktop the pointer resting on the code starts Python (share.js intent), as a
+  // person's hand does before a drag; the scrub made meanwhile lands once it is live:
+  // figsize 7 -> 10.
   let h = await handleAt(page, "figsize=(7", "7");
   expect(h).not.toBeNull();
+  await page.mouse.move(h.x, h.y);
+  await expect(page.locator("html")).toHaveAttribute("data-py-start", "intent");
   const editorTop = (await rect(page, "#editor")).top;
   await dragBy(page, h, 15, { steps: 6, before: async () => {
     // The code never moves under the pointer: the "edited" mark takes no row of its own.
@@ -305,7 +309,6 @@ test("live: scrubbing starts Python, typing and scrubbing redraw without Run", a
   await expect(page.locator("#dirty")).toBeVisible();
   expect((await rect(page, "#editor")).top).toBe(editorTop);
   expect(lineWith(await code.inputValue(), "figsize=(")).toContain("figsize=(10, 0.55");
-  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("scrub");
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
   const wide = await page.evaluate(() => window.__demo.results.skill.size_px); // the live start drew the scrubbed code
@@ -500,14 +503,17 @@ test("phone: nothing loads until Run; typing alone does not start Python", async
   await ctx.close();
 });
 
-test("desktop: the first edit starts Python", async ({ browser }) => {
+test("desktop: focusing the code to type starts Python before the first keystroke", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
   const page = await ctx.newPage();
   await page.goto(PATH);
   await page.locator("#code").focus();
+  // Focus is intent (share.js): Python is on its way before anything is typed.
+  await expect(page.locator("html")).toHaveAttribute("data-py-start", "intent");
   await page.keyboard.type("# a note\n");
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
-  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("edit");
+  expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("intent");
+  await expect(page.locator("#out-img")).toHaveAttribute("src", /^blob:/, { timeout: 30000 });
   await ctx.close();
 });
 

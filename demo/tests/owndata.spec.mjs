@@ -2,12 +2,11 @@
 // real browser with real Pyodide. Files are the repo's public datasets dropped on charts they
 // were not made for, plus small hand-made ones (two columns, missing values, a wide numeric
 // table, semicolons with decimal commas, quoted tab-separated, junk).
-//   cd demo && DEMO_OUT=<build dir> npx playwright test tests/owndata.spec.mjs
-// (playwright.config.mjs testMatch must include owndata.spec.mjs.)
+//   cd demo && DEMO_PORT=8821 npx playwright test owndata.spec.mjs   (DEMO_OUT=<build dir> for another build)
 // OWNDATA_SHOTS=<dir> also writes the review screenshots (overlay, mapper, result at 1440x900
 // and 390x844) there, e.g. docs/specs/2026-12-21-playground-alive/screens.
 import { test, expect } from "@playwright/test";
-import { readFileSync, mkdirSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +20,9 @@ const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
 const LIVE_MS = 180000;
 const manifest = JSON.parse(readFileSync(join(OUT, "matplotlib-demo", "manifest.json"), "utf8"));
+mkdirSync(join(DEMO, ".cache"), { recursive: true });
+const facts = {};
+const record = (k, v) => { facts[k] = v; writeFileSync(join(DEMO, ".cache", "owndata-facts.json"), JSON.stringify(facts, null, 1)); };
 const PLAYABLE = manifest.entries.filter((e) => e.playground !== false);
 
 const pub = (name) => readFileSync(join(REPO, "data", "raw", "public", name), "utf8");
@@ -417,6 +419,280 @@ test("phone at 390: the picker, the overlay, the mapper, no sideways scroll", as
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const vs = await axe(page);
   expect(vs, vs.join("\n")).toEqual([]);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------ together
+// Your data with the other moves: scrubbing and live typing, share links, session keep,
+// Reset, the service worker (share.spec), phones, and the big-file editor.
+const STALL = async (browser, opts) => {
+  const ctx = await browser.newContext(opts);
+  await ctx.route(/cdn\.jsdelivr\.net/, () => {});
+  return ctx;
+};
+// The centre of the first number handle on the first editor line containing `lineText`.
+async function numberAt(page, lineText) {
+  await page.evaluate((lineText) => {
+    const ta = document.querySelector("#code");
+    const k = [...document.querySelectorAll("#hl .ln")].findIndex((l) => l.textContent.includes(lineText));
+    ta.scrollTop = Math.max(0, k * parseFloat(getComputedStyle(ta).lineHeight) - ta.clientHeight / 3);
+    ta.scrollLeft = 0;
+  }, lineText);
+  await page.waitForTimeout(80);
+  return page.evaluate((lineText) => {
+    const ln = [...document.querySelectorAll("#hl .ln")].find((l) => l.textContent.includes(lineText));
+    const sp = ln && ln.querySelector(".sc-num");
+    if (!sp) return null;
+    const r = sp.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: sp.textContent };
+  }, lineText);
+}
+async function scrub(page, at, dx) {
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  for (let k = 1; k <= 8; k++) await page.mouse.move(at.x + (dx * k) / 8, at.y);
+  await page.mouse.up();
+}
+// plain.py runs (results and errors) seen by the page.
+const watchBefore = (page) => page.evaluate(() => {
+  window.__before = [];
+  window.Playground.on("result", (r) => { if (r.script === "before") window.__before.push("ok"); });
+  window.Playground.on("error", (r) => { if (r.script === "before") window.__before.push(r.error.message); });
+});
+
+test("together: scrub and type on your data, link it with the data, open it whole, reload, drop again, Reset", async ({ browser }) => {
+  test.setTimeout(LIVE_MS + 240000);
+  const { ctx, page, errors } = await open(browser, DESKTOP);
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sample = await page.inputValue("#code");
+  await page.locator("#run").click();
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_MS });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
+  await watchBefore(page);
+
+  // Your file, re-mapped: value = rain.
+  await nextDraw(page);
+  await drag(page, "missing.csv", FILES["missing.csv"]);
+  await release(page);
+  expect((await drawn(page)).ok).toBe(true);
+  await nextDraw(page);
+  await page.locator('#od-map select[data-field="value"]').selectOption("rain");
+  expect((await drawn(page)).ok).toBe(true);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", /^(ok|ready)$/);
+
+  // Scrub figsize 7 -> wider: frames draw, the release checks once; the state settles.
+  const h = await numberAt(page, "figsize=(");
+  expect(h && h.text).toBe("7");
+  const wide = page.evaluate(() => new Promise((res) => {
+    const off = window.Playground.on("result", (r) => { if (r.script === "skill" && r.checked && r.reason === "scrub") { off(); res(r.size_px); } });
+  }));
+  await scrub(page, h, 20);
+  expect((await wide)[0]).toBeGreaterThan(1150);
+  expect(await page.inputValue("#code")).toContain("figsize=(11, ");
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok", { timeout: 30000 });
+
+  // Live typing: a new title reaches the chart with no Run.
+  const typed = (await page.inputValue("#code")).replace(/(ax\.set_title\(")[^"]*/, "$1Typed on your data");
+  await page.locator("#code").fill(typed);
+  await expect(page.locator("#out-img")).toHaveAttribute("alt", /Typed on your data/, { timeout: 30000 });
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ok");
+
+  // Another chart that fits: opened without a plain.py run (it cannot read your file).
+  await nextDraw(page);
+  await page.locator('#pg-pattern [data-group="P2-vertical-bar"]').click();
+  expect((await drawn(page)).ok).toBe(true);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.__before)).toEqual([]);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", /^(ok|ready)$/);
+  await page.locator('#pg-pattern [data-group="P1-horizontal-bar"]').click();
+  await expect.poll(() => page.inputValue("#code")).toBe(typed);
+
+  // The link carries your data and says so, by name and on the button.
+  await expect(page.locator(".share-link")).toHaveAccessibleName(/your data/);
+  await page.locator(".share-link").click();
+  await expect(page.locator(".share-link")).toHaveText("copied, with your data");
+  await expect(page.locator(".share-link")).toHaveAttribute("data-carries", "data");
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  record("link_length_own_data", url.length);
+
+  // Opened elsewhere (no Python): the chart, your code and file, the mapper as mapped,
+  // the dimmed strip, no plain.py tab.
+  const ctx2 = await STALL(browser, DESKTOP);
+  const p2 = await ctx2.newPage();
+  const errors2 = watch(p2);
+  await p2.goto(url);
+  await expect(p2.locator("html")).toHaveAttribute("data-link", "edited");
+  await expect(p2.locator("html")).toHaveAttribute("data-owndata", "1");
+  expect(await p2.inputValue("#code")).toBe(typed);
+  expect(await p2.evaluate(() => window.Playground.text("data"))).toBe(FILES["missing.csv"]);
+  await expect(p2.locator("#od-map .od-file")).toHaveText("your file · 10 rows");
+  await expect(p2.locator('#od-map select[data-field="value"]')).toHaveValue("rain");
+  await expect(p2.locator('#pg-pattern [data-group="P9-pr-roc"]')).toHaveClass(/od-off/);
+  await expect(p2.locator("#tab-before")).toBeHidden();
+  await expect(p2.locator(".presets")).toBeHidden();
+  await expect(p2.locator(".share-link")).toHaveAccessibleName(/your data/);
+  const vs = await axe(p2);
+  expect(vs, vs.join("\n")).toEqual([]);
+  if (SHOTS) await p2.screenshot({ path: join(SHOTS, "owndata-opened-link-1440.png") });
+
+  // A reload keeps it (session keep and owndata agree), mapping included.
+  await p2.waitForTimeout(800);
+  await p2.reload();
+  await expect(p2.locator("#od-map .od-file")).toHaveText("your file · 10 rows");
+  await expect(p2.locator('#od-map select[data-field="value"]')).toHaveValue("rain");
+  expect(await p2.inputValue("#code")).toBe(typed);
+
+  // Dropping another file on the opened link: it becomes your data.
+  await drag(p2, "tips.csv", FILES["tips.csv"]);
+  await release(p2);
+  await expect(p2.locator("#od-map .od-file")).toHaveText("tips.csv · 244 rows");
+  expect(await p2.inputValue("#code")).toContain("# --- your data: tips.csv, 244 rows");
+
+  // Reset: the sample everywhere, the link state gone.
+  await p2.locator("#reset").click();
+  await expect(p2.locator("html")).not.toHaveAttribute("data-owndata", /.*/);
+  await expect(p2.locator("#od-map")).toBeHidden();
+  await expect(p2.locator("#pg-pattern .od-off")).toHaveCount(0);
+  expect(await p2.inputValue("#code")).toBe(sample);
+  await expect(p2.locator("#dirty")).toBeHidden();
+  await expect(p2.locator("#run")).not.toHaveClass(/nudge/);
+  await expect(p2.locator(".share-link")).toHaveAccessibleName(/^Link: copies a link to this chart and your code$/);
+  expect(errors2).toEqual([]);
+  await ctx2.close();
+
+  // Reset on the first page (your data, scrubbed and typed): the sample, drawn.
+  await nextDraw(page);
+  await page.locator("#reset").click();
+  expect((await drawn(page)).ok).toBe(true);
+  expect(await page.inputValue("#code")).toBe(sample);
+  await expect(page.locator("#od-map")).toBeHidden();
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("together: a file too big for a link: the link holds the code only and says so", async ({ browser }) => {
+  const ctx = await STALL(browser, DESKTOP);
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  await page.evaluate((t) => window.OwnData.useText(t, "gapminder.csv"), FILES["gapminder.csv"]);
+  await expect(page.locator("html")).toHaveAttribute("data-owndata", "1");
+  await page.locator(".share-link").click();
+  await expect(page.locator(".share-link")).toHaveText("copied, code only");
+  await expect(page.locator(".share-link")).toHaveAttribute("data-carries", "code");
+  const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(url.length).toBeLessThanOrEqual(8000);
+  // On a chart that cannot draw the file (its sample shown), the link claims no data.
+  await page.locator('#pg-pattern [data-group="P9-pr-roc"]').click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toMatch(/^P9-/);
+  await page.waitForTimeout(2400); // the last confirmation clears
+  await page.locator(".share-link").click();
+  await expect(page.locator(".share-link")).toHaveText("copied");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("together: phones: no intent preload (portrait or landscape); a dropped file starts Python", async ({ browser }) => {
+  for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const ctx = await STALL(browser, { ...PHONE, viewport: vp });
+    const page = await ctx.newPage();
+    const cdn = [];
+    page.on("request", (r) => { if (/cdn\.jsdelivr\.net/.test(r.url())) cdn.push(r.url()); });
+    await page.goto(PATH);
+    await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+    expect(await page.evaluate(() => window.Playground.eager())).toBe(false);
+    await page.locator("#code").tap();
+    await page.keyboard.type("# a note\n");
+    await page.waitForTimeout(1200);
+    expect(cdn).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBeUndefined();
+    await drag(page, "tiny.csv", FILES["tiny.csv"]);
+    await release(page);
+    await expect(page.locator("html")).toHaveAttribute("data-py-start", "owndata");
+    await expect.poll(() => cdn.length).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await ctx.close();
+  }
+});
+
+test("together: a big file in the data tab is plain text in the textarea, and typing stays quick", async ({ browser }) => {
+  const ctx = await STALL(browser, DESKTOP);
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  const rows = ["id,cut,carat,price"];
+  for (let i = 0, n = 0; n < 1.9e6; i += 1) {
+    const r = `${i},${["Ideal", "Good", "Fair"][i % 3]},${(i % 300) / 100},${300 + (i % 9000)}`;
+    rows.push(r);
+    n += r.length + 1;
+  }
+  const big = rows.join("\n") + "\n";
+  await page.evaluate(async (t) => { await window.OwnData.useText(t, "big.csv"); await window.Playground.showFile("data"); }, big);
+  await expect(page.locator("#code")).toHaveClass(/\braw\b/);
+  expect(await page.$eval("#hl", (h) => h.childNodes.length)).toBe(0);
+  const ms = await page.evaluate(async () => {
+    const ta = document.getElementById("code");
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    const out = [];
+    for (let k = 0; k < 5; k++) {
+      const t0 = performance.now();
+      document.execCommand("insertText", false, "7");
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+      out.push(Math.round(performance.now() - t0));
+    }
+    return out;
+  });
+  record("big_csv_keystroke_ms", ms);
+  expect(await page.evaluate(() => window.Playground.text("data").endsWith("77777"))).toBe(true);
+  expect(Math.min(...ms)).toBeLessThan(400);
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, "owndata-big-raw-1440.png") });
+  // Back on skill.py: highlighted again.
+  await page.locator("#tab-skill").click();
+  await expect(page.locator("#code")).not.toHaveClass(/\braw\b/);
+  expect(await page.$eval("#hl", (h) => h.querySelectorAll(".ln").length)).toBeGreaterThan(10);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("together: your file on two charts, both edited, a reload: each keeps its edits, one file", async ({ browser }) => {
+  const ctx = await STALL(browser, DESKTOP);
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  await page.evaluate((t) => window.OwnData.useText(t, "missing.csv"), FILES["missing.csv"]);
+  const edit = (tag) => page.evaluate((tag) => {
+    const t = window.Playground.text("skill") + `# ${tag}\n`;
+    window.Playground.setText("skill", t, { source: "edit" });
+    return { id: window.Playground.entry().id, code: t };
+  }, tag);
+  const a = await edit("edited on the first chart");
+  const opened = page.evaluate(() => new Promise((res) => { const off = window.Playground.on("entry", (e) => { off(); res(e.id); }); }));
+  await page.locator('#pg-pattern [data-group="P2-vertical-bar"]').click();
+  expect(await opened).toMatch(/^P2-/);
+  expect(await page.evaluate(() => window.Playground.text("skill"))).toContain("# --- your data: missing.csv");
+  const b = await edit("edited on the second chart");
+  expect(b.id).not.toBe(a.id);
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(b.id);
+  await expect.poll(() => page.inputValue("#code")).toBe(b.code);
+  await expect(page.locator("#od-map .od-file")).toHaveText("your file · 10 rows");
+  const version = await page.evaluate(() => window.OwnData.state.version);
+  await page.locator('#pg-pattern [data-group="P1-horizontal-bar"]').click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(a.id);
+  await expect.poll(() => page.inputValue("#code")).toBe(a.code);
+  await page.waitForTimeout(500);
+  expect(await page.inputValue("#code")).toBe(a.code); // not rebuilt over the kept edit
+  expect(await page.evaluate(() => window.OwnData.state.version)).toBe(version);
+  await expect(page.locator("#od-map .od-file")).toHaveText("your file · 10 rows");
+  await expect(page.locator("#tab-before")).toBeHidden();
   expect(errors).toEqual([]);
   await ctx.close();
 });

@@ -1,6 +1,6 @@
 // G5 for share.js and sw.js (plan moves 4 and 5): share links, session keep, intent
 // preload, the loader in the Run button, the strip's keys, and the service worker.
-//   cd demo && DEMO_PORT=8791 npx playwright test share.spec.mjs   (needs testMatch to include it)
+//   cd demo && DEMO_PORT=8821 npx playwright test share.spec.mjs   (one test also serves DEMO_PORT + 1)
 // Timings and facts go to demo/.cache/share-facts.json.
 import { test, expect } from "@playwright/test";
 import { cpSync, mkdtempSync, utimesSync, readFileSync, mkdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
@@ -419,6 +419,22 @@ test("service worker: registers after live, caches Pyodide, warm start, offline"
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", /ready|ok/);
   expect(await page.$eval("#out-img", (i) => i.src.startsWith("blob:"))).toBe(true);
   await page.screenshot({ path: join(SCREENS, "share-1440-offline-live.png") });
+  // Your own data offline: owndata.js's templates (py/own/*) come from the page cache too.
+  const own = Object.keys(manifest.files).filter((f) => f.startsWith("py/own/"));
+  expect(own.length).toBeGreaterThan(0);
+  expect(keys[pageCache].filter((u) => u.includes("/py/own/")).length).toBe(own.length);
+  const offOwn = await page.evaluate(async () => {
+    const drawn = new Promise((res) => {
+      const offs = [];
+      const done = (x) => { offs.forEach((f) => f()); res(x); };
+      offs.push(window.Playground.on("result", (r) => { if (r.script === "skill") done({ ok: true, counts: r.counts }); }));
+      offs.push(window.Playground.on("error", (r) => { if (r.script === "skill") done({ ok: false, error: r.error.message }); }));
+    });
+    await window.OwnData.useText("fruit,kg\napple,3\nbanana,5\ncherry,1.5\n", "tiny.csv");
+    return drawn;
+  });
+  expect(offOwn.ok, offOwn.error).toBe(true);
+  expect(offOwn.counts.ERROR).toBe(0);
   await ctx.setOffline(false);
   record("sw_timings_ms", { cold: coldMs, warm_http_cache_only: warmHttpMs, warm_service_worker: warmSwMs, offline_service_worker: offlineMs, warm_stats: warmStats, offline_stats: offStats });
   expect(offStats.fail).toBe(0);
@@ -444,7 +460,7 @@ test("service worker: a new build replaces the old one (page cache swapped, Pyod
   mkdirSync(join(root, "site"));
   const link = join(root, "site", "matplotlib-demo");
   symlinkSync(join(root, "A"), link);
-  const port = 8815;
+  const port = Number(process.env.DEMO_PORT || 8772) + 1; // beside the main server
   const srv = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", join(root, "site")], { stdio: "ignore" });
   const url = `http://127.0.0.1:${port}/matplotlib-demo/`;
   try {

@@ -1,5 +1,9 @@
-// G5 browser gate. Serves demo/dist exactly as Marlin does (python3 -m http.server).
-//   npx playwright test                       # Marlin, or any machine with direct internet
+// G5 browser gate: browser.spec (the page), share.spec (links, keep, intent, loader, the
+// service worker) and owndata.spec (your own CSV), one worker, one server. Serves demo/dist
+// exactly as Marlin does (python3 -m http.server) on DEMO_PORT; share.spec also starts a
+// second server of its own on DEMO_PORT + 1 for one test.
+//   DEMO_PORT=8821 npx playwright test        # Marlin, or any machine with direct internet
+//   DEMO_OUT=<dir> ...                         # serve and read another build
 //   DEMO_PROXY_SHIM=1 npx playwright test     # the build VM (authenticated, TLS-intercepting egress proxy)
 // BASE_URL overrides the server (e.g. http://127.0.0.1:8772 on Marlin, already serving).
 import { defineConfig } from "@playwright/test";
@@ -8,7 +12,7 @@ const SHIM = !!process.env.DEMO_PROXY_SHIM;
 const PORT = Number(process.env.DEMO_PORT || 8772);
 export default defineConfig({
   testDir: "tests",
-  testMatch: /browser\.spec\.mjs/,
+  testMatch: /(browser|share|owndata)\.spec\.mjs/,
   timeout: 240000,
   workers: 1,
   reporter: [["list"], ["json", { outputFile: ".cache/g5.json" }]],
