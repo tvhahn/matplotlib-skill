@@ -2,6 +2,8 @@
 
 Reads ctx.entries (set by buildlib.entries), their native PNGs in ctx.native_dir and the
 first entry's shipped files. Ships the strip thumbnails (img/thumbs/) and img/og.png.
+Its manifest part: strip (the group ids in strip order) and palettes (the skill's named
+palettes with seaborn's colours, for the editor's palette popover).
 
 Manifest fields read, with defaults so an older catalog still builds:
   playground (default true)  entries with false are left out of the picker
@@ -17,6 +19,7 @@ catalog strip_labels; a group without one fails the build.
 
 import html
 import io
+import re
 from pathlib import PurePosixPath
 
 from buildlib import BuildError, badge_text, issues_html
@@ -94,6 +97,42 @@ def og_image(ctx, hero):
     return ctx.ship("img/og.png", buf.getvalue())
 
 
+PALETTE_HEAD = "# Named seaborn/matplotlib maps:"
+PALETTE_SWATCHES = 7
+
+
+def palettes():
+    """The skill's named palettes, for the editor's palette popover (scrub.js).
+
+    Names and their use come from the comment block in style-reference.md that starts
+    with PALETTE_HEAD (two columns of `"name"  use`); the colours are computed here with
+    seaborn, PALETTE_SWATCHES each. cmap is true when matplotlib knows the name as a
+    colormap (so it also works as cmap=...); Blues_d is seaborn-only.
+    """
+    import matplotlib
+    import seaborn as sns
+
+    from buildlib import SKILL
+
+    lines = (SKILL / "style-reference.md").read_text().splitlines()
+    try:
+        at = lines.index(PALETTE_HEAD)
+    except ValueError:
+        raise BuildError(f"style-reference.md: no line {PALETTE_HEAD!r}") from None
+    found = []
+    for line in lines[at + 1:]:
+        if not line.startswith("# "):
+            break
+        for m in re.finditer(r'"([A-Za-z_]+)"\s+(.+?)(?=\s{2,}"|$)', line[2:]):
+            found.append((m.group(1), m.group(2).strip()))
+    if len(found) < 3:
+        raise BuildError(f"style-reference.md: found only {len(found)} palettes after {PALETTE_HEAD!r}")
+    return [{"name": name, "use": use,
+             "colors": sns.color_palette(name, PALETTE_SWATCHES).as_hex(),
+             "cmap": name in matplotlib.colormaps}
+            for name, use in found]
+
+
 def strip_html(ctx, groups, hero):
     labels = ctx.catalog.get("strip_labels") or {}
     missing = [g for g in groups if not str(labels.get(g, "")).strip()]
@@ -149,4 +188,4 @@ def build(ctx):
             for p in hero.get("presets", [])),
         "PRESETS_HIDDEN": "" if hero.get("presets") else " hidden",
     }
-    return {"values": values, "manifest": {"strip": list(groups)}}
+    return {"values": values, "manifest": {"strip": list(groups), "palettes": palettes()}}

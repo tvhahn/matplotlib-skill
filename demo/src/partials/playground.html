@@ -29,9 +29,13 @@
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
         <div class="ed-wrap">
           <pre class="hl" id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
+          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
         </div>
       </div>
+      <div id="scrub-tip" class="scrub-tip" aria-hidden="true" hidden></div>
+      <button type="button" id="scrub-chip" class="scrub-chip" tabindex="-1" hidden></button>
+      <input type="color" id="scrub-color" class="scrub-color" tabindex="-1" aria-label="Colour" value="#4575b4">
+      <div id="pal-pop" class="pal-pop" role="dialog" aria-label="Palettes" hidden></div>
     </div>
     <div class="code-foot">
       <p id="run-state" class="run-state" aria-live="polite"></p>
