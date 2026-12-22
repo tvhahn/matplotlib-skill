@@ -23,7 +23,8 @@ Usage:
     uv run proof.py chart.py --look free     # skip the house-style rules
     uv run proof.py chart.py --out DIR       # where to put the sheets
 
-Prints the check_figure.py report, then the path of each sheet.
+Prints the check_figure.py report, the saved size, every number printed in
+the figure (to be checked against the data), and the path of each sheet.
 Exit code is 1 if the script failed or any ERROR was found.
 """
 
@@ -170,6 +171,27 @@ def sheet(fig, path):
     page.save(path)
 
 
+def printed_numbers(fig):
+    """Every string with a digit in it that a reader would take as a fact."""
+    seen = []
+    for kind, t, _ in cf._collect_texts(fig):
+        text = " ".join(t.get_text().split())
+        if "tick" in kind or not any(c.isdigit() for c in text):
+            continue
+        if text not in seen:
+            seen.append(text)
+    return seen
+
+
+def saved_size(fig, bbox):
+    """Size in mm of the file as saved: 'tight' trims or grows the page."""
+    w, h = fig.get_size_inches()
+    if bbox == "tight":
+        box = fig.get_tightbbox(fig.canvas.get_renderer()).padded(0.1)
+        w, h = box.width, box.height
+    return round(w * 25.4), round(h * 25.4)
+
+
 def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -197,7 +219,17 @@ def main():
     stem = Path(args.script).stem
     for k, rep in enumerate(reports):
         path = out / f"{stem}{'' if len(reports) == 1 else f'-{k + 1}'}-proof.png"
-        sheet(rep["fig"], path)
+        fig = rep["fig"]
+        saves = cf._saves.get(id(fig), [{}])
+        w, h = saved_size(fig, saves[0].get("bbox_inches"))
+        sizes = [t.get_fontsize() for _, t, _ in cf._collect_texts(fig)]
+        print(f"Saved size: {w} x {h} mm; smallest text {min(sizes, default=0):.1f} pt")
+        facts = printed_numbers(fig)
+        if facts:
+            print("Numbers a reader will take as fact (recompute each a second way):")
+            for f in facts:
+                print(f"  - {f}")
+        sheet(fig, path)
         print(f"Proof sheet: {path}")
     n_err = sum(i["severity"] == "ERROR" for r in reports for i in r["issues"])
     sys.exit(1 if (n_err or run_error or not reports) else 0)

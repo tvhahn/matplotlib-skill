@@ -92,3 +92,6 @@ docker-compose.override.yml
 output/*
 !output/README.md
 results.tsv
+
+# Rendered output of the atlas scripts (the skill keeps its own .jpg copies)
+/figures/
