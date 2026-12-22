@@ -333,8 +333,14 @@
       if (f !== chip && f !== colorInput && !pop.contains(f) && chipState.via === "caret") hideChip();
     }, 0);
   });
-  window.addEventListener("resize", () => { hideChip(); closePop(true); });
-  window.addEventListener("scroll", () => { hideChip(); hideTip(); if (!pop.hidden) closePop(true); }, true);
+  // A scroll or resize (a phone's keyboard opening does both) moves the caret's chip and
+  // the popover with their token, and hides a hover chip.
+  function follow() {
+    if (chipState.via === "caret") caretChip(); else hideChip();
+    if (!pop.hidden) placePop();
+  }
+  window.addEventListener("resize", follow);
+  window.addEventListener("scroll", follow, true);
 
   // ---------------------------------------------------------------- actions
   function act(h) {
@@ -418,14 +424,20 @@
       return b;
     }));
     pop.hidden = false;
-    const sp = ed.spanOf(h);
+    placePop();
+    const current = pop.querySelector('[aria-pressed="true"]') || pop.querySelector(".pal-opt");
+    current.focus({ preventScroll: true });
+  }
+  // Under its token (over it when there is no room below), inside the window.
+  function placePop() {
+    const at = pv ? pv.start : popFor && popFor.start;
+    const h = ed.handles.find((x) => x.start === at);
+    const sp = h && ed.spanOf(h);
     const r = (sp || ta).getBoundingClientRect();
     const ph = pop.offsetHeight;
     const below = r.bottom + 4 + ph <= window.innerHeight;
-    pop.style.setProperty("left", `${Math.round(Math.min(r.left, window.innerWidth - pop.offsetWidth - 8))}px`);
-    pop.style.setProperty("top", `${Math.round(below ? r.bottom + 4 : r.top - ph - 4)}px`);
-    const current = pop.querySelector('[aria-pressed="true"]') || pop.querySelector(".pal-opt");
-    current.focus({ preventScroll: true });
+    pop.style.setProperty("left", `${Math.round(Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)))}px`);
+    pop.style.setProperty("top", `${Math.round(below ? r.bottom + 4 : Math.max(8, r.top - ph - 4))}px`);
   }
   function closePop(revert) {
     if (pop.hidden) return;
