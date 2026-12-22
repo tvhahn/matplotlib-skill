@@ -30,6 +30,27 @@ Give your coding agent one line and a data file. It gives you a finished figure 
 
 Opus 5.6 drew each of these with the skill, from the request under it (some are shortened here) and one CSV file (plus a public domain world map it downloaded for the refugees). One try each, nobody edited them, and they're my favourites out of 12.
 
+## Design philosophy
+
+> *Above all else, show the data. Annotate the insight, not just the axis. Take the bold form, then make it easy to read.*
+
+<details>
+<summary><b>All nine principles</b></summary>
+
+1. Above all else, show the data (Tufte)
+2. The title is the claim, and the claim has to hold up
+3. Annotate the insight, not just the axis (Cairo, Knaflic)
+4. Grey is a colour, and one thing is loudest (Muth)
+5. The reader should never do arithmetic (Cleveland)
+6. Encode meaning twice, and never rely on colour alone (Wilke)
+7. Take the bold form, then make it easy to read
+8. Consistency across panels; variety across charts
+9. When in doubt, remove (Tufte)
+
+Most of these are from the first version. In [the skill](skills/matplotlib/SKILL.md) they're steps the model follows while it draws and checks a chart, so it doesn't get this list. "Prefer position over color, color over size" is gone, because some of the best example figures break it on purpose.
+
+</details>
+
 ## Does it help?
 
 I had an agent that hadn't read the skill write 28 requests. Each model drew them once with the skill and once without, and two judges compared the pairs blind.
@@ -44,7 +65,7 @@ I had an agent that hadn't read the skill write 28 requests. Each model drew the
 
 The last three counts are smaller because I only compared pairs where both tries drew a chart, and my DeepSeek credit ran out after 16 requests.
 
-Opus 5.6 is already good at charts, and my old list of style rules made it worse on open requests (plain Opus won 11 of 12). So version 3 shows the model 29 finished figures instead, then has it check its own work.
+Opus 5.6 is already good at charts, and my old fixed look and templates made it worse on open requests (plain Opus won 11 of 12). So version 3 shows the model 29 finished figures instead, then has it check its own work.
 
 One good paragraph of advice gets Opus much of the way (the skill still won, 9 to 6 with a tie), and [you can copy that paragraph](docs/benchmarks/2026-12-skill-v3/README.md#one-paragraph). A chart costs about 1.5 times as much, and the numbers on it are no more accurate. The judges are models too. The rest is in the [benchmark notes](docs/benchmarks/2026-12-skill-v3/README.md).
 
