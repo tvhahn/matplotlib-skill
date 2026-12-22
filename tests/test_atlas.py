@@ -45,7 +45,7 @@ def test_plate_describes_itself(path):
 
 def test_every_dataset_names_its_source():
     data = REPO / "data" / "raw" / "atlas"
+    notes = {f.name.removesuffix(".source.md") for f in data.glob("*.source.md")}
     for f in data.glob("*"):
-        if f.suffix in {".csv", ".npz", ".json"}:
-            slug = f.name.split(".")[0]
-            assert (data / f"{slug}.source.md").exists(), f.name
+        if f.suffix in {".csv", ".npz", ".json"}:  # quake-globe-land: quake-globe
+            assert any(f.stem == n or f.stem.startswith(f"{n}-") for n in notes), f.name

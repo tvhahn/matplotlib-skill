@@ -115,7 +115,8 @@ def drop(slugs):
         if slug not in known:
             sys.exit(f"no plate called {slug!r}; have: {', '.join(sorted(known))}")
     for slug in slugs:
-        for path in [*ATLAS.glob(f"{slug}.*"), *DATA.glob(f"{slug}.*")]:
+        mine = [*ATLAS.glob(f"{slug}.*"), *DATA.glob(f"{slug}[.-]*")]
+        for path in mine:
             path.unlink()
             print(f"removed {path.relative_to(REPO)}")
 
