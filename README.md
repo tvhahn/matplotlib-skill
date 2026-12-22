@@ -1,57 +1,58 @@
 # matplotlib -- Claude Code Skill
 
-Publication-quality matplotlib/seaborn charts from a one-line prompt. Colorblind-accessible, despined, annotation-rich figures using DejaVu Sans, cubehelix/ColorBrewer palettes, and whitegrid styling. Opinionated.
+Static figures from Claude Code that people stop at: from a quick bar chart to a poster or a journal figure, in plain matplotlib, with the script to reproduce them.
 
 <table>
 <tr>
-<td><img src="docs/gallery/comparisons/p1-skill_1.png" width="100%" /></td>
-<td><img src="docs/gallery/01-final-improvement/dowjones.png" width="100%" /></td>
-<td><img src="docs/gallery/01-final-improvement/P9-pr-roc.png" width="100%" /></td>
+<td width="33%"><img src="skills/matplotlib/atlas/streamgraph.jpg" width="100%" alt="Streamgraph of US girls' names" /></td>
+<td width="33%"><img src="skills/matplotlib/atlas/relief-map.jpg" width="100%" alt="Cut-paper relief map of Mount Baker" /></td>
+<td width="33%"><img src="skills/matplotlib/atlas/birth-wheel.jpg" width="100%" alt="Polar chart of US births by day" /></td>
+</tr>
+<tr>
+<td width="33%"><img src="skills/matplotlib/atlas/quake-globe.jpg" width="100%" alt="Ten years of earthquakes on two hemispheres" /></td>
+<td width="33%"><img src="skills/matplotlib/atlas/spotlight-stack.jpg" width="100%" alt="UK electricity by source" /></td>
+<td width="33%"><img src="skills/matplotlib/atlas/elegant-scatter.jpg" width="100%" alt="Height and weight of Olympic athletes" /></td>
 </tr>
 </table>
+
+Every picture here is one self-contained script in [`skills/matplotlib/atlas/`](skills/matplotlib/atlas/), on real data.
 
 ## Usage
 
 ```
-> make a chart of collision rates by state using the matplotlib skill
+> what's the story in births.csv?
+> make a poster of the climate record
+> bar chart of collision rates by state
+> Figure 1 for the paper, Nature column width
 ```
 
-The skill picks the chart type, applies opinionated templates and palettes, and saves PDF+PNG to `./figures/`.
+The skill finds the claim in the data, picks the form that shows it, checks the result, and saves PDF and PNG to `./figures/`.
 
-## Before vs. After
+## What is in it
 
-Same data. Same prompt. The skill applies despined axes, cubehelix palettes, value labels, and insight annotations.
+| Part | What it does |
+|---|---|
+| [`atlas/`](skills/matplotlib/atlas/index.md) | 27 finished figures: a picture to choose a form from and a script to take the technique from |
+| `style-reference.md` | The house look: type, colour, layout, sizes for print. The skill's original look is kept as "classic" |
+| `scripts/proof.py` | One command that runs the chart script, lints it, lists every number a reader will take as fact, and builds a proof sheet (full size, phone width, greyscale, colour-blind) |
+| `patterns/` | 13 templates for everyday charts |
 
-<table>
-<tr>
-<th width="50%">Claude defaults</th>
-<th width="50%">With skill</th>
-</tr>
-<tr>
-<td><img src="docs/gallery/comparisons/p1-no-skill_1.png" width="100%" /></td>
-<td><img src="docs/gallery/comparisons/p1-skill_1.png" width="100%" /></td>
-</tr>
-</table>
+<img src="skills/matplotlib/atlas/index.jpg" width="100%" alt="All 27 atlas figures" />
 
-<details>
-<summary>More comparisons</summary>
+The atlas owes its idea and several techniques to Nicolas P. Rougier's [Scientific Visualization: Python + Matplotlib](https://github.com/rougier/scientific-visualization-book); each script names what it borrowed.
 
-<table>
-<tr>
-<th width="50%">Claude defaults</th>
-<th width="50%">With skill</th>
-</tr>
-<tr>
-<td><img src="docs/gallery/comparisons/p3-no-skill_1.png" width="100%" /></td>
-<td><img src="docs/gallery/comparisons/p3-skill_1.png" width="100%" /></td>
-</tr>
-<tr>
-<td><img src="docs/gallery/comparisons/p4-no-skill_1.png" width="100%" /></td>
-<td><img src="docs/gallery/comparisons/p4-skill_1.png" width="100%" /></td>
-</tr>
-</table>
+## Does it help?
 
-</details>
+Yes, for the current top model, and the older version of this skill did not on open requests. Two blind judges compared charts made with no skill, the previous version and this one:
+
+| Cases won by version 3 | Against no skill | Against the previous version |
+|---|---|---|
+| 12 open and showpiece requests | 9 (lost 2, tied 1) | 12 |
+| 8 everyday charts | 8 | 8 |
+
+<img src="docs/benchmarks/2026-12-skill-v3/three-ways.jpg" width="100%" alt="Three requests drawn with no skill, the previous version and version 3" />
+
+Method, limits and raw judgements: [`docs/benchmarks/2026-12-skill-v3/`](docs/benchmarks/2026-12-skill-v3/README.md).
 
 ## Install
 
@@ -83,6 +84,8 @@ claude --add-dir /path/to/matplotlib-skill
 ```
 
 ## 13 Chart Patterns
+
+Templates for everyday charts, shown in the classic look. Say "in the classic look" to get it.
 
 <table>
 <tr>
@@ -155,7 +158,7 @@ Built through 50 iterations of automated evaluation -- an AI refining its own vi
 
 ## Datasets
 
-Ships with 39 datasets for testing and demos:
+Ships with 39 datasets for testing and demos, plus the atlas data in `data/raw/atlas/` (each with a `.source.md` that gives its source and licence):
 - **10 source project datasets** from Tim's research (bearing RUL predictions, arxiv paper labels, classifier comparisons, tool wear)
 - **29 public reference datasets** (penguins, gapminder, tips, iris, titanic, and more)
 
@@ -163,14 +166,15 @@ See [`data/datasets.yaml`](data/datasets.yaml) for the full manifest with attrib
 
 ## Verification
 
-Every chart the skill makes is linted by `skills/matplotlib/scripts/check_figure.py`, which runs the script and measures text collisions, legends covering data, labels spilling into other panels, and style drift — things that are easy to miss in a downsized PNG.
+Every chart the skill makes goes through `scripts/proof.py`. Its checker runs the script and measures text collisions, legends covering data, labels spilling into other panels and low contrast, which are easy to miss in a downsized PNG.
 
 ```bash
 # Multi-model benchmark in isolated clean rooms (no Docker; needs the claude CLI)
-uv run scripts/benchmark.py --label mytest --models claude-sonnet-5-5,claude-opus-5-5,claude-haiku-4-5
+uv run scripts/benchmark.py --label mytest --models claude-opus-5-6
+uv run scripts/judge_pairs.py logs/bench/mytest logs/bench/other   # blind A/B between two runs
 
 # Every pattern template runs on real data and passes the checker; checker rule tests
-uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with pyyaml \
+uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with scipy --with pyyaml --with pillow \
     pytest tests/ -q
 
 # Generate charts in a Docker clean room (Docker required)
@@ -187,11 +191,12 @@ uv run scripts/evaluate_skill.py --check-renders
 Contributions are welcome — whether it's improving an existing pattern or adding an entirely new chart type. Some ideas to get started:
 
 - **Improve a pattern:** Refine annotations, spacing, or palette choices in any of the 13 existing patterns
-- **Add a new chart type:** Line, scatter, histogram, grouped bar, fit line and dot-and-interval have short templates in `other-charts.md`; ridgeline and waterfall charts are the next candidates for full patterns
+- **Add a new chart type:** Line, scatter, histogram, grouped bar, fit line and dot-and-interval have short templates in `other-charts.md`; a waterfall chart is the next candidate for a full pattern
+- **Add an atlas plate:** One figure on real data that teaches a form the atlas lacks
 - **Add datasets:** New public datasets that pair well with existing or new patterns
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on modifying patterns, adding new ones, and running tests.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) for the code. The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, and the New York 311 counts carry no stated licence.
