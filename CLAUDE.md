@@ -12,7 +12,7 @@ This repo doubles as evidence for a blog article. See `docs/blog/building-a-clau
 
 ### Key Paths
 
-- `skills/matplotlib/atlas/` — 27 plates: one self-contained script and one `.jpg` each, plus `index.jpg` and `index.md`, all built by `scripts/build_atlas.py`. Data in `data/raw/atlas/`; `<slug>.source.md` there holds source, licence and how each number was checked. The brief for a new plate is `docs/specs/2026-12-21-skill-v3/atlas-brief.md`
+- `skills/matplotlib/atlas/` — 29 plates: one self-contained script and one `.jpg` each, plus `index.jpg` and `index.md`, all built by `scripts/build_atlas.py`. Data in `data/raw/atlas/`; `<slug>.source.md` there holds source, licence and how each number was checked. The brief for a new plate is `docs/specs/2026-12-21-skill-v3/atlas-brief.md`
 - `skills/matplotlib/` — SKILL.md, style-reference.md, patterns/P1–P13 + other-charts.md, fonts/ (SIL OFL), scripts/check_figure.py (linter) and scripts/proof.py (lint, facts and proof sheet in one call) (canonical; `.claude/skills/matplotlib` is a symlink)
 - `data/` — datasets.yaml manifest, raw/ datasets
 - `scripts/` — benchmark.py (+ benchmark_prompts.yaml for everyday asks, benchmark_prompts_ambitious.yaml for open and showpiece ones, judge_rubric.md), judge_pairs.py (blind A/B judging of two runs), audit_numbers.py (fact check of printed numbers), build_atlas.py, chart-test-container.sh, evaluate_skill.py

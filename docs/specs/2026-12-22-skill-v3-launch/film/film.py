@@ -850,6 +850,8 @@ class Sky(Scene):
     CARD = 4.0  # seconds: the film stops looking at the chart and into the sky
     PAGE, SKY, HAZE = "#101A2B", "#0A1220", "#8FA6C4"
     DUSK = "#35557f"
+    MARK = np.array([[71.7, 347.6], [141.0, 176.7], [239.3, 299.9], [330.2, 238.1],
+                     [440.3, 347.6]])  # fmt: skip
     WHITE, SOFT, DIM, MOON = "#F3F1EA", "#A9B7C9", "#6E8098", "#F7E7B4"
     STAR = LinearSegmentedColormap.from_list(
         "bv", ["#A9C4FF", "#D6E3FF", "#FFFFFF", "#FFF0CF", "#FFD39A", "#FFB375"]
@@ -977,12 +979,27 @@ class Sky(Scene):
                                "share a tenth", "of the sky"], 112, self.WHITE,
                                lead=1.14)  # fmt: skip
         self.card = [
-            self.say(W / 2, 566, "matplotlib", 330, ha="center", color="white",
+            self.say(W / 2, 664, "matplotlib", 330, ha="center", color="white",
                      **DISPLAY),
-            self.say(W / 2, 780, "a skill for coding agents", 86, ha="center",
+            self.say(W / 2, 856, "a skill for coding agents", 86, ha="center",
                      color=self.WHITE),
-            self.say(W / 2, 940, "github.com/tvhahn/matplotlib-skill", 48, ha="center",
+            self.say(W / 2, 985, "github.com/tvhahn/matplotlib-skill", 48, ha="center",
                      color=self.SOFT),
+        ]  # fmt: skip
+
+        # The skill's mark: the five stars of Cassiopeia as a letter M and a line chart.
+        m = self.MARK * 1.12 + [W / 2 - 256 * 1.12, -36]
+        self.mark = m
+        (self.mark_line,) = ax.plot([], [], color="#8FA9CF", lw=pt(15), zorder=10,
+                                    solid_capstyle="round",
+                                    solid_joinstyle="round")  # fmt: skip
+        k = np.arange(8) * np.pi / 4 - np.pi / 2
+        q = np.c_[np.cos(k), np.sin(k)] * np.where(np.arange(8) % 2, 0.27, 1)[:, None]
+        self.spark = MplPath(np.r_[q, q[:1]], [1] + [3] * 8)
+        self.mark_dots = [
+            ax.add_patch(PathPatch(self.spark, fc="#FFC96B", lw=0, zorder=11)) if i == 1
+            else ax.add_patch(Circle(p, 0, fc="#F6F4EE", lw=0, zorder=11))
+            for i, p in enumerate(m)
         ]  # fmt: skip
 
     def clock(self, t):
@@ -1099,6 +1116,26 @@ class Sky(Scene):
         for s, t0 in zip(self.card, (0.45, 0.70, 0.90)):
             a = float(smooth(span(t, self.CARD + t0, self.CARD + t0 + 0.45)))
             s.set_alpha(a), s.set_visible(a > 0)
+
+        # The mark draws itself: the line runs from star to star and lights each one.
+        t0 = self.CARD + 0.35
+        leg = np.r_[0, np.cumsum(np.hypot(*np.diff(self.mark, axis=0).T))]
+        u = float(smooth(span(t, t0, t0 + 1.0))) * leg[-1]
+        at = np.r_[leg[leg < u], u]
+        self.mark_line.set_visible(u > 0)
+        self.mark_line.set_data(np.interp(at, leg, self.mark[:, 0]),
+                                np.interp(at, leg, self.mark[:, 1]))  # fmt: skip
+        for i, (p, art) in enumerate(zip(self.mark, self.mark_dots)):
+            grow = float(
+                smooth(span(u - leg[i], -1 if i == 0 else -70, 40 if i == 0 else 0))
+            )
+            grow *= t > t0
+            art.set_visible(grow > 0)
+            if i == 1:
+                art.set_path(MplPath(self.spark.vertices * 66 * grow + p,
+                                     self.spark.codes))  # fmt: skip
+            else:
+                art.set_radius(grow * (23 if i in (0, 2) else 20.6))
 
 
 # ---------------------------------------------------------------- the film

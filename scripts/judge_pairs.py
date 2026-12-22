@@ -151,6 +151,11 @@ def main():
     ap.add_argument("--author-y", help="model that drew Y, when it is not the same one")
     ap.add_argument("--tag", default="", help="added to the result file's name")
     ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument(
+        "--both",
+        action="store_true",
+        help="judge only the pairs where both sides drew a chart",
+    )
     args = ap.parse_args()
 
     author = args.author.replace("/", "--")
@@ -158,6 +163,8 @@ def main():
     xs = {p.parent.name: p.parent for p in args.x.glob(f"{author}/*/meta.json")}
     ys = {p.parent.name: p.parent for p in args.y.glob(f"{author_y}/*/meta.json")}
     cases = sorted(xs.keys() & ys.keys())
+    if args.both:
+        cases = [c for c in cases if first_png(xs[c]) and first_png(ys[c])]
     jobs = [
         (xs[c], ys[c], m, swap)
         for c in cases
