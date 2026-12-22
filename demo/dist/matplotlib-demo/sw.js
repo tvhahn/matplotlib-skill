@@ -18,8 +18,10 @@
 //   other own files     cache first, unless the page just loaded from the network
 //                       belongs to another build (then network first until the page
 //                       registers that build's worker).
-// Install precaches the page's files (manifest "files", minus the pre-rendered charts,
-// which are cached as they are shown) and Pyodide's: the core files and the wheels of
+// Install precaches the page's files (manifest "files", minus LAZY: the pre-rendered
+// charts and the atlas plates' pictures, cached as they are shown, and the plates' data
+// under data/raw/, cached when a plate first draws; the skill's fonts under fonts/skill/
+// are precached, since every plate needs them) and Pyodide's: the core files and the wheels of
 // PACKAGES with their dependencies, read from pyodide-lock.json. The Pyodide files are
 // immutable (max-age one year), so right after the first live start they mostly come
 // from the HTTP cache (measured in a Playwright context: 17 of 18 files; the 6.9 MB
@@ -37,7 +39,9 @@ const CDN = params.get("cdn") || "";
 const SCOPE = new URL("./", self.location.href).href;
 const PY_CACHE = `${PREFIX}py-${PY}`;
 const PAGE_CACHE = `${PREFIX}page-${BUILD}`;
-const PACKAGES = ["matplotlib", "pandas"]; // as worker.js loads them
+const PACKAGES = ["matplotlib", "pandas"]; // as worker.js loads them at start; scipy is
+// loaded on demand and cached (cache first) the first time a plate asks for it
+const LAZY = ["img/prerender/", "img/og.png", "data/raw/"]; // own files not precached
 const CORE = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"];
 const stats = { hit: 0, net: 0, fail: 0 };
 let navBuild = null; // build id of the last page this worker fetched from the network
@@ -83,7 +87,7 @@ async function precache() {
   if (man.ok) {
     const m = await man.clone().json();
     if (m.build_id === BUILD) {
-      const own = ["", ...Object.keys(m.files || {}).filter((f) => !f.startsWith("img/prerender/") && f !== "img/og.png")];
+      const own = ["", ...Object.keys(m.files || {}).filter((f) => !LAZY.some((p) => f.startsWith(p)))];
       for (const f of own) tasks.push(fetchAndPut(PAGE_CACHE, new Request(SCOPE + f, { cache: "no-cache" })));
     }
   }

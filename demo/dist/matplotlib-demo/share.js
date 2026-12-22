@@ -80,7 +80,9 @@
     for (let k = i; k < b.length - j; k++) out.push(k + 1);
     return out;
   }
-  const fileApplies = (rec, f) => (f === "before" ? hasBefore(rec) : f === "data" ? !isNpz(rec) : true);
+  // A plate's data is text only when its tab is editable (data_tab "edit").
+  const dataText = (rec) => (rec && rec.kind === "plate" ? rec.data_tab === "edit" : !isNpz(rec));
+  const fileApplies = (rec, f) => (f === "before" ? hasBefore(rec) : f === "data" ? dataText(rec) : true);
 
   // ---------------------------------------------------------------- session keep
   const store = {
@@ -158,7 +160,8 @@
     for (const f of files) {
       const v = kept.files[f];
       const now = P.text(f);
-      if (now != null && now !== v) P.setText(f, v, { mark: changedLines(now, v), source: "session" });
+      // A plate's data text may not be loaded yet (null): the kept text is set all the same.
+      if (now !== v) P.setText(f, v, { mark: now == null ? [] : changedLines(now, v), source: "session" });
     }
   });
 

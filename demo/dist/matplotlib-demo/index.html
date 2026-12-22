@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>A playground for matplotlib</title>
-<meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
+<meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="b63d8ec-5fbd2ab4c2">
+<meta name="build-id" content="24d5cf8-6d81c4062e">
 <meta property="og:title" content="A playground for matplotlib">
-<meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for Claude Code.">
+<meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
 <meta property="og:site_name" content="Tim von Hahn">
 <meta property="og:type" content="website">
@@ -64,33 +64,59 @@
 <main>
 <section id="top" class="intro" aria-labelledby="top-h">
   <h1 id="top-h" class="ps-title intro-title">A playground for matplotlib.</h1>
-  <p class="intro-line">Pick a chart, change the code, press Run. Every chart starts from my matplotlib skill for Claude Code. <a class="intro-link" href="#install">Get the skill</a></p>
+  <p class="intro-line">Pick a chart, change the code, press Run. Every chart starts from my matplotlib skill for coding agents. <a class="intro-link" href="#install">Get the skill</a></p>
 </section>
 <section id="playground" class="pg" aria-label="Playground">
   <p id="status" class="visually-hidden" role="status" aria-live="polite">Pre-rendered</p>
 
   <div class="pg-picker">
     <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
-<button type="button" class="thumb" data-group="P1-horizontal-bar" aria-pressed="true"><span class="thumb-img"><img src="img/thumbs/P1-horizontal-bar.png" width="208" height="150" alt="" decoding="async"></span><span class="thumb-label">Ranked bars</span></button>
-<button type="button" class="thumb" data-group="P2-vertical-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P2-vertical-bar.png" width="175" height="150" alt="" decoding="async"></span><span class="thumb-label">Columns</span></button>
-<button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" decoding="async"></span><span class="thumb-label">Time series</span></button>
-<button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" decoding="async"></span><span class="thumb-label">Violins</span></button>
-<button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
-<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" decoding="async"></span><span class="thumb-label">Boundary</span></button>
-<button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
-<button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" decoding="async"></span><span class="thumb-label">Multiples</span></button>
-<button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
-<button type="button" class="thumb" data-group="P10-slope-dumbbell" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P10-slope-dumbbell.png" width="231" height="150" alt="" decoding="async"></span><span class="thumb-label">Slope</span></button>
-<button type="button" class="thumb" data-group="P11-stacked-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P11-stacked-bar.png" width="232" height="150" alt="" decoding="async"></span><span class="thumb-label">Stacked</span></button>
-<button type="button" class="thumb" data-group="P12-area-band" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P12-area-band.png" width="240" height="141" alt="" decoding="async"></span><span class="thumb-label">Bands</span></button>
-<button type="button" class="thumb" data-group="P13-confusion-calibration" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P13-confusion-calibration.png" width="209" height="150" alt="" decoding="async"></span><span class="thumb-label">Confusion</span></button>
-<button type="button" class="thumb" data-group="other-charts" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/other-charts.png" width="240" height="133" alt="" decoding="async"></span><span class="thumb-label">Other charts</span></button>
+<button type="button" class="thumb" data-group="alluvial" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/alluvial.jpg" width="143" height="112" alt="" decoding="async"></span><span class="thumb-label">Alluvial</span></button>
+<button type="button" class="thumb" data-group="arc-histogram" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/arc-histogram.jpg" width="101" height="112" alt="" decoding="async"></span><span class="thumb-label">Arc histogram</span></button>
+<button type="button" class="thumb" data-group="beeswarm" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/beeswarm.jpg" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
+<button type="button" class="thumb" data-group="birth-wheel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/birth-wheel.jpg" width="103" height="112" alt="" decoding="async"></span><span class="thumb-label">Polar year wheel</span></button>
+<button type="button" class="thumb" data-group="bump" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/bump.jpg" width="107" height="112" alt="" decoding="async"></span><span class="thumb-label">Bump chart</span></button>
+<button type="button" class="thumb" data-group="calendar-tiles" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/calendar-tiles.jpg" width="121" height="112" alt="" decoding="async"></span><span class="thumb-label">Calendar</span></button>
+<button type="button" class="thumb" data-group="climate-poster" aria-pressed="true"><span class="thumb-img"><img src="img/thumbs/climate-poster.jpg" width="84" height="112" alt="" decoding="async"></span><span class="thumb-label">Rising stripes</span></button>
+<button type="button" class="thumb" data-group="connected-path" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/connected-path.jpg" width="134" height="112" alt="" decoding="async"></span><span class="thumb-label">Connected path</span></button>
+<button type="button" class="thumb" data-group="cycle-plot" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/cycle-plot.jpg" width="160" height="112" alt="" decoding="async"></span><span class="thumb-label">Cycle plot</span></button>
+<button type="button" class="thumb" data-group="daylight-carpet" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/daylight-carpet.jpg" width="156" height="112" alt="" decoding="async"></span><span class="thumb-label">Carpet plot</span></button>
+<button type="button" class="thumb" data-group="elegant-scatter" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/elegant-scatter.jpg" width="100" height="112" alt="" decoding="async"></span><span class="thumb-label">Scatter</span></button>
+<button type="button" class="thumb" data-group="forest" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/forest.jpg" width="148" height="112" alt="" decoding="async"></span><span class="thumb-label">Forest plot</span></button>
+<button type="button" class="thumb" data-group="horizon" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/horizon.jpg" width="74" height="112" alt="" decoding="async"></span><span class="thumb-label">Horizon chart</span></button>
+<button type="button" class="thumb" data-group="marimekko" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/marimekko.jpg" width="174" height="112" alt="" decoding="async"></span><span class="thumb-label">Marimekko</span></button>
+<button type="button" class="thumb" data-group="paper-composite" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/paper-composite.jpg" width="169" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Journal figure</span></button>
+<button type="button" class="thumb" data-group="phase-field" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/phase-field.jpg" width="176" height="76" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Domain colouring</span></button>
+<button type="button" class="thumb" data-group="pulsar-ridges" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/pulsar-ridges.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Joy plot</span></button>
+<button type="button" class="thumb" data-group="quake-globe" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/quake-globe.jpg" width="163" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Point map</span></button>
+<button type="button" class="thumb" data-group="raincloud" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/raincloud.jpg" width="106" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Raincloud</span></button>
+<button type="button" class="thumb" data-group="relief-before-after" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/relief-before-after.jpg" width="166" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Before and after</span></button>
+<button type="button" class="thumb" data-group="relief-map" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/relief-map.jpg" width="113" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Relief map</span></button>
+<button type="button" class="thumb" data-group="ridgeline" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/ridgeline.jpg" width="86" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ridgeline</span></button>
+<button type="button" class="thumb" data-group="ship-tracks" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/ship-tracks.jpg" width="176" height="86" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Track map</span></button>
+<button type="button" class="thumb" data-group="spark-table" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/spark-table.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Small charts</span></button>
+<button type="button" class="thumb" data-group="spotlight-stack" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/spotlight-stack.jpg" width="176" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Spotlight stack</span></button>
+<button type="button" class="thumb" data-group="state-tiles" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/state-tiles.jpg" width="128" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Tile-grid map</span></button>
+<button type="button" class="thumb" data-group="streamgraph" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/streamgraph.jpg" width="174" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Streamgraph</span></button>
+<button type="button" class="thumb" data-group="unit-chart" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/unit-chart.jpg" width="155" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Unit chart</span></button>
+<button type="button" class="thumb" data-group="winter-sky" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/winter-sky.jpg" width="147" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Star chart</span></button>
+<button type="button" class="thumb" data-group="P1-horizontal-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P1-horizontal-bar.png" width="208" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ranked bars</span></button>
+<button type="button" class="thumb" data-group="P2-vertical-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P2-vertical-bar.png" width="175" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Columns</span></button>
+<button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Time series</span></button>
+<button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Violins</span></button>
+<button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
+<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Boundary</span></button>
+<button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
+<button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Multiples</span></button>
+<button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
+<button type="button" class="thumb" data-group="P10-slope-dumbbell" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P10-slope-dumbbell.png" width="231" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Slope</span></button>
+<button type="button" class="thumb" data-group="P11-stacked-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P11-stacked-bar.png" width="232" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Stacked</span></button>
+<button type="button" class="thumb" data-group="P12-area-band" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P12-area-band.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Bands</span></button>
+<button type="button" class="thumb" data-group="P13-confusion-calibration" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P13-confusion-calibration.png" width="209" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Confusion</span></button>
+<button type="button" class="thumb" data-group="other-charts" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/other-charts.png" width="240" height="133" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Other charts</span></button>
     </div>
-    <select id="pg-entry" class="pg-entry" aria-label="Dataset">
-<option value="P1-femto" selected>FEMTO loss functions</option>
-<option value="P1-ims">IMS loss functions</option>
-<option value="P1-crashes">Fatal collisions, top 10 states</option>
-<option value="P1-titanic">Titanic survival by class and passenger</option>
+    <select id="pg-entry" class="pg-entry" aria-label="Dataset" hidden>
+<option value="climate-poster" selected>Rising stripes</option>
     </select>
   </div>
 
@@ -99,9 +125,9 @@
     <div class="code-block pg-code">
       <div class="code-strip pg-strip">
         <div class="tabs" role="tablist" aria-label="Files">
-          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
-          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1">plain.py</button>
-          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">data.csv</button>
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">climate-poster.py</button>
+          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1" hidden>plain.py</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">climate-poster.csv</button>
         </div>
         <span class="strip-actions">
           <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
@@ -113,49 +139,205 @@
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
         <div class="ed-wrap">
           <pre class="hl" id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor."># P1 template from skills/matplotlib/patterns/P1-horizontal-bar.md (block 0),
-# run on raw/weibull/femto_count_results.csv. Lines marked &#x27;# demo:&#x27; are the only changes.
-# --- demo: data adapter (from catalog.yaml) ---
-df = pd.read_csv(&quot;data.csv&quot;)
-df[&quot;loss_func&quot;] = df[&quot;loss_func&quot;].str.replace(&quot;\n&quot;, &quot; &quot;)
-df = df.rename(columns={&quot;loss_func&quot;: &quot;category&quot;, &quot;percent&quot;: &quot;value&quot;})[[&quot;category&quot;, &quot;value&quot;]]
+          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor."># /// script
+# requires-python = &quot;&gt;=3.11&quot;
+# dependencies = [&quot;matplotlib&quot;, &quot;numpy&quot;, &quot;pandas&quot;]
+# ///
+&quot;&quot;&quot;Rising stripes: every year since 2015 has been warmer than every year before it.
 
-sns.set_theme(font_scale=1.0, style=&quot;whitegrid&quot;, font=&quot;DejaVu Sans&quot;)
+Use when: one long yearly series has a level that recent values have left behind,
+    and the figure has to work across a room as well as up close.
+Avoid when: readers need exact values, or several series have to be compared; a line
+    chart is quicker. The stripe floor is arbitrary, so never use it for amounts that
+    are read as bar lengths.
+Technique: full-bleed axes whose empty side carries the title; one colour scale on
+    the stripes and on the months above them; a record line drawn only as far as the
+    claim holds.
+Adapt: the threshold (`FIRST`), the anchor values of the colour scale, then y limits.
+&quot;&quot;&quot;
 
-# --- Data: nominal categories sorted so the largest is on top ---
-df = df.sort_values(&quot;value&quot;, ascending=False)
-order = df[&quot;category&quot;].tolist()
+from pathlib import Path
 
-# --- Colour: one Blues_d shade; a darker shade marks the item(s) the takeaway is about ---
-blues = sns.color_palette(&quot;Blues_d&quot;, 6)
-highlight = {order[0]}
-colors = {c: (blues[5] if c in highlight else blues[2]) for c in order}
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib import font_manager
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap, Normalize
 
-n = len(df)
-fig, ax = plt.subplots(figsize=(7, 0.55 * n + 1.6), dpi=150)
-sns.barplot(data=df, x=&quot;value&quot;, y=&quot;category&quot;, hue=&quot;category&quot;, order=order,
-            palette=colors, legend=False, ax=ax)
+FIRST = 2015  # the claim: this year and all later ones beat all earlier ones
+ROOT = Path(__file__).resolve().parents[3]
+GROUND, INK, QUIET = &quot;#f3f5f6&quot;, &quot;#16222e&quot;, &quot;#5b6873&quot;
+FLOOR, CEILING = -0.80, 2.02
+LEFT = 0.045  # one left margin for every line of type, in figure widths
 
-pad = df[&quot;value&quot;].max() * 0.015
-for p in ax.patches:
-    ax.text(p.get_width() + pad, p.get_y() + p.get_height() / 2, f&quot;{p.get_width():.1f}%&quot;,
-            ha=&quot;left&quot;, va=&quot;center&quot;, weight=&quot;semibold&quot;, size=11, color=&quot;dimgrey&quot;)
+# Ends are dark and the middle is pale but never white: a mid-century stripe still
+# has to stand off the ground. Anchors are (anomaly in degrees C, colour).
+ANCHORS = [
+    (-0.50, &quot;#173f66&quot;),
+    (-0.25, &quot;#4c86b4&quot;),
+    (-0.02, &quot;#b3d0e2&quot;),
+    (0.05, &quot;#e2dcd8&quot;),
+    (0.14, &quot;#f3cbb2&quot;),
+    (0.45, &quot;#e48a62&quot;),
+    (0.80, &quot;#c63d2f&quot;),
+    (1.05, &quot;#93152a&quot;),
+    (1.35, &quot;#4f0720&quot;),
+]
 
-# --- Title + takeaway subtitle (computed from the data) ---
-top, last = df.iloc[0], df.iloc[-1]
-ax.set_title(&quot;Loss Function Usage Across FEMTO Experiments&quot;, loc=&quot;left&quot;, fontsize=14, color=&quot;dimgrey&quot;,  # demo: title from catalog
-             weight=&quot;semibold&quot;, pad=26)
-ax.annotate(f&#x27;{top[&quot;category&quot;]} is {top[&quot;value&quot;] / last[&quot;value&quot;]:.1f}x {last[&quot;category&quot;]}&#x27;,
-            xy=(0, 1), xycoords=&quot;axes fraction&quot;, xytext=(0, 8), textcoords=&quot;offset points&quot;,
-            ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=10.5, color=&quot;dimgrey&quot;)
 
-ax.set_xlabel(&quot;&quot;)
-ax.set_ylabel(&quot;&quot;)
-ax.set_xticks([])
-ax.axvline(x=0, color=&quot;lightgrey&quot;, linewidth=0.8, zorder=0)
-ax.grid(False)
-ax.tick_params(axis=&quot;both&quot;, which=&quot;both&quot;, length=0, labelcolor=&quot;dimgrey&quot;, labelsize=11)
-sns.despine(left=True, bottom=True)
+def main():
+    &quot;&quot;&quot;Draw the poster. Saves figures/climate-poster.png and .pdf.&quot;&quot;&quot;
+    # --- Style Setup ---
+    for f in (ROOT / &quot;skills/matplotlib/fonts&quot;).glob(&quot;*.ttf&quot;):
+        font_manager.fontManager.addfont(f)
+    plt.rcParams[&quot;font.family&quot;] = [&quot;Source Sans 3&quot;, &quot;DejaVu Sans&quot;]
+    display = [&quot;Source Serif 4 Display&quot;, &quot;DejaVu Serif&quot;]
+
+    norm = Normalize(ANCHORS[0][0], ANCHORS[-1][0], clip=True)
+    cmap = LinearSegmentedColormap.from_list(
+        &quot;warming&quot;, [(float(norm(v)), c) for v, c in ANCHORS]
+    )
+
+    # --- Data ---
+    df = pd.read_csv(ROOT / &quot;data/raw/atlas/climate-poster.csv&quot;)
+    year = df.groupby(&quot;year&quot;)[&quot;anomaly_c&quot;].agg([&quot;mean&quot;, &quot;size&quot;])
+    full = year[year[&quot;size&quot;] == 12][&quot;mean&quot;]
+    partial = year[year[&quot;size&quot;] &lt; 12]
+    recent, earlier = full[full.index &gt;= FIRST], full[full.index &lt; FIRST]
+    assert recent.min() &gt; earlier.max(), &quot;the title is no longer true&quot;
+    level = recent.min()
+
+    # --- Plot ---
+    fig = plt.figure(figsize=(8.4, 11.2), facecolor=GROUND)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_axis_off()
+    ax.set_xlim(full.index.min() - 0.5, year.index.max() + 0.5)
+    # Room below the floor for the years and the credit.
+    ax.set_ylim(FLOOR - 0.24, CEILING)
+
+    top = year[&quot;mean&quot;]
+    bars = ax.bar(
+        top.index,
+        top - FLOOR,
+        bottom=FLOOR,
+        width=1.0,
+        color=cmap(norm(top)),
+        linewidth=0,
+        # Without this, neighbouring stripes show a hairline of ground between them.
+        antialiased=False,
+    )
+    # A year that is not over yet must not look like a finished one.
+    for yr, bar in zip(top.index, bars):
+        if yr in partial.index:
+            bar.set(alpha=0.45, antialiased=True)
+
+    # Warm months as short ticks above their year: the weather around the climate.
+    x, y = df[&quot;year&quot;].to_numpy(), df[&quot;anomaly_c&quot;].to_numpy()
+    above = y &gt; top.loc[x].to_numpy()
+    x, y = x[above], y[above]
+    ticks = np.stack([np.c_[x - 0.42, y], np.c_[x + 0.42, y]], axis=1)
+    ax.add_collection(LineCollection(ticks, colors=cmap(norm(y)), linewidths=1.0))
+
+    # --- The line no earlier year reaches ---
+    margin = np.interp(LEFT, [0, 1], ax.get_xlim())
+    ax.plot([margin, FIRST - 0.5], [level, level], color=INK, lw=0.9)
+    ax.text(
+        margin,
+        level + 0.02,
+        f&quot;+{level:.2f} °C, the coolest year since {FIRST}&quot;,
+        fontsize=11.5,
+        color=INK,
+        va=&quot;bottom&quot;,
+    )
+    ax.text(
+        margin,
+        level - 0.025,
+        f&quot;None of the {len(earlier)} years before {FIRST} reached this line&quot;,
+        fontsize=11.5,
+        color=QUIET,
+        va=&quot;top&quot;,
+    )
+
+    # --- Scale, written on the stripes ---
+    ax.axhline(0, color=&quot;white&quot;, lw=0.9)
+    ax.text(
+        margin,
+        0.012,
+        &quot;0 is the average of 1951 to 1980&quot;,
+        fontsize=10.5,
+        color=INK,
+        bbox=dict(facecolor=GROUND, edgecolor=&quot;none&quot;, pad=1.5),
+    )
+    for yr in range(1900, 2021, 20):
+        ax.text(yr, FLOOR - 0.02, yr, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=10.5, color=INK)
+
+    # --- Names at the top ---
+    warm = full.idxmax()
+    now, n = partial.index[-1], int(partial[&quot;size&quot;].iloc[-1])
+    month = pd.Timestamp(2000, n, 1).month_name()
+    names = [
+        (
+            warm,
+            full.max(),
+            1.21,
+            f&quot;{warm}, the warmest full year: +{full.max():.2f} °C&quot;,
+        ),
+        (now, top[now], 1.41, f&quot;{now}, to {month}: +{top[now]:.2f} °C&quot;),
+    ]
+    for yr, height, y_label, words in names:
+        ax.annotate(
+            words,
+            (yr - 0.3, height),
+            xytext=(FIRST - 2.5, y_label),
+            ha=&quot;right&quot;,
+            va=&quot;center&quot;,
+            fontsize=11.5,
+            color=INK,
+            arrowprops=dict(
+                arrowstyle=&quot;-&quot;, color=INK, lw=0.7, relpos=(1, 0.5), shrinkA=4, shrinkB=0
+            ),
+        )
+
+    # --- Title in the space the cool years leave ---
+    # One text per line: matplotlib spaces the lines of a block by their own ink,
+    # so a line with no descenders would sit closer to the next one.
+    title = [
+        f&quot;Every year since {FIRST}&quot;,
+        &quot;has been warmer than&quot;,
+        &quot;every year before it&quot;,
+    ]
+    for i, line in enumerate(title):
+        ax.text(
+            LEFT - 0.003,  # the serif of a large E overhangs; pull it to the margin
+            0.907 - i * 0.066,
+            line,
+            transform=ax.transAxes,
+            family=display,
+            fontsize=46,
+            fontweight=&quot;semibold&quot;,
+            color=INK,
+        )
+    ax.text(
+        LEFT,
+        0.013,
+        &quot;Each stripe is a year; each small tick is a month warmer than its year. &quot;
+        &quot;Read the tops against the zero line: the floor is arbitrary.\n&quot;
+        f&quot;The pale stripe is {now}, not yet complete. &quot;
+        &quot;Source: NASA GISTEMP v4, land and ocean surface temperature.&quot;,
+        transform=ax.transAxes,
+        fontsize=9.5,
+        color=QUIET,
+    )
+
+    # --- Save ---
+    (ROOT / &quot;figures&quot;).mkdir(exist_ok=True)
+    for ext in (&quot;png&quot;, &quot;pdf&quot;):
+        fig.savefig(ROOT / f&quot;figures/climate-poster.{ext}&quot;, dpi=150, facecolor=GROUND)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
 </textarea>
         </div>
       </div>
@@ -166,26 +348,23 @@ sns.despine(left=True, bottom=True)
     </div>
     <div class="code-foot">
       <p id="run-state" class="run-state" aria-live="polite"></p>
-      <div class="presets">
+      <div class="presets" hidden>
         <span class="presets-head">Try</span>
         <div id="preset-list" class="preset-list">
-<button type="button" class="ps-chip preset" data-preset="spines" title="Comments out sns.despine(); the checker flags the visible spines.">Put the spines back</button>
-<button type="button" class="ps-chip preset" data-preset="highlight" title="The takeaway follows the highlight; change one index.">Highlight the smallest bar</button>
-<button type="button" class="ps-chip preset" data-preset="palette" title="One palette name; the highlight logic still works.">Swap Blues_d for rocket</button>
-<button type="button" class="ps-chip preset" data-preset="tiny" title="The checker warns about text too small to read.">Shrink the labels to 5 pt</button>
+
         </div>
       </div>
     </div>
 
     <figure class="pg-fig out" id="out">
       <div class="pg-matte">
-        <img id="out-img" src="img/prerender/P1-femto-skill.svg" width="1196" height="862" alt="With the skill: Loss Function Usage Across FEMTO Experiments. Weibull-MSE Combined is 6.6x Weibull-RMSE Combined" fetchpriority="high">
+        <img id="out-img" src="img/prerender/climate-poster.jpg" width="1100" height="1467" alt="Rising stripes: every year since 2015 has been warmer than every year before it." fetchpriority="high">
       </div>
-      <figcaption class="visually-hidden">Output of <span id="out-label">skill.py</span></figcaption>
+      <figcaption class="visually-hidden">Output of <span id="out-label">climate-poster.py</span></figcaption>
     </figure>
     <div class="out-foot">
       <div class="out-row">
-        <div id="switch" class="switch" role="group" aria-label="Show">
+        <div id="switch" class="switch" role="group" aria-label="Show" hidden>
           <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
           <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
         </div>
@@ -194,7 +373,7 @@ sns.despine(left=True, bottom=True)
           <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
           <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled>svg</button>
           <button type="button" id="dl-py" class="dl" title="Download the script">py</button>
-          <button type="button" id="dl-data" class="dl" title="Download the data">data.csv</button>
+          <button type="button" id="dl-data" class="dl" title="Download the data">climate-poster.csv</button>
         </span>
       </div>
       <ul class="issues" id="issues" hidden></ul>
@@ -218,7 +397,7 @@ sns.despine(left=True, bottom=True)
   <p id="failed" class="failed" role="alert" hidden></p>
 
   <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
-  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"P1-femto"}</script>
+  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"climate-poster"}</script>
 </section>
 <section id="install" class="install" aria-labelledby="install-h">
   <div class="install-row">
@@ -227,11 +406,15 @@ sns.despine(left=True, bottom=True)
   </div>
   <div class="code-block install-code">
     <div class="code-strip"><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
-    <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git ~/matplotlib-skill
-mkdir -p ~/.claude/skills
-ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
+    <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git
+
+# Codex, and most agents that read ~/.agents/skills
+mkdir -p ~/.agents/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib
+
+# Claude Code
+mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill b63d8ec, build b63d8ec-5fbd2ab4c2.</p>
+  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill 24d5cf8, build 24d5cf8-6d81c4062e.</p>
 </section>
 </main>
 <footer class="site-footer">

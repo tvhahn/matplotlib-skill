@@ -1,0 +1,691 @@
+sex,age,height,weight,noc,group,event
+M,26.0,170.0,65.0,ESP,distance,"5,000 metres"
+M,27.0,176.0,56.0,BEL,distance,"10,000 metres + 5,000 metres"
+M,24.0,192.0,68.0,ETH,distance,Marathon
+M,33.0,178.0,61.0,SUI,distance,Marathon
+F,28.0,182.0,95.0,BLR,throws,Shot Put
+M,31.0,186.0,115.0,GEO,throws,Shot Put
+F,38.0,164.0,52.0,COL,distance,Marathon
+M,32.0,168.0,67.0,JOR,distance,Marathon
+M,29.0,178.0,64.0,AUS,distance,Marathon
+F,31.0,193.0,120.0,NZL,throws,Shot Put
+M,22.0,168.0,58.0,ERI,distance,"5,000 metres"
+M,22.0,188.0,80.0,USA,high jump,High Jump
+F,38.0,165.0,50.0,ESP,distance,Marathon
+M,25.0,182.0,56.0,CAN,distance,"10,000 metres + 5,000 metres"
+F,37.0,158.0,50.0,ALG,distance,Marathon
+M,25.0,165.0,49.0,KSA,distance,"5,000 metres"
+M,31.0,192.0,86.0,KSA,throws,Discus Throw
+M,40.0,163.0,60.0,KSA,distance,"5,000 metres"
+F,28.0,160.0,44.0,CHA,distance,"5,000 metres"
+M,37.0,186.0,130.0,BIH,throws,Shot Put
+M,31.0,165.0,55.0,ECU,distance,Marathon
+M,24.0,193.0,70.0,MAS,high jump,High Jump
+F,28.0,191.0,63.0,NGR,high jump,High Jump
+F,24.0,161.0,46.0,KOR,distance,Marathon
+F,24.0,175.0,85.0,GRE,throws,Discus Throw
+M,21.0,183.0,92.0,GRE,throws,Hammer Throw
+F,23.0,168.0,52.0,GBR,distance,"10,000 metres"
+F,26.0,179.0,62.0,NOR,high jump,High Jump
+F,33.0,182.0,92.0,IND,throws,Discus Throw
+M,27.0,175.0,69.0,BRN,distance,"5,000 metres"
+M,34.0,184.0,120.0,TUR,throws,Hammer Throw
+M,34.0,172.0,50.0,RSA,distance,Marathon
+F,22.0,152.0,54.0,KEN,distance,"10,000 metres"
+M,26.0,167.0,55.0,CHI,distance,Marathon
+F,24.0,180.0,92.0,BRA,throws,Shot Put
+F,27.0,150.0,47.0,COL,distance,Marathon
+M,25.0,175.0,59.0,TUR,distance,"10,000 metres"
+F,32.0,168.0,51.0,KGZ,distance,Marathon
+F,32.0,166.0,53.0,NAM,distance,Marathon
+M,24.0,198.0,155.0,POR,throws,Shot Put
+F,29.0,178.0,83.0,MDA,throws,Discus Throw
+F,30.0,178.0,90.0,ESP,throws,Discus Throw
+F,27.0,178.0,91.0,USA,throws,Discus Throw
+F,23.0,165.0,52.0,KSA,distance,Marathon
+F,34.0,162.0,44.0,POR,distance,Marathon
+M,26.0,178.0,75.0,PAR,distance,Marathon
+F,24.0,166.0,47.0,ETH,distance,"10,000 metres + 5,000 metres"
+F,24.0,160.0,48.0,TUR,distance,Marathon
+M,31.0,199.0,86.0,CZE,high jump,High Jump
+M,20.0,190.0,70.0,AUS,high jump,High Jump
+M,24.0,191.0,125.0,USA,throws,Discus Throw
+M,25.0,194.0,80.0,GBR,high jump,High Jump
+M,29.0,201.0,80.0,GRE,high jump,High Jump
+F,22.0,178.0,81.0,JAM,throws,Discus Throw
+M,33.0,190.0,77.0,BAH,high jump,High Jump
+M,25.0,190.0,65.0,QAT,high jump,High Jump
+M,34.0,169.0,61.0,MGL,distance,Marathon
+F,28.0,168.0,54.0,DEN,distance,Marathon
+F,22.0,160.0,43.0,MGL,distance,Marathon
+M,27.0,194.0,78.0,POL,high jump,High Jump
+F,37.0,191.0,72.0,ESP,high jump,High Jump
+M,26.0,162.0,59.0,BRN,distance,Marathon
+F,28.0,169.0,56.0,BRN,distance,"5,000 metres"
+F,30.0,158.0,52.0,CUB,distance,Marathon
+M,26.0,188.0,115.0,GBR,throws,Hammer Throw
+F,28.0,162.0,49.0,SVK,distance,Marathon
+M,21.0,168.0,53.0,ETH,distance,Marathon
+F,27.0,175.0,89.0,USA,throws,Hammer Throw
+F,44.0,160.0,45.0,ITA,distance,Marathon
+F,23.0,182.0,115.0,CHN,throws,Shot Put
+M,23.0,190.0,140.0,AUS,throws,Shot Put
+M,30.0,152.0,61.0,KEN,distance,Marathon
+F,27.0,176.0,87.0,NED,throws,Shot Put
+M,26.0,198.0,77.0,UKR,high jump,High Jump
+F,37.0,172.0,89.0,TTO,throws,Shot Put
+M,25.0,193.0,120.0,BLR,throws,Hammer Throw
+F,26.0,159.0,45.0,MAR,distance,Marathon
+M,22.0,173.0,54.0,MAR,distance,"5,000 metres"
+F,31.0,159.0,46.0,IRL,distance,Marathon
+M,25.0,183.0,69.0,CAN,distance,"5,000 metres"
+M,23.0,185.0,66.0,ARG,distance,Marathon
+M,26.0,197.0,78.0,SVK,high jump,High Jump
+M,19.0,191.0,138.0,POL,throws,Shot Put
+F,30.0,160.0,43.0,ETH,distance,"10,000 metres"
+M,24.0,175.0,64.0,GBR,distance,"5,000 metres"
+F,26.0,175.0,70.0,CUB,throws,Discus Throw
+M,27.0,175.0,54.0,BEL,distance,Marathon
+F,41.0,162.0,54.0,ECU,distance,Marathon
+F,35.0,171.0,90.0,USA,throws,Hammer Throw
+M,25.0,168.0,57.0,JAM,distance,"5,000 metres"
+F,19.0,166.0,49.0,TUR,distance,"10,000 metres + 5,000 metres"
+F,23.0,178.0,116.0,USA,throws,Discus Throw
+F,30.0,176.0,136.0,USA,throws,Shot Put
+F,22.0,172.0,57.0,BEL,distance,"5,000 metres"
+M,28.0,183.0,68.0,MRI,distance,Marathon
+M,37.0,187.0,117.0,ESP,throws,Discus Throw
+M,28.0,169.0,58.0,PAN,distance,Marathon
+M,37.0,165.0,61.0,ESP,distance,Marathon
+M,25.0,198.0,73.0,PUR,high jump,High Jump
+F,39.0,168.0,52.0,LAT,distance,Marathon
+F,24.0,177.0,56.0,SLO,high jump,High Jump
+F,33.0,155.0,48.0,ECU,distance,Marathon
+M,28.0,170.0,60.0,BRN,distance,"10,000 metres"
+M,26.0,190.0,76.0,PER,high jump,High Jump
+F,29.0,164.0,52.0,ARG,distance,Marathon
+M,25.0,175.0,57.0,USA,distance,"5,000 metres"
+F,27.0,165.0,52.0,ISR,distance,Marathon
+F,25.0,180.0,97.0,CHN,throws,Discus Throw
+F,23.0,157.0,50.0,TPE,distance,Marathon
+M,23.0,176.0,60.0,BRN,distance,"10,000 metres"
+F,32.0,153.0,40.0,KEN,distance,"10,000 metres + 5,000 metres"
+M,28.0,190.0,75.0,ITA,high jump,High Jump
+M,27.0,173.0,53.0,ZAM,distance,Marathon
+M,22.0,170.0,63.0,MAW,distance,"5,000 metres"
+M,28.0,194.0,74.0,CYP,high jump,High Jump
+M,23.0,189.0,74.0,BLR,high jump,High Jump
+M,26.0,187.0,110.0,ESP,throws,Hammer Throw
+F,35.0,164.0,47.0,ROU,distance,Marathon
+M,30.0,180.0,64.0,IRL,distance,Marathon
+M,42.0,171.0,57.0,COL,distance,Marathon
+F,29.0,180.0,100.0,ARG,throws,Discus Throw
+F,30.0,161.0,49.0,USA,distance,"5,000 metres"
+F,38.0,163.0,54.0,IRL,distance,Marathon
+M,37.0,173.0,62.0,CAN,distance,Marathon
+M,38.0,178.0,58.0,SRI,distance,Marathon
+F,23.0,185.0,93.0,GER,throws,Discus Throw
+F,22.0,178.0,112.0,CAN,throws,Shot Put
+M,23.0,201.0,125.0,USA,throws,Shot Put
+M,24.0,172.0,54.0,HUN,distance,Marathon
+M,29.0,182.0,62.0,URU,distance,Marathon
+M,29.0,180.0,63.0,URU,distance,Marathon
+F,18.0,185.0,56.0,USA,high jump,High Jump
+F,24.0,160.0,50.0,USA,distance,"5,000 metres"
+F,35.0,166.0,52.0,BRA,distance,Marathon
+M,35.0,173.0,60.0,POR,distance,Marathon
+M,22.0,191.0,104.0,JAM,throws,Discus Throw
+F,32.0,180.0,110.0,ARG,throws,Hammer Throw
+M,29.0,205.0,124.0,GER,throws,Shot Put
+F,35.0,164.0,54.0,ALG,distance,Marathon
+M,27.0,170.0,58.0,MGL,distance,Marathon
+F,41.0,162.0,43.0,FRA,distance,Marathon
+F,33.0,155.0,43.0,USA,distance,Marathon
+F,26.0,156.0,50.0,BRA,distance,"10,000 metres"
+F,24.0,161.0,53.0,PER,distance,Marathon
+F,25.0,178.0,97.0,BRA,throws,Discus Throw
+F,31.0,164.0,46.0,NED,distance,Marathon
+F,43.0,159.0,46.0,BEL,distance,Marathon
+M,22.0,188.0,112.0,MEX,throws,Hammer Throw
+M,22.0,167.0,48.0,ETH,distance,"10,000 metres"
+F,26.0,180.0,58.0,BUL,high jump,High Jump
+M,20.0,195.0,118.0,AUS,throws,Discus Throw
+F,20.0,181.0,110.0,TUR,throws,Shot Put
+F,33.0,163.0,55.0,ESP,distance,Marathon
+F,26.0,156.0,45.0,ETH,distance,Marathon
+F,31.0,166.0,50.0,ETH,distance,"10,000 metres"
+F,37.0,155.0,43.0,GBR,distance,Marathon
+F,32.0,162.0,51.0,BLR,distance,Marathon
+M,33.0,187.0,100.0,BRA,throws,Hammer Throw
+M,29.0,170.0,55.0,CHN,distance,Marathon
+F,26.0,173.0,95.0,CMR,throws,Shot Put
+M,24.0,183.0,69.0,LTU,distance,Marathon
+M,38.0,174.0,58.0,BRA,distance,Marathon
+F,38.0,158.0,46.0,BRA,distance,Marathon
+F,38.0,170.0,62.0,DEN,distance,Marathon
+F,35.0,173.0,58.0,LTU,distance,Marathon
+M,26.0,196.0,83.0,CAN,high jump,High Jump
+M,28.0,184.0,113.0,GBR,throws,Hammer Throw
+F,36.0,160.0,46.0,POL,distance,Marathon
+F,26.0,180.0,76.0,BLR,throws,Shot Put
+F,39.0,167.0,54.0,CAN,distance,Marathon
+F,27.0,177.0,100.0,CHI,throws,Shot Put
+M,22.0,175.0,55.0,CHN,distance,Marathon
+F,28.0,174.0,56.0,UZB,high jump,High Jump
+M,22.0,171.0,60.0,ETH,distance,"5,000 metres"
+M,32.0,171.0,61.0,BRN,distance,"10,000 metres"
+M,23.0,170.0,56.0,MAR,distance,Marathon
+M,21.0,185.0,105.0,QAT,throws,Hammer Throw
+M,26.0,198.0,130.0,CGO,throws,Shot Put
+M,39.0,202.0,165.0,MDA,throws,Shot Put
+F,28.0,164.0,53.0,HUN,distance,Marathon
+F,26.0,172.0,55.0,TUR,distance,Marathon
+M,23.0,180.0,64.0,MAR,distance,"5,000 metres"
+F,26.0,164.0,51.0,BRN,distance,Marathon
+M,37.0,168.0,59.0,ESP,distance,Marathon
+F,31.0,170.0,80.0,VEN,throws,Shot Put
+M,26.0,173.0,61.0,CHI,distance,Marathon
+M,25.0,183.0,67.0,JPN,high jump,High Jump
+M,25.0,198.0,114.0,USA,throws,Discus Throw
+M,27.0,186.0,126.0,POL,throws,Hammer Throw
+M,33.0,175.0,58.0,GBR,distance,"10,000 metres + 5,000 metres"
+M,25.0,179.0,63.0,GBR,distance,"5,000 metres"
+F,33.0,166.0,53.0,POR,distance,Marathon
+F,22.0,184.0,95.0,CHN,throws,Discus Throw
+M,28.0,190.0,100.0,CUB,throws,Discus Throw
+M,27.0,173.0,68.0,ESP,distance,"5,000 metres"
+M,25.0,203.0,158.0,USA,throws,Discus Throw
+F,27.0,169.0,94.0,POL,throws,Hammer Throw
+F,26.0,192.0,98.0,GER,throws,Discus Throw
+F,27.0,170.0,52.0,MDA,distance,Marathon
+F,35.0,166.0,47.0,USA,distance,Marathon
+F,24.0,163.0,50.0,MEX,distance,"10,000 metres"
+M,30.0,183.0,64.0,GER,distance,Marathon
+F,34.0,178.0,75.0,UKR,throws,Discus Throw
+F,24.0,168.0,66.0,CUB,throws,Hammer Throw
+M,33.0,181.0,70.0,EST,distance,Marathon
+F,27.0,178.0,68.0,ANT,high jump,High Jump
+F,34.0,160.0,47.0,JPN,distance,Marathon
+M,24.0,193.0,118.0,MNE,throws,Discus Throw
+M,25.0,191.0,89.0,ROU,throws,Shot Put
+M,29.0,185.0,70.0,DJI,distance,Marathon
+F,32.0,175.0,96.0,CHI,throws,Discus Throw
+F,23.0,184.0,89.0,GER,throws,Shot Put
+F,23.0,178.0,105.0,CHN,throws,Shot Put
+M,38.0,177.0,59.0,GUA,distance,Marathon
+F,26.0,162.0,49.0,ESP,distance,"10,000 metres"
+M,26.0,180.0,58.0,ETH,distance,"5,000 metres"
+M,22.0,171.0,56.0,ETH,distance,"5,000 metres"
+M,29.0,175.0,61.0,RSA,distance,"5,000 metres"
+M,24.0,190.0,96.0,IRI,throws,Hammer Throw
+M,29.0,205.0,72.0,SYR,high jump,High Jump
+M,21.0,189.0,118.0,NZL,throws,Shot Put
+M,36.0,172.0,58.0,CAN,distance,Marathon
+M,27.0,174.0,60.0,COL,distance,Marathon
+F,33.0,186.0,95.0,POL,throws,Discus Throw
+F,34.0,160.0,47.0,ARG,distance,Marathon
+F,27.0,175.0,105.0,CHN,throws,Shot Put
+M,37.0,162.0,53.0,RSA,distance,Marathon
+M,28.0,166.0,56.0,IND,distance,Marathon
+M,33.0,190.0,110.0,IND,throws,Discus Throw
+M,28.0,191.0,81.0,GBR,high jump,High Jump
+F,32.0,175.0,58.0,SLO,distance,Marathon
+F,26.0,167.0,52.0,NOR,distance,"10,000 metres + 5,000 metres"
+M,26.0,175.0,56.0,ISR,distance,Marathon
+F,25.0,183.0,104.0,POL,throws,Shot Put
+M,25.0,200.0,130.0,LTU,throws,Discus Throw
+M,20.0,199.0,120.0,ISL,throws,Discus Throw
+F,37.0,159.0,40.0,ERI,distance,Marathon
+M,31.0,192.0,120.0,IRI,throws,Discus Throw
+M,18.0,170.0,63.0,ETH,distance,"10,000 metres"
+F,26.0,165.0,48.0,GER,distance,Marathon
+F,26.0,167.0,50.0,GER,distance,Marathon
+F,24.0,160.0,51.0,USA,distance,"10,000 metres"
+F,28.0,165.0,52.0,NZL,distance,"5,000 metres"
+M,24.0,194.0,135.0,POL,throws,Shot Put
+M,33.0,198.0,115.0,AUS,throws,Discus Throw
+M,29.0,197.0,135.0,SWE,throws,Discus Throw
+M,26.0,207.0,120.0,GER,throws,Discus Throw
+M,31.0,201.0,126.0,GER,throws,Discus Throw
+F,32.0,163.0,45.0,USA,distance,Marathon
+M,24.0,179.0,62.0,GBR,distance,Marathon
+M,27.0,180.0,68.0,GBR,distance,Marathon
+F,29.0,170.0,55.0,TUR,distance,Marathon
+F,32.0,175.0,85.0,GER,throws,Hammer Throw
+F,21.0,181.0,61.0,UKR,high jump,High Jump
+F,30.0,150.0,44.0,MEX,distance,Marathon
+F,35.0,167.0,52.0,LAT,distance,Marathon
+M,22.0,191.0,145.0,USA,throws,Shot Put
+F,29.0,174.0,53.0,AUS,distance,"5,000 metres"
+F,25.0,170.0,75.0,GBR,throws,Hammer Throw
+M,32.0,173.0,60.0,TPE,distance,Marathon
+F,24.0,183.0,96.0,UKR,throws,Shot Put
+M,27.0,190.0,117.0,TKM,throws,Hammer Throw
+M,31.0,175.0,57.0,TUN,distance,Marathon
+F,23.0,160.0,54.0,USA,distance,"5,000 metres"
+F,32.0,176.0,59.0,USA,high jump,High Jump
+F,33.0,177.0,80.0,SVK,throws,Hammer Throw
+F,18.0,188.0,75.0,CZE,high jump,High Jump
+M,22.0,186.0,70.0,TPE,high jump,High Jump
+F,28.0,164.0,48.0,TPE,distance,Marathon
+F,22.0,165.0,50.0,CHN,distance,Marathon
+F,31.0,166.0,48.0,USA,distance,"10,000 metres"
+F,37.0,168.0,50.0,FIN,distance,Marathon
+M,26.0,171.0,58.0,AZE,distance,"5,000 metres"
+F,33.0,163.0,43.0,KOR,distance,Marathon
+F,36.0,168.0,44.0,ITA,distance,Marathon
+F,20.0,175.0,81.0,GBS,throws,Shot Put
+F,26.0,163.0,50.0,USA,distance,"10,000 metres"
+F,25.0,160.0,43.0,ITA,distance,"10,000 metres"
+F,22.0,182.0,82.0,THA,throws,Discus Throw
+M,32.0,196.0,74.0,CYP,high jump,High Jump
+M,31.0,170.0,55.0,ROU,distance,Marathon
+M,25.0,170.0,62.0,BDI,distance,"10,000 metres + 5,000 metres"
+M,36.0,169.0,56.0,JPN,distance,Marathon
+F,32.0,156.0,41.0,JPN,distance,Marathon
+M,31.0,188.0,138.0,BUL,throws,Shot Put
+M,24.0,202.0,144.0,KAZ,throws,Shot Put
+M,22.0,196.0,76.0,BUL,high jump,High Jump
+F,33.0,154.0,43.0,IND,distance,Marathon
+M,30.0,165.0,54.0,ECU,distance,Marathon
+M,29.0,187.0,106.0,CUB,throws,Hammer Throw
+M,26.0,207.0,120.0,GER,throws,Discus Throw
+F,26.0,160.0,43.0,KEN,distance,Marathon
+F,39.0,174.0,51.0,SRB,distance,Marathon
+F,35.0,165.0,46.0,NAM,distance,Marathon
+F,27.0,185.0,127.0,USA,throws,Shot Put
+M,35.0,188.0,102.0,USA,throws,Hammer Throw
+F,21.0,186.0,77.0,BAR,high jump,High Jump
+M,30.0,160.0,50.0,TAN,distance,Marathon
+M,32.0,170.0,58.0,HUN,distance,Marathon
+F,25.0,182.0,68.0,GER,high jump,High Jump
+M,35.0,172.0,63.0,ZIM,distance,Marathon
+F,21.0,180.0,64.0,CYP,high jump,High Jump
+F,30.0,172.0,55.0,RSA,distance,Marathon
+M,29.0,181.0,65.0,GRE,distance,Marathon
+M,23.0,172.0,58.0,KEN,distance,"10,000 metres"
+M,29.0,173.0,62.0,LTU,distance,Marathon
+M,37.0,196.0,125.0,EST,throws,Discus Throw
+M,34.0,170.0,62.0,TUR,distance,Marathon
+M,32.0,178.0,59.0,NAM,distance,Marathon
+F,26.0,170.0,89.0,IND,throws,Shot Put
+M,22.0,175.0,54.0,TUR,distance,"10,000 metres + 5,000 metres"
+F,24.0,166.0,85.0,TUR,throws,Hammer Throw
+M,41.0,166.0,56.0,USA,distance,Marathon
+F,27.0,164.0,50.0,UZB,distance,"10,000 metres + Marathon"
+M,24.0,171.0,68.0,GEO,distance,Marathon
+F,26.0,165.0,60.0,UZB,distance,Marathon
+M,23.0,185.0,120.0,UZB,throws,Hammer Throw
+F,23.0,153.0,42.0,PRK,distance,Marathon
+F,23.0,153.0,42.0,PRK,distance,Marathon
+F,27.0,161.0,48.0,PRK,distance,Marathon
+F,36.0,166.0,48.0,BIH,distance,Marathon
+M,36.0,172.0,57.0,ROT,distance,Marathon
+F,28.0,185.0,68.0,SWE,high jump,High Jump
+M,27.0,173.0,54.0,USA,distance,"10,000 metres"
+M,31.0,167.0,57.0,KEN,distance,Marathon
+M,28.0,170.0,60.0,AZE,distance,Marathon
+F,31.0,160.0,50.0,KEN,distance,Marathon
+M,27.0,172.0,56.0,UGA,distance,Marathon
+F,32.0,155.0,49.0,BRN,distance,Marathon
+M,41.0,179.0,60.0,MAR,distance,Marathon
+M,31.0,171.0,55.0,JPN,distance,Marathon
+F,32.0,168.0,72.0,GER,throws,Hammer Throw
+F,21.0,168.0,78.0,UKR,throws,Hammer Throw
+F,22.0,183.0,86.0,JAM,throws,Discus Throw
+M,22.0,172.0,65.0,KEN,distance,"5,000 metres"
+M,31.0,187.0,140.0,SRB,throws,Shot Put
+M,26.0,192.0,115.0,BLR,throws,Hammer Throw
+F,21.0,167.0,73.0,POL,throws,Hammer Throw
+M,25.0,188.0,59.0,BRN,distance,Marathon
+M,29.0,170.0,59.0,USA,distance,"10,000 metres"
+M,33.0,177.0,54.0,KEN,distance,Marathon
+F,26.0,155.0,55.0,KGZ,distance,Marathon
+M,39.0,183.0,66.0,SLO,distance,Marathon
+F,32.0,167.0,50.0,UKR,distance,Marathon
+M,27.0,183.0,134.0,USA,throws,Shot Put
+M,37.0,204.0,132.0,HUN,throws,Discus Throw
+F,31.0,178.0,55.0,POL,distance,Marathon
+M,31.0,169.0,54.0,POL,distance,Marathon
+M,26.0,183.0,70.0,KAZ,distance,Marathon
+M,35.0,186.0,68.0,SUI,distance,Marathon
+M,23.0,189.0,73.0,ISR,high jump,High Jump
+F,30.0,172.0,54.0,NED,distance,"10,000 metres + 5,000 metres"
+M,27.0,198.0,119.0,EST,throws,Discus Throw
+M,25.0,194.0,89.0,USA,high jump,High Jump
+M,30.0,166.0,55.0,ITA,distance,Marathon
+M,26.0,165.0,60.0,ALG,distance,Marathon
+F,23.0,172.0,55.0,SEY,high jump,High Jump
+M,31.0,194.0,120.0,KAZ,throws,Discus Throw
+F,26.0,164.0,53.0,AUS,distance,"5,000 metres"
+M,41.0,173.0,58.0,USA,distance,"5,000 metres"
+F,21.0,177.0,57.0,SWE,distance,"10,000 metres"
+F,19.0,180.0,68.0,GBR,high jump,High Jump
+F,29.0,182.0,88.0,GBR,throws,Discus Throw
+M,32.0,186.0,127.0,ARG,throws,Shot Put
+F,20.0,173.0,84.0,JAM,throws,Discus Throw
+F,36.0,165.0,51.0,IRL,distance,Marathon
+F,33.0,161.0,48.0,UKR,distance,Marathon
+M,19.0,175.0,56.0,STP,distance,"5,000 metres"
+F,27.0,170.0,100.0,COL,throws,Shot Put
+F,32.0,180.0,80.0,BLR,throws,Shot Put
+F,18.0,179.0,59.0,UKR,high jump,High Jump
+F,23.0,165.0,98.0,JAM,throws,Hammer Throw
+F,31.0,161.0,43.0,POL,distance,Marathon
+F,35.0,176.0,63.0,GEO,high jump,High Jump
+F,30.0,184.0,66.0,POL,high jump,High Jump
+M,26.0,175.0,67.0,ETH,distance,Marathon
+M,38.0,177.0,116.0,ITA,throws,Hammer Throw
+F,26.0,178.0,77.0,CHN,throws,Hammer Throw
+F,35.0,174.0,57.0,LTU,distance,Marathon
+M,29.0,177.0,106.0,SVK,throws,Hammer Throw
+F,30.0,180.0,71.0,CUB,throws,Shot Put
+F,30.0,165.0,48.0,EST,distance,Marathon
+F,30.0,164.0,48.0,EST,distance,Marathon
+F,30.0,163.0,48.0,EST,distance,Marathon
+F,34.0,153.0,47.0,MGL,distance,Marathon
+F,44.0,160.0,55.0,CAM,distance,Marathon
+M,33.0,165.0,57.0,PER,distance,Marathon
+M,34.0,204.0,142.0,POL,throws,Shot Put
+F,22.0,175.0,90.0,BLR,throws,Hammer Throw
+F,32.0,155.0,48.0,CAN,distance,"10,000 metres + Marathon"
+M,23.0,195.0,97.0,MDA,throws,Hammer Throw
+F,28.0,174.0,80.0,MDA,throws,Hammer Throw
+F,30.0,186.0,82.0,MDA,throws,Hammer Throw
+F,30.0,164.0,50.0,LAT,distance,Marathon
+M,32.0,180.0,60.0,SSD,distance,Marathon
+F,33.0,160.0,55.0,PAR,distance,Marathon
+M,35.0,187.0,120.0,ESP,throws,Discus Throw
+F,28.0,175.0,85.0,BRA,throws,Discus Throw
+F,27.0,172.0,95.0,HUN,throws,Shot Put
+F,21.0,165.0,44.0,KGZ,distance,"10,000 metres"
+M,29.0,186.0,67.0,CAN,high jump,High Jump
+F,27.0,149.0,45.0,MAW,distance,Marathon
+M,33.0,169.0,56.0,ARG,distance,Marathon
+F,27.0,173.0,52.0,CRO,distance,Marathon
+F,29.0,176.0,94.0,BUL,throws,Shot Put
+F,36.0,174.0,53.0,AUT,distance,Marathon
+F,27.0,165.0,49.0,BLR,distance,Marathon
+M,33.0,193.0,130.0,POL,throws,Discus Throw
+F,25.0,176.0,53.0,GBR,distance,"5,000 metres"
+M,25.0,196.0,107.0,USA,throws,Hammer Throw
+M,24.0,191.0,67.0,AUS,distance,"5,000 metres"
+M,29.0,175.0,53.0,AUS,distance,"10,000 metres"
+F,29.0,165.0,52.0,USA,high jump,High Jump
+M,25.0,188.0,66.0,USA,distance,"5,000 metres"
+M,25.0,182.0,71.0,ESP,distance,"5,000 metres"
+F,29.0,152.0,45.0,PER,distance,Marathon
+M,35.0,186.0,110.0,CZE,throws,Hammer Throw
+M,34.0,178.0,72.0,GRE,distance,Marathon
+M,25.0,177.0,59.0,ERI,distance,Marathon
+M,30.0,196.0,120.0,BIH,throws,Shot Put
+M,30.0,178.0,64.0,ITA,distance,Marathon
+M,22.0,201.0,115.0,CRO,throws,Shot Put
+M,25.0,198.0,110.0,BEL,throws,Discus Throw
+M,23.0,188.0,112.0,GBR,throws,Hammer Throw
+M,26.0,173.0,58.0,GBR,distance,"10,000 metres"
+F,22.0,165.0,50.0,BUL,distance,Marathon
+M,25.0,178.0,62.0,NOR,distance,Marathon
+M,31.0,157.0,52.0,RSA,distance,"10,000 metres"
+M,28.0,172.0,57.0,ARG,distance,Marathon
+M,28.0,165.0,52.0,ISR,distance,Marathon
+M,26.0,169.0,62.0,IRI,distance,Marathon
+F,30.0,166.0,50.0,POR,distance,Marathon
+M,31.0,203.0,120.0,IRI,throws,Hammer Throw
+M,22.0,191.0,124.0,NGR,throws,Shot Put
+M,25.0,170.0,54.0,KEN,distance,"10,000 metres"
+F,33.0,160.0,50.0,RWA,distance,Marathon
+F,30.0,193.0,94.0,GER,throws,Discus Throw
+M,20.0,167.0,55.0,KEN,distance,"5,000 metres"
+M,23.0,174.0,52.0,JPN,distance,"10,000 metres + 5,000 metres"
+M,27.0,160.0,52.0,TUR,distance,Marathon
+M,20.0,186.0,69.0,BLR,high jump,High Jump
+M,26.0,182.0,66.0,BEL,distance,Marathon
+M,27.0,165.0,54.0,NED,distance,Marathon
+F,36.0,167.0,48.0,NAM,distance,Marathon
+M,25.0,170.0,57.0,MYA,distance,"5,000 metres"
+F,35.0,163.0,50.0,ESP,distance,Marathon
+M,34.0,187.0,120.0,TJK,throws,Hammer Throw
+M,28.0,158.0,54.0,ZIM,distance,Marathon
+M,23.0,167.0,65.0,KEN,distance,"5,000 metres"
+M,25.0,195.0,140.0,CAN,throws,Shot Put
+F,31.0,168.0,50.0,SGP,distance,Marathon
+M,25.0,208.0,120.0,UKR,throws,Discus Throw
+F,36.0,168.0,53.0,SUI,distance,Marathon
+M,23.0,167.0,55.0,BDI,distance,Marathon
+M,26.0,162.0,52.0,BDI,distance,Marathon
+F,31.0,168.0,60.0,LIB,distance,Marathon
+F,30.0,175.0,90.0,UKR,throws,Hammer Throw
+M,27.0,196.0,128.0,POL,throws,Hammer Throw
+F,31.0,183.0,59.0,BDI,distance,"10,000 metres"
+M,30.0,184.0,70.0,EST,distance,Marathon
+F,27.0,155.0,45.0,ZIM,distance,Marathon
+M,33.0,163.0,56.0,ZIM,distance,Marathon
+M,29.0,164.0,57.0,RSA,distance,Marathon
+F,26.0,160.0,50.0,KEN,distance,"5,000 metres"
+F,27.0,177.0,94.0,UKR,throws,Shot Put
+F,27.0,158.0,48.0,CAN,distance,"5,000 metres"
+F,27.0,178.0,102.0,NGR,throws,Discus Throw
+F,26.0,175.0,63.0,UKR,high jump,High Jump
+F,21.0,173.0,100.0,NGR,throws,Shot Put
+M,26.0,186.0,70.0,UKR,distance,Marathon
+F,40.0,165.0,55.0,CHI,distance,Marathon
+F,31.0,164.0,45.0,JPN,distance,"5,000 metres"
+M,34.0,197.0,92.0,GER,high jump,High Jump
+F,27.0,158.0,46.0,COL,distance,Marathon
+M,27.0,160.0,50.0,VEN,distance,Marathon
+M,21.0,180.0,90.0,COL,throws,Discus Throw
+M,27.0,181.0,63.0,GER,distance,"5,000 metres"
+M,25.0,170.0,53.0,JPN,distance,"10,000 metres + 5,000 metres"
+M,23.0,160.0,50.0,PER,distance,"10,000 metres"
+M,30.0,178.0,57.0,TUR,distance,Marathon
+M,23.0,162.0,50.0,PER,distance,Marathon
+M,37.0,167.0,55.0,PER,distance,Marathon
+M,25.0,165.0,53.0,PRK,distance,Marathon
+F,24.0,187.0,63.0,LTU,high jump,High Jump
+F,33.0,173.0,53.0,HUN,distance,Marathon
+F,33.0,164.0,57.0,ECU,distance,Marathon
+M,31.0,186.0,110.0,CYP,throws,Discus Throw
+M,34.0,188.0,116.0,HUN,throws,Hammer Throw
+F,20.0,182.0,65.0,AUS,high jump,High Jump
+M,37.0,170.0,55.0,BRA,distance,Marathon
+F,42.0,163.0,50.0,GBR,distance,"10,000 metres"
+F,38.0,167.0,49.0,ARG,distance,Marathon
+F,36.0,158.0,46.0,MEX,distance,Marathon
+M,30.0,163.0,58.0,CUB,distance,Marathon
+F,25.0,175.0,74.0,CUB,throws,Discus Throw
+F,26.0,183.0,85.0,CRO,throws,Discus Throw
+M,41.0,165.0,55.0,ITA,distance,Marathon
+F,32.0,170.0,58.0,MNE,distance,Marathon
+M,29.0,169.0,62.0,UZB,distance,Marathon
+M,21.0,196.0,120.0,BIH,throws,Shot Put
+M,29.0,188.0,70.0,GER,distance,Marathon
+F,32.0,165.0,46.0,RSA,distance,Marathon
+M,33.0,176.0,62.0,ECU,distance,Marathon
+F,30.0,165.0,53.0,VEN,distance,Marathon
+F,27.0,165.0,55.0,KGZ,distance,Marathon
+M,30.0,177.0,57.0,IRL,distance,Marathon
+F,24.0,170.0,51.0,GBR,distance,"10,000 metres"
+F,28.0,184.0,64.0,FRA,throws,Discus Throw
+F,23.0,173.0,100.0,USA,throws,Hammer Throw
+M,35.0,182.0,70.0,MDA,distance,Marathon
+M,28.0,194.0,80.0,UKR,high jump,High Jump
+M,32.0,177.0,66.0,BLR,distance,Marathon
+M,24.0,195.0,78.0,GER,high jump,High Jump
+F,32.0,159.0,50.0,BOL,distance,Marathon
+F,29.0,186.0,61.0,UZB,high jump,High Jump
+F,33.0,187.0,100.0,IRI,throws,Shot Put
+F,34.0,155.0,42.0,SRI,distance,Marathon
+M,29.0,169.0,53.0,IND,distance,Marathon
+M,25.0,171.0,54.0,LES,distance,Marathon
+F,28.0,168.0,52.0,PUR,distance,Marathon
+M,30.0,172.0,56.0,MEX,distance,Marathon
+F,27.0,164.0,49.0,GRE,distance,Marathon
+F,33.0,160.0,51.0,BEL,distance,Marathon
+M,38.0,179.0,69.0,POR,distance,Marathon
+M,27.0,177.0,120.0,JAM,throws,Shot Put
+F,28.0,154.0,46.0,GRE,distance,Marathon
+M,29.0,166.0,59.0,NEP,distance,"5,000 metres"
+M,27.0,182.0,62.0,GER,distance,"5,000 metres"
+M,30.0,191.0,78.0,SRB,distance,Marathon
+M,25.0,191.0,80.0,MEX,high jump,High Jump
+F,37.0,180.0,85.0,FRA,throws,Discus Throw
+M,25.0,180.0,75.0,USA,high jump,High Jump
+M,26.0,185.0,62.0,NZL,distance,"10,000 metres"
+M,25.0,176.0,60.0,AUS,distance,"5,000 metres"
+F,26.0,157.0,46.0,POR,distance,"10,000 metres"
+M,34.0,172.0,65.0,BRA,distance,Marathon
+F,30.0,178.0,88.0,VEN,throws,Hammer Throw
+M,30.0,174.0,58.0,BLR,distance,Marathon
+M,25.0,187.0,90.0,BRA,throws,Shot Put
+F,33.0,155.0,46.0,MEX,distance,"10,000 metres"
+F,36.0,163.0,57.0,CHI,distance,Marathon
+M,24.0,177.0,63.0,BRN,distance,"5,000 metres"
+M,24.0,192.0,75.0,SMR,high jump,High Jump
+F,22.0,181.0,53.0,ITA,high jump,High Jump
+M,28.0,164.0,64.0,COL,distance,Marathon
+M,30.0,181.0,61.0,USA,distance,"10,000 metres + Marathon"
+M,27.0,174.0,62.0,UKR,distance,Marathon
+M,28.0,176.0,57.0,TUN,distance,Marathon
+M,23.0,176.0,56.0,ALG,distance,Marathon
+F,22.0,158.0,54.0,UAE,distance,"10,000 metres"
+F,27.0,193.0,103.0,CZE,throws,Hammer Throw
+F,28.0,180.0,120.0,TUR,throws,Hammer Throw
+F,28.0,168.0,47.0,KEN,distance,"10,000 metres"
+M,27.0,186.0,90.0,IRI,throws,Discus Throw
+F,28.0,182.0,82.0,AUS,throws,Discus Throw
+F,37.0,162.0,47.0,GBR,distance,Marathon
+F,26.0,176.0,62.0,FIN,high jump,High Jump
+F,35.0,155.0,43.0,BRA,distance,Marathon
+M,30.0,171.0,56.0,JPN,distance,Marathon
+F,20.0,165.0,109.0,USA,throws,Shot Put
+M,29.0,182.0,111.0,CRC,throws,Hammer Throw
+F,21.0,177.0,60.0,LCA,high jump,High Jump
+F,30.0,160.0,48.0,GER,distance,Marathon
+F,30.0,180.0,115.0,GER,throws,Shot Put
+F,24.0,165.0,52.0,RSA,distance,"10,000 metres"
+M,32.0,175.0,59.0,IRL,distance,Marathon
+F,25.0,152.0,69.0,CAN,distance,"5,000 metres"
+F,20.0,156.0,43.0,JPN,distance,"10,000 metres"
+M,34.0,198.0,120.0,UKR,throws,Discus Throw
+F,31.0,188.0,95.0,LTU,throws,Discus Throw
+F,30.0,175.0,80.0,SEN,throws,Hammer Throw
+M,33.0,178.0,62.0,POL,distance,Marathon
+M,32.0,183.0,60.0,AUS,distance,Marathon
+M,25.0,168.0,58.0,KOR,distance,Marathon
+M,24.0,167.0,48.0,JPN,distance,"10,000 metres"
+M,24.0,190.0,78.0,BRA,high jump,High Jump
+F,26.0,178.0,58.0,CRO,high jump,High Jump
+M,29.0,172.0,58.0,IND,distance,Marathon
+M,38.0,184.0,68.0,UKR,distance,Marathon
+M,21.0,201.0,114.0,NOR,throws,Discus Throw
+M,23.0,186.0,125.0,GRE,throws,Shot Put
+F,24.0,183.0,101.0,AZE,throws,Hammer Throw
+F,26.0,180.0,74.0,SWE,high jump,High Jump
+M,24.0,192.0,82.0,PUR,high jump,High Jump
+F,36.0,163.0,55.0,KAZ,distance,Marathon
+M,24.0,168.0,59.0,ROU,distance,Marathon
+F,23.0,178.0,87.0,BLR,throws,Hammer Throw
+F,28.0,157.0,42.0,BEL,distance,Marathon
+M,36.0,185.0,96.0,FIN,throws,Hammer Throw
+M,22.0,181.0,62.0,KOR,distance,Marathon
+F,32.0,179.0,48.0,LCA,high jump,High Jump
+M,35.0,171.0,59.0,THA,distance,Marathon
+M,34.0,180.0,85.0,AUS,distance,"10,000 metres"
+M,23.0,200.0,155.0,SWE,throws,Discus Throw
+M,25.0,190.0,125.0,CZE,throws,Shot Put
+F,40.0,168.0,47.0,UKR,distance,Marathon
+M,22.0,188.0,71.0,AUS,high jump,High Jump
+F,33.0,162.0,50.0,BLR,distance,Marathon
+F,28.0,175.0,80.0,CAN,throws,Hammer Throw
+M,26.0,198.0,117.0,GER,throws,Shot Put
+F,40.0,165.0,45.0,ITA,distance,Marathon
+F,24.0,178.0,94.0,CHN,throws,Discus Throw
+F,31.0,160.0,45.0,KEN,distance,Marathon
+F,22.0,174.0,93.0,MDA,throws,Shot Put
+F,25.0,183.0,103.0,CAN,throws,Shot Put
+F,24.0,154.0,38.0,JPN,distance,"5,000 metres"
+F,26.0,173.0,57.0,HUN,high jump,High Jump
+F,27.0,154.0,46.0,HUN,distance,Marathon
+M,34.0,186.0,70.0,POL,distance,Marathon
+F,27.0,149.0,45.0,PHI,distance,Marathon
+M,34.0,160.0,54.0,ERI,distance,"10,000 metres"
+F,28.0,153.0,39.0,JPN,distance,"10,000 metres"
+M,38.0,151.0,55.0,CAM,distance,Marathon
+F,28.0,154.0,39.0,JPN,distance,Marathon
+M,25.0,168.0,47.0,KEN,distance,"10,000 metres"
+F,22.0,170.0,82.0,FRA,throws,Hammer Throw
+M,23.0,164.0,52.0,ISR,distance,Marathon
+F,21.0,168.0,52.0,ETH,distance,"5,000 metres"
+F,30.0,156.0,47.0,PER,distance,Marathon
+F,22.0,178.0,90.0,KAZ,throws,Discus Throw
+M,29.0,180.0,56.0,ERI,distance,"10,000 metres"
+M,26.0,172.0,56.0,GBR,distance,Marathon
+F,37.0,158.0,47.0,THA,distance,Marathon
+M,30.0,187.0,74.0,POL,high jump,High Jump
+F,23.0,165.0,89.0,JAM,throws,Shot Put
+M,32.0,191.0,81.0,BAH,high jump,High Jump
+M,21.0,183.0,83.0,AUS,distance,"5,000 metres"
+M,40.0,186.0,110.0,BLR,throws,Hammer Throw
+F,25.0,148.0,44.0,ISR,distance,Marathon
+M,31.0,188.0,120.0,ESP,throws,Shot Put
+F,31.0,164.0,48.0,ROU,distance,Marathon
+M,24.0,181.0,59.0,ETH,distance,"10,000 metres"
+F,34.0,175.0,80.0,SRB,throws,Discus Throw
+M,30.0,190.0,65.0,PER,distance,"5,000 metres"
+F,24.0,155.0,68.0,CAN,high jump,High Jump
+F,28.0,166.0,52.0,AUS,distance,Marathon
+F,23.0,188.0,68.0,ITA,high jump,High Jump
+M,31.0,175.0,58.0,GUA,distance,Marathon
+F,31.0,162.0,52.0,ETH,distance,Marathon
+M,26.0,169.0,58.0,MGL,distance,Marathon
+F,31.0,157.0,45.0,IND,distance,Marathon
+F,26.0,168.0,57.0,GBR,distance,"5,000 metres"
+M,25.0,160.0,65.0,KGZ,distance,Marathon
+F,20.0,154.0,39.0,JPN,distance,"5,000 metres"
+M,25.0,175.0,57.0,DEN,distance,Marathon
+M,29.0,200.0,122.0,POL,throws,Discus Throw
+F,23.0,174.0,92.0,GER,throws,Shot Put
+F,27.0,168.0,53.0,NZL,distance,"5,000 metres"
+M,31.0,179.0,60.0,BEL,distance,Marathon
+M,32.0,162.0,53.0,MEX,distance,Marathon
+F,22.0,181.0,59.0,NED,distance,"10,000 metres"
+F,21.0,183.0,127.0,USA,throws,Discus Throw
+M,30.0,182.0,71.0,GBR,distance,"10,000 metres"
+F,20.0,170.0,94.0,CUB,throws,Shot Put
+M,32.0,204.0,139.0,ESP,throws,Shot Put
+F,25.0,167.0,50.0,GRE,distance,Marathon
+F,32.0,193.0,71.0,CRO,high jump,High Jump
+F,32.0,166.0,53.0,THA,distance,Marathon
+F,30.0,162.0,48.0,CZE,distance,Marathon
+F,39.0,169.0,51.0,CRO,distance,Marathon
+M,32.0,195.0,105.0,UKR,throws,Hammer Throw
+M,24.0,185.0,120.0,NZL,throws,Shot Put
+M,24.0,190.0,65.0,CHN,high jump,High Jump
+F,28.0,175.0,105.0,CHN,throws,Hammer Throw
+M,27.0,178.0,66.0,USA,distance,Marathon
+F,37.0,157.0,44.0,AUS,distance,Marathon
+M,24.0,197.0,130.0,AUT,throws,Discus Throw
+F,33.0,172.0,52.0,AUS,distance,"10,000 metres + 5,000 metres"
+F,25.0,166.0,47.0,AUT,distance,"5,000 metres"
+M,40.0,179.0,64.0,AUS,distance,Marathon
+F,31.0,175.0,69.0,GBR,distance,"5,000 metres"
+M,21.0,188.0,109.0,USA,throws,Hammer Throw
+F,30.0,178.0,95.0,POL,throws,Hammer Throw
+F,34.0,160.0,47.0,CAN,distance,"10,000 metres"
+F,22.0,178.0,77.0,GER,throws,Hammer Throw
+M,20.0,187.0,70.0,KOR,high jump,High Jump
+M,23.0,192.0,70.0,UKR,high jump,High Jump
+M,30.0,174.0,63.0,CHI,distance,Marathon
+F,25.0,165.0,54.0,ETH,distance,"5,000 metres"
+F,28.0,155.0,45.0,HKG,distance,Marathon
+F,25.0,165.0,50.0,CHN,distance,Marathon
+M,22.0,193.0,75.0,KOR,high jump,High Jump
+M,33.0,180.0,63.0,URU,distance,Marathon
+F,24.0,170.0,55.0,KAZ,distance,Marathon
+M,25.0,202.0,77.0,CHN,high jump,High Jump
+F,30.0,183.0,105.0,CHN,throws,Hammer Throw
+M,25.0,170.0,50.0,CHN,distance,Marathon
+F,31.0,180.0,87.0,UKR,throws,Hammer Throw
+M,25.0,193.0,134.0,CRO,throws,Shot Put
+F,28.0,167.0,50.0,LTU,distance,Marathon

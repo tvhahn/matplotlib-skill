@@ -4,12 +4,21 @@ The same file runs in two places:
   * natively, imported by build.py for the pre-renders and by the parity tests;
   * in the browser, inside the Pyodide web worker (fetched as py/runtime.py).
 
-It mirrors tests/test_patterns.py: the script is exec'd with the namespace the
-pattern templates assume (plt, sns, np, pd, Path), with its data staged under a
-generic name in the working directory, and the resulting figure is passed to
-check_figure.inspect().
+Two kinds of script:
+  * patterns (render): mirrors tests/test_patterns.py. The script is exec'd with the
+    namespace the pattern templates assume (plt, sns, np, pd, Path), with its data
+    staged under a generic name in the working directory, and the resulting figure
+    is passed to check_figure.inspect(). Held to the classic look (all findings).
+  * atlas plates (render_plate): the plate file runs as written, as __main__, with
+    __file__ at its place in a mirror of the repo (root/skills/matplotlib/atlas/
+    <slug>.py; the plate finds fonts and data from there). The figure it saves first
+    as PNG is checked the way check_figure.py does (inspected just before that first
+    save) and held to the free look, as proof.py does by default: STYLE findings and
+    the classic "dimgrey" rule are dropped. The PNG shown is the one the script itself
+    saved (its own size, dpi and ground). PDF saves are skipped (not drawn at all).
 """
 
+import ast
 import io
 import os
 import sys
@@ -180,6 +189,154 @@ def counts(issues):
     for i in issues:
         c[i["severity"]] = c.get(i["severity"], 0) + 1
     return c
+
+
+# --------------------------------------------------------------------------- atlas plates
+
+def free_look(issues):
+    """proof.py's default look: no STYLE findings and no classic "dimgrey" rule (C1)."""
+    return [i for i in issues
+            if i["severity"] != "STYLE" and "color='dimgrey'" not in i["message"]]
+
+
+def plate_alt(code, fig):
+    """The plate's docstring head ("Form: claim."), else the figure's titles."""
+    try:
+        doc = ast.get_docstring(ast.parse(code)) or ""
+    except SyntaxError:
+        doc = ""
+    head = " ".join(doc.partition("\n\n")[0].split())
+    return head or _figure_text(fig)
+
+
+def figure_fonts(fig):
+    """Basenames of the font files matplotlib really draws this figure's text with."""
+    from matplotlib import font_manager
+    from matplotlib.text import Text
+
+    names = set()
+    for t in fig.findobj(Text):
+        if t.get_visible() and t.get_text().strip():
+            names.add(Path(font_manager.findfont(t.get_fontproperties())).name)
+    return sorted(names)
+
+
+def _save_format(fname, kwargs):
+    fmt = kwargs.get("format")
+    if not fmt and isinstance(fname, (str, os.PathLike)):
+        fmt = Path(os.fspath(fname)).suffix.lstrip(".")
+    return (fmt or matplotlib.rcParams["savefig.format"]).lower()
+
+
+def run_plate(code, root, rel_path, formats=("png",), check=True):
+    """Run a plate as written; return (saved, stdout, ms, inspect_ms).
+
+    root is the mirror of the repo; rel_path the plate's place in it. The code is
+    written there first (so __file__ is a real file, as when run from the repo). saved
+    describes the first figure saved as PNG: {"fig", "png" (the file's bytes), "issues"
+    (free look, or None when check is False), "svg" (bytes, when asked)}. A script that
+    saves no PNG but leaves a figure open gets that figure, saved at 150 dpi.
+    Raises ScriptError as run_script does.
+    """
+    from matplotlib.figure import Figure
+
+    path = Path(root) / rel_path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(code)
+    name = str(path)
+    reset_style()
+    saved = {}
+    timing = {"inspect": 0.0}
+    original = Figure.savefig
+
+    def savefig(fig, fname, *args, **kwargs):
+        fmt = _save_format(fname, kwargs)
+        if fmt == "pdf":
+            return None  # the page draws no PDF; this saves the time it takes
+        first_png = fmt == "png" and "fig" not in saved
+        if first_png and check:
+            t0 = time.perf_counter()
+            saved["issues"] = free_look(check_figure.inspect(fig)["issues"])
+            timing["inspect"] += time.perf_counter() - t0
+        out = original(fig, fname, *args, **kwargs)
+        if first_png:
+            saved["fig"] = fig
+            if hasattr(fname, "getvalue"):
+                saved["png"] = fname.getvalue()
+            elif isinstance(fname, (str, os.PathLike)):
+                saved["png"] = Path(os.fspath(fname)).read_bytes()
+            if "svg" in formats:
+                buf = io.BytesIO()
+                kw = {k: v for k, v in kwargs.items() if k not in ("format", "metadata")}
+                original(fig, buf, *args, format="svg", metadata={"Date": None, "Creator": None}, **kw)
+                saved["svg"] = buf.getvalue()
+        return out
+
+    old_cwd = os.getcwd()
+    old_out, old_err = sys.stdout, sys.stderr
+    buf = io.StringIO()
+    os.chdir(root)
+    sys.stdout = sys.stderr = buf
+    Figure.savefig = savefig
+    t0 = time.perf_counter()
+    error = None
+    try:
+        ns = {"__name__": "__main__", "__file__": name, "__builtins__": __builtins__}
+        exec(compile(code, name, "exec"), ns)
+        if "fig" not in saved or "png" not in saved:
+            if not plt.get_fignums():
+                error = {"type": "NoFigure", "line": None, "traceback": "",
+                         "message": "The script ran, but saved no PNG and left no figure to show."}
+            else:  # edited code that no longer saves: show the figure it left open
+                fig = plt.gcf()
+                if check:
+                    t1 = time.perf_counter()
+                    saved["issues"] = free_look(check_figure.inspect(fig)["issues"])
+                    timing["inspect"] += time.perf_counter() - t1
+                png = io.BytesIO()
+                fig.savefig(png, format="png", dpi=DPI)
+                saved["fig"], saved["png"] = fig, png.getvalue()
+    except (Exception, SystemExit) as exc:  # the user's code: report it, don't crash the worker
+        error = describe_error(exc, name)
+    finally:
+        Figure.savefig = original
+        ms = (time.perf_counter() - t0 - timing["inspect"]) * 1000
+        sys.stdout, sys.stderr = old_out, old_err
+        os.chdir(old_cwd)
+    if error:
+        plt.close("all")
+        raise ScriptError(error, buf.getvalue())
+    return saved, buf.getvalue(), ms, timing["inspect"] * 1000
+
+
+def render_plate(code, root, rel_path, formats=("png",), check=True):
+    """render() for an atlas plate: the same result keys, plus "fonts" (the font files
+    the figure's text is drawn with). files["png"] is the script's own PNG; "svg" is
+    the same figure saved as SVG with the same savefig arguments, when asked."""
+    try:
+        saved, stdout, ms, inspect_ms = run_plate(code, root, rel_path, formats, check)
+    except ScriptError as err:
+        return {"ok": False, "error": err.info, "stdout": err.stdout}
+    fig = saved["fig"]
+    files = {"png": saved["png"]}
+    if "svg" in formats and "svg" in saved:
+        files["svg"] = saved["svg"]
+    issues = saved.get("issues") if check else None
+    result = {
+        "ok": True,
+        "issues": issues,
+        "counts": counts(issues) if issues is not None else None,
+        "alt": plate_alt(code, fig),
+        "ms": round(ms),
+        "inspect_ms": round(inspect_ms),
+        "stdout": stdout,
+        "files": files,
+        "nfigs": len(plt.get_fignums()),
+        "size_px": list(png_size(files["png"])),
+        "fonts": figure_fonts(fig),
+    }
+    plt.close("all")
+    return result
 
 
 def versions():
