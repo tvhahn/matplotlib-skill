@@ -13,10 +13,10 @@ Give your coding agent one line and a data file. It gives you a finished figure 
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="docs/readme/kittens.jpg" width="100%" alt="Kittens arriving at an animal shelter through the year, drawn so that the curve is a sitting cat" /><br/><sub>“something fun for our shelter's instagram about kitten season, when we fill up every year”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/blossom.jpg" width="100%" alt="Twelve hundred years of cherry blossom dates in Kyoto, drawn as a tree" /><br/><sub>“I'd like a big print for our living room made from 1,200 years of cherry blossom dates in Kyoto”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/amphitheatres.jpg" width="100%" alt="Every known Roman amphitheatre drawn to one scale and packed into the shape of an amphitheatre" /><br/><sub>“poster for the classics department corridor showing every roman amphitheatre we know of”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/refugees.jpg" width="100%" alt="Map of where refugees come from and where they live, titled Most refugees live next door to home" /><br/><sub>“we need a cover image for our annual report: where the world's refugees come from and where they've ended up”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/kittens.jpg" width="100%" alt="Kittens arriving at an animal shelter through the year, drawn so that the curve is a sitting cat" /><br/><sub>“something fun for our shelter's instagram about kitten season…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/blossom.jpg" width="100%" alt="Twelve hundred years of cherry blossom dates in Kyoto, drawn as a tree" /><br/><sub>“I'd like a big print for our living room…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/amphitheatres.jpg" width="100%" alt="Every known Roman amphitheatre drawn to one scale and packed into the shape of an amphitheatre" /><br/><sub>“poster for the classics department corridor…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/refugees.jpg" width="100%" alt="Map of where refugees come from and where they live, titled Most refugees live next door to home" /><br/><sub>“we need a cover image for our annual report…”</sub></td>
 </tr>
 </table>
 
@@ -24,11 +24,11 @@ Give your coding agent one line and a data file. It gives you a finished figure 
 <tr>
 <td width="33%" valign="top"><img src="docs/readme/uk-election.jpg" width="100%" alt="UK 2024 election: share of votes flowing into share of seats" /><br/><sub>“make me a chart from [the 2024 UK election file]”</sub></td>
 <td width="33%" valign="top"><img src="docs/readme/eggs.jpg" width="100%" alt="US egg prices since 1980, adjusted for inflation" /><br/><sub>“are eggs still expensive?”</sub></td>
-<td width="33%" valign="top"><img src="docs/readme/famine.jpg" width="100%" alt="Population of 26 Irish counties before and after the famine" /><br/><sub>“I'm opening my talk on the irish famine with one picture: every county before (1841) and after (1851). make it hit hard.”</sub></td>
+<td width="33%" valign="top"><img src="docs/readme/famine.jpg" width="100%" alt="Population of 26 Irish counties before and after the famine" /><br/><sub>“I'm opening my talk on the irish famine with one picture… make it hit hard.”</sub></td>
 </tr>
 </table>
 
-Opus 5.6 drew each of these with the skill, from the request under it and one CSV file (plus a public domain world map it downloaded for the refugees). One try each, nobody edited them, and they're my favourites out of 12.
+Opus 5.6 drew each of these with the skill, from the request under it (some are shortened here) and one CSV file (plus a public domain world map it downloaded for the refugees). One try each, nobody edited them, and they're my favourites out of 12.
 
 ## Does it help?
 
