@@ -696,7 +696,10 @@
   }
   async function callRender(script, formats, check = true) {
     const rec = entryRec();
-    const t = texts();
+    // An entry just opened may still be loading its texts (selectEntry sets the open
+    // entry first): a run that starts then (the live start, your data's move) waits.
+    if (!state.texts[rec.id]) await loadTexts(rec);
+    const t = state.texts[rec.id];
     if (isPlate(rec)) {
       await ensureNeeds(rec);
       if (dataIsText(rec) && t.data == null) await ensureData(rec);
@@ -948,7 +951,7 @@
     // Ready, unless the first draw failed: its error stays named.
     if (!/^(error|pending|restarted)$/.test($("run-state").dataset.state || "")) runState("", "ready");
     setStatus("Live ✓"); // after the first draws, which announce their own results
-    const res = state.results[config.hero] || {};
+    const res = state.results[entry] || {}; // the entry the live start drew
     window.__demo = Object.assign(window.__demo, {
       results: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, { counts: v.counts, size_px: v.size_px }])),
       versions: info.versions, pyodide: info.pyodide,
