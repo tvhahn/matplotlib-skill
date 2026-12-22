@@ -49,6 +49,15 @@ dist/               COMMITTED build output
 - Each script's header names its data's source and licence (`# Data: ... (licence: ...)`); the page shows no attribution line.
 - Copy: no em-dashes in authored text (partials, yaml); text the build quotes from `skills/` (checker messages) keeps its own. No timing in static text. G5 holds the visible words in `<main>` under 70 (header and footer are blog chrome; code, dataset options, thumbnail labels and preset chips are not counted).
 
+## Playground API (`window.Playground`)
+
+app.js exposes a small API so a feature can live in its own `src/js/<feature>.js` without editing app.js. build.py tags `page.js`, `editor.js`, `app.js` first and every other script after them in sorted order, so a feature script can use `window.Playground` as soon as it runs. The full contract is the comment at the top of app.js; in short:
+
+- `entry()` (manifest record, or `{ id }` before the manifest loads), `manifest()`, `ready()` (Promise: manifest and the open entry's texts loaded, no Python).
+- `text(file)`, `setText(file, value, { mark, run, preview, source })` for `"skill"`, `"before"`, `"data"`; `file()`, `showFile(file)`, `selectEntry(id)`.
+- `run({ script, reason, quiet })`: latest wins. One render in flight; a newer request for the same entry and script replaces a queued one (which resolves `{ superseded: true }` and never runs); a request for an entry that is no longer open resolves `{ dropped: true }`. A finished run's chart is shown even if a newer run is queued (so the chart follows a drag); its error is dropped in that case. Before Python is live it starts Python and resolves `{ notLive: true }`. Reasons `"type"` and `"scrub"` make errors quiet (see below).
+- `ensureLive(reason)`, `isLive()`, `on(event, fn)` (returns an unsubscribe) for `"result"`, `"error"`, `"entry"`, `"live"`, `"text"`; `editor` is the DemoEditor instance (`preview`, `commit`, `replace`, `mark`, ...).
+
 ## How to add a catalog entry
 
 One entry in `catalog.yaml` and, optionally, a before script in `src/before/`. No HTML, CSS, JS or test edits.

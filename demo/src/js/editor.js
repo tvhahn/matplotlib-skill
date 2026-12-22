@@ -100,9 +100,10 @@ window.DemoEditor = (() => {
     let lang = "python";
     let marks = {};
     let tabReleased = false;
+    let previewText = null; // painted instead of the textarea's text while previewing
 
     function render() {
-      const src = textarea.value;
+      const src = previewText ?? textarea.value;
       const tokens = lang === "python" ? pyTokens(src) : lang === "csv" ? csvTokens(src) : [[null, src]];
       const count = paint(hl, tokens, marks);
       if (onLines) onLines(src.replace(/\n+$/, "").split("\n").length);
@@ -117,7 +118,7 @@ window.DemoEditor = (() => {
       gutter.scrollTop = textarea.scrollTop;
     }
 
-    textarea.addEventListener("input", () => { marks = {}; render(); if (onChange) onChange(); });
+    textarea.addEventListener("input", () => { marks = {}; previewText = null; render(); if (onChange) onChange(); });
     textarea.addEventListener("scroll", sync);
     textarea.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }
@@ -142,6 +143,7 @@ window.DemoEditor = (() => {
       set(value, language, opts = {}) {
         lang = language || "python";
         marks = {};
+        previewText = null;
         textarea.readOnly = !!opts.readOnly;
         textarea.value = value;
         textarea.scrollTop = 0;
@@ -153,6 +155,40 @@ window.DemoEditor = (() => {
         marks = {};
         for (const n of lines) marks[n] = cls;
         render();
+      },
+      // Replace the whole text in place: scroll and selection stay (no undo entry).
+      replace(value) {
+        const { scrollTop, scrollLeft, selectionStart: a, selectionEnd: b } = textarea;
+        previewText = null;
+        marks = {};
+        textarea.value = value;
+        textarea.setSelectionRange(Math.min(a, value.length), Math.min(b, value.length));
+        textarea.scrollTop = scrollTop;
+        textarea.scrollLeft = scrollLeft;
+        render();
+      },
+      // Paint `value` (and line marks) without touching the textarea; null ends the preview.
+      preview(value, lines = [], cls = "changed") {
+        previewText = value;
+        marks = {};
+        for (const n of lines) marks[n] = cls;
+        render();
+      },
+      get previewing() { return previewText !== null; },
+      // Replace textarea[start, end) with text as an edit the browser can undo (Ctrl+Z).
+      // Ends any preview and fires "input" (so onChange runs).
+      commit(start, end, text) {
+        previewText = null;
+        const { scrollTop, scrollLeft } = textarea;
+        if (document.activeElement !== textarea) textarea.focus({ preventScroll: true });
+        textarea.setSelectionRange(start, end);
+        if (!document.execCommand || !document.execCommand("insertText", false, text)) {
+          textarea.setRangeText(text, start, end, "end");
+          textarea.dispatchEvent(new Event("input"));
+        }
+        textarea.scrollTop = scrollTop;
+        textarea.scrollLeft = scrollLeft;
+        sync();
       },
       reveal(line) {
         const lh = parseFloat(getComputedStyle(textarea).lineHeight) || 20;

@@ -73,11 +73,12 @@ CSS_ORDER = ("theme.css", "base.css", "sections.css", "playground.css")
 CSS_UNUSED = ("steps.css", "checker.css", "gallery.css")
 
 # src/js/*.js ship flat beside index.html under their own names. Every file gets a
-# deferred <script> tag, in sorted order, except: JS_UNTAGGED (worker.js is fetched by
-# app.js as "worker.js" and started from a blob: URL) and JS_LAST, which come last in
-# this order (app.js needs window.DemoEditor from editor.js when it runs).
+# deferred <script> tag, except JS_UNTAGGED (worker.js is fetched by app.js as
+# "worker.js" and started from a blob: URL). JS_FIRST come first, in this order (app.js
+# needs window.DemoEditor from editor.js when it runs); every other file follows in
+# sorted order, so a feature script (scrub.js, ...) can use window.Playground at once.
 JS_UNTAGGED = ("worker.js",)
-JS_LAST = ("editor.js", "app.js")
+JS_FIRST = ("page.js", "editor.js", "app.js")
 # The 10x page's section scripts, kept as source but not shipped.
 JS_UNUSED = ("gallery.js", "steps.js")
 
@@ -140,8 +141,8 @@ def site_css():
 def js_files():
     """(all src/js names to ship, names that get a deferred <script> tag, in order)."""
     names = sorted(p.name for p in (SRC / "js").glob("*.js") if p.name not in JS_UNUSED)
-    tagged = [n for n in names if n not in JS_UNTAGGED and n not in JS_LAST]
-    tagged += [n for n in JS_LAST if n in names]
+    tagged = [n for n in JS_FIRST if n in names]
+    tagged += [n for n in names if n not in JS_UNTAGGED and n not in JS_FIRST]
     return names, tagged
 
 
