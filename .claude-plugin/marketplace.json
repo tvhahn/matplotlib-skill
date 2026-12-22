@@ -1,0 +1,13 @@
+{
+  "name": "matplotlib-skill",
+  "owner": {
+    "name": "Tim von Hahn"
+  },
+  "plugins": [
+    {
+      "name": "matplotlib",
+      "source": "./",
+      "description": "Static matplotlib figures, from a quick bar chart to a poster or journal figure, with 27 worked examples and a proof sheet"
+    }
+  ]
+}

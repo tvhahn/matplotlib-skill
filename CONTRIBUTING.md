@@ -12,9 +12,20 @@ uv sync
 
 Skill files live in `skills/matplotlib/` (also available via symlink at `.claude/skills/matplotlib/`):
 - `SKILL.md` -- persona, workflow, code generation rules
-- `style-reference.md` -- full style spec (palettes, sizing, conventions)
+- `style-reference.md` -- the house look, the classic look, colour, print sizes
+- `atlas/` -- finished figures on real data: one script and one picture each, plus an index
 - `patterns/P1-horizontal-bar.md` through `patterns/P13-confusion-calibration.md` -- one file per chart type, plus `patterns/other-charts.md` for short templates
-- `scripts/check_figure.py` -- the figure checker the skill runs on every chart
+- `scripts/check_figure.py` -- the figure checker
+- `scripts/proof.py` -- what the skill runs on every chart: checker, list of printed numbers, proof sheet
+
+## Adding an Atlas Plate
+
+1. Read `docs/specs/2026-12-21-skill-v3/atlas-brief.md`; it holds the docstring format, the rules for data and claims, and the quality bar
+2. Add `skills/matplotlib/atlas/<slug>.py`, its data (`data/raw/atlas/<slug>.csv`) and `data/raw/atlas/<slug>.source.md` (source, licence, how each printed number was checked)
+3. Run `uv run scripts/build_atlas.py --only <slug>`; it renders the picture and rebuilds `index.jpg` and `index.md`
+4. Run `tests/test_atlas.py`
+
+To remove a plate and its data: `uv run scripts/build_atlas.py --drop <slug>`.
 
 ## Modifying a Pattern
 
@@ -29,13 +40,13 @@ Skill files live in `skills/matplotlib/` (also available via symlink at `.claude
 2. Add a fixture module `tests/pattern_fixtures/P{N}-{name}.py` that defines `setup(idx, tmp, RAW)`: for block `idx`, write the files the block reads into `tmp` (the working directory during the test) from `RAW` (`data/raw/`), and return a dict of any extra globals the block expects (or `{}`)
 3. Register each dataset the fixture uses in `data/datasets.yaml`: add `N` to an existing entry's `patterns:` list, or add a new entry with file, source, licence, rows and description (new data goes in `data/raw/`; derived files come from `scripts/generate_precomputed.py`)
 4. Run the pytest command under Testing; every block must give 0 ERROR and 0 STYLE. Then wrap each block as a standalone script (imports, the block, a `savefig(..., dpi=150, bbox_inches="tight")`) and run `uv run skills/matplotlib/scripts/check_figure.py <script>.py`; resolve every WARN too
-5. Add a row to the pattern table in `SKILL.md` (and the chart name to its `description`, which must stay within 1,024 characters), a row to the "Figure sizing" table in `style-reference.md`, and a row to the pattern table in `README.md`
+5. Add a row to the pattern table in `SKILL.md` (and the chart name to its `description`, which must stay within 1,024 characters), and a row to the pattern table in `README.md`
 6. Add a prompt pool to `scripts/chart-test-container.sh` (and to `ALL_POOLS`) and benchmark prompts with ground-truth checks to `scripts/benchmark_prompts.yaml`
 7. Run a clean-room test: `scripts/chart-test-container.sh`
 
 ## Style Invariants
 
-These are immutable and must not change:
+Inside the pattern templates (the classic look) these are immutable and must not change:
 
 ```python
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
@@ -48,7 +59,7 @@ If you believe these should change, open an issue to discuss first.
 
 ```bash
 # Pattern templates and checker rules (fast, no Claude calls)
-uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with pyyaml \
+uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with scipy --with pyyaml --with pillow \
     pytest tests/ -q
 
 # Docker clean room

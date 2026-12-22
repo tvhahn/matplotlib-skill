@@ -92,3 +92,16 @@ docker-compose.override.yml
 output/*
 !output/README.md
 results.tsv
+
+# Rendered output of the atlas scripts (the skill keeps its own .jpg copies)
+/figures/
+
+# Benchmark data whose licence is not confirmed, or that is not free to republish here.
+# SOURCES.md in each folder says where to download it.
+data/raw/fresh/ping_nairobi_amsterdam.csv
+data/raw/fresh/puromycin_kinetics.csv
+data/raw/fresh2/kyoto_cherry_blossom.csv
+data/raw/fresh2/hummingbirds.csv
+data/raw/fresh2/ireland_census_counties.csv
+data/raw/fresh2/desert_small_mammals.csv
+data/raw/fresh2/crimean_war_deaths.csv
