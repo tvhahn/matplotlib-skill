@@ -110,7 +110,9 @@
       if (t && !$("code").readOnly) t[state.file] = editor.value;
       updateDirty();
       emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });
-      if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
+      edited();
+      if (state.live) scheduleLive();
+      else if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
     },
   });
   editor.set($("code").value, "python");
@@ -194,6 +196,38 @@
     return v && v.prerender ? { src: v.prerender, size: v.size_px || [0, 0] } : null;
   }
 
+  // The chart changes with a short cross-fade and no layout shift: the old picture is
+  // copied to a ghost <img> stacked on top (same box), the new one decodes underneath,
+  // then the ghost fades out. Reduced motion: a plain swap.
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const ghost = document.createElement("img");
+  ghost.className = "ghost"; ghost.alt = ""; ghost.hidden = true;
+  ghost.setAttribute("aria-hidden", "true");
+  $("out-img").after(ghost);
+  let swapSeq = 0;
+  async function setImage(src, size, alt) {
+    const img = $("out-img");
+    img.alt = alt;
+    if (img.getAttribute("src") === src) return;
+    const seq = ++swapSeq;
+    const fade = !reduceMotion.matches && img.complete && img.naturalWidth > 0;
+    if (fade) {
+      ghost.classList.remove("fading");
+      ghost.width = img.width; ghost.height = img.height;
+      ghost.src = img.currentSrc || img.src;
+      ghost.hidden = false;
+      await ghost.decode().catch(() => {});
+      if (seq !== swapSeq) return;
+    }
+    img.src = src;
+    img.width = size[0]; img.height = size[1];
+    if (!fade) return;
+    await img.decode().catch(() => {});
+    if (seq !== swapSeq) return;
+    ghost.classList.add("fading");
+    setTimeout(() => { if (seq === swapSeq) { ghost.hidden = true; ghost.removeAttribute("src"); } }, 260);
+  }
+
   // Show the live result for a script if there is one, else the build-time pre-render.
   function showOutput(script) {
     const rec = entryRec();
@@ -205,17 +239,15 @@
     const img = $("out-img");
     const prefix = script === "skill" ? "With the skill: " : "Plain matplotlib: ";
     if (live) {
-      img.src = live.url;
-      img.width = live.size_px[0]; img.height = live.size_px[1];
-      img.alt = prefix + live.alt;
+      setImage(live.url, live.size_px, prefix + live.alt);
       showChecker(live.counts, live.issues);
       $("timing-ms").textContent = ` · ${live.ms} ms`;
       $("timing").title = live.timing;
     } else if (rec) {
       const v = rec.variants[script];
       const pre = prerender(rec, script);
-      if (pre) { img.src = pre.src; img.width = pre.size[0]; img.height = pre.size[1]; }
-      img.alt = prefix + (v.alt || "");
+      if (pre) setImage(pre.src, pre.size, prefix + (v.alt || ""));
+      else img.alt = prefix + (v.alt || "");
       showChecker(v.counts, v.issues);
       $("timing-ms").textContent = "";
       $("timing").title = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}`;
@@ -295,6 +327,9 @@
     const rec = entryRec(id);
     if (!rec) return false;
     fillPicker(id);
+    clearPendingError();
+    clearTimeout(liveTimer); liveTimer = null;
+    if ($("run-state").dataset.state === "pending") runState("", "ready");
     state.entry = id;
     try { await loadTexts(rec); } catch (err) { runState(`Could not load the code: ${err.message}`); return false; }
     if (state.entry !== id) return false;
@@ -388,6 +423,7 @@
       }
     }
     if (t) updateDirty();
+    edited();
     emit("text", { entry: state.entry, file, value, source: opts.source || "api" });
     if (opts.run) {
       const script = file === "data" ? state.script : file;
@@ -561,6 +597,55 @@
     }, RUN_TIMEOUT_MS);
   }
 
+  // ------------------------------------------------------------------ live typing
+  // Once Python is live, the chart redraws LIVE_DELAY_MS after the last keystroke. A run
+  // caused by typing or scrubbing ("type", "scrub") is quiet when it fails: the last good
+  // chart stays, the run state shows "…", and the error (message and marked line) shows
+  // only after ERROR_IDLE_MS without an edit, or at once on Run.
+  const LIVE_DELAY_MS = 350;
+  const ERROR_IDLE_MS = 1200;
+  const QUIET = new Set(["type", "scrub"]);
+  let liveTimer = null;
+  let lastEditAt = 0;
+  let pendingError = null; // { timer, script, error, stdout }
+  const lastRunKey = {};   // "entry/script" -> the texts the last run started with
+  function edited() {
+    lastEditAt = performance.now();
+    armPendingError();
+  }
+  function scheduleLive() {
+    clearTimeout(liveTimer);
+    if ($("code").readOnly) return;
+    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true }); }, LIVE_DELAY_MS);
+  }
+  const runKey = (script) => {
+    const t = texts();
+    return t ? `${t[script]}\u0000${t.data}` : "";
+  };
+  function clearPendingError() {
+    if (!pendingError) return;
+    clearTimeout(pendingError.timer);
+    pendingError = null;
+  }
+  function holdError(script, error, stdout) {
+    clearPendingError();
+    pendingError = { script, error, stdout, timer: null };
+    runState("…", "pending");
+    armPendingError();
+  }
+  function armPendingError() {
+    if (!pendingError) return;
+    clearTimeout(pendingError.timer);
+    const wait = Math.max(0, lastEditAt + ERROR_IDLE_MS - performance.now());
+    pendingError.timer = setTimeout(() => {
+      const p = pendingError;
+      pendingError = null;
+      if (!p || p.script !== state.script) return; // the view moved on
+      if (!sched.inflight && !sched.queue.length && !liveTimer) showError(p.script, p.error, p.stdout);
+      else { pendingError = p; armPendingError(); }
+    }, Math.max(wait, 100));
+  }
+
   // ------------------------------------------------------------------ run
   // Latest wins: one render is in flight at a time. A request waits in a queue that holds
   // at most one request per (entry, script); a newer one replaces it, and the replaced one
@@ -573,6 +658,11 @@
     const reason = opts.reason || "run";
     if (!state.live) { ensureLive(reason); return Promise.resolve({ notLive: true }); }
     const script = opts.script || currentScript();
+    if (!QUIET.has(reason)) { clearTimeout(liveTimer); liveTimer = null; }
+    // Typing that ends where the last run started (an undo, a scrub's commit) needs no run.
+    if (reason === "type" && lastRunKey[`${state.entry}/${script}`] === runKey(script)) {
+      return Promise.resolve({ superseded: true });
+    }
     return new Promise((resolve) => {
       const item = { opts: { ...opts, script, reason }, entry: state.entry, resolve };
       sched.queue = sched.queue.filter((q) => {
@@ -605,8 +695,11 @@
     const script = opts.script;
     const entry = state.entry;
     const loud = LOUD.has(opts.reason) && !opts.quiet;
+    const quiet = QUIET.has(opts.reason);
+    lastRunKey[`${entry}/${script}`] = runKey(script);
     $("out").classList.toggle("running", loud);
-    runState(loud ? `Running ${fileName(script)}…` : "", "running");
+    if (loud) runState(`Running ${fileName(script)}…`, "running");
+    else if (!pendingError) runState("", "running");
     let r;
     try {
       r = await callRender(script);
@@ -626,10 +719,12 @@
     const rec = entryRec();
     if (!r.ok) {
       if (newerQueued(entry, script)) return { superseded: true, ok: false, error: r.error };
-      if (!opts.quiet || script === state.script) showError(script, r.error, r.stdout);
-      emit("error", { entry, script, reason: opts.reason, quiet: false, error: r.error });
+      if (quiet && script === state.script) holdError(script, r.error, r.stdout);
+      else if (!opts.quiet || script === state.script) { clearPendingError(); showError(script, r.error, r.stdout); }
+      emit("error", { entry, script, reason: opts.reason, quiet, error: r.error });
       return { ok: false, error: r.error };
     }
+    if (pendingError && pendingError.script === script) clearPendingError();
     const blob = new Blob([r.files.png], { type: "image/png" });
     const url = URL.createObjectURL(blob);
     blobUrls.add(url);

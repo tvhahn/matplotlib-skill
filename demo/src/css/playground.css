@@ -171,7 +171,16 @@
   position: absolute; inset: 12px; display: block; width: calc(100% - 24px); height: calc(100% - 24px);
   object-fit: contain; transition: opacity 0.15s;
 }
+/* The cross-fade: app.js stacks the previous chart on a ghost <img> in the same box and
+   fades it out once the new one has decoded. Absolute at every width, so it never moves
+   the layout. */
+#playground .pg-matte img.ghost {
+  position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px);
+  object-fit: contain; pointer-events: none; opacity: 1; transition: opacity 0.18s ease-out;
+}
+#playground .pg-matte img.ghost.fading { opacity: 0; }
 #playground .out.running .pg-matte img { opacity: 0.6; }
+#playground .run-state[data-state="pending"] { color: var(--pg-lamp); letter-spacing: 0.2em; }
 #playground .out.stale .pg-matte img { opacity: 0.35; filter: grayscale(0.6); }
 
 #playground .out-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
@@ -246,7 +255,7 @@
   #playground .loader { top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #playground .pg-matte img, #playground .thumb-img { transition: none; }
+  #playground .pg-matte img, #playground .pg-matte img.ghost, #playground .thumb-img { transition: none; }
 }
 @media (forced-colors: active) {
   #playground .ln.err, #playground .ln.changed { forced-color-adjust: none; }
