@@ -1,8 +1,8 @@
 # matplotlib skill: the demo page
 
-A static page that is a playground for matplotlib: pick a chart from a strip of thumbnails, edit its code, press Run, and see the chart and the skill's checker result. Every chart starts from a pattern template of the skill, run live in the browser (Pyodide 314.0.8 from cdn.jsdelivr.net). Under it, a slim install band. No backend, no analytics. This folder never changes `skills/`.
+A static page that is a playground for matplotlib: pick a chart from a strip of thumbnails, edit its code, press Run, and see the chart and the skill's checker result. The charts are the skill's own: every plate of its atlas (`skills/matplotlib/atlas/*.py`, run as written) and its pattern templates, run live in the browser (Pyodide 314.0.8 from cdn.jsdelivr.net). Under it, a slim install band. No backend, no analytics. This folder never changes `skills/` or `data/`.
 
-Status (Dec 22, 2026): the minimal playground from `docs/specs/2026-12-10-demo-minimal/README.md` replaced the 10x page (`docs/specs/2026-12-10-demo-10x/`), and the "Playground, alive" round (`docs/specs/2026-12-21-playground-alive/`) made the code and the chart one live object: live typing, scrubbing, your own CSV, share links, session keep, intent preload and an offline cache. It is not deployed to tvhahn.com; that waits for Tim.
+Status (Dec 22, 2026): the minimal playground from `docs/specs/2026-12-10-demo-minimal/README.md` replaced the 10x page (`docs/specs/2026-12-10-demo-10x/`), and the "Playground, alive" round (`docs/specs/2026-12-21-playground-alive/`) made the code and the chart one live object: live typing, scrubbing, your own CSV, share links, session keep, intent preload and an offline cache. The v3 rebuild (`docs/specs/2026-12-22-playground-v3/`) puts the skill v3 atlas on the bench: its Foundation packet made every plate an entry that draws in Pyodide as written (one strip, plates first; the Atlas/Everyday switch, presets for plates and the proof control come in later packets). It is not deployed to tvhahn.com; that waits for Tim.
 
 ## Layout
 
@@ -11,13 +11,15 @@ build.py            orchestrator: catalog -> buildlib modules -> dist/ (+ --chec
 buildlib/           section modules, each build(ctx) -> {"values", "manifest"}
   __init__.py       paths, BuildError, Ctx (ship(), native_dir), templating, the contract
   entries.py        catalog entries: extract block, substitute, render natively, pre-renders, data
+  plates.py         atlas plates: discover, read docstring and data paths, run natively, ship
   playground.py     page values: strip thumbnails, dataset menu, presets, first entry, og.png
   evidence.py       NOT RUN: the 10x page's hero pairs and install listing
   steps.py          NOT RUN: the 10x page's P1 step ladder
   critic.py         NOT RUN: the 10x page's checker cases
   gallery.py        NOT RUN: the 10x page's gallery
 catalog.yaml        entries (pattern block x dataset, adapter, exact-count substitutions,
-                    presets) and strip_labels (the short label under each strip thumbnail)
+                    presets), strip_labels (the short label under each pattern strip
+                    thumbnail), plates (optional per-plate settings) and first_entry
 evidence.yaml, steps.yaml, critic.yaml   inputs of the modules that are not run
 src/
   index.html        page skeleton: head, header, intro, playground, install, footer
@@ -30,12 +32,14 @@ src/
   sw.js             the service worker (registered by share.js), shipped beside index.html
   before/*.py       plain-matplotlib scripts (the playground's plain.py)
   steps/P1/*.py     the 10x page's step scripts (not shipped)
-  runtime.py        run + check + save, shared by the build and the browser
+  runtime.py        run + check + save, shared by the build and the browser (render for
+                    patterns, render_plate for plates)
   hub.html          preview hub at dist/index.html (not shipped)
 vendor/             fonts (Inter, JetBrains Mono, OFL) and the seaborn wheel's sha256
 tests/              G2 test_demo_parity.py, G3 headless.mjs, G4 static_checks.py,
                     G5 browser.spec.mjs + share.spec.mjs + owndata.spec.mjs,
-                    screens.mjs (review screenshots, not a gate)
+                    screens.mjs (review screenshots) and plate_times.mjs (each plate's
+                    draw time in Chromium), neither a gate
 docs/               site-recon.md (R1 to R9), visual-review.md
 dist/               COMMITTED build output
   index.html        preview hub (not shipped)
@@ -45,9 +49,9 @@ dist/               COMMITTED build output
 ## Contracts
 
 - Section ids: `#top` (the H1 and one line), `#playground`, `#install`. The playground ids G5 uses are stable: `#run`, `#reset`, `#code`, `#editor`, `#out-img`, `#out-label`, `#check-count`, `#issues`, `#timing`, `#live-chip`, `#status`, `#run-state`, `#pg-pattern` (its buttons carry `data-group`), `#pg-entry`, `#tab-skill`, `#tab-before`, `#tab-data`, `#switch`, `#show-skill`, `#show-before`, `#dl-png`, `#dl-svg`, `#dl-py`, `#dl-data`, `#loader`, `#failed`, and for scrubbing `#scrub-tip`, `#scrub-chip`, `#scrub-color`, `#pal-pop`.
-- The strip has one thumbnail per pattern group: the group's first playground entry, which is also what a click opens. Its label is `strip_labels` in catalog.yaml; a group without one fails the build. `#pg-entry` shows only when the group has more than one entry.
-- The switch (`#show-skill`, `#show-before`) does what the `skill.py` and `plain.py` tabs do; it and the `plain.py` tab are hidden for an entry without a before script.
-- `#run-state[data-state]` is `idle`, `loading`, `ready`, `running`, `ok`, `pending` (a typed or scrubbed edit failed and its error waits, shown as "…"), `error`, `restarted` or `failed`. Tests read the state, never the wording.
+- The strip has one thumbnail per group, plates first: each plate is its own group (label: its `strip`), then one per pattern group (the group's first playground entry, which is also what a click opens; label: `strip_labels` in catalog.yaml, and a pattern group without one fails the build). The first `STRIP_EAGER` (14, about what 1440 px shows) thumbnails load with the page, the open chart's too; the rest are `loading="lazy"`. `#pg-entry` shows only when the group has more than one entry.
+- The switch (`#show-skill`, `#show-before`) does what the `skill.py` and `plain.py` tabs do; it and the `plain.py` tab are hidden for an entry without a before script (every plate). A plate's code tab is named `<slug>.py`; its data tab is hidden when `data_tab` is "none", the `#dl-data` button when it reads no data, `#dl-svg` when `svg` is false.
+- `#run-state[data-state]` is `idle`, `loading`, `ready`, `running`, `ok`, `pending` (a typed or scrubbed edit failed and its error waits, shown as "…"), `error`, `restarted` or `failed`. Tests read the state, never the wording. `#run.nudge` (the lamp border) also marks an edit to a "run" plate that waits for Run.
 - Python starts (`html[data-py-start]` names who asked first) on intent: on desktop the pointer resting 150 ms on the code or focus landing in it (`intent`, share.js); else the first Run or Try click (`run`, `preset`), the first scrub (`scrub`), a dropped or picked CSV (`owndata`, on phones too: a file is a request to see it drawn), or a keystroke where intent did not run (`edit`). Desktop is `Playground.eager()`: not narrow (under 600 px) or touch-only screens (`hover: none` and `pointer: coarse`, so phones in landscape too), Save-Data or reduced-data; there neither intent nor a keystroke starts Python. `manifest.json` loads (no Python) when a control needs it or the pointer or focus first enters the editor (for the palette names).
 - The Run button is the loader (share.js): `.run-label` holds "▶ Run", or the seconds while Python loads ("▶ 7 s"); `.run-bar` is a lamp bar along its bottom edge, scaled by the custom property `--p` (0 to 1, set through CSSOM) from the `progress` events. The floating `#loader` card stays in the markup for app.js and is hidden by share.css. `#run.nudge` (a lamp border) marks a chart opened from a link and not run yet.
 - plain.py is drawn (on opening an entry and at the live start) only while its tab is shown: under your data it is hidden, so no run that is bound to fail. A quiet run of a script not on view (plain.py beside skill.py) leaves `#run-state` alone, and a failed first draw at the live start keeps `error`. Typing while a newly opened entry's texts load is not that entry's text (no `text` event, nothing kept).
@@ -56,18 +60,59 @@ dist/               COMMITTED build output
 - Share link (share.js): `.share-link`, a "link" button after the downloads, copies `#mpl=1.<base64url of deflate-raw JSON>` (`{ v: 1, e: entry, s?: skill.py, b?: plain.py, d?: data }`, only the files that differ from the shipped text, the data dropped first to keep the URL under 8,000 characters, then "too long"). Opening one restores the chart and texts without starting Python and sets `html[data-link]` to `edited` (or `entry`); the hash is untrusted (size caps before and after inflating, a playable entry id, texts only ever become editor text) and is removed from the address bar. With your own CSV in use the data rides along when it fits, and the button's name and its confirmation say so ("copied, with your data"; "copied, code only" when it does not fit; `data-carries` is `data` or `code`).
 - Session keep (share.js): sessionStorage `mpl-demo:edits:<entry>` holds a chart's files that differ from the shipped text, `mpl-demo:open` the open chart; a reload restores them, all of a chart's files or none (a failed write keeps nothing). Reset forgets the chart.
 - Your own data (owndata.js; its header is the contract): drop a CSV anywhere, pick one with the "+ csv" button (`#od-pick`, one visible word; the plus is CSS), or paste one into the data tab. Nothing is uploaded. `html[data-owndata]` is set while a file is in use; `#od-map` is the one-row mapper; `.thumb.od-off` dims what cannot draw the file. What a chart needs is its `roles:` in catalog.yaml (the schema is the catalog's header), carried into the manifest with `roles.script` (`py/own/<pattern>-<block>.py`, the template block as is). `window.OwnData` exposes the pure core (`parse`, `profile`, `plan`, `build`, `prefsFromCode`) for tests; under Node the file's `module.exports` is the same object. A share link or a reload that brings back your file's texts brings back its state (strip, mapper with the choices read from the code, Reset); before Python is live, `#out.od-wait` dims the sample's pre-render beside your code, only while that chart is open. A link that brings sample data ends the file in use. A data text over 200,000 characters is not highlighted: the editor shows it in the textarea itself (`.code.raw`), so a 2 MB file types at 40 to 220 ms a keystroke (the textarea's own cost, by line count; it was 3.6 s). A downloaded `.py` under your data ends its "your data" block with `df.to_csv("data.csv")`: run next to your file named data.csv, its first run rewrites that file with the mapped columns (keep a copy).
-- Service worker (`sw.js?b=<build id>&py=<pyodide version>&cdn=<cdn base>`, scope the page's folder): registered by share.js after the first live start, or at once when one already controls the page. Caches `mpl-demo-py-<pyodide version>` (Pyodide's files, cache first, kept across builds) and `mpl-demo-page-<build id>` (this build's files from the manifest, `py/own/*` included, minus pre-renders; navigations and manifest.json network first); activate deletes only other `mpl-demo-` caches. The header of sw.js is the contract.
+- Service worker (`sw.js?b=<build id>&py=<pyodide version>&cdn=<cdn base>`, scope the page's folder): registered by share.js after the first live start, or at once when one already controls the page. Caches `mpl-demo-py-<pyodide version>` (Pyodide's files, cache first, kept across builds; scipy is cached when a plate first loads it) and `mpl-demo-page-<build id>` (this build's files from the manifest, `py/own/*` and the skill's fonts under `fonts/skill/` included; not precached, cached on use: the pre-renders and plate pictures under `img/prerender/`, `img/og.png` and the plates' data under `data/raw/`; navigations and manifest.json network first); activate deletes only other `mpl-demo-` caches. The header of sw.js is the contract.
 - No inline `style=` and no injected `<style>`: the CSP's `style-src 'self'` forbids them. Sizes from data go through attributes, classes or `el.style.setProperty`.
 - Each script's header names its data's source and licence (`# Data: ... (licence: ...)`); the page shows no attribution line.
 - Copy: no em-dashes in authored text (partials, yaml); text the build quotes from `skills/` (checker messages) keeps its own. No timing in static text. G5 holds the visible words in `<main>` under 75 (70 static at 1440 and 390; header and footer are blog chrome; code, dataset options, thumbnail labels and preset chips are not counted).
+
+## Plate entries (atlas plates)
+
+Every `skills/matplotlib/atlas/<slug>.py` is an entry, found at build time by `buildlib/plates.py`; a plate added to the skill appears on the next build with no page, catalog or test change. Plates come first in `manifest.entries` and in the strip; the page opens on `catalog.yaml first_entry` (climate-poster: draws in 0.7 s, reads from across a room). Per-plate settings are optional, in `catalog.yaml plates:` (schema in its header).
+
+Run as written. The editor holds the plate file byte for byte (`py/atlas/<slug>.py`; the build asserts it, G2 and G3 compare it with the skill's file, G5 with the editor's text). In Python the repo is mirrored at `/repo` in the browser (a temp folder natively, one per process): `/repo/skills/matplotlib/atlas/<slug>.py` (written before each run, so `__file__` is a real file), `/repo/skills/matplotlib/fonts/*.ttf` (written when Python starts), `/repo/data/raw/...` (a plate's data files, written before each of its draws) and `/repo/figures/`. `runtime.render_plate` runs the code as `__main__` with that `__file__`, cwd `/repo`, and returns the PNG the script itself saved (its own size, dpi and ground; no re-crop). It patches `Figure.savefig` for the run: a PDF save is skipped (the page draws no PDF, and it saves the time), the figure saved first as PNG is the one shown and checked. Edited code that saves no PNG but leaves a figure open shows that figure at 150 dpi. Errors keep the structured error path (`describe_error`, the plate's path as the script name).
+
+Checker. Plates are held to the free look, as `proof.py` is by default: the figure is inspected just before its first PNG save (as `check_figure.py` does), then STYLE findings and the classic "color='dimgrey'" rule are dropped (`runtime.free_look`). Patterns keep the classic look (every finding, as before). WARNs the atlas ships with are counted and shown; nothing else is hidden.
+
+Manifest fields of a plate entry (besides the pattern fields the page already reads):
+
+| field | meaning |
+|---|---|
+| `kind` | `"plate"` (pattern entries have no `kind`) |
+| `id`, `group` | the slug; each plate is its own strip group |
+| `label`, `form` | the form name from the docstring head ("Rising stripes") |
+| `strip` | the strip label: `plates.<slug>.strip`, else the form name shortened (`plates.strip_label`) |
+| `claim`, `use_when`, `avoid_when`, `technique`, `adapt` | the docstring, read as `scripts/build_atlas.py` reads it |
+| `run_path` | `skills/matplotlib/atlas/<slug>.py`, the plate's place in the mirror |
+| `variants.skill` | `script` (shipped copy), `prerender` (the skill's own `atlas/<slug>.jpg`), `size_px` (of the jpg), `counts`, `issues` (native, free look), `alt` (the docstring head) |
+| `png` | `{size_px, bytes}` of the PNG the script saves, natively |
+| `data_files` | `[{repo_path, url, bytes}]`: every data file the plate reads, in the order its source names them; `url` is shipped (deduplicated with identical pattern data) |
+| `data`, `data_as`, `data_kind` | the main data file (the first one): url, repo path, extension; null when the plate reads none |
+| `data_tab` | `"edit"` (text, at most 300 KB: the data tab shows and edits it), `"listing"` (.npz: a read-only listing, `npz_listing`), `"none"` (no data, or text over 300 KB: the tab is hidden) |
+| `needs` | Pyodide packages loaded on demand before the first draw (`["scipy"]` for the four plates that import it) |
+| `live` | `"type"` (redraws as you type, 350 ms), `"pause"` (redraws 1.2 s after the last key, without the checker; Run checks), `"run"` (only Run or a preset draws it) |
+| `watchdog_ms` | how long one draw may run before Python is restarted |
+| `draw_ms` | the draw time measured in Chromium, for the record (null for a plate not yet measured) |
+| `policy_measured` | false when `live` and `watchdog_ms` are the defaults for an unmeasured plate ("pause", 30 s; "run", 120 s with scipy) |
+| `svg` | the svg download is offered (not for "run" plates; not when the native SVG is over 4 MB, as for horizon, quake-globe and winter-sky) |
+| `svg_bytes` | the native SVG's size |
+| `fonts` | the font files the figure's text is drawn with, natively (G3 holds Pyodide to the same) |
+| `thumb`, `thumb_size` | the strip thumbnail (a JPEG made from the jpg) |
+
+`manifest.plates.fonts` is `{dir, files: [{repo_path, url, bytes}]}`: the skill's eleven TTFs and two OFL licences under `fonts/skill/`. The worker fetches the TTFs while Pyodide loads and writes them into `/repo` before the warm-up (loading them with the first plate instead would add their 3.5 MB to that draw; at the start they overlap Pyodide's 30 MB). The plates register them with matplotlib themselves, as in the repo.
+
+Data. A plate's data files are found by reading its source (`plates.data_paths`: paths built from `ROOT`, names bound to such paths, f-strings as globs) and checked natively: the build runs each plate in a mirror that holds only those files, under an audit hook, and fails if it opens another data file or not all of them. They ship once under `data/raw/...` (or the path identical bytes already ship under) and are fetched only when the plate draws (or its data tab opens). An edit to the data tab is written over the shipped file before the next draw.
+
+Live policy, in app.js: "type" is the pattern behaviour; "pause" waits `LIVE_PAUSE_MS` and draws without the checker; "run" draws only on Run, a preset, or the live start when Run started Python; anything else that would draw it (typing, scrubbing, Reset, opening, a link) puts the lamp border on Run (`#run.nudge`) instead. A plate's `needs` load in their own call (`LOAD_TIMEOUT_MS`, 180 s) before its first draw; the draw's watchdog is `watchdog_ms`. A plate has no plain.py: the switch and the plain.py tab are hidden; its tab is named `<slug>.py`; the py download is the plate file as it is; plates have no `roles:`, so under your own data they are dimmed, like P6 and P9.
+
+Native build: the build runs the plates with Pyodide's package versions (scipy 1.18.0 and Pillow 12.2.0 are pinned from Pyodide 314.0.8's `pyodide-lock.json`) and with matplotlib's font list cut to the fonts matplotlib ships (`buildlib.bundled_fonts_only`), as Pyodide has them: paper-composite asks for Arial first, and a machine with Arial would draw it with other widths. The mirror path stays the same for every plate in a process: a font registered from a deleted folder makes matplotlib rebuild its font list and fall back to DejaVu on the next plate.
 
 ## Playground API (`window.Playground`)
 
 app.js exposes a small API so a feature can live in its own `src/js/<feature>.js` without editing app.js. build.py tags `page.js`, `editor.js`, `app.js` first and every other script after them in sorted order, so a feature script can use `window.Playground` as soon as it runs. The full contract is the comment at the top of app.js; in short:
 
 - `entry()` (manifest record, or `{ id }` before the manifest loads), `manifest()`, `ready()` (Promise: manifest and the open entry's texts loaded, no Python).
-- `text(file)`, `setText(file, value, { mark, run, preview, source })` for `"skill"`, `"before"`, `"data"`; `file()`, `showFile(file)`, `selectEntry(id, { autoRun })` (`autoRun: false` opens an entry without drawing it), `originals(id)` (an entry's shipped texts), `eager()` (desktop: may intent or a keystroke start Python).
-- `run({ script, reason, quiet, fast })`: latest wins. One render in flight; a newer request for the same entry and script replaces a queued one (which resolves `{ superseded: true }` and never runs); a request for an entry that is no longer open resolves `{ dropped: true }`. A finished run's chart is shown even if a newer run is queued (so the chart follows a drag); its error is dropped in that case. Before Python is live it starts Python and resolves `{ notLive: true }`. Reasons `"type"` and `"scrub"` make errors quiet (see below); `fast: true` skips the skill's checker (a scrub's frames; the badge keeps the last checked counts and the `"result"` event says `checked: false`). `setText` takes `fast` too.
+- `text(file)`, `setText(file, value, { mark, run, preview, source })` for `"skill"`, `"before"`, `"data"` (a plate's `"data"` is null until its text loads: when its tab opens, when it draws, or after `originals(id)`); `file()`, `showFile(file)`, `selectEntry(id, { autoRun })` (`autoRun: false` opens an entry without drawing it), `originals(id)` (an entry's shipped texts), `eager()` (desktop: may intent or a keystroke start Python).
+- `run({ script, reason, quiet, fast })`: latest wins. One render in flight; a newer request for the same entry and script replaces a queued one (which resolves `{ superseded: true }` and never runs); a request for an entry that is no longer open resolves `{ dropped: true }`. A finished run's chart is shown even if a newer run is queued (so the chart follows a drag); its error is dropped in that case. Before Python is live it starts Python and resolves `{ notLive: true }`. On a "run" plate, a request that is not a Run or a preset resolves `{ held: true }` and lights the Run border. Reasons `"type"` and `"scrub"` make errors quiet (see below); `fast: true` skips the skill's checker (a scrub's frames; the badge keeps the last checked counts and the `"result"` event says `checked: false`). `setText` takes `fast` too.
 - `ensureLive(reason)`, `isLive()`, `on(event, fn)` (returns an unsubscribe) for `"result"`, `"error"`, `"entry"` (the first entry included, when `ready()` resolves), `"live"`, `"text"`, `"progress"` (Python loading stages: `{ key, label, state, step, steps, ms }`); `editor` is the DemoEditor instance (`preview`, `commit`, `replace`, `mark`, ...).
 
 ## How to add a catalog entry
@@ -84,7 +129,7 @@ Fix a broken entry in the catalog. Never edit `skills/` to make an entry pass; r
 
 ## Binary files in dist/
 
-`dist/` is built and committed on marlin with ordinary git. Files are UTF-8 text except `.woff2`, `.png` and `.npz` under `fonts/`, `img/` or `data/` (G4 enforces the allowlist). The manifest carries a sha256 for every shipped file. SVG pre-renders ship where the skill SVG is at most 150 KB, otherwise a 100-DPI PNG; strip thumbnails are 240x150 palette PNGs; seaborn ships as a JSON bundle of its pinned wheel. Budgets (G4): first view (page, CSS, scripts, fonts, the chart and the 14 strip thumbnails) at most 600 KB, total at most 6 MB, each data file at most 200 KB.
+`dist/` is built and committed on marlin with ordinary git. Files are UTF-8 text except `.woff2`, `.ttf`, `.png`, `.jpg`, `.npz` and `.gz` under `fonts/`, `img/` or `data/` (G4 enforces the allowlist). The manifest carries a sha256 for every shipped file. SVG pre-renders ship where the skill SVG is at most 150 KB, otherwise a 100-DPI PNG; a plate's static picture is the skill's own `atlas/<slug>.jpg`; pattern strip thumbnails are 240x150 palette PNGs, plate thumbnails 176x112 JPEGs made from the jpg; seaborn ships as a JSON bundle of its pinned wheel. Budgets (G4; the reasons are in static_checks.py): first view (page, CSS, scripts, two web fonts, the open chart's picture and the 14 eager strip thumbnails) at most 600 KB (574 KB with climate-poster first; 460 KB before plates); each pattern data file at most 200 KB; each plate data file at most 1.7 MB; each plate's lazy cost (picture and data) at most 1.5 MB, paper-composite at most 4 MB (3.5 MB: the two .csv.gz of all runs that its result panel reads); total at most 24 MB (21.4 MB; 5.5 MB before plates).
 
 ## Build and gates
 
@@ -96,14 +141,17 @@ uv run demo/build.py --check               # rebuild to scratch, must be byte-id
 uv run demo/build.py --out DIR             # scratch build anywhere
 
 # G1 skill tests green; skills/ unchanged by the demo
-uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with pyyaml \
-    pytest tests/ -q
+uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy \
+    --with scipy --with pyyaml --with pillow pytest tests/ -q
 git diff --stat <skill branch> -- skills/  # must be empty
-# G2 native parity under Pyodide's versions: every entry and preset, plus build --check
+# G2 native parity under Pyodide's versions: every entry, plate and preset, plus build --check
 uv run --no-project --python 3.14 --with pytest --with matplotlib==3.10.8 --with pandas==3.0.2 \
-    --with numpy==2.4.6 --with seaborn==0.13.2 --with pyyaml pytest demo/tests -q -W error::FutureWarning
-# G3 real Pyodide in Node (after `npm ci` in demo/): every playground entry, preset, an error case
-node demo/tests/headless.mjs               # add --recon for the R3 PDF/SVG/zip probe
+    --with numpy==2.4.6 --with seaborn==0.13.2 --with scipy==1.18.0 --with pillow==12.2.0 \
+    --with pyyaml pytest demo/tests -q -W error::FutureWarning   # G2_DIST=<out> for another build
+# G3 real Pyodide in Node (after `npm ci` in demo/): every pattern entry, preset, plate, an error case
+cd demo && node tests/headless.mjs         # --recon: R3 probe; G3_DIST=<out>; G3_ONLY=slug,slug
+# Each plate's draw time in Chromium (not a gate; the numbers behind catalog plates:)
+node demo/tests/plate_times.mjs http://127.0.0.1:8772           # --starts: cold and warm start only
 # G4 static checks
 uv run demo/tests/static_checks.py
 # G5 real browser (after `npm ci` and `npx playwright install chromium-headless-shell` in demo/):
@@ -114,7 +162,7 @@ cd demo && DEMO_PORT=8821 npx playwright test owndata.spec.mjs   # one spec
 node demo/tests/screens.mjs <out-dir> http://127.0.0.1:8772
 ```
 
-G3 holds every SVG pre-render to byte equality with Pyodide's output except P9's three entries, which come out 0.09 pt narrower in Pyodide (cause not isolated); those are held to the raster rule and to checker messages equal up to their numbers. `DEMO_PROXY_SHIM=1` is only for the old build VM, whose egress proxy needs preemptive auth.
+G3 holds every SVG pre-render to byte equality with Pyodide's output except P9's three entries, which come out 0.09 pt narrower in Pyodide (cause not isolated); those are held to the raster rule and to checker messages equal up to their numbers. Plates: the shipped script equal to the skill's file, checker findings equal to the native ones exactly, the PNG the same size, the same font files (Source Sans or Serif where the plate asks for them) and the raster rule against the native PNG (all 29 pass the default rule; `PLATE_RULES` is empty). `DEMO_PROXY_SHIM=1` is only for the old build VM, whose egress proxy needs preemptive auth.
 
 ## Preview on marlin
 

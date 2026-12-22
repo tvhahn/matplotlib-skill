@@ -717,8 +717,11 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
     await expect.poll(() => page.locator("#code").inputValue()).toBe(readFileSync(join(OUT, "matplotlib-demo", opening.data), "utf8"));
     if (opening.id === "climate-poster") {
       // A data edit reaches the run: one hot month in 1880 breaks the plate's own check.
-      const csv = await page.locator("#code").inputValue();
-      await page.locator("#code").fill(csv.replace("\n1880,1,-0.19\n", "\n1880,1,40.0\n"));
+      // As a paste does: one input event (Playwright's fill takes minutes on 1,765 lines).
+      await page.locator("#code").evaluate((ta) => {
+        ta.value = ta.value.replace("\n1880,1,-0.19\n", "\n1880,1,40.0\n");
+        ta.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" }));
+      });
       await runAndWait(page, () => page.locator("#run").click());
       await expect(page.locator("#err-head")).toContainText("the title is no longer true");
       await runAndWait(page, () => page.locator("#reset").click());
