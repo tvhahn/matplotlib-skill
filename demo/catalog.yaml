@@ -18,6 +18,24 @@
 #                 true;  featured: default = hero
 #   hero          exactly one: the playground's first entry
 #   new           optional; set by the build for pattern files added after whats_new.baseline
+#   roles         optional (CSV entries): what the template's data needs, for a visitor's
+#                 own CSV (owndata.js). Entries of one template block share one anchor.
+#     fields      template column -> {type, levels, chars, hint, named, optional, ge,
+#                 many}. type: number, label (text or integers), year, step
+#                 (repeating integers), date, binary or prob, or a union such as
+#                 year|date. levels bounds the distinct values (n or [min, max]); chars
+#                 caps the longest value (labels along x); hint ranks columns by name
+#                 (named: only matching names); optional: true or count; ge: minimum
+#     hand        how the "# --- your data ---" block hands over: file (rewrites
+#                 data.csv, the default), df or raw (sets that variable), corr (writes
+#                 a correlation matrix)
+#     agg         {by, <out>: fn | [field, fn]}: explicit groupby when keys repeat
+#                 (always: true to always; where: template when the template does it)
+#     repeats, keep, top, rolling, ends, wide, same: data checks and steps
+#     replace     exact-count edits of the template block; <Field>, <field>, <fmt f>,
+#                 <pct f>, <Mean>, <file>, <first f>, <last f> are filled from your file
+#     alt         a second roles object, tried when the first cannot draw the file
+#     chart       short name of the chart (the dataset menu, under your data)
 #
 # Build rules: every pattern file needs a gallery entry, every python block in it needs
 # one unless it is listed under uncovered: with a reason, and every entry's skill script
@@ -97,6 +115,16 @@ entries:
     block: 0
     dataset: weibull_loss_func_pct        # name in data/datasets.yaml
     data_as: data.csv                     # generic name the template reads
+    roles: &own-p1
+      hand: df
+      fields:
+        category: {type: label}
+        value: {type: number}
+      agg: {by: [category], value: mean}
+      top: {by: value, n: 15}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by <Category>"', count: 1, note: title from your columns}
+        - {old: 'f"{p.get_width():.1f}%"', new: 'f"{p.get_width():<fmt value>}<pct value>"', count: 1, note: label format from your values}
     hero: true
     # Three of the nine names contain an embedded newline ("Weibull-MSE\nCombined").
     # Kept, it would also break the computed subtitle onto two lines, so it becomes a space.
@@ -146,6 +174,7 @@ entries:
     block: 0
     dataset: weibull_loss_func_pct_ims
     data_as: data.csv
+    roles: *own-p1
     adapter: |
       df = pd.read_csv("data.csv")
       df["loss_func"] = df["loss_func"].str.replace("\n", " ")
@@ -162,6 +191,7 @@ entries:
     block: 0
     dataset: car_crashes
     data_as: data.csv
+    roles: *own-p1
     adapter: |
       df = pd.read_csv("data.csv").nlargest(10, "total")
       df = df.rename(columns={"abbrev": "category", "total": "value"})[["category", "value"]]
@@ -181,6 +211,7 @@ entries:
     block: 0
     dataset: titanic
     data_as: data.csv
+    roles: *own-p1
     adapter: |
       d = pd.read_csv("data.csv").dropna(subset=["class", "who", "survived"])
       df = d.groupby(["class", "who"], as_index=False)["survived"].mean()
@@ -200,6 +231,15 @@ entries:
     block: 0
     dataset: mpg
     data_as: data.csv
+    roles: &own-p2
+      hand: raw
+      fields:
+        category: {type: label, levels: 12, chars: 10}
+        value: {type: number}
+      agg: {by: [category], value: mean, where: template}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by <Category>"', count: 1, note: title from your columns}
+        - {old: '"Category label"', new: '"<category>"', count: 1, note: axis label from your columns}
     adapter: |
       raw = pd.read_csv("data.csv").rename(columns={"cylinders": "category", "horsepower": "value"})
     substitutions:
@@ -218,6 +258,7 @@ entries:
     block: 0
     dataset: diamonds
     data_as: data.csv
+    roles: *own-p2
     adapter: |
       raw = pd.read_csv("data.csv").rename(columns={"clarity": "category", "carat": "value"})
     substitutions:
@@ -236,6 +277,7 @@ entries:
     block: 0
     dataset: iowa_electricity
     data_as: data.csv
+    roles: *own-p2
     adapter: |
       raw = pd.read_csv("data.csv").rename(columns={"source": "category", "net_generation": "value"})
     substitutions:
@@ -255,6 +297,16 @@ entries:
     block: 0
     dataset: precomputed_p3_global_temp
     data_as: data.csv
+    roles: &own-p3
+      fields:
+        year: {type: year|date, levels: [8, 100000]}
+        value: {type: number}
+      agg: {by: [year], value: mean}
+      rolling: {of: value, window: 10, min: 5}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by Year"', count: 1, note: title from your columns}
+        - {old: '"Y-Axis Label (unit)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        - {old: '"10-year rolling mean"', new: '"10-point rolling mean"', count: 1, note: the window counts rows of your data}
     adapter: ""
     substitutions:
       - old: '"Chart Title"'
@@ -288,6 +340,7 @@ entries:
     block: 0
     dataset: precomputed_p3_dowjones
     data_as: data.csv
+    roles: *own-p3
     substitutions:
       - old: '"Chart Title"'
         new: '"Dow Jones Industrial Average, 1915 to 1968"'
@@ -304,6 +357,7 @@ entries:
     block: 0
     dataset: precomputed_p3_co2_concentration
     data_as: data.csv
+    roles: *own-p3
     substitutions:
       - old: '"Chart Title"'
         new: '"Atmospheric CO2 Concentration, 1958 to 2019"'
@@ -321,6 +375,15 @@ entries:
     block: 0
     dataset: penguins
     data_as: data.csv
+    roles: &own-p4
+      fields:
+        category: {type: label, levels: 10}
+        value: {type: number}
+      repeats: {by: [category], min: 3}
+      replace:
+        - {old: '"Chart Title"', new: '"<Value> by <Category>"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        - {old: 'units above', new: 'higher than', count: 1, note: no unit known}
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"body_mass_g": "value", "species": "category"})'
@@ -345,6 +408,7 @@ entries:
     block: 0
     dataset: diamonds
     data_as: data.csv
+    roles: *own-p4
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"})'
@@ -369,6 +433,7 @@ entries:
     block: 0
     dataset: tips
     data_as: data.csv
+    roles: *own-p4
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"total_bill": "value", "day": "category"})'
@@ -394,6 +459,30 @@ entries:
     block: 0
     dataset: precomputed_p5_best_results
     data_as: data.csv
+    roles: &own-p5
+      fields:
+        name: {type: label}
+        min: {type: number, named: true, hint: '^min|min$|minimum|lowest'}
+        max: {type: number, named: true, hint: '^max|max$|maximum|highest'}
+        avg: {type: number, named: true, hint: 'avg|mean|average'}
+      top: {by: avg, n: 12}
+      replace:
+        - {old: '"Chart Title"', new: '"<Avg> by <Name>: Min, Average and Max"', count: 1, note: title from your columns}
+        - {old: '"Score (units)"', new: '"<avg>"', count: 1, note: axis label from your columns}
+        - {old: '    for x in (r["min"], r["max"]):', new: '    for x in (r["min"], r["max"]) if r["max"] - r["min"] > 0.012 * len(format(r["max"], fmt)) * (df["max"].max() * 1.02 - df["min"].min() * 0.98) else ():', count: 1, note: no min and max labels where they would touch}
+        - {old: 'ax.set_yticks(df.index, df["name"])', new: "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)", count: 1, note: room under the bottom row's labels}
+      alt:
+        fields:
+          name: {type: label}
+          value: {type: number}
+        repeats: {by: [name], min: 2}
+        agg: {by: [name], min: [value, min], max: [value, max], avg: [value, mean], always: true}
+        top: {by: avg, n: 12}
+        replace:
+          - {old: '"Chart Title"', new: '"<Value> by <Name>: Min, Average and Max"', count: 1, note: title from your columns}
+          - {old: '"Score (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+          - {old: '    for x in (r["min"], r["max"]):', new: '    for x in (r["min"], r["max"]) if r["max"] - r["min"] > 0.012 * len(format(r["max"], fmt)) * (df["max"].max() * 1.02 - df["min"].min() * 0.98) else ():', count: 1, note: no min and max labels where they would touch}
+          - {old: 'ax.set_yticks(df.index, df["name"])', new: "ax.set_yticks(df.index, df[\"name\"])\nax.set_ylim(-0.9, n - 0.4)", count: 1, note: room under the bottom row's labels}
     adapter: ""
     substitutions:
       - old: '"Chart Title"'
@@ -427,6 +516,7 @@ entries:
     block: 0
     dataset: precomputed_p5_healthexp
     data_as: data.csv
+    roles: *own-p5
     substitutions:
       - old: '"Chart Title"'
         new: '"Health Spending per Person, 1970 to 2020: Min, Average and Max"'
@@ -443,6 +533,7 @@ entries:
     block: 0
     dataset: precomputed_p5_glue
     data_as: data.csv
+    roles: *own-p5
     substitutions:
       - old: '"Chart Title"'
         new: '"GLUE Benchmark Scores Across Tasks, by Model"'
@@ -459,6 +550,7 @@ entries:
     block: 0
     dataset: precomputed_p5_diamonds
     data_as: data.csv
+    roles: *own-p5
     substitutions:
       - old: '"Chart Title"'
         new: '"Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone"'
@@ -537,6 +629,12 @@ entries:
     block: 0
     dataset: precomputed_p7_penguins
     data_as: data.csv
+    roles: &own-p7
+      hand: corr
+      fields:
+        columns: {type: number, many: [3, 12]}
+      replace:
+        - {old: '"Chart Title"', new: '"How the Numbers in <file> Correlate"', count: 1, note: title from your file}
     adapter: ""
     substitutions:
       - old: '"Chart Title"'
@@ -566,6 +664,7 @@ entries:
     block: 0
     dataset: precomputed_p7_mpg
     data_as: data.csv
+    roles: *own-p7
     substitutions:
       - old: '"Chart Title"'
         new: '"How Fuel Economy Relates to Engine and Weight"'
@@ -578,6 +677,7 @@ entries:
     block: 0
     dataset: precomputed_p7_diamonds
     data_as: data.csv
+    roles: *own-p7
     substitutions:
       - old: '"Chart Title"'
         new: '"How Diamond Attributes Correlate"'
@@ -590,6 +690,7 @@ entries:
     block: 0
     dataset: precomputed_p7_wine
     data_as: data.csv
+    roles: *own-p7
     substitutions:
       - old: '"Chart Title"'
         new: '"How the Chemistry of 178 Italian Wines Correlates"'
@@ -605,6 +706,24 @@ entries:
     block: 0
     dataset: healthexp
     data_as: data.csv
+    roles: &own-p8
+      fields:
+        group: {type: label, levels: [2, 200]}
+        x: {type: year|step, levels: [5, 100000]}
+        y: {type: number}
+      keep: {group: 9}
+      repeats: {by: [group], min: 2}
+      agg: {by: [group, x], y: mean}
+      replace:
+        - {old: 'n_rows, n_cols = 3, 2', new: 'n_rows, n_cols = (2, 2) if df["group"].nunique() <= 4 else (3, 2) if df["group"].nunique() <= 6 else (3, 3)', count: 1, note: grid from your groups}
+        - {old: 'all_values.min()', new: 'df["y"].min()', count: 1, note: shared y range from the data}
+        - {old: 'all_values.max()', new: 'df["y"].max()', count: 1, note: shared y range from the data}
+        - {old: 'titles = ["Dataset 1", "Dataset 2", "Dataset 3", "Dataset 4", "Dataset 5", "Dataset 6"]', new: 'titles = df.sort_values("x").groupby("group")["y"].last().sort_values(ascending=False).index.tolist()', count: 1, note: one panel per group, highest last value first}
+        - {old: 'end_values = {}', new: "end_values = {}\nfor ax in axes_list[len(titles):]:\n    ax.set_visible(False)", count: 1, note: hide panels without a group}
+        - {old: '    row, col = divmod(i, n_cols)', new: "    row, col = divmod(i, n_cols)\n    g = df[df[\"group\"] == title].sort_values(\"x\")\n    x_data, y_data = g[\"x\"].values, g[\"y\"].values\n    x_last, y_last = x_data[-1], y_data[-1]", count: 1, note: this panel's series}
+        - {old: '"Main Title"', new: '"<Mean><Y> by <Group>"', count: 1, note: title from your columns}
+        - {old: '"Y Label"', new: '"<y>"', count: 1, note: axis label from your columns}
+        - {old: '"X Label"', new: '"<x>"', count: 1, note: axis label from your columns}
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"Country": "group", "Year": "x", "Spending_USD": "y"})'
@@ -645,6 +764,7 @@ entries:
     block: 0
     dataset: chickweight
     data_as: data.csv
+    roles: *own-p8
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").groupby(["diet", "time"], as_index=False)["weight"].mean().rename(columns={"diet": "group", "time": "x", "weight": "y"}).assign(group=lambda d: "Diet " + d["group"].astype(str))'
@@ -729,6 +849,17 @@ entries:
     block: 0
     dataset: healthexp
     data_as: data.csv
+    roles: &own-p10-slope
+      chart: slope
+      fields:
+        item: {type: label}
+        period: {type: year|label, levels: [2, 400]}
+        value: {type: number}
+      agg: {by: [item, period], value: mean}
+      ends: period
+      top: {by: value, n: 8}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by <Item>, <first period> vs <last period>"', count: 1, note: title from your columns}
     # 1980, not 1970: Canada has no 1970 value.
     adapter: |
       df = pd.read_csv("data.csv")
@@ -756,6 +887,20 @@ entries:
     block: 1
     dataset: gapminder
     data_as: data.csv
+    roles: &own-p10-dumbbell
+      chart: dumbbell
+      fields:
+        item: {type: label}
+        period: {type: year|label, levels: [2, 400]}
+        value: {type: number}
+      agg: {by: [item, period], value: mean}
+      ends: period
+      wide: [start, end]
+      top: {by: end, n: 20}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by <Item>, <first period> to <last period>"', count: 1, note: title from your columns}
+        - {old: 'start_name, end_name = "Start", "End"', new: 'start_name, end_name = str(p0), str(p1)', count: 1, note: the first and last period of your data}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
     # Twelve most populous countries in 2007 with a value in both years (Russia has no
     # 1952 value, so incomplete rows are dropped before ranking by population).
     adapter: |
@@ -789,6 +934,14 @@ entries:
     block: 0
     dataset: seattle_weather
     data_as: data.csv
+    roles: &own-p11
+      fields:
+        category: {type: label, levels: 24, chars: 10}
+        segment: {type: label, levels: 6}
+        value: {type: number, optional: count, ge: 0}
+      agg: {by: [category, segment], value: sum, where: template}
+      replace:
+        - {old: '"Chart Title"', new: '"<Value> by <Category>: Share of Each <Segment>"', count: 1, note: title from your columns}
     adapter: |
       d = pd.read_csv("data.csv", parse_dates=["date"]).dropna(subset=["date", "weather"])
       df = d.groupby([d["date"].dt.month, "weather"]).size().rename("value").reset_index()
@@ -817,6 +970,18 @@ entries:
     block: 0
     dataset: fmri
     data_as: data.csv
+    roles: &own-p12-band
+      chart: line with band
+      fields:
+        x: {type: step|number, levels: [5, 100000]}
+        series: {type: label, levels: 6, optional: true}
+        value: {type: number}
+      repeats: {by: [series, x], min: 2}
+      replace:
+        - {old: '"Chart Title"', new: '"<Value> by <X>"', count: 1, note: title from your columns}
+        - {old: '"X (units)"', new: '"<x>"', count: 1, note: axis label from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        - {old: 'n_label = "subjects"', new: 'n_label = "rows"', count: 1, note: one row of your file}
     # Parietal region only (14 subjects per event); one row per subject and timepoint.
     adapter: |
       df = pd.read_csv("data.csv")
@@ -844,6 +1009,16 @@ entries:
     block: 1
     dataset: iowa_electricity
     data_as: data.csv
+    roles: &own-p12-area
+      chart: stacked area
+      fields:
+        x: {type: year|date|step, levels: [5, 100000]}
+        series: {type: label, levels: 6}
+        value: {type: number, ge: 0, levels: [3, 1000000000]}
+      agg: {by: [x, series], value: sum, where: template}
+      replace:
+        - {old: '"Chart Title"', new: '"<Value> by <Series>"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
     adapter: |
       df = pd.read_csv("data.csv")
       df["x"] = pd.to_datetime(df["year"]).dt.year
@@ -867,6 +1042,14 @@ entries:
     block: 0
     dataset: precomputed_p13_penguins_predictions
     data_as: data.csv
+    roles: &own-p13-confusion
+      chart: confusion matrix
+      fields:
+        y_true: {type: label, levels: [2, 12], hint: 'true|actual|truth|label|target|class|observed'}
+        y_pred: {type: label, levels: [2, 12], hint: 'pred|guess|estimate'}
+      same: [y_true, y_pred]
+      replace:
+        - {old: '"Chart Title"', new: '"Confusion Matrix: <Y_true> vs <Y_pred>"', count: 1, note: title from your columns}
     substitutions:
       - old: '"Chart Title"'
         new: '"Penguin Species: Naive Bayes Confusion Matrix"'
@@ -880,6 +1063,13 @@ entries:
     block: 1
     dataset: precomputed_p13_breast_cancer_predictions
     data_as: data.csv
+    roles: &own-p13-calibration
+      chart: calibration
+      fields:
+        y_true: {type: binary, hint: 'true|actual|truth|label|target|outcome|observed'}
+        y_prob: {type: prob, hint: 'prob|score|pred|p_'}
+      replace:
+        - {old: '"Chart Title"', new: '"Calibration of <Y_prob>"', count: 1, note: title from your columns}
     substitutions:
       - old: '"Chart Title"'
         new: '"Breast Cancer: Calibration of P(malignant)"'
@@ -902,6 +1092,16 @@ entries:
     block: 0
     dataset: stocks
     data_as: data.csv
+    roles: &own-lines
+      chart: lines
+      fields:
+        date: {type: date|year}
+        series: {type: label, levels: 6, optional: true}
+        value: {type: number}
+      agg: {by: [series, date], value: mean}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> over Time"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
     substitutions:
       - old: 'pd.read_csv("data.csv", parse_dates=["date"])'
         new: 'pd.read_csv("data.csv").rename(columns={"symbol": "series", "price": "value"}).assign(date=lambda d: pd.to_datetime(d["date"], format="%b %d %Y"))'
@@ -922,6 +1122,7 @@ entries:
     block: 0
     dataset: iowa_electricity
     data_as: data.csv
+    roles: *own-lines
     substitutions:
       - old: 'pd.read_csv("data.csv", parse_dates=["date"])'
         new: 'pd.read_csv("data.csv", parse_dates=["year"]).rename(columns={"year": "date", "source": "series", "net_generation": "value"})'
@@ -942,6 +1143,16 @@ entries:
     block: 1
     dataset: penguins
     data_as: data.csv
+    roles: &own-scatter
+      chart: scatter
+      fields:
+        x: {type: number}
+        y: {type: number}
+        group: {type: label, levels: 6, optional: true}
+      replace:
+        - {old: '"Chart Title"', new: '"<Y> against <X>"', count: 1, note: title from your columns}
+        - {old: '"X (units)"', new: '"<x>"', count: 1, note: axis label from your columns}
+        - {old: '"Y (units)"', new: '"<y>"', count: 1, note: axis label from your columns}
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"flipper_length_mm": "x", "body_mass_g": "y", "species": "group"})'
@@ -966,6 +1177,13 @@ entries:
     block: 2
     dataset: diamonds
     data_as: data.csv
+    roles: &own-hist
+      chart: histogram
+      fields:
+        value: {type: number}
+      replace:
+        - {old: '"Chart Title"', new: '"Distribution of <Value>"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
     substitutions:
       - old: 'pd.read_csv("data.csv")["value"]'
         new: 'pd.read_csv("data.csv")["price"]'
@@ -986,6 +1204,18 @@ entries:
     block: 3
     dataset: titanic
     data_as: data.csv
+    roles: &own-grouped
+      chart: grouped bars
+      fields:
+        group: {type: label, levels: 8, chars: 12}
+        subgroup: {type: label, levels: [2, 2]}
+        value: {type: number}
+      agg: {by: [group, subgroup], value: mean, where: template}
+      replace:
+        - {old: '"Chart Title"', new: '"<Mean><Value> by <Group> and <Subgroup>"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        - {old: 'fmt="{:.0%}"', new: 'fmt="{:<fmt value>}"', count: 1, note: label format from your values}
+        - {old: 'ax.set_yticks([])', new: "ax.set_yticks([])\nax.set_ylim(top=ax.get_ylim()[1] * 1.25)", count: 1, note: headroom so the legend sits clear of the bars}
     substitutions:
       - old: 'pd.read_csv("data.csv")'
         new: 'pd.read_csv("data.csv").rename(columns={"class": "group", "sex": "subgroup", "survived": "value"})'
@@ -1007,6 +1237,16 @@ entries:
     block: 4
     dataset: mpg
     data_as: data.csv
+    roles: &own-fit
+      chart: fit line
+      fields:
+        x: {type: number}
+        y: {type: number}
+      replace:
+        - {old: '"Chart Title"', new: '"<Y> against <X>"', count: 1, note: title from your columns}
+        - {old: '"X (units)"', new: '"<x>"', count: 1, note: axis label from your columns}
+        - {old: '"Y (units)"', new: '"<y>"', count: 1, note: axis label from your columns}
+        - {old: 'per unit', new: 'per <x>', count: 1, note: unit from your columns}
     adapter: |
       df = pd.read_csv("data.csv")
       df = df.rename(columns={"horsepower": "x", "mpg": "y"})
@@ -1045,6 +1285,15 @@ entries:
     block: 5
     dataset: penguins
     data_as: data.csv
+    roles: &own-interval
+      chart: mean and interval
+      fields:
+        group: {type: label, levels: 12}
+        value: {type: number}
+      repeats: {by: [group], min: 2}
+      replace:
+        - {old: '"Chart Title"', new: '"Average <Value> by <Group>"', count: 1, note: title from your columns}
+        - {old: '"Value (units)"', new: '"Mean <value>"', count: 1, note: axis label from your columns}
     # 11 penguins have no sex recorded; they are dropped, not shown as a seventh group.
     adapter: |
       df = pd.read_csv("data.csv").dropna(subset=["sex", "body_mass_g"])

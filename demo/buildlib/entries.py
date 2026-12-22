@@ -33,6 +33,11 @@ SVG_MAX = 150 * 1024
 ENTRY_KEYS = {
     "id", "pattern", "label", "pattern_file", "block", "dataset", "data_as", "adapter",
     "substitutions", "before", "presets", "gallery", "playground", "featured", "hero", "new",
+    "roles",
+}
+ROLE_KEYS = {
+    "fields", "hand", "agg", "repeats", "keep", "top", "rolling", "ends", "wide", "same",
+    "replace", "alt", "chart",
 }
 
 
@@ -97,6 +102,36 @@ def chart_script(entry, dataset):
 def before_script(entry, dataset):
     head = f"# Plain matplotlib defaults on {dataset['file']}.\n"
     return head + adapter_block(entry) + (SRC / entry["before"]).read_text()
+
+
+def own_roles(ctx, e):
+    """The entry's `roles` for a visitor's own CSV (owndata.js), checked and carried into
+    the manifest. The template block ships once, as is (py/own/), and each `replace`
+    must match it exactly `count` times, so a change to the pattern breaks the build."""
+    roles = e.get("roles")
+    if not roles:
+        return None
+    if Path(e["data_as"]).suffix != ".csv":
+        raise BuildError(f"{e['id']}: roles need a .csv entry")
+    block = extract_block(e["pattern_file"], e["block"])
+
+    def check(r, where):
+        unknown = set(r) - ROLE_KEYS
+        if unknown:
+            raise BuildError(f"{where}: unknown roles keys {sorted(unknown)}")
+        if not isinstance(r.get("fields"), dict) or not r["fields"]:
+            raise BuildError(f"{where}: roles need fields")
+        for rep in r.get("replace", []):
+            found = block.count(rep["old"])
+            if found != rep["count"]:
+                raise BuildError(f"{where}: roles replace {rep['old']!r} matched {found}x, "
+                                 f"catalog expects {rep['count']}x")
+        if r.get("alt"):
+            check(r["alt"], f"{where} alt")
+
+    check(roles, e["id"])
+    rel = ctx.ship(f"py/own/{Path(e['pattern_file']).stem}-{e['block']}.py", block, dedupe=True)
+    return {**roles, "script": rel}
 
 
 def pattern_id(pattern_file):
@@ -259,6 +294,9 @@ def build(ctx):
                "variants": {}}
         if kind == "npz":
             rec["npz_listing"] = npz_listing(data_src)
+        roles = own_roles(ctx, e)
+        if roles:
+            rec["roles"] = roles
 
         renders = {}
         for v in VARIANTS:

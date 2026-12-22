@@ -1,1 +1,90 @@
-/* Your-own-data: drop zone and column mapper (owndata.js). */
+/* Your own data (owndata.js): the page-wide drop overlay, the "+ csv" button in the
+   code strip, the one-row mapper under the code, and the dimmed strip thumbnails.
+   Blog tokens from theme.css (the overlay sits on <body>, outside #playground, so it
+   uses the :root tokens, not --pg-*). Quiet by design: one lamp accent, no new words
+   until a file is in use. */
+
+/* --- the "+ csv" button: a quiet sibling of the file tabs ----------------------- */
+#playground .od-pick {
+  display: inline-flex; align-items: center; gap: 0.375rem;
+  padding: 0 0.875rem; min-height: var(--pg-strip); border: 0;
+  background: transparent; color: var(--pg-faint);
+  font: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap;
+}
+#playground .od-pick::before {
+  content: ""; width: 0.5rem; height: 0.5rem; flex: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+}
+#playground .od-pick:hover { color: var(--pg-ink); }
+html[data-owndata] #playground .od-pick { color: var(--pg-lamp); }
+#playground .od-input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* --- the mapper row: file, then a small select per field that has a choice ---------- */
+#playground .od-map {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem;
+  padding: 0.625rem 0 0.25rem;
+  font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.4; color: var(--pg-dim);
+}
+#playground .od-file { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--pg-ink); }
+#playground .od-file::before {
+  content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--pg-lamp); flex: none;
+}
+#playground .od-roles { display: contents; }
+#playground .od-role { display: inline-flex; align-items: center; gap: 0.4375rem; }
+#playground .od-role-name {
+  color: var(--pg-faint); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase;
+}
+#playground .od-sel {
+  min-height: 1.75rem; max-width: 11rem; padding: 0.125rem 0.375rem;
+  border: 1px solid var(--pg-hair); border-radius: 0; background: var(--pg-inlet); color: var(--pg-strong);
+  font-family: var(--pg-mono); font-size: 0.75rem;
+}
+#playground .od-sel:hover { border-color: var(--color-steel-500, #64748b); }
+#playground .od-msg { color: var(--color-steel-300, #cbd5e1); }
+#playground .od-msg:empty { display: none; }
+@media (pointer: coarse) {
+  #playground .od-sel { min-height: 2.25rem; }
+}
+
+/* --- strip: charts that cannot draw the file fade back ---------------------------- */
+#playground .thumb.od-off .thumb-img { opacity: 0.16; filter: grayscale(1); }
+/* The label keeps the faint ink (4.5:1 on the inlet): the chart stays one click away. */
+#playground .thumb.od-off { color: var(--pg-faint); }
+#playground .thumb.od-off:hover .thumb-img { opacity: 0.3; }
+
+/* --- the chart while your file's first draw is on its way -------------------------- */
+#playground .pg-fig .pg-matte { transition: opacity 0.2s; }
+#playground .pg-fig.od-wait .pg-matte { opacity: 0.45; }
+
+/* --- the drop overlay: the whole window is the target ------------------------------- */
+.od-drop {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
+  background: rgb(14 21 29 / 0.8); /* --color-inlet */
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+  animation: od-in 0.14s ease-out;
+}
+.od-drop[hidden] { display: none; }
+.od-drop-box {
+  display: grid; place-content: center; justify-items: center; gap: 0.5rem;
+  width: calc(100% - 3rem); height: calc(100% - 3rem);
+  border: 1px dashed var(--color-lamp, #f2ac7e);
+}
+.od-drop-head {
+  margin: 0; color: var(--color-steel-50, #f8fafc);
+  font-family: var(--font-heading, system-ui, sans-serif); font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em;
+}
+.od-drop-sub {
+  margin: 0; color: var(--color-steel-400, #94a3b8);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.6875rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+@keyframes od-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .od-drop { animation: none; }
+  #playground .pg-fig .pg-matte { transition: none; }
+}
