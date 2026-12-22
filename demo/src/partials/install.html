@@ -5,9 +5,13 @@
   </div>
   <div class="code-block install-code">
     <div class="code-strip"><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
-    <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git ~/matplotlib-skill
-mkdir -p ~/.claude/skills
-ln -s ~/matplotlib-skill/skills/matplotlib ~/.claude/skills/matplotlib</code></pre>
+    <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git
+
+# Codex, and most agents that read ~/.agents/skills
+mkdir -p ~/.agents/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib
+
+# Claude Code
+mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib</code></pre>
   </div>
   <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill {{SKILL_COMMIT_SHORT}}, build {{BUILD_ID}}.</p>
 </section>
