@@ -580,7 +580,25 @@
     return { code: lines.map((l) => l.text).join("\n"), marks };
   }
 
-  const core = { MAX_BYTES, parse, profile, plan, build, titled, sentence };
+  // The mapper's choices held in a script's "your data" block (build() writes them):
+  // { field: column | "count" | null }.
+  function prefsFromCode(code) {
+    const prefs = {};
+    const lines = String(code || "").split("\n");
+    const a = lines.findIndex((l) => l.startsWith("# --- your data"));
+    const b = lines.findIndex((l) => l.startsWith("# --- end of your data"));
+    if (a < 0 || b < a) return prefs;
+    for (const l of lines.slice(a + 1, b)) {
+      let m = /^\s*(?:df = pd\.DataFrame\(\{)?(.*)$/.exec(l);
+      for (const part of (m ? m[1] : "").matchAll(/"(\w+)": [^,]*?src\[("(?:[^"\\]|\\.)*")\]/g)) {
+        try { prefs[part[1]] = JSON.parse(part[2]); } catch { /* not ours */ }
+      }
+      if ((m = /^df\["(\w+)"\] = 1 {2}# no \w+ column chosen/.exec(l))) prefs[m[1]] = "count";
+      else if ((m = /^df\["(\w+)"\] = .*# no \w+ column chosen: one/.exec(l))) prefs[m[1]] = null;
+    }
+    return prefs;
+  }
+  const core = { MAX_BYTES, parse, profile, plan, build, prefsFromCode, titled, sentence };
   if (typeof window === "undefined") { if (typeof module !== "undefined") module.exports = core; return; }
   window.OwnData = core;
 
@@ -602,6 +620,7 @@
     lastHeader: null,  // header line of the data text we last wrote or saw
     version: 0,        // bumps with each file
     applied: new Map(),// entry id -> "version|mapping" its texts were written for
+    moving: null,      // entry id this file opens without app.js drawing it (drawn here)
   };
 
   // --- DOM: the drop overlay, the "+ csv" button, the mapper row ---------------
@@ -870,7 +889,7 @@
     if (here && here.ok) { applyTo(rec, { run: true }); return true; }
     // The open chart cannot draw it: a sibling in the same group, else the best fit.
     const best = groupFits(groupOf(rec))[0] || bestEntry();
-    if (best) await P.selectEntry(best.id); // the "entry" listener applies it
+    if (best) await moveTo(best.id); // the "entry" listener applies and draws it
     else { showMapper(here, rec); say("No chart here can draw this file."); }
     return true;
   }
@@ -898,6 +917,13 @@
     $("out").classList.remove("od-wait");
   }
 
+  // Open another entry for this file: app.js opens it without drawing (its sample chart
+  // would be thrown away), and the "entry" listener writes your texts and draws them.
+  function moveTo(id) {
+    own.moving = id;
+    return P.selectEntry(id, { autoRun: false }).finally(() => { if (own.moving === id) own.moving = null; });
+  }
+
   // --- events ----------------------------------------------------------------------------
   // selectEntry draws an entry itself only the first time it is opened live (an entry
   // with no live result yet); a later visit keeps its last chart, so the texts set here
@@ -910,44 +936,57 @@
       // A strip click opened a chart that cannot draw the file, but a sibling can.
       if (pl && !pl.ok) {
         const sib = groupFits(groupOf(rec))[0];
-        if (sib && sib.id !== id) { P.selectEntry(sib.id); return; }
+        if (sib && sib.id !== id) { moveTo(sib.id); return; }
       }
-      applyTo(rec, { run: needsRun(id) });
+      applyTo(rec, { run: needsRun(id) || (own.moving === id && P.isLive()) });
       dimStrip();
     } else if (own.touched.has(id)) {
       restore(id, { run: needsRun(id) });
     }
   });
-  // A reload can bring a chart's texts back (share.js keeps edits in sessionStorage),
-  // your file and its code included. A data text whose header is not the sample's is
-  // your file again: the strip, the mapper and Reset follow it, and the code stays as kept.
-  async function adopt(entryId, value) {
+  // A reload (share.js keeps edits in sessionStorage) or a share link can bring a chart's
+  // texts, your file and its code included. A data text whose header is not the sample's
+  // is your file again: the strip, the mapper and Reset follow it, and the code stays as
+  // it came. The mapper's choices are read back from the code's "your data" block, so
+  // its selects show the mapping the code holds. Several charts can come back with the
+  // same file (each one kept): they share one table. With another file already in use, a
+  // link brings its file (the newer ask); a kept text from an earlier visit does not, and
+  // the file in use is written to that chart instead.
+  async function adopt(entryId, value, source, skillText) {
     const rec = entries().find((e) => e.id === entryId);
-    if (own.table || !rec || !rec.roles) return;
+    if (!rec || !rec.roles) return;
+    const same = () => !!own.table && own.table.text === value;
     try {
-      const get = async (rel) => { const r = await fetch(rel); if (!r.ok) throw new Error(rel); return r.text(); };
-      const [skill, data] = await Promise.all([get(rec.variants.skill.script), get(rec.data)]);
-      if (headerLine(data) === headerLine(value) || own.table) return; // the sample, edited
-      const table = parse(value);
-      if (table.error) return;
-      await prefetch();
-      own.table = table;
-      own.name = "your file";
-      own.prefs = {};
-      own.version++;
-      own.lastHeader = headerLine(value);
-      document.documentElement.dataset.owndata = "1";
+      const orig = await P.originals(entryId);
+      if (!orig || headerLine(orig.data) === headerLine(value)) return; // the sample, edited
+      if (own.table && !same() && source !== "link") {
+        if (P.entry().id === entryId) { own.applied.delete(entryId); applyTo(rec, { run: P.isLive() }); }
+        return;
+      }
+      if (!same()) {
+        const table = parse(value);
+        if (table.error) return;
+        await prefetch();
+        if (!same()) {
+          own.table = table;
+          own.name = "your file";
+          own.prefs = prefsFromCode(skillText);
+          own.version++;
+          own.lastHeader = headerLine(value);
+          document.documentElement.dataset.owndata = "1";
+        }
+      }
       planAll();
       dimStrip();
       const pl = fits.get(entryId);
-      own.touched.set(entryId, { skill, data });
+      own.touched.set(entryId, { skill: orig.skill, data: orig.data });
       if (pl && pl.ok) own.applied.set(entryId, `${own.version}|${JSON.stringify(pl.pick)}`);
       if (P.entry().id === entryId) { showMapper(pl, rec); hideSampleChrome(!!(pl && pl.ok)); }
-    } catch { /* offline or gone: the texts still run as kept */ }
+    } catch { /* offline or gone: the texts still run as they came */ }
   }
 
   P.on("text", ({ entry, file, value, source }) => {
-    if (source === "session" && file === "data" && typeof value === "string") { adopt(entry, value); return; }
+    if ((source === "session" || source === "link") && file === "data" && typeof value === "string") { adopt(entry, value, source, P.text("skill")); return; }
     if (own.applying || source === "owndata") return;
     if (source === "reset") {
       if (own.table) clearOwn();
@@ -968,14 +1007,7 @@
     }
   });
   P.on("result", (r) => { if (r.script === "skill") { drawn.add(r.entry); $("out").classList.remove("od-wait"); } });
-  P.on("error", (r) => {
-    if (r.script === "skill") { $("out").classList.remove("od-wait"); return; }
-    // selectEntry and the live start also draw plain.py, which reads the sample's
-    // columns and so fails on your file. app.js keeps that error out of view but leaves
-    // #run-state at "running"; put it back (the next run, if any, sets it again).
-    const rs = $("run-state");
-    if (own.table && r.script === "before" && rs.dataset.state === "running" && !rs.textContent) rs.dataset.state = "ready";
-  });
+  P.on("error", (r) => { if (r.script === "skill") $("out").classList.remove("od-wait"); });
 
   // Pasting a CSV with a new header into the data tab makes it your data.
   const code = $("code");

@@ -8,7 +8,10 @@
 //                                                         CompressionStream is missing)
 //               JSON { v: 1, e: entry id, s?: skill.py, b?: plain.py, d?: data text }
 //             The URL is held under MAX_URL characters: the data goes first, then the
-//             button says "too long". Opening such a URL (or pasting one into the address
+//             button says "too long". With your own CSV in use (html[data-owndata]) the
+//             data rides along when it fits (a hash never reaches a server); the button's
+//             name says so, and so does its confirmation ("copied, with your data", or
+//             "copied, code only" when the file is too big for a link). Opening such a URL (or pasting one into the address
 //             bar) restores the chart and the texts once Playground.ready() has the
 //             manifest, without starting Python: the pre-render stays until Run or an
 //             edit, the edited dot gets a lamp ring and Run a lamp border. The hash is
@@ -18,10 +21,12 @@
 //             address bar, so a reload keeps later edits (below).
 //   keep      edited texts per chart live in sessionStorage ("mpl-demo:edits:<id>", only
 //             the files that differ from the shipped text) and the open chart in
-//             "mpl-demo:open"; a reload restores both. Reset forgets the chart's edits.
+//             "mpl-demo:open"; a reload restores both, all of a chart's files or none
+//             (a chart whose write failed, sessionStorage being full, keeps nothing,
+//             so its code never comes back without its data). Reset forgets them.
 //             A plain visit with nothing kept fetches nothing.
-//   intent    on desktop (the same rule as app.js's first-edit start: not phones, Save-Data
-//             or reduced-data), the pointer resting on the code or focus landing in it
+//   intent    on desktop (Playground.eager(), app.js's first-edit rule: not phones or
+//             tablets, Save-Data or reduced-data), the pointer resting on the code or focus landing in it
 //             starts Python (Playground.ensureLive("intent")), so the first edit usually
 //             finds it up. Looking at the chart and flipping the switch download nothing.
 //   loader    the Run button is the progress indicator: a lamp bar along its bottom edge
@@ -46,23 +51,18 @@
   const MAX_URL = 8000;          // characters, whole URL
   const MAX_HASH = 24000;        // characters of a hash we try to read
   const MAX_JSON = 1 << 20;      // bytes after inflating
-  const MAX_TEXT = 400000;       // characters per file
+  const MAX_TEXT = 400000;       // characters per file, in a link
+  const MAX_KEEP = 2300000;      // characters per file, kept for a reload (your CSV is up to 2 MB)
 
   // ---------------------------------------------------------------- shipped texts
   const hasBefore = (rec) => !!(rec && rec.variants && rec.variants.before);
   const isNpz = (rec) => !!rec && (rec.data_kind === "npz" || /\.npz$/i.test(rec.data_as || ""));
-  const originalsOf = new Map();
-  const originalsNow = new Map(); // the same, once loaded (for the synchronous pagehide write)
-  function originals(rec) {
-    if (!originalsOf.has(rec.id)) {
-      const get = (u) => fetch(u).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${u}: HTTP ${r.status}`))));
-      originalsOf.set(rec.id, Promise.all([
-        get(rec.variants.skill.script),
-        hasBefore(rec) ? get(rec.variants.before.script) : "",
-        isNpz(rec) ? null : get(rec.data),
-      ]).then(([skill, before, data]) => { const o = { skill, before, data }; originalsNow.set(rec.id, o); return o; }).catch((err) => { originalsOf.delete(rec.id); throw err; }));
-    }
-    return originalsOf.get(rec.id);
+  const originalsNow = new Map(); // shipped texts once loaded (for the synchronous pagehide write)
+  async function originals(rec) {
+    const o = await P.originals(rec.id);
+    if (!o) throw new Error(`${rec.id}: no shipped texts`);
+    originalsNow.set(rec.id, o);
+    return o;
   }
   const playableRec = (id) => {
     const m = P.manifest();
@@ -85,7 +85,11 @@
   // ---------------------------------------------------------------- session keep
   const store = {
     get(k) { try { return JSON.parse(sessionStorage.getItem(`mpl-demo:${k}`)); } catch { return null; } },
-    set(k, v) { try { sessionStorage.setItem(`mpl-demo:${k}`, JSON.stringify(v)); } catch { /* full or off */ } },
+    set(k, v) {
+      try { sessionStorage.setItem(`mpl-demo:${k}`, JSON.stringify(v)); return true; } catch { /* full or off */ }
+      try { sessionStorage.removeItem(`mpl-demo:${k}`); } catch { /* off */ } // nothing stale stays
+      return false;
+    },
     del(k) { try { sessionStorage.removeItem(`mpl-demo:${k}`); } catch { /* off */ } },
     any() { try { return Object.keys(sessionStorage).some((k) => k.startsWith("mpl-demo:")); } catch { return false; } },
   };
@@ -148,9 +152,11 @@
     restored.add(id);
     const kept = store.get(`edits:${id}`);
     if (!kept || !kept.files) return;
-    for (const f of FILES) {
+    const files = FILES.filter((f) => kept.files[f] !== undefined && fileApplies(rec, f));
+    // All or nothing: code written for a file never comes back without that file.
+    if (files.some((f) => typeof kept.files[f] !== "string" || kept.files[f].length > MAX_KEEP)) { store.del(`edits:${id}`); return; }
+    for (const f of files) {
       const v = kept.files[f];
-      if (typeof v !== "string" || v.length > MAX_TEXT || !fileApplies(rec, f)) continue;
       const now = P.text(f);
       if (now != null && now !== v) P.setText(f, v, { mark: changedLines(now, v), source: "session" });
     }
@@ -261,17 +267,28 @@
   linkBtn.type = "button";
   linkBtn.className = "dl share-link";
   linkBtn.textContent = "link";
-  linkBtn.title = "Copy a link to this chart and your code";
   row.append(linkBtn);
+  const ownData = () => "owndata" in document.documentElement.dataset;
+  // The visible word stays "link"; its name says what the link carries.
+  function nameLink() {
+    // The name starts with the visible word (WCAG 2.5.3).
+    const t = ownData() ? "Link: copies a link to this chart with your code, and your data when it fits (in the link itself; nothing is uploaded)"
+      : "Link: copies a link to this chart and your code";
+    linkBtn.title = t;
+    linkBtn.setAttribute("aria-label", t);
+  }
+  nameLink();
+  new MutationObserver(nameLink).observe(document.documentElement, { attributes: true, attributeFilter: ["data-owndata"] });
   let flashTimer = null;
   function flash(text, ok) {
     linkBtn.textContent = text;
     linkBtn.classList.toggle("ok", !!ok);
-    linkBtn.dataset.state = ok ? "copied" : text.replace(/\s+/g, "-");
+    linkBtn.dataset.state = ok ? "copied" : text.replace(/,.*$/, "").replace(/\s+/g, "-");
+    linkBtn.dataset.carries = /code only/.test(text) ? "code" : /your data/.test(text) ? "data" : "";
     const status = $("status");
-    if (status) status.textContent = ok ? "Link copied" : `Link: ${text}`;
+    if (status) status.textContent = `Link ${text}`;
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => { linkBtn.textContent = "link"; linkBtn.classList.remove("ok"); delete linkBtn.dataset.state; }, 2200);
+    flashTimer = setTimeout(() => { linkBtn.textContent = "link"; linkBtn.classList.remove("ok"); delete linkBtn.dataset.state; delete linkBtn.dataset.carries; }, 2200);
   }
   async function shareUrl() {
     if (!(await P.ready())) return null;
@@ -285,10 +302,15 @@
     const url = async (s) => `${pageUrl()}${HASH}${await encodeState(s)}`;
     if (data != null) {
       const withData = await url({ ...st, d: data });
-      if (withData.length <= MAX_URL) return { url: withData };
+      if (withData.length <= MAX_URL) return { url: withData, withData: true };
     }
     const u = await url(st);
     return u.length <= MAX_URL ? { url: u, noData: data != null } : { tooLong: true };
+  }
+  // What the confirmation says the link holds.
+  function carried(res) {
+    if (res.noData) return "code only";
+    return res.withData && ownData() ? "with your data" : "";
   }
   linkBtn.addEventListener("click", async () => {
     let res;
@@ -298,10 +320,10 @@
     linkBtn.dataset.url = res.url; // for tests and for a copy by hand
     try {
       await navigator.clipboard.writeText(res.url);
-      flash(res.noData ? "copied, code only" : "copied", true);
+      flash(["copied", carried(res)].filter(Boolean).join(", "), true);
     } catch {
       history.replaceState(history.state, "", res.url); // the address bar holds it
-      flash("in address bar");
+      flash(["in address bar", carried(res)].filter(Boolean).join(", "));
     }
   });
 
@@ -316,11 +338,8 @@
   window.addEventListener("hashchange", () => { if (location.hash.startsWith(HASH)) openLink(); });
 
   // ---------------------------------------------------------------- intent preload
-  const saveData = navigator.connection && navigator.connection.saveData;
-  const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
-  const desktop = !(saveData || reducedData || window.matchMedia("(max-width: 599px)").matches);
   const code = $("code");
-  if (desktop) {
+  if (P.eager()) {
     let dwell = null;
     const intent = () => { clearTimeout(dwell); if (!P.isLive()) P.ensureLive("intent"); };
     code.addEventListener("pointerenter", (e) => {
