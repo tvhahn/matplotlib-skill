@@ -138,6 +138,9 @@
 }
 #playground .code::selection { background: rgb(242 172 126 / 0.28); color: transparent; }
 #playground .code[readonly] { caret-color: transparent; }
+/* A data text too big to highlight (editor.js PLAIN_OVER): the textarea shows it. */
+#playground .code.raw { color: var(--pg-ink); }
+#playground .code.raw::selection { color: var(--pg-strong); }
 #playground .pg-code:focus-within { border-color: var(--color-steel-500, #64748b); }
 #playground .ln { display: block; min-height: 1.6em; }
 #playground .ln.err { background: rgb(248 113 113 / 0.16); box-shadow: inset 3px 0 0 #f87171; }

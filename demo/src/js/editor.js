@@ -2,7 +2,9 @@
 // No library and no injected styles, so it works under the page's CSP
 // (style-src 'self'); every colour lives in playground.css as a .tok-* class.
 // Languages: "python", "csv", and "text" (no highlighting; used for the read-only
-// listing of an .npz file).
+// listing of an .npz file). A data text over PLAIN_OVER characters (your own CSV can be
+// 2 MB) is not highlighted: the layer under it is emptied and the textarea shows its own
+// text (class "raw"), so a keystroke lays out one copy of the text, not two.
 "use strict";
 
 window.DemoEditor = (() => {
@@ -11,6 +13,7 @@ window.DemoEditor = (() => {
   const BUILTINS = new Set(("abs all any dict enumerate float int len list max min print range round set sorted " +
     "str sum tuple zip isinstance").split(" "));
   const MODULES = new Set(["plt", "sns", "np", "pd", "Path"]);
+  const PLAIN_OVER = 200000;
 
   // One regex, tried at each position; the first group that matches names the token.
   const PY = new RegExp([
@@ -180,16 +183,29 @@ window.DemoEditor = (() => {
     let previewText = null; // painted instead of the textarea's text while previewing
     let handles = [];       // scrub handles of the painted text, in source order
     let hot = null;         // { start, cls }: the handle under the pointer or being scrubbed
+    let gutterCount = -1;   // lines the gutter numbers
 
     function render() {
       const src = previewText ?? textarea.value;
-      const tokens = lang === "python" ? pyTokens(src) : lang === "csv" ? csvTokens(src) : [[null, src]];
       handles = [];
-      const count = paint(hl, tokens, marks, handles, hot);
+      let count;
+      const raw = lang !== "python" && src.length > PLAIN_OVER;
+      textarea.classList.toggle("raw", raw);
+      if (raw) {
+        if (hl.firstChild) hl.replaceChildren();
+        count = 1;
+        for (let i = src.indexOf("\n"); i >= 0; i = src.indexOf("\n", i + 1)) count++;
+      } else {
+        const tokens = lang === "python" ? pyTokens(src) : lang === "csv" ? csvTokens(src) : [[null, src]];
+        count = paint(hl, tokens, marks, handles, hot);
+      }
       if (onLines) onLines(src.replace(/\n+$/, "").split("\n").length);
-      const nums = [];
-      for (let k = 1; k <= count; k++) nums.push(String(k));
-      gutter.textContent = nums.join("\n") + "\n";
+      if (count !== gutterCount) {
+        gutterCount = count;
+        const nums = [];
+        for (let k = 1; k <= count; k++) nums.push(String(k));
+        gutter.textContent = nums.join("\n") + "\n";
+      }
       sync();
     }
     function sync() {
