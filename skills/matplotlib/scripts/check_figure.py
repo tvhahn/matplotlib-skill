@@ -37,6 +37,7 @@ Exit code is 1 if any ERROR was found, else 0.
 
 import argparse
 import json
+import logging
 import re
 import runpy
 import sys
@@ -791,17 +792,15 @@ def _show(*args, **kwargs):
             _inspected[id(fig)]["fig"] = fig
 
 
-def main():
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    ap.add_argument("script")
-    ap.add_argument("--json", action="store_true")
-    args = ap.parse_args()
+def run_script(path):
+    """Run a chart script as __main__, inspecting figures as it saves them.
 
+    Returns the error text if the script failed, else None.
+    """
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
     Figure.savefig = _savefig
     plt.show = _show
-    script = Path(args.script).resolve()
+    script = Path(path).resolve()
     sys.argv = [str(script)]
     sys.path.insert(0, str(script.parent))
     run_error = None
@@ -812,45 +811,67 @@ def main():
     except Exception as e:  # report instead of crashing the checker
         run_error = f"{type(e).__name__}: {e}"
     _show()  # inspect any figure that was never saved
+    return run_error
 
+
+def collect_reports(keep_figs=False):
+    """One report per inspected figure, with the savefig checks folded in."""
     reports = []
     for fid, rep in _inspected.items():
-        fig = rep.pop("fig")
+        rep = dict(rep)
+        fig = rep["fig"] if keep_figs else rep.pop("fig")
         exts, dpis, save_issues = _check_saves(fid)
-        rep["issues"].extend(save_issues)
         names = sorted({Path(str(s["fname"])).name for s in _saves.get(fid, [])})
+        rep["issues"] = rep["issues"] + save_issues
         rep.update({"saved_as": names, "formats": exts, "dpi": dpis})
         reports.append(rep)
-        plt.close(fig)
+        if not keep_figs:
+            plt.close(fig)
+    return reports
 
+
+def print_report(run_error, reports):
+    if run_error:
+        print(f"Script failed: {run_error}")
+    if not reports:
+        print("No figures were created.")
+    for rep in reports:
+        name = ", ".join(rep["saved_as"]) or "(unsaved figure)"
+        print(
+            f"{name}  {rep['size_in'][0]}x{rep['size_in'][1]} in, "
+            f"{rep['n_axes']} panel(s), dpi={rep['dpi']}"
+        )
+        if not rep["issues"]:
+            print(
+                "  OK — no overlaps, collisions, colour or axis problems, "
+                "or style drift found"
+            )
+        for i in rep["issues"]:
+            print(f"  {i['severity']:<5} {i['message']}")
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("script")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+
+    run_error = run_script(args.script)
+    reports = collect_reports()
     n_err = sum(i["severity"] == "ERROR" for r in reports for i in r["issues"])
-    result = {
-        "script": script.name,
-        "run_error": run_error,
-        "figures": reports,
-        "issues": [i for r in reports for i in r["issues"]],
-        "errors": n_err,
-    }
     if args.json:
+        result = {
+            "script": Path(args.script).name,
+            "run_error": run_error,
+            "figures": reports,
+            "issues": [i for r in reports for i in r["issues"]],
+            "errors": n_err,
+        }
         print(json.dumps(result, indent=2))
     else:
-        if run_error:
-            print(f"Script failed: {run_error}")
-        if not reports:
-            print("No figures were created.")
-        for rep in reports:
-            name = ", ".join(rep["saved_as"]) or "(unsaved figure)"
-            print(
-                f"{name}  {rep['size_in'][0]}x{rep['size_in'][1]} in, "
-                f"{rep['n_axes']} panel(s), dpi={rep['dpi']}"
-            )
-            if not rep["issues"]:
-                print(
-                    "  OK — no overlaps, collisions, colour or axis problems, "
-                    "or style drift found"
-                )
-            for i in rep["issues"]:
-                print(f"  {i['severity']:<5} {i['message']}")
+        print_report(run_error, reports)
     sys.exit(1 if (n_err or run_error) else 0)
 
 
