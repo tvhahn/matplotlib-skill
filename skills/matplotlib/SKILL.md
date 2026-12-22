@@ -20,7 +20,7 @@ The skill gives you four things you do not have on your own:
 
 ## 1. Find the claim in the data
 
-Load the file and look: columns, types, missing values, units, odd rows, natural orders. Explore until you can finish the sentence "This figure shows that ...". Prefer a claim a reader would repeat to someone else over a summary of the axes. If the data argues against the obvious story, say what it does say.
+Load the file and look: columns, types, missing values, units, odd rows, natural orders. Explore until you can finish the sentence "This figure shows that ..." in two or three ways that are about different things: a level, a change, an exception, a spread. Keep the one the reader is least likely to know already and most likely to repeat to someone else; a summary of the axes is not a claim. A sharp claim does not replace the plain facts the reader came for: the peak, the total, the overall rise still have to be findable. If the data argues against the obvious story, say what it does say.
 
 - Drop missing values only in the columns you plot (`dropna(subset=...)`).
 - Keep natural orders (months, sizes, grades). Sort by value only when there is no natural order.
@@ -33,14 +33,15 @@ Load the file and look: columns, types, missing values, units, odd rows, natural
 |---|---|
 | Says "quick", "just check", "rough" | One clean plot, PNG only, one look at it, done. Skip steps 3 and 4 |
 | Names a chart type | That chart, done beautifully: a claim for a title, direct labels, a note where the reader would ask why |
-| Names no chart type (a question, a file, "show me"), or says "striking", "poster", "the best you can" | A figure designed for this data: a form chosen from the atlas, a page composed around the claim |
+| Names no chart type (a question, a file, "show me") | A figure designed for this data: a form chosen from the atlas, a page composed around the claim |
+| Says "poster", "striking", "beautiful", "for the wall", "for the cover" | One picture, seen whole from across the room. Read "Posters" in the style reference: here the strongest shape beats the cleverest claim |
 | Paper, journal, thesis | True size in millimetres, the journal's type sizes, panels that argue in order (Print sizes in the style reference) |
 
 If the user names a chart type, draw that type; put the ambition into the execution. If their choice would mislead, draw it well and offer the better one in a sentence.
 
 ## 3. Choose the form with your eyes
 
-When the ask names no chart type, or asks for something striking, look at `${CLAUDE_SKILL_DIR}/atlas/index.jpg` before you decide anything. It is one image, and the form you would pick without it is the one every model picks. `atlas/index.md` says what each plate is for. Settle on two candidate forms, one of them not the usual chart for this kind of data, and keep the one that shows the claim with less explaining. Then open that plate's picture and read its script.
+When the ask names no chart type, or asks for something striking, look at `${CLAUDE_SKILL_DIR}/atlas/index.jpg` before you decide anything. It is one image, and it is there because first ideas repeat: asked eight times for the same climate poster, a top model without it drew the same dark bar chart eight times. `atlas/index.md` says what each plate is for. Settle on two candidate forms, one of them not the usual chart for this kind of data, and keep the one that shows the claim with less explaining. Then open that plate's picture and read its script.
 
 A plate is a worked example, not a template: take its form, its technique or its way of labelling, and design the figure for the data in front of you. Its ground, palette, typeface and layout belong to its own subject; carried over to other data they are one more template.
 
@@ -69,7 +70,7 @@ For anything but a quick plot, read `${CLAUDE_SKILL_DIR}/style-reference.md` onc
 - **One thing is loudest**, and the headline, the accent colour and the main note all point at it. Everything else is grey context, thin rules, light type. If two things compete, the figure has no point yet.
 - **Draw the comparison** the reader would otherwise work out: the gap, the ratio, the expected value, the average, not just the two numbers.
 - **Words go on the data.** Label lines, areas and groups where they are, in their own colour. A legend that must exist earns its room by also carrying numbers.
-- **Notes answer what a reader would ask**: why the peak, what broke, who is the outlier. A cause ("the bridge closed in May") is worth more than "peak: 707", but one that is not in the file is a claim of its own: say in the hand-over where it comes from, or leave it out. Up to four, never one per mark.
+- **Notes answer what a reader would ask**: why the peak, what broke, who is the outlier. A cause ("the bridge closed in May") is worth more than "peak: 707", but one that is not in the file is a claim of its own: say in the hand-over where it comes from, or leave it out. Two or three, a poster perhaps four; never one per mark.
 - **Colour means something.** Few hues, from the subject or the house palettes, the rest greys. A real category never gets the context grey. Keep it readable in greyscale and to a colour-blind reader.
 - **Take the bold form and pay its cost.** A radial axis, an area, a dark ground or a fold each make something harder to read. Fix that thing: a stated zero, an inset or log scale for the crowded corner, a small "how to read" key. If the cost cannot be paid (big marks bury the peak behind their neighbours, a one-year event spreads over decades), it is the wrong form for this data, however good it looks.
 - **Few words, large enough.** Cut a note before you shrink it. On a page 9 to 11 inches wide nothing but the source line goes under 10 pt, and the figure still reads at phone width.
@@ -96,7 +97,8 @@ One call runs the script, lists collisions and other faults, prints every number
 2. **Check the numbers.** Recompute the listed ones from the file by a different route than the script used. A wrong number in a beautiful chart is the worst outcome available.
 3. **Attack the claim.** Right numbers can still carry a title that says too much. Move the start year by one, swap the denominator, double the bandwidth or bin width, leave out the largest item, ask whether "most" or "every" survives, whether money is in constant prices, and whether a hand-picked set is being averaged. If the title does not survive, rewrite it; the true version is usually as good.
 4. **Look as a stranger.** Where does the eye land first, and is that the claim? What is the weakest thing on the page? Which element is there only because matplotlib put it there?
-5. Fix the weakest thing and proof again. An everyday chart usually needs one or two rounds, a showpiece three to five. Stop when a round finds nothing worth changing, not when the linter is quiet.
+5. **Take things away.** Go through every note, key, small panel, rule and effect you added and ask whether the claim would land as fast without it. If it would, it goes. Extra work on a figure tends to show up as extra things on it, and a crowded page is the usual way a strong one loses.
+6. Fix the weakest thing and proof again. An everyday chart usually needs one or two rounds, a showpiece three to five. Stop when a round finds nothing worth changing, not when the linter is quiet.
 
 ## 7. Hand over
 

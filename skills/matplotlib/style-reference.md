@@ -7,6 +7,7 @@
 - Lines, grid, frames
 - Labels, notes and legends
 - Page shapes
+- Posters
 - Print sizes
 - Other looks: classic, night, the subject's own
 
@@ -73,6 +74,7 @@ fig.subplots_adjust(top=top, bottom=0.10, left=..., right=...)
 ```
 
 - The title is a sentence with the finding in it, in sentence case: "Rent rose twice as fast as wages", not "Rent and Wages by Year".
+- "X, but Y" and "three times as much" are good titles once. In a set of figures, vary the sentence.
 - Units live once: in the scope line, or on the top tick label ("60%", "$500"), not on every number.
 - Two weights and two or three sizes carry a figure. Italic for asides and names in nature, not for emphasis.
 - Write literal dollars as `r"\$5"`: two bare `$` in one string start mathtext.
@@ -100,7 +102,7 @@ TRAFFIC_LIGHT = ["#33a02c", "#fdbf6f", "#e31a1c"]      # pass, warn, fail
 
 A palette taken from the subject (ice, ore, kelp, a flag, a season) beats a stock one in a showpiece: choose three to five anchors, interpolate with `LinearSegmentedColormap.from_list`, and check that lightness runs one way.
 
-The ground is part of the palette, and white under the sans is where to start. The stock answers of generated design are a tinted "paper" ground under a serif headline (cream with terracotta, pale grey-blue with navy and gold), purple-to-blue gradients, and neon on black. Some atlas plates use a serif or a tint because their subject asked for it; that is not the house look. Move off white and the sans only for a reason you could say in the hand-over.
+The ground is part of the palette. White under the sans is the everyday default. A showpiece takes its ground from its own subject: night for the sky, the sea for a tide, a plain field of colour that is half of the comparison, white when the data brings the colour. Be ready to say in the hand-over why this data has this ground. A cream "paper" tint under a serif headline and a purple-to-blue gradient suit any subject, which is why generated design is full of them.
 
 ## Lines, grid, frames
 
@@ -120,7 +122,18 @@ The ground is part of the palette, and white under the sans is where to start. T
 
 ## Page shapes
 
-Fit the page to the data: ranked rows about 0.4 inches each, time series long (10.5 x 5.5), scatter nearly square (9 x 7), heat-map cells near square, small multiples three to five across on shared scales with axis text on the outer edge only. A poster (12 x 16 or 16 x 10) is designed as a page.
+Fit the page to the data: ranked rows about 0.4 inches each, time series long (10.5 x 5.5), scatter nearly square (9 x 7), heat-map cells near square, small multiples three to five across on shared scales with axis text on the outer edge only.
+
+## Posters
+
+A poster is not a bigger article figure. Someone walks past it, sees one shape, and only then comes close. In blind comparisons, clever analytical charts on poster requests lost to simpler ones that were understood at once.
+
+- **One picture.** Take the largest, simplest pattern in the data and let it fill the page as one unbroken form, edge to edge where the data allows. Decade rows, side tables, paired panels and "how to read" keys turn it back into a report. One small strip of supporting data at the foot is the most it carries.
+- **It works before a word is read.** Shrink it to a thumbnail 200 pixels wide with the text hidden: the pattern should still be obvious. If the form needs explaining, choose the form that does not.
+- **It is still a chart.** Label enough values that the shape can be read as numbers. Fill from a real zero, never from the edge of the page: a slab of colour that stands for nothing outweighs the data.
+- **Light does the ranking.** Quiet data sits close to the ground in lightness and what matters stands far from it: thin and dim to thick and bright, along one ramp. If the calm stretches weigh as much on the page as the event, the event is lost. A dark or saturated ground gives light the most room. On a pale ground the quiet data still needs real colour, because pale marks on a pale page look washed out, not calm.
+- **Few, very large words.** A title of two to eight words at 5 to 10% of the page height each line, short enough to remember, about the whole picture rather than one derived statistic. One or two sentences under it. Three to five labels on the data at 11 pt or more. Method and source in small type at the bottom edge.
+- **A page.** Portrait 12 x 16 or 18 x 24 unless the data is wide, 200 dpi, wide even margins, everything on the same left edge.
 
 ## Print sizes
 
