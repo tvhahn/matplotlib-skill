@@ -101,8 +101,7 @@
     if (pv) finishPreview();
     const orig = ta.value;
     pv = { file: P.file(), start: h.start, end: h.end, orig, text: orig.slice(h.start, h.end), line: lineOf(orig, h.start), kind: h.kind };
-    P.ensureLive("scrub");
-    return pv;
+    return pv; // Python starts with the first new value (previewTo runs it), not on opening a picker
   }
   function previewTo(text) {
     if (!pv || text === pv.text) return;
@@ -146,6 +145,9 @@
     hideChip();
     if (pv && !drag) finishPreview();
     if (e.button !== 0 || e.pointerType === "touch" || ta.readOnly || e.ctrlKey || e.metaKey) return;
+    // Not on the textarea's own scrollbars (long lines scroll sideways over the code).
+    const box = ta.getBoundingClientRect();
+    if (e.clientX - box.left - ta.clientLeft > ta.clientWidth || e.clientY - box.top - ta.clientTop > ta.clientHeight) return;
     const h = ed.handleAt(e.clientX, e.clientY);
     if (!h || h.kind !== "num") return;
     // A press inside a selection would start a text drag-and-drop; place the caret instead.
@@ -168,6 +170,8 @@
   }
   function onMove(e) {
     if (!press || e.pointerId !== press.id) return;
+    if (!(e.buttons & 1)) { onUp(e); return; } // a pointerup we never saw
+    if (drag && drag.cancelled) return;
     if (!drag) {
       const dx = e.clientX - press.x;
       const dy = e.clientY - press.y;
@@ -197,9 +201,12 @@
   function onUp(e) {
     if (!press || e.pointerId !== press.id) return;
     const wasDrag = !!drag;
+    const cancelled = !!(drag && drag.cancelled);
+    const at = press.h.start;
     release();
     // After the browser has finished its own mouseup, so the caret it places stays ours.
-    if (wasDrag) setTimeout(() => finishPreview(), 0);
+    if (cancelled) setTimeout(() => ta.setSelectionRange(at, at), 0);
+    else if (wasDrag) setTimeout(() => finishPreview(), 0);
   }
   function onCancel(e) {
     if (!press || e.pointerId !== press.id) return;
@@ -226,13 +233,14 @@
   // Escape cancels a drag and restores the value; it also closes the popover.
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (drag) {
+    if (drag && !drag.cancelled) {
+      // The button is still down: keep the drag (its selection stays invisible) but inert
+      // until it is released, then put the caret back on the number.
       e.preventDefault();
       e.stopPropagation();
-      const at = press ? press.h.start : null;
-      release();
+      drag.cancelled = true;
+      hideTip();
       cancelPreview();
-      if (at != null) ta.setSelectionRange(at, at);
     }
   }, true);
 

@@ -297,7 +297,13 @@ test("live: scrubbing starts Python, typing and scrubbing redraw without Run", a
   // The first scrub starts Python and lands once it is live: figsize 7 -> 10.
   let h = await handleAt(page, "figsize=(7", "7");
   expect(h).not.toBeNull();
-  await dragBy(page, h, 15, { steps: 6 });
+  const editorTop = (await rect(page, "#editor")).top;
+  await dragBy(page, h, 15, { steps: 6, before: async () => {
+    // The code never moves under the pointer: the "edited" mark takes no row of its own.
+    expect((await rect(page, "#editor")).top).toBe(editorTop);
+  } });
+  await expect(page.locator("#dirty")).toBeVisible();
+  expect((await rect(page, "#editor")).top).toBe(editorTop);
   expect(lineWith(await code.inputValue(), "figsize=(")).toContain("figsize=(10, 0.55");
   expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBe("scrub");
   await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS });
