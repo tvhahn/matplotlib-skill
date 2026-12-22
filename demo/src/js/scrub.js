@@ -52,10 +52,13 @@
       const m = ok && P.manifest();
       palettes = (m && m.playground && m.playground.palettes) || [];
       ed.setPalettes(Object.fromEntries(palettes.map((p) => [p.name, { colors: p.colors, cmap: p.cmap }])));
+      caretChip();
     });
   }
   ta.addEventListener("pointerenter", loadPalettes);
   ta.addEventListener("focus", loadPalettes);
+  P.on("entry", loadPalettes); // the manifest is here anyway
+  P.on("live", loadPalettes);
 
   // ---------------------------------------------------------------- numbers
   // A long float (data such as 15.463917525773196) steps by about 1% of its size, not by
@@ -316,13 +319,14 @@
   chip.addEventListener("click", () => { if (chipState.h) act(chipState.h); });
 
   // The caret: a chip for the handle it is in (keyboard and touch reach the same actions).
-  document.addEventListener("selectionchange", () => {
+  function caretChip() {
     if (document.activeElement !== ta || pv || press) return;
     const a = ta.selectionStart;
     const h = a === ta.selectionEnd ? ed.handleAtOffset(a) : null;
     if (h && h.kind !== "num") showChip(h, "caret");
     else if (chipState.via === "caret") hideChip();
-  });
+  }
+  document.addEventListener("selectionchange", caretChip);
   ta.addEventListener("blur", () => {
     setTimeout(() => {
       const f = document.activeElement;
