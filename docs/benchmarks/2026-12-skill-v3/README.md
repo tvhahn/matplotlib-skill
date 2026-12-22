@@ -21,6 +21,9 @@ Pairs won by majority of four blind judgements (two judges, sides swapped). "Fin
 | Opus 5.6 | earlier | old skill (v2) | set one, 16 | **14** | 0 | 2 | 8.5 / 6.4 |
 | Opus 5.6 | earlier | v3 without the atlas | set one, 16 | **10** | 6 | 0 | 7.9 / 7.6 |
 | DeepSeek V4.1 Flash | earlier | no skill | build round, 12 | **8** | 4 | 0 | 6.0 / 5.8 |
+| Haiku 5.5 | final | no skill | both sets, 20 with a chart on both sides | **17** | 3 | 0 | 7.4 / 5.9 |
+| GPT-6 Luna, in Codex | final | no skill | both sets, 19 with a chart on both sides | **15** | 3 | 1 | 6.5 / 5.1 |
+| DeepSeek V4.1 Flash | final | no skill | set one, 13 with a chart on both sides | **10** | 2 | 1 | 7.2 / 5.8 |
 
 Sonnet 5.6 with the skill against Opus 5.6 without it: 11 won, 4 lost, 1 tied on set one, and 2 won, 9 lost, 1 tied on set two, where half the requests are posters.
 
@@ -46,11 +49,15 @@ The climate poster is the skill's weakest known request. Three versions of the p
 | Sonnet 5.6, set one | $0.21, 34 s | $0.33, 56 s | |
 | Sonnet 5.6, set two | $0.19, 65 s | $0.34, 87 s | |
 
-DeepSeek V4.1 Flash cost about 5 cents a chart. With the skill it hit the 40-turn limit in 11 of 12 runs, so many of its charts are unfinished.
+In the earlier round DeepSeek V4.1 Flash cost about 5 cents a chart. With the skill it hit the 40-turn limit in 11 of 12 runs, so many of its charts are unfinished.
 
-## Outside Claude Code
+## Smaller models
 
-On 2026-12-22 four of the set two requests (kittens, refugees, UK election, eggs) were run in Codex 0.163.0 with GPT-6 Luna, with and without the skill in `.agents/skills`. With it, Luna read the skill, opened the atlas and ran `proof.py` on the first three. It answered the egg question in words in both runs. These charts were not judged, so they show that the skill runs in Codex and nothing about how much it helps. GPT-6.3 Astra was not available on the login used.
+Run on 2026-12-22 with the final skill, one try per request, up to 100 turns. Haiku 5.5 and DeepSeek V4.1 Flash (through OpenRouter) ran in Claude Code. GPT-6 Luna ran in Codex 0.163.0 with the skill in `.agents/skills`. GPT-6.3 Astra was not available on the login used.
+
+- **Only pairs with a chart on both sides were judged.** Haiku and Luna got all 28 requests. Haiku drew a chart for 21 without the skill and 20 with it, and Luna for 19 and 24. For the rest they mostly answered in words. One Luna chart without the skill was saved in the data folder, where the harness does not look, so that pair is left out too.
+- **DeepSeek got set one only.** The OpenRouter credit ran out partway, so set two never started. Two of its skill runs stopped before drawing anything and are left out. Its tornado poster is left out as well (the skill won it), because the run without the skill was cut off while still drafting. Five more skill runs were cut off after they had drawn a chart, and those count as they were, including the budget slide, which lost.
+- **It takes longer.** Mean time per request without and with the skill: Haiku 38 s and 77 s, Luna 45 s and 85 s, DeepSeek 62 s and 220 s (the 8 requests that finished on both sides).
 
 ## Are the numbers right?
 
@@ -69,6 +76,8 @@ The control was this text, added to the request:
 - The judges are models, and one of them is also an author model.
 - The Claude clean rooms sit outside the repo with no user settings or other skills. The atlas's own source notes (`data/raw/atlas/`) were in the clean room for the build round and for set one of the earlier build; they are left out now.
 - Five data files in set two and two in set one are not in the repository for licence reasons. Each folder's `SOURCES.md` says where they come from.
+
+In the eight-times judgements, `var-v32` is the final build and `var-final` is the build just before it.
 
 Requests: `scripts/benchmark_prompts_fresh.yaml` (set one) and `scripts/benchmark_prompts_fresh2.yaml` (set two). Judgements: `judgements/launch/`.
 
