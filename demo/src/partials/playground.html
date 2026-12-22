@@ -15,9 +15,9 @@
     <div class="code-block pg-code">
       <div class="code-strip pg-strip">
         <div class="tabs" role="tablist" aria-label="Files">
-          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">skill.py</button>
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">{{SKILL_TAB}}</button>
           <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1"{{BEFORE_HIDDEN}}>plain.py</button>
-          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">{{DATA_NAME}}</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1"{{DATA_HIDDEN}}>{{DATA_NAME}}</button>
         </div>
         <span class="strip-actions">
           <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
@@ -49,9 +49,9 @@
 
     <figure class="pg-fig out" id="out">
       <div class="pg-matte">
-        <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="With the skill: {{SKILL_ALT}}" fetchpriority="high">
+        <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="{{SKILL_ALT}}" fetchpriority="high">
       </div>
-      <figcaption class="visually-hidden">Output of <span id="out-label">skill.py</span></figcaption>
+      <figcaption class="visually-hidden">Output of <span id="out-label">{{SKILL_TAB}}</span></figcaption>
     </figure>
     <div class="out-foot">
       <div class="out-row">
@@ -62,9 +62,9 @@
         <span id="check-count" class="count" title="Result of the skill's check_figure.py">{{SKILL_BADGE}}</span>
         <span class="downloads" role="group" aria-label="Download">
           <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
-          <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled>svg</button>
+          <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled{{SVG_HIDDEN}}>svg</button>
           <button type="button" id="dl-py" class="dl" title="Download the script">py</button>
-          <button type="button" id="dl-data" class="dl" title="Download the data">{{DATA_NAME}}</button>
+          <button type="button" id="dl-data" class="dl" title="Download the data"{{DL_DATA_HIDDEN}}>{{DATA_NAME}}</button>
         </span>
       </div>
       <ul class="issues" id="issues"{{ISSUES_HIDDEN}}>{{SKILL_ISSUES}}</ul>

@@ -125,12 +125,34 @@ class Ctx:
 # --------------------------------------------------------------------------- native render
 
 def runtime():
-    """The shipped runtime.py, imported natively (pinned to Pyodide's package versions)."""
+    """The shipped runtime.py, imported natively (pinned to Pyodide's package versions),
+    with matplotlib's font list cut to the fonts Pyodide has (bundled_fonts_only)."""
     for p in (str(SRC), str(SKILL / "scripts")):
         if p not in sys.path:
             sys.path.insert(0, p)
     import runtime as rt
+    bundled_fonts_only()
     return rt
+
+
+def bundled_fonts_only():
+    """Forget the machine's own fonts: keep only those matplotlib ships, as in Pyodide.
+
+    A plate that asks for a font the machine has (paper-composite asks for Arial, then
+    Liberation Sans, then Source Sans 3) would otherwise draw natively with it and in the
+    browser with Source Sans 3: other widths, another layout, other checker findings.
+    The fonts a plate registers itself (the skill's) are added after this, as in Pyodide.
+    """
+    import matplotlib
+    from matplotlib import font_manager as fm
+
+    data = str(Path(matplotlib.get_data_path()).resolve())
+    keep = [f for f in fm.fontManager.ttflist if str(Path(f.fname).resolve()).startswith(data)]
+    if len(keep) != len(fm.fontManager.ttflist):
+        fm.fontManager.ttflist = keep
+        fm.fontManager.afmlist = [f for f in fm.fontManager.afmlist
+                                  if str(Path(f.fname).resolve()).startswith(data)]
+        fm.fontManager._findfont_cached.cache_clear()
 
 
 def render_native(code, data_src, data_as, name):

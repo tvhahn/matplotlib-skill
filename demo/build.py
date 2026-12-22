@@ -5,6 +5,8 @@
 #     "numpy==2.4.6",
 #     "pandas==3.0.2",
 #     "seaborn==0.13.2",
+#     "scipy==1.18.0",
+#     "pillow==12.2.0",
 #     "pyyaml",
 # ]
 # ///
@@ -62,10 +64,12 @@ CSP = (
     "form-action 'none'"
 )
 
-# Section modules, run in this order. "entries" runs first and sets ctx.entries.
+# Section modules, run in this order. "entries" runs first and sets ctx.entries (the
+# pattern entries); "plates" puts the atlas plates in front of them (the strip shows
+# plates first) and its own manifest part ({"fonts"}) is stored as manifest["plates"].
 # buildlib/ also holds evidence, steps, critic and gallery: the sections of the 10x
 # page, kept as source but not run, since the page is now the playground alone.
-MODULES = ("entries", "playground")
+MODULES = ("entries", "plates", "playground")
 
 # src/css/*.css, concatenated in this order into site.css. A file in neither CSS_ORDER
 # nor CSS_UNUSED fails the build. CSS_UNUSED: the 10x page's sections, not shipped.
@@ -180,6 +184,21 @@ def og_image_meta(ctx):
 
 # --------------------------------------------------------------------------- build
 
+def mark_first(ctx):
+    """catalog first_entry (any entry id) is the page's first chart: featured, and the
+    only featured one. Without it, the pattern hero is (as before plates)."""
+    first = ctx.catalog.get("first_entry")
+    ids = [e["id"] for e in ctx.entries]
+    if len(set(ids)) != len(ids):
+        raise BuildError("entry ids repeat (a plate slug equal to a pattern entry id?)")
+    if first is None:
+        first = next(e["id"] for e in ctx.entries if e.get("hero"))
+    if first not in ids:
+        raise BuildError(f"catalog first_entry: no entry {first!r}")
+    for e in ctx.entries:
+        e["featured"] = e["id"] == first
+
+
 def native_dir_for(out):
     if out == DIST.resolve():
         return CACHE / "native"
@@ -215,6 +234,9 @@ def build(out, native_dir=None):
             if k in module_values:
                 raise BuildError(f"template value {k} set by both {module_values[k][0]} and {name}")
             module_values[k] = (name, v)
+        if name == "plates":
+            ctx.entries = res["manifest"].pop("entries") + ctx.entries
+            mark_first(ctx)
         if "manifest" in res:
             module_manifest[name] = res["manifest"]
         if name == "entries":
@@ -318,7 +340,7 @@ def main():
             print(f"built {m['build_id']} into {out}: {len(m['files']) + 1} shipped files")
             for e in m["entries"]:
                 for v, r in e["variants"].items():
-                    print(f"  {e['id']:<10} {v:<7} {badge_text(r['counts']):<28} {r['size_px']}")
+                    print(f"  {e['id']:<20} {v:<7} {badge_text(r['counts']):<28} {r['size_px']}")
     except BuildError as err:
         print(f"BUILD FAILED: {err}", file=sys.stderr)
         sys.exit(2)

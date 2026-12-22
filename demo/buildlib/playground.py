@@ -26,6 +26,9 @@ from buildlib import BuildError, badge_text, issues_html
 
 esc = html.escape
 THUMB_BOX = (240, 150)  # strip thumbnails fit inside this, in pixels (shown at about half)
+# Strip thumbnails that load with the page: as many as a 1440 px window shows (thumbnails
+# are 5rem + 0.5rem gap); the rest are loading="lazy" and come as the strip scrolls.
+STRIP_EAGER = 14
 
 
 def group_of(e):
@@ -97,17 +100,22 @@ def og_image(ctx, hero):
     return ctx.ship("img/og.png", buf.getvalue())
 
 
-PALETTE_HEAD = "# Named seaborn/matplotlib maps:"
+PALETTE_HEAD = "## Colour"  # the section whose heading starts so
+PALETTE_LINE = "# maps:"
 PALETTE_SWATCHES = 7
 
 
 def palettes():
-    """The skill's named palettes, for the editor's palette popover (scrub.js).
+    """The skill's named maps, for the editor's palette popover (scrub.js).
 
-    Names and their use come from the comment block in style-reference.md that starts
-    with PALETTE_HEAD (two columns of `"name"  use`); the colours are computed here with
-    seaborn, PALETTE_SWATCHES each. cmap is true when matplotlib knows the name as a
-    colormap (so it also works as cmap=...); Blues_d is seaborn-only.
+    Names and their use come from the "# maps:" comment in the code block of the
+    Colour section of style-reference.md (v3: `# maps: "Blues_d" and "rocket" (ranks),
+    "RdBu_r" (signed), "inferno" (spectrograms)`): each comma-separated group is one or
+    more quoted names and the use in brackets after them. The colours are computed here
+    with seaborn, PALETTE_SWATCHES each. cmap is true when matplotlib knows the name as
+    a colormap (so it also works as cmap=...); Blues_d is seaborn-only. The section's
+    named hex lists (CATEGORICAL, ...) are not names a script can pass as a string, so
+    they are not palettes here.
     """
     import matplotlib
     import seaborn as sns
@@ -116,39 +124,57 @@ def palettes():
 
     lines = (SKILL / "style-reference.md").read_text().splitlines()
     try:
-        at = lines.index(PALETTE_HEAD)
-    except ValueError:
-        raise BuildError(f"style-reference.md: no line {PALETTE_HEAD!r}") from None
+        at = next(k for k, ln in enumerate(lines) if ln.startswith(PALETTE_HEAD))
+    except StopIteration:
+        raise BuildError(f"style-reference.md: no section {PALETTE_HEAD!r}") from None
+    end = next((k for k in range(at + 1, len(lines)) if lines[k].startswith("## ")), len(lines))
+    maps = [ln.strip() for ln in lines[at:end] if ln.strip().startswith(PALETTE_LINE)]
+    if len(maps) != 1:
+        raise BuildError(f"style-reference.md {PALETTE_HEAD}: expected one {PALETTE_LINE!r} line, "
+                         f"found {len(maps)}")
     found = []
-    for line in lines[at + 1:]:
-        if not line.startswith("# "):
-            break
-        for m in re.finditer(r'"([A-Za-z_]+)"\s+(.+?)(?=\s{2,}"|$)', line[2:]):
-            found.append((m.group(1), m.group(2).strip()))
+    for group in re.finditer(r'((?:"[A-Za-z_]+"(?:\s*(?:,|and)\s*)?)+)\s*\(([^)]+)\)',
+                             maps[0][len(PALETTE_LINE):]):
+        for name in re.findall(r'"([A-Za-z_]+)"', group.group(1)):
+            found.append((name, group.group(2).strip()))
     if len(found) < 3:
-        raise BuildError(f"style-reference.md: found only {len(found)} palettes after {PALETTE_HEAD!r}")
+        raise BuildError(f"style-reference.md: found only {len(found)} maps in {maps[0]!r}")
     return [{"name": name, "use": use,
              "colors": sns.color_palette(name, PALETTE_SWATCHES).as_hex(),
              "cmap": name in matplotlib.colormaps}
             for name, use in found]
 
 
+def is_plate(e):
+    return e.get("kind") == "plate"
+
+
 def strip_html(ctx, groups, hero):
+    """One thumbnail per group, plates first (the entries' order). A pattern group's
+    label is catalog strip_labels (one missing fails the build) and its thumbnail is
+    made from the native render; a plate's label is its `strip` and its thumbnail was
+    shipped by buildlib.plates. The first STRIP_EAGER thumbnails load with the page
+    (about what a 1440 px wide window shows); the rest are loading="lazy"."""
     labels = ctx.catalog.get("strip_labels") or {}
-    missing = [g for g in groups if not str(labels.get(g, "")).strip()]
+    missing = [g for g, m in groups.items()
+               if not is_plate(m[0]) and not str(labels.get(g, "")).strip()]
     if missing:
         raise BuildError(f"catalog strip_labels: no label for {', '.join(missing)}")
     buttons = []
-    for gid, members in groups.items():
+    for k, (gid, members) in enumerate(groups.items()):
         lead = members[0]
-        data, (w, h) = thumb_png((ctx.native_dir / f"{lead['id']}-skill.png").read_bytes())
-        src = ctx.ship(f"img/thumbs/{gid}.png", data)
+        if is_plate(lead):
+            src, (w, h), label = lead["thumb"], lead["thumb_size"], lead["strip"]
+        else:
+            data, (w, h) = thumb_png((ctx.native_dir / f"{lead['id']}-skill.png").read_bytes())
+            src, label = ctx.ship(f"img/thumbs/{gid}.png", data), labels[gid]
         on = "true" if gid == group_of(hero) else "false"
+        lazy = "" if k < STRIP_EAGER or gid == group_of(hero) else ' loading="lazy"'
         buttons.append(
             f'<button type="button" class="thumb" data-group="{esc(gid)}" aria-pressed="{on}">'
-            f'<span class="thumb-img"><img src="{esc(src)}" width="{w}" height="{h}" alt="" '
-            f'decoding="async"></span>'
-            f'<span class="thumb-label">{esc(labels[gid])}</span></button>')
+            f'<span class="thumb-img"><img src="{esc(src)}" width="{w}" height="{h}" alt=""'
+            f'{lazy} decoding="async"></span>'
+            f'<span class="thumb-label">{esc(label)}</span></button>')
     return "\n".join(buttons)
 
 
@@ -169,17 +195,22 @@ def build(ctx):
         for e in members)
     og_image(ctx, hero)
 
+    plate = is_plate(hero)
     values = {
         "HERO_ID": hero["id"],
         "SKILL_SRC": s_src, "SKILL_W": s_w, "SKILL_H": s_h,
+        "SKILL_TAB": esc(f"{hero['id']}.py" if plate else "skill.py"),
         "BEFORE_HIDDEN": "" if before else " hidden",
         "ENTRY_HIDDEN": "" if len(members) > 1 else " hidden",
-        "SKILL_ALT": esc(skill.get("alt", "")),
+        "SKILL_ALT": esc(("" if plate else "With the skill: ") + skill.get("alt", "")),
         "SKILL_BADGE": badge_text(skill["counts"]),
         "SKILL_ISSUES": issues_html(skill["issues"]) if skill["issues"] else "",
         "ISSUES_HIDDEN": "" if skill["issues"] else " hidden",
         "SKILL_CODE": esc((ctx.ship_dir / skill["script"]).read_text()),
-        "DATA_NAME": esc(data_name(hero)),
+        "DATA_NAME": esc(data_name(hero) if hero.get("data_as") else "data"),
+        "DATA_HIDDEN": " hidden" if plate and hero.get("data_tab") == "none" else "",
+        "DL_DATA_HIDDEN": "" if hero.get("data") else " hidden",
+        "SVG_HIDDEN": " hidden" if plate and not hero.get("svg") else "",
         "PG_STRIP": strip_html(ctx, groups, hero),
         "PG_ENTRY_OPTIONS": options,
         "PRESET_BUTTONS": "\n".join(

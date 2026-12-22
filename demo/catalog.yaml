@@ -68,6 +68,34 @@ strip_labels:
   P13-confusion-calibration: Confusion
   other-charts: Other charts
 
+# Atlas plates: every skills/matplotlib/atlas/<slug>.py is an entry, found at build
+# time (buildlib/plates.py); nothing here is needed for a new plate to appear. Per-plate
+# settings, all optional, keyed by slug:
+#   live         how edits redraw: "type" (as you type, 350 ms after the last key),
+#                "pause" (after a longer pause, without the checker until Run), "run"
+#                (only on Run). Set from the draw time measured in Chromium (draw_ms).
+#   watchdog_ms  how long one draw may run before Python is restarted
+#   draw_ms      the measured draw time in Chromium (Playwright), for the record
+#   strip        the label under the strip thumbnail (default: the form name, shortened)
+#   note         why, when a setting is not obvious
+# A plate not listed gets live "pause" and a 30 s watchdog, or "run" and 120 s when it
+# imports scipy.
+plates:
+  alluvial: {live: pause, watchdog_ms: 30000}
+  calendar-tiles: {strip: Calendar}
+  daylight-carpet: {live: pause, watchdog_ms: 30000}
+  horizon: {live: pause, watchdog_ms: 30000}
+  paper-composite: {strip: Journal figure}
+  phase-field: {live: run, watchdog_ms: 180000}
+  quake-globe: {live: pause, watchdog_ms: 30000}
+  relief-before-after: {live: run, watchdog_ms: 120000, strip: Before and after}
+  relief-map: {live: run, watchdog_ms: 120000}
+  ship-tracks: {live: run, watchdog_ms: 90000}
+  spark-table: {strip: Small charts}
+  state-tiles: {live: pause, watchdog_ms: 30000}
+  streamgraph: {live: pause, watchdog_ms: 30000}
+  winter-sky: {live: pause, watchdog_ms: 30000}
+
 uncovered:
   - pattern_file: P7-heatmap.md
     block: 1
