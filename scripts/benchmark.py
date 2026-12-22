@@ -38,7 +38,7 @@ from pathlib import Path
 import yaml
 
 REPO = Path(__file__).resolve().parent.parent
-DEFAULT_MODELS = ["claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-4-5"]
+DEFAULT_MODELS = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"]
 CHECKER = REPO / "skills" / "matplotlib" / "scripts" / "check_figure.py"
 WORK_ROOT = Path("/tmp/matplotlib-skill-bench")
 
@@ -57,9 +57,15 @@ _LEAKY_PREFIXES = (
 )
 
 
-def child_env(config_dir):
+def child_env(config_dir=None):
+    """Environment for a clean child run.
+
+    With no ``config_dir`` the CLI keeps its own sign-in; ``--setting-sources
+    project`` still leaves out the user's skills, settings and CLAUDE.md.
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith(_LEAKY_PREFIXES)}
-    env["CLAUDE_CONFIG_DIR"] = str(config_dir)
+    if config_dir is not None:
+        env["CLAUDE_CONFIG_DIR"] = str(config_dir)
     env["CLAUDE_CODE_DISABLE_BUNDLED_SKILLS"] = "1"
     env["CLAUDE_CODE_DISABLE_POLICY_SKILLS"] = "1"
     return env
@@ -78,6 +84,7 @@ def build_clean_room(room, skill_dir):
             skill_dir, room / ".claude" / "skills" / "matplotlib", symlinks=False
         )
     shutil.copytree(REPO / "data" / "raw", room / "data" / "raw")
+    shutil.copytree(REPO / "scripts" / "fixtures", room / "scripts" / "fixtures")
     (room / "CLAUDE.md").write_text(
         "# matplotlib-skill\n\n"
         "Datasets are in `data/raw/`. Save charts to `./figures/`.\n"
@@ -128,7 +135,7 @@ def run_checker(room):
     scripts = [
         p
         for p in room.rglob("*.py")
-        if not {"data", ".claude", ".venv"} & set(p.relative_to(room).parts)
+        if not {"data", ".claude", ".venv", "fixtures"} & set(p.relative_to(room).parts)
     ]
     for script in sorted(scripts):
         proc = subprocess.run(
@@ -163,7 +170,7 @@ def run_checker(room):
     return reports
 
 
-def run_one(case, model, skill_dir, out_root, max_turns, timeout):
+def run_one(case, model, skill_dir, out_root, max_turns, timeout, fresh_config):
     run_dir = out_root / model / case["id"]
     if run_dir.exists():
         shutil.rmtree(run_dir)
@@ -183,14 +190,16 @@ def run_one(case, model, skill_dir, out_root, max_turns, timeout):
         "--verbose",
         "--setting-sources",
         "project",
-        "--dangerously-skip-permissions",
+        "--strict-mcp-config",
+        "--permission-mode",
+        "auto",
     ]
     t0 = time.time()
     try:
         proc = subprocess.run(
             cmd,
             cwd=room,
-            env=child_env(cfg),
+            env=child_env(cfg if fresh_config else None),
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -340,6 +349,11 @@ def main():
     ap.add_argument("--max-turns", type=int, default=40)
     ap.add_argument("--timeout", type=int, default=1200, help="seconds per run")
     ap.add_argument(
+        "--fresh-config",
+        action="store_true",
+        help="use an empty CLAUDE_CONFIG_DIR (needs ANTHROPIC_API_KEY)",
+    )
+    ap.add_argument(
         "--summarize", help="print summary for an existing results dir and exit"
     )
     ap.add_argument(
@@ -389,7 +403,14 @@ def main():
     with ThreadPoolExecutor(max_workers=args.parallel) as pool:
         futs = {
             pool.submit(
-                run_one, c, m, skill_dir, out_root, args.max_turns, args.timeout
+                run_one,
+                c,
+                m,
+                skill_dir,
+                out_root,
+                args.max_turns,
+                args.timeout,
+                args.fresh_config,
             ): (c, m)
             for c, m in jobs
         }

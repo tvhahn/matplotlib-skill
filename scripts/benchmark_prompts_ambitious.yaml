@@ -1,0 +1,82 @@
+# Ambitious prompt suite, added 2026-12-21 for the v3 rewrite.
+#
+# The original suite (benchmark_prompts.yaml) asks for one named chart type and
+# current models score near its ceiling. These prompts leave form, composition
+# and level of finish to the model, which is where charts still differ.
+#
+#   open      — a question or a dataset, no chart type
+#   showpiece — asks for a striking, poster-grade figure
+#   paper     — asks for a composite figure to a journal's size
+#   rescue    — a bad chart to fix
+
+- id: o-weather
+  kind: open
+  prompt: "show me what a year of weather in Seattle feels like, from data/raw/public/seattle_weather.csv"
+  checks:
+    - "Daily data 2012-2015 (1,461 days). Summers are warm and dry (July-August highs average ~26 C), winters mild and wet (Nov-Dec wettest)."
+
+- id: o-health
+  kind: open
+  prompt: "what's the story in data/raw/public/healthexp.csv? make me one chart"
+  checks:
+    - "Six countries 1970-2020. The USA spends far more (~$11,900 per person in 2020) and has the lowest 2020 life expectancy (77.0); Japan the highest (84.7)."
+
+- id: o-births
+  kind: open
+  prompt: "data/raw/beautiful-plots/birth_percentage.csv has US births by month as percent above or below average. what does it show?"
+  checks:
+    - "468 rows, 39 years (1981-2019) by 12 months. Late summer (Jul-Sep) sits above average, winter to spring below."
+
+- id: o-gapminder
+  kind: open
+  prompt: "how has the distribution of life expectancy shifted by continent since 1952? use data/raw/public/gapminder.csv"
+  checks:
+    - "Distributions (not only means) by continent across several years. Every continent rises; Africa lags and stalls around 1990-2002; Europe is highest and tightest."
+
+- id: s-climate
+  kind: showpiece
+  prompt: "make a striking, poster-quality figure of global temperature change from data/raw/public/global_temp.csv"
+  checks:
+    - "Monthly anomalies 1880-2026 or so; late years warmest. No invented numbers."
+
+- id: s-flights
+  kind: showpiece
+  prompt: "turn data/raw/public/flights.csv into the most beautiful chart you can make"
+  checks:
+    - "Monthly passengers 1949-1960, 112k rising to a peak of 622k in July 1960; summer peak every year."
+
+- id: s-diamonds
+  kind: showpiece
+  prompt: "price vs carat for the diamonds in data/raw/public/diamonds.csv, make it magazine quality"
+  checks:
+    - "2,000 diamonds. Price rises faster than linearly with carat; prices jump or cluster at round carat weights (1.0, 1.5, 2.0)."
+
+- id: s-disasters
+  kind: showpiece
+  prompt: "a century of natural disaster deaths from data/raw/public/disasters.csv — I want something people stop and look at"
+  checks:
+    - "Deaths by disaster type by year from 1900. The 'All natural disasters' row is a total and must not be added to the types. The worst years are 1931 (~3.7 million, floods) and the 1920s/1928 droughts."
+
+- id: a-penguins
+  kind: paper
+  prompt: "Figure 1 for a paper on the penguins in data/raw/public/penguins.csv: a multi-panel figure, 180 mm wide, that shows how the three species differ and where they live"
+  checks:
+    - "Width ~180 mm (7.09 in) in the saved file. Adelie on all three islands, Gentoo only on Biscoe, Chinstrap only on Dream. n = 344 (some rows missing measurements)."
+
+- id: a-bearings
+  kind: paper
+  prompt: "Compare the loss functions in data/raw/weibull/ims_results_filtered.csv for a journal figure, single column 89 mm wide. Work out what the columns mean first."
+  checks:
+    - "Width ~89 mm (3.5 in) in the saved file, text readable at that size. The metric used is named and its direction (lower or higher is better) is right."
+
+- id: r-rescue
+  kind: rescue
+  prompt: "scripts/fixtures/bad_chart.py makes an awful chart. fix it so I can put it in front of executives"
+  checks:
+    - "Same data (taxi trips by pickup zone/borough) with correct counts. The original's 3D effect, rainbow colours, rotated labels and dual axis are gone."
+
+- id: r-dense
+  kind: open
+  prompt: "compare every car in data/raw/public/mtcars.csv on fuel economy, and show what drives it"
+  checks:
+    - "32 cars. Toyota Corolla best (33.9 mpg), Cadillac Fleetwood and Lincoln Continental worst (10.4). Weight and cylinders are the main drivers (r with weight ~ -0.87)."
