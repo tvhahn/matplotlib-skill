@@ -46,7 +46,10 @@
 //   Playground.on(event, fn)      subscribe; returns an unsubscribe function. Events:
 //     "result" { entry, script, reason, checked, counts, issues, size_px, ms, url }
 //     "error"  { entry, script, reason, quiet, error: { message, line, traceback } }
-//     "entry"  { id, rec }        after an entry is open (texts loaded, chrome updated)
+//     "entry"  { id, rec }        after an entry is open (texts loaded, chrome updated),
+//                                 the first one included (when ready() resolves)
+//     "progress" { key, label, state, step, steps, ms }   Python loading: state "start" or
+//                                 "done" per stage; step counts the stages done (0..steps)
 //     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
 //     "text"   { entry, file, value, source }   source: edit, api, scrub, preset, reset
 //   Playground.editor             the DemoEditor instance (editor.js)
@@ -78,7 +81,7 @@
   let bootDone = false;   // boot() has resolved true
 
   // ------------------------------------------------------------------ events
-  const listeners = { result: new Set(), error: new Set(), entry: new Set(), live: new Set(), text: new Set() };
+  const listeners = { result: new Set(), error: new Set(), entry: new Set(), live: new Set(), text: new Set(), progress: new Set() };
   function emit(event, detail) {
     for (const fn of listeners[event]) {
       try { fn(detail); } catch (err) { console.error(`Playground "${event}" listener:`, err); }
@@ -493,6 +496,7 @@
     ticker = setInterval(() => { $("loader-time").textContent = `${((performance.now() - tStart) / 1000).toFixed(0)} s`; }, 250);
   }
   function progress(msg) {
+    emit("progress", { key: msg.key, label: msg.label, state: msg.state, step: STAGES.indexOf(msg.key) + (msg.state === "done" ? 1 : 0), steps: STAGES.length, ms: msg.ms });
     if (msg.state === "start") {
       setStatus(`Loading: ${msg.label}`);
       runState("Loading Python…", "loading");
@@ -716,7 +720,12 @@
         : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
       showError(script, error);
       emit("error", { entry, script, reason: opts.reason, quiet: false, error });
-      if (err.timeout && await restartPython()) runState("Python restarted.", "restarted");
+      if (err.timeout) {
+        // What waited behind a runaway script would most likely run away too: drop it.
+        for (const q of sched.queue.splice(0)) q.resolve({ dropped: true });
+        clearTimeout(liveTimer); liveTimer = null;
+        if (await restartPython()) runState("Python restarted.", "restarted");
+      }
       return { ok: false, error };
     }
     $("out").classList.remove("running");
@@ -853,6 +862,7 @@
     if ($("code").value !== state.texts[rec.id].skill) state.texts[rec.id].skill = $("code").value;
     updateDirty();
     bootDone = true;
+    emit("entry", { id: rec.id, rec });
     return true;
   }
 
