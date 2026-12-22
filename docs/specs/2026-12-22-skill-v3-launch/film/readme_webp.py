@@ -14,7 +14,7 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-STEP, SIZE = 2, (1200, 675)  # 15 frames a second
+STEP, SIZE = 3, (960, 540)  # 10 frames a second
 
 frames = sorted((HERE.parent / "work/frames").glob("*.png"))[::STEP]
 ims = [Image.open(f).convert("RGB").resize(SIZE, Image.LANCZOS) for f in frames]
@@ -25,7 +25,7 @@ ims[0].save(
     append_images=ims[1:],
     duration=[b - a for a, b in zip(ends, ends[1:])],
     loop=0,
-    quality=76,
+    quality=72,
     method=6,
     kmin=4,
     kmax=6,

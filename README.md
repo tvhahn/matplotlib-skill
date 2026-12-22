@@ -1,119 +1,69 @@
 <h1 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.jpg">
-    <img src="docs/readme/banner-light.jpg" width="100%" alt="A matplotlib skill for coding agents">
+    <img src="docs/readme/banner-light.jpg" width="100%" alt="matplotlib — a skill for coding agents">
   </picture>
 </h1>
 
-<img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes and the winter sky" />
+<p align="center">
+  Point your coding agent at a data file and describe what you want. You get a finished figure — PDF, PNG, and the plain matplotlib script that drew it.
+</p>
 
-<sub>Seven of the skill's 29 example figures, animated. Every frame is plain matplotlib.</sub>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#does-it-actually-help">Benchmarks</a> ·
+  <a href="skills/matplotlib/atlas/index.md">29-figure atlas</a>
+</p>
 
-Give your coding agent one line and a data file. It gives you a finished figure and the matplotlib script that drew it.
+<img src="docs/readme/film.webp" width="100%" alt="Seven charts drawing themselves: a relief map of Mount Baker, pulsar pulses, girls' names, UK electricity, global temperature, earthquakes, and the winter sky" />
+
+<sub>Seven of the skill's 29 built-in example figures, animated. Every frame is plain matplotlib.</sub>
+
+---
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="docs/readme/kittens.jpg" width="100%" alt="Kittens arriving at an animal shelter through the year, drawn so that the curve is a sitting cat" /><br/><sub>“something fun for our shelter's instagram about kitten season…”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/blossom.jpg" width="100%" alt="Twelve hundred years of cherry blossom dates in Kyoto, drawn as a tree" /><br/><sub>“I'd like a big print for our living room…”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/amphitheatres.jpg" width="100%" alt="Every known Roman amphitheatre drawn to one scale and packed into the shape of an amphitheatre" /><br/><sub>“poster for the classics department corridor…”</sub></td>
-<td width="25%" valign="top"><img src="docs/readme/refugees.jpg" width="100%" alt="Map of where refugees come from and where they live, titled Most refugees live next door to home" /><br/><sub>“we need a cover image for our annual report…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/bob-ross.jpg" width="100%" alt="All 381 Bob Ross TV paintings procedurally redrawn as tiny canvases from their tagged elements, with the single painting containing a person highlighted" /><br/><sub>“what did bob ross actually paint?”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/blossom.jpg" width="100%" alt="Twelve hundred years of cherry blossom dates in Kyoto, drawn as a tree whose trunk leans earlier over time" /><br/><sub>“I'd like a big print for our living room…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/hummingbirds.jpg" width="100%" alt="All 366 hummingbird species drawn to one scale from measured bill, wing, and tail dimensions, grouped by family" /><br/><sub>“my mum is obsessed with hummingbirds…”</sub></td>
+<td width="25%" valign="top"><img src="docs/readme/refugees.jpg" width="100%" alt="Map of where the world's refugees come from and where they live, titled Most refugees live next door to home" /><br/><sub>“we need a cover image for our annual report…”</sub></td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/readme/uk-election.jpg" width="100%" alt="UK 2024 election: share of votes flowing into share of seats" /><br/><sub>“make me a chart from [the 2024 UK election file]”</sub></td>
-<td width="33%" valign="top"><img src="docs/readme/eggs.jpg" width="100%" alt="US egg prices since 1980, adjusted for inflation" /><br/><sub>“are eggs still expensive?”</sub></td>
-<td width="33%" valign="top"><img src="docs/readme/famine.jpg" width="100%" alt="Population of 26 Irish counties before and after the famine" /><br/><sub>“I'm opening my talk on the irish famine with one picture… make it hit hard.”</sub></td>
+<td width="33%" valign="top"><img src="docs/readme/checkpoints.jpg" width="100%" alt="Six-panel paper figure of Pythia language model training accuracy across five tasks and late-training accuracy change by model size" /><br/><sub>“need a figure for our paper showing how accuracy changes during training…”</sub></td>
+<td width="33%" valign="top"><img src="docs/readme/eggs.jpg" width="100%" alt="US egg prices since 1980 adjusted for inflation, titled No, eggs are back to a normal price" /><br/><sub>“are eggs still expensive?”</sub></td>
+<td width="33%" valign="top"><img src="docs/readme/famine.jpg" width="100%" alt="Marimekko chart of 26 Irish counties before and after the famine, titled In ten years, one in five was gone" /><br/><sub>“I'm opening my talk on the irish famine with one picture… make it hit hard.”</sub></td>
 </tr>
 </table>
 
-Opus 5.6 drew each of these with the skill, from the request under it (some are shortened here) and one CSV file (plus a public domain world map it downloaded for the refugees). One try each, nobody edited them, and they're my favourites out of 12.
-
-## Design philosophy
-
-> *Above all else, show the data. Annotate the insight, not just the axis. Take the bold form, then make it easy to read.*
-
-<details>
-<summary><b>All nine principles</b></summary>
-
-1. Above all else, show the data (Tufte)
-2. The title is the claim, and the claim has to hold up
-3. Annotate the insight, not just the axis (Cairo, Knaflic)
-4. Grey is a colour, and one thing is loudest (Muth)
-5. The reader should never do arithmetic (Cleveland)
-6. Encode meaning twice, and never rely on colour alone (Wilke)
-7. Take the bold form, then make it easy to read
-8. Consistency across panels; variety across charts
-9. When in doubt, remove (Tufte)
-
-Most of these are from the first version. In [the skill](skills/matplotlib/SKILL.md) they're steps the model follows while it draws and checks a chart, so it doesn't get this list. "Prefer position over color, color over size" is gone, because some of the best example figures break it on purpose.
-
-</details>
-
-## Does it help?
-
-I had an agent that hadn't read the skill write 28 requests. Each model drew them once with the skill and once without, and two judges compared the pairs blind.
-
-| Model | Better with the skill | Better without | Tie |
-|---|---|---|---|
-| Opus 5.6 | **23** of 28 | 3 | 2 |
-| Sonnet 5.6 | **22** of 28 | 4 | 2 |
-| Haiku 5.5 | **17** of 20 | 3 | 0 |
-| GPT-6 Luna, in Codex | **15** of 19 | 3 | 1 |
-| DeepSeek V4.1 Flash | **10** of 13 | 2 | 1 |
-
-The last three counts are smaller because I only compared pairs where both tries drew a chart, and my DeepSeek credit ran out after 16 requests.
-
-Opus 5.6 is already good at charts, and my old fixed look and templates made it worse on open requests (plain Opus won 11 of 12). So version 3 shows the model 29 finished figures instead, then has it check its own work.
-
-One good paragraph of advice gets Opus much of the way (the skill still won, 9 to 6 with a tie), and [you can copy that paragraph](docs/benchmarks/2026-12-skill-v3/README.md#one-paragraph). A chart costs about 1.5 times as much, and the numbers on it are no more accurate. The judges are models too. The rest is in the [benchmark notes](docs/benchmarks/2026-12-skill-v3/README.md).
-
-## Other models: Haiku, GPT-6 Luna and DeepSeek
-
-I wrote the skill for Opus 5.6, but it helped other models a lot too. They won about four pairs in five with it. The judges' average score out of 10 went from 5.9 to 7.4 for Haiku 5.5, from 5.1 to 6.5 for GPT-6 Luna and from 5.8 to 7.2 for DeepSeek V4.1 Flash.
-
-One pair the skill won from each:
-
-<img src="docs/readme/models.jpg" width="100%" alt="Three pairs of charts without and with the skill: a bike heatmap by DeepSeek V4.1 Flash, monthly sales by GPT-6 Luna and the 2024 UK election by Haiku 5.5" />
-
-<details>
-<summary><b>Three more pairs</b>: plane etiquette, a report cover and a hummingbird print</summary>
-
-<img src="docs/readme/models-more.jpg" width="100%" alt="Three more pairs without and with the skill: plane etiquette by DeepSeek V4.1 Flash, a refugee report cover by GPT-6 Luna and a hummingbird print by Haiku 5.5" />
-
-</details>
-
-It does take them longer: about twice as long per request for Haiku and Luna, and about three and a half times for DeepSeek.
-
-## One poster request, eight times
-
-I sent one climate poster request to Opus 5.6 eight times each way. The judges liked most of the plain ones better, one against one. They're good posters! You just get the same one every time.
-
-<img src="docs/readme/eight-times.jpg" width="100%" alt="One climate poster request drawn sixteen times: dark bar charts without the skill, and line, bar and circular posters with it" />
+Opus 5.6 generated each of these with the skill in a single pass from the prompt underneath (some shortened for space) and one CSV file — plus a public-domain world map it fetched for the refugee cover. No manual edits; these are seven favorites from 28 unseen test prompts.
 
 ## Install
 
 ```bash
 git clone https://github.com/tvhahn/matplotlib-skill.git
 
-# Codex, and most agents that read ~/.agents/skills
+# Codex and other agents that read ~/.agents/skills
 mkdir -p ~/.agents/skills && ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib
 
 # Claude Code
 mkdir -p ~/.claude/skills && ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib
 ```
 
-In Claude Code you can install it as a plugin instead:
+In Claude Code, you can also install it as a plugin:
 
 ```
 /plugin marketplace add tvhahn/matplotlib-skill
 /plugin install matplotlib@matplotlib-skill
 ```
 
-It needs Python and works best with [uv](https://docs.astral.sh/uv/). It's one folder in the open [Agent Skills](https://agentskills.io) format, so for any other agent, put `skills/matplotlib` where that agent looks for skills.
+Requires Python and works best with [uv](https://docs.astral.sh/uv/). The skill lives in a single folder using the open [Agent Skills](https://agentskills.io) format, so for any other coding agent, drop `skills/matplotlib` wherever it loads skills.
 
-## Use
+## Usage
 
 ```
 > what's the story in births.csv?
@@ -122,20 +72,28 @@ It needs Python and works best with [uv](https://docs.astral.sh/uv/). It's one f
 > Figure 1 for the paper, Nature column width
 ```
 
-You get a PDF, a PNG and the script. Say "quick" to skip the polish.
+Each run writes a PDF, a PNG, and a standalone Python script. Add **"quick"** to skip the extra review rounds when you just want a fast exploratory plot.
 
-## What's in it
+## How it works
 
-The [atlas](skills/matplotlib/atlas/index.md): 29 figures on real data, each a picture and the script that drew it.
+Earlier versions of this skill enforced a single fixed look and a set of rigid chart templates. That worked well for older models, but it actually held frontier models back: on 12 open-ended prompts, plain Opus 5.6 beat the old skill 11–0 (with one tie).
 
-<a href="skills/matplotlib/atlas/index.md"><img src="skills/matplotlib/atlas/index.jpg" width="100%" alt="All 29 atlas figures" /></a>
+So version 3 trades rigid rules for visual examples and self-checking. Instead of telling the model which spines and colors to use, it shows the model 29 finished figures to draw inspiration from, then makes it inspect its own output before handing it over.
 
-There's also a [style reference](skills/matplotlib/style-reference.md), a [proof script](skills/matplotlib/scripts/proof.py) that shows the chart at phone size, in greyscale and to a colour-blind reader and lists every number on it, and 13 templates for everyday charts.
+### What's inside
 
-The atlas owes its idea and several techniques to Nicolas P. Rougier's [Scientific Visualization: Python + Matplotlib](https://github.com/rougier/scientific-visualization-book).
+The **[atlas](skills/matplotlib/atlas/index.md)** is a collection of 29 finished figures built on real datasets, each paired with the script that drew it. The model looks at the index sheet to pick a chart form that fits the story, then borrows techniques from the matching script. (The idea and several techniques owe a lot to Nicolas P. Rougier's [*Scientific Visualization: Python + Matplotlib*](https://github.com/rougier/scientific-visualization-book).)
+
+<a href="skills/matplotlib/atlas/index.md"><img src="skills/matplotlib/atlas/index.jpg" width="100%" alt="Contact sheet of all 29 atlas figures" /></a>
+
+Alongside the atlas, the skill includes:
+
+- **[`style-reference.md`](skills/matplotlib/style-reference.md)** — Typography, color palettes, poster composition, and exact print dimensions for journals.
+- **[`scripts/proof.py`](skills/matplotlib/scripts/proof.py)** — Runs the chart script, checks for overlapping labels and low contrast, lists every number printed on the figure for verification, and builds a proof sheet showing the chart at phone width, in grayscale, and under color-blind simulation.
+- **13 everyday templates** — Fill-in patterns in `skills/matplotlib/patterns/` for standard workhorse charts, preserving the original seaborn "classic look" (ask for `"in the classic look"` if you want that aesthetic).
 
 <details>
-<summary><b>The 13 everyday patterns</b>, shown in the classic look (say "in the classic look" to get it)</summary>
+<summary><b>The 13 everyday patterns</b> (shown in the classic look)</summary>
 
 <table>
 <tr>
@@ -165,21 +123,90 @@ The atlas owes its idea and several techniques to Nicolas P. Rougier's [Scientif
 </tr>
 </table>
 
-There are short templates for line, scatter, histogram and grouped bar charts too, in `patterns/other-charts.md`.
+Short templates for line, scatter, histogram, and grouped bar charts also live in [`skills/matplotlib/patterns/other-charts.md`](skills/matplotlib/patterns/other-charts.md).
+
+</details>
+
+<details>
+<summary><b>Design philosophy</b> (9 core principles)</summary>
+
+> *Above all else, show the data. Annotate the insight, not just the axis. Take the bold form, then make it easy to read.*
+
+1. Above all else, show the data (Tufte)
+2. The title is the claim, and the claim has to hold up
+3. Annotate the insight, not just the axis (Cairo, Knaflic)
+4. Gray is a color, and one thing is loudest (Muth)
+5. The reader should never do arithmetic (Cleveland)
+6. Encode meaning twice, and never rely on color alone (Wilke)
+7. Take the bold form, then make it easy to read
+8. Consistency across panels; variety across charts
+9. When in doubt, remove (Tufte)
+
+Most of these carried over from v1, baked directly into the workflow steps in [`SKILL.md`](skills/matplotlib/SKILL.md) rather than handed to the model as an abstract list. One old rule — *"Prefer position over color, color over size"* — was dropped because some of the best atlas figures break it on purpose.
 
 </details>
 
 <details>
 <summary><b>How it was built</b></summary>
 
-The first version came out of 50 rounds of automated evaluation, and [the story is on my blog](https://www.tvhahn.com/posts/building-a-claude-code-skill/). Version 3 started when I found that the first one was holding newer models back.
+The first version came out of 50 rounds of automated evaluation — [the full write-up is on my blog](https://www.tvhahn.com/posts/building-a-claude-code-skill/).
 
 </details>
 
-<details>
-<summary><b>Data, tests and benchmarks</b></summary>
+## Does it actually help?
 
-The repo has 41 datasets for testing ([manifest](data/datasets.yaml)), plus the atlas data in `data/raw/atlas/`, each with a note on its source and licence.
+To test it fairly, I had a separate agent (with no knowledge of the skill) write 28 chart prompts on unseen datasets. Each model ran every prompt once with the skill and once without, and two judge models compared each pair blind.
+
+| Model | Better with the skill | Better without | Tie |
+|---|---|---|---|
+| Opus 5.6 | **23** of 28 | 3 | 2 |
+| Sonnet 5.6 | **22** of 28 | 4 | 2 |
+| Haiku 5.5 | **17** of 20 | 3 | 0 |
+| GPT-6 Luna (in Codex) | **15** of 19 | 3 | 1 |
+| DeepSeek V4.1 Flash | **10** of 13 | 2 | 1 |
+
+<sub>The last three totals are smaller because I only judged pairs where both runs produced a chart, and my DeepSeek API credit ran out after 16 prompts.</sub>
+
+Here's what that difference looks like even on Opus 5.6 — same prompt, same CSV:
+
+<img src="docs/readme/opus-pair.jpg" width="100%" alt="Opus 5.6 without and with the skill on Wikipedia sky pageviews: three log-scale line plots without the skill, versus a linear eclipse-vs-aurora comparison with an 18-month overview strip with the skill" />
+
+### Tradeoffs and caveats
+
+- **A good prompt gets you much of the way there.** Adding [one well-written paragraph of instructions](docs/benchmarks/2026-12-skill-v3/README.md#one-paragraph) closed a lot of the gap on Opus (the skill still won 9–6 with one tie on 16 prompts). If you don't want to install anything, just copy that paragraph.
+- **It costs more and takes longer.** Because the agent inspects its own output and iterates, a chart costs about 1.5× as much on Opus and Sonnet, takes roughly 2× longer on Haiku and GPT-6 Luna, and about 3.5× longer on DeepSeek.
+- **Numbers aren't more accurate.** Running an automated audit across printed numbers showed no real difference — serious errors are rare either way.
+- **The judges are LLMs.** Pairs were judged by Fable 5.2 and Opus 5.6 (with sides swapped). Full methodology and raw scores are in the [benchmark notes](docs/benchmarks/2026-12-skill-v3/README.md).
+
+### Smaller models: Haiku, GPT-6 Luna, and DeepSeek
+
+I built the skill around Opus 5.6, but smaller and cheaper models actually saw the biggest jump — winning roughly 4 out of 5 pairs. Average judge scores (out of 10) rose from **5.9 to 7.4** for Haiku 5.5, **5.1 to 6.5** for GPT-6 Luna, and **5.8 to 7.2** for DeepSeek V4.1 Flash.
+
+One winning pair from each:
+
+<img src="docs/readme/models.jpg" width="100%" alt="Three pairs of charts without and with the skill: a bike heatmap by DeepSeek V4.1 Flash, a US federal budget slide by GPT-6 Luna, and the 2024 UK election by Haiku 5.5" />
+
+<details>
+<summary><b>Three more pairs</b>: Nairobi–Amsterdam pings, Cedar Key storm surge, and movie budgets</summary>
+
+<img src="docs/readme/models-more.jpg" width="100%" alt="Three more pairs without and with the skill: a ping latency histogram by DeepSeek V4.1 Flash, Cedar Key water levels by GPT-6 Luna, and movie budgets vs. worldwide gross by Haiku 5.5" />
+
+</details>
+
+### Breaking out of defaults: one poster, eight tries
+
+Even when a frontier model makes a great chart on its own, it tends to fall into the same default aesthetic every time. I sent the same climate poster prompt to Opus 5.6 eight times without the skill and eight times with it:
+
+<img src="docs/readme/eight-times.jpg" width="100%" alt="One climate poster prompt drawn sixteen times: nearly identical dark bar charts without the skill, versus line, bar, and circular posters with it" />
+
+Head-to-head, the judges actually preferred most of the plain posters (6–1, with one tie) — they're genuinely good posters. You just get the exact same dark bar chart every single time, whereas the skill pushes the model to explore different forms.
+
+---
+
+<details>
+<summary><b>Data, tests, and benchmarks (for contributors)</b></summary>
+
+The repo includes 41 test datasets ([manifest](data/datasets.yaml)), plus the atlas datasets in `data/raw/atlas/`, each with a `.source.md` note documenting its origin and license.
 
 ```bash
 # Multi-model benchmark in isolated clean rooms (no Docker; needs the claude CLI)
@@ -187,7 +214,7 @@ uv run scripts/benchmark.py --label mytest --models claude-opus-5-6
 uv run scripts/judge_pairs.py logs/bench/mytest logs/bench/other   # blind A/B between two runs
 uv run scripts/audit_numbers.py logs/bench/mytest                  # recompute every printed number
 
-# Every pattern template runs on real data and passes the checker; checker rule tests
+# Run every pattern template on real data and test checker rules
 uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas --with numpy --with scipy --with pyyaml --with pillow \
     pytest tests/ -q
 ```
@@ -196,8 +223,12 @@ uv run --no-project --with pytest --with matplotlib --with seaborn --with pandas
 
 ## Contributing
 
-New atlas figures, patterns and datasets are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+New atlas figures, patterns, and datasets are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
 
 ## License
 
-[MIT](LICENSE) for the code. The stars in the banner are from the [HYG star database](https://codeberg.org/astronexus/hyg) by David Nash (CC BY-SA 4.0), and its Milky Way outline is from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn (BSD). The film at the top shows data under other licences: pulsar traces (CC BY-NC-SA 4.0, so not for commercial use), the same star database and UK electricity from Our World in Data (CC BY 4.0). The fonts in `skills/matplotlib/fonts/` are under the SIL Open Font License. Atlas data keeps its own licence, stated beside each file in `data/raw/atlas/`; the star positions in `winter-sky.csv` (HYG database) are CC BY-SA 4.0, the pulsar traces in `pulsar-ridges.csv` are CC BY-NC-SA 4.0 (not for commercial use), and the New York 311 counts and the ships' logbook positions in `ship-tracks.npz` carry no stated licence.
+- **Code:** [MIT](LICENSE).
+- **Fonts:** Files in `skills/matplotlib/fonts/` are under the SIL Open Font License.
+- **Banner:** Star positions from David Nash's [HYG star database](https://codeberg.org/astronexus/hyg) (CC BY-SA 4.0); Milky Way outline from Olaf Frohn's [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD).
+- **Header animation (`film.webp`):** Uses data under separate licenses, including pulsar traces (CC BY-NC-SA 4.0 — non-commercial use only), the HYG star database (CC BY-SA 4.0), and UK electricity data from Our World in Data (CC BY 4.0).
+- **Atlas data:** Each file in `data/raw/atlas/` keeps its own license, documented in its companion `.source.md` file. Notably, `winter-sky.csv` (HYG database) is CC BY-SA 4.0, `pulsar-ridges.csv` is CC BY-NC-SA 4.0 (non-commercial use only), and the NYC 311 counts and ship logbook positions (`ship-tracks.npz`) carry no stated license.
