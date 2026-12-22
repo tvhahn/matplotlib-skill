@@ -5,8 +5,9 @@
 // and compares against the native build (counts, and pixels per R4). Plates: the
 // shipped script must be the plate file byte for byte, its checker findings and PNG size
 // equal the native ones, its text be drawn with the same font files as natively (and
-// with Source Sans or Serif where the plate asks for them), and its PNG pass the raster
-// rule against the native PNG (PLATE_RULES: a looser rule where one is justified).
+// with Source Sans or Serif where the plate asks for them), its PNG pass the raster
+// rule against the native PNG (PLATE_RULES: a looser rule where one is justified), and,
+// where the page offers the SVG download, its SVG be within 2 % of the native size.
 //
 //   node demo/tests/headless.mjs            # G3
 //   node demo/tests/headless.mjs --recon    # also R3: PDF, SVG, in-memory zip
@@ -223,13 +224,23 @@ for (const e of PLATES) {
   const asksSource = /Source (Sans|Serif)/.test(code.toString("utf8"));
   const sourceDrawn = out.fonts.some((f) => /^SourceS(ans|erif)/.test(f));
   const fontsOk = fontsEqual && (!asksSource || sourceDrawn);
-  const ok = byteForByte && countsEqual && issuesEqual && sizeEqual && fontsOk && parityOk && png.length > 0;
+  // SVG download (offered where e.svg): the same figure, saved by the page as SVG.
+  let svg;
+  if (e.svg) {
+    const r2 = pyodide.globals.get("runtime").render_plate(code.toString("utf8"), REPO, e.run_path, pyodide.toPy(["png", "svg"]), false);
+    const o2 = r2.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+    r2.destroy();
+    const bytes = o2.ok && o2.files.svg ? o2.files.svg.length : 0;
+    const head = bytes ? Buffer.from(o2.files.svg.subarray(0, 200)).toString("utf8") : "";
+    svg = { bytes, native_bytes: e.svg_bytes, ok: bytes > 0 && head.includes("<svg") && Math.abs(bytes - e.svg_bytes) <= 0.02 * e.svg_bytes };
+  }
+  const ok = byteForByte && countsEqual && issuesEqual && sizeEqual && fontsOk && parityOk && png.length > 0 && (!svg || svg.ok);
   if (!ok) failed = true;
   plates.push({ plate: e.id, ok, byte_for_byte: byteForByte, counts: out.counts, counts_equal_native: countsEqual,
     issues_equal_native: issuesEqual, live_issues: issuesEqual ? undefined : out.issues,
     size_px: out.size_px, size_equal_native: sizeEqual, fonts: out.fonts, fonts_equal_native: fontsEqual,
     native_fonts: fontsEqual ? undefined : e.fonts, source_fonts: sourceDrawn, parity: par, rule, parity_ok: parityOk,
-    render_ms: out.ms, inspect_ms: out.inspect_ms, wall_ms: Math.round(wall), png_bytes: png.length, needs: e.needs });
+    render_ms: out.ms, inspect_ms: out.inspect_ms, wall_ms: Math.round(wall), png_bytes: png.length, needs: e.needs, svg });
   console.error(`plate ${e.id}: ${ok ? "ok" : "FAIL"} ${Math.round(wall)} ms`);
 }
 

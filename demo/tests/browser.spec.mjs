@@ -773,6 +773,21 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
   expect(w.errors).toEqual([]);
   expect(w.csp).toEqual([]);
   await ctx.close();
+
+  // Run pressed while Python loads (the code's focus started it): the "run" plate draws.
+  const ctx2 = await browser.newContext(DESKTOP);
+  const p2 = await ctx2.newPage();
+  const w2 = watch(p2);
+  await p2.goto(PATH);
+  await thumb(p2, runPlate.id).click();
+  await expect.poll(() => p2.evaluate(() => window.Playground.entry().id)).toBe(runPlate.id);
+  await p2.locator("#code").focus();
+  await expect(p2.locator("html")).toHaveAttribute("data-py-start", "intent");
+  await p2.locator("#run").click();
+  await expect(p2.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_BUDGET_MS + runPlate.watchdog_ms });
+  expect(await p2.evaluate(() => window.__demo.last && window.__demo.last.entry)).toBe(runPlate.id);
+  expect(w2.errors).toEqual([]);
+  await ctx2.close();
 });
 
 const axeRun = async (page) => {
