@@ -73,7 +73,7 @@ MODULES = ("entries", "plates", "playground")
 
 # src/css/*.css, concatenated in this order into site.css. A file in neither CSS_ORDER
 # nor CSS_UNUSED fails the build. CSS_UNUSED: the 10x page's sections, not shipped.
-CSS_ORDER = ("theme.css", "base.css", "sections.css", "playground.css", "owndata.css", "share.css")
+CSS_ORDER = ("theme.css", "base.css", "sections.css", "playground.css", "owndata.css", "share.css", "atlas.css", "proof.css")
 CSS_UNUSED = ("steps.css", "checker.css", "gallery.css")
 
 # src/js/*.js ship flat beside index.html under their own names. Every file gets a
