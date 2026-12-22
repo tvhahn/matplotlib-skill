@@ -931,6 +931,9 @@
   const drawn = new Set();
   const needsRun = (id) => P.isLive() && drawn.has(id);
   P.on("entry", ({ id, rec }) => {
+    // The dim belongs to the chart it was set for: a chart drawn from its own code (or
+    // showing its sample with its sample code) is not dimmed.
+    $("out").classList.remove("od-wait");
     if (own.table) {
       const pl = fits.get(id);
       // A strip click opened a chart that cannot draw the file, but a sibling can.
@@ -939,6 +942,8 @@
         if (sib && sib.id !== id) { moveTo(sib.id); return; }
       }
       applyTo(rec, { run: needsRun(id) || (own.moving === id && P.isLive()) });
+      // Before Python: your code, but the sample's pre-render beside it.
+      if (pl && pl.ok && !P.isLive()) $("out").classList.add("od-wait");
       dimStrip();
     } else if (own.touched.has(id)) {
       restore(id, { run: needsRun(id) });
@@ -952,13 +957,39 @@
   // same file (each one kept): they share one table. With another file already in use, a
   // link brings its file (the newer ask); a kept text from an earlier visit does not, and
   // the file in use is written to that chart instead.
+  // Mark what differs from the template, as a drop does: the "your data" block and the
+  // lines it filled, plus any edit since (a line diff against the sample would mark
+  // nearly the whole file). Same line count: line by line; else what lies between the
+  // common first and last lines.
+  function markOwn(pl, rec, code) {
+    const template = pl && pl.ok && own.templates.get(rec.roles.script);
+    if (!template || P.file() !== "skill" || P.text("skill") !== code) return;
+    const built = build(pl, own.table, rec, template, own.name);
+    const a = built.code.split("\n"), b = String(code).split("\n");
+    const marks = new Set(built.marks);
+    if (a.length === b.length) a.forEach((l, k) => { if (l !== b[k]) marks.add(k + 1); });
+    else {
+      let i = 0;
+      while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      let j = 0;
+      while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+      for (let k = i; k < b.length - j; k++) marks.add(k + 1);
+    }
+    P.editor.mark([...marks].sort((x, y) => x - y), "changed");
+  }
   async function adopt(entryId, value, source, skillText) {
     const rec = entries().find((e) => e.id === entryId);
     if (!rec || !rec.roles) return;
     const same = () => !!own.table && own.table.text === value;
     try {
       const orig = await P.originals(entryId);
-      if (!orig || headerLine(orig.data) === headerLine(value)) return; // the sample, edited
+      if (!orig) return;
+      if (headerLine(orig.data) === headerLine(value)) {
+        // The sample, edited. A link that brings the sample data (its file did not fit, or
+        // it had none) ends the file in use: what it opens runs on the sample.
+        if (source === "link" && own.table) { clearOwn(); own.touched.delete(entryId); }
+        return;
+      }
       if (own.table && !same() && source !== "link") {
         if (P.entry().id === entryId) { own.applied.delete(entryId); applyTo(rec, { run: P.isLive() }); }
         return;
@@ -981,7 +1012,13 @@
       const pl = fits.get(entryId);
       own.touched.set(entryId, { skill: orig.skill, data: orig.data });
       if (pl && pl.ok) own.applied.set(entryId, `${own.version}|${JSON.stringify(pl.pick)}`);
-      if (P.entry().id === entryId) { showMapper(pl, rec); hideSampleChrome(!!(pl && pl.ok)); }
+      if (P.entry().id === entryId) {
+        showMapper(pl, rec);
+        hideSampleChrome(!!(pl && pl.ok));
+        markOwn(pl, rec, skillText);
+        // The chart shown is the sample's pre-render until your code runs: dim it.
+        if (!P.isLive() && pl && pl.ok) $("out").classList.add("od-wait");
+      }
     } catch { /* offline or gone: the texts still run as they came */ }
   }
 
