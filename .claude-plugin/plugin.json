@@ -1,7 +1,7 @@
 {
   "name": "matplotlib",
-  "description": "Publication-quality matplotlib/seaborn charts with opinionated aesthetics",
-  "version": "1.0.0",
+  "description": "Static matplotlib figures, from a quick bar chart to a poster or journal figure, with 27 worked examples and a proof sheet",
+  "version": "3.0.0",
   "author": {
     "name": "Tim von Hahn"
   },
