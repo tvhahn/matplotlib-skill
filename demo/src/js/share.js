@@ -363,7 +363,11 @@
   const bar = document.createElement("span");
   bar.className = "run-bar";
   bar.setAttribute("aria-hidden", "true");
-  run.replaceChildren(label, bar);
+  // What Run is doing, for screen readers, ahead of the visible label: its name then
+  // holds the visible text too ("Loading Python, ▶ 7 s"; atlas.js: "Stop, ■ 12 s").
+  const sr = document.createElement("span");
+  sr.className = "run-sr visually-hidden";
+  run.replaceChildren(sr, label, bar);
   const runText = label.textContent;
   const load = { on: false, t0: 0, frac: 0, hi: 0, ticker: null };
   const paint = () => bar.style.setProperty("--p", load.frac.toFixed(4));
@@ -377,7 +381,7 @@
     Object.assign(load, { on: true, t0: performance.now(), frac: 0, hi: SPAN.boot[1] });
     run.classList.add("loading");
     run.classList.remove("nudge");
-    run.setAttribute("aria-label", "Run: loading Python");
+    sr.textContent = "Loading Python, ";
     bar.classList.remove("done");
     paint();
     tick();
@@ -391,7 +395,7 @@
     paint();
     bar.classList.add("done");
     run.classList.remove("loading");
-    run.removeAttribute("aria-label");
+    sr.textContent = "";
     label.textContent = runText;
     run.dataset.loadMs = String(Math.round(performance.now() - load.t0));
   }

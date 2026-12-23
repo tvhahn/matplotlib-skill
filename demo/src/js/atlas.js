@@ -18,7 +18,7 @@
 //            (#out.drawing, --p): 80 % at the expected time, then on toward the end
 //            without ever stopping (a busy machine is slower; the bar says so by moving
 //            on, not by parking). A loud draw of a "run" plate turns Run into Stop: its
-//            label counts seconds ("■ 12 s", aria-label "Stop"), a press stops the draw
+//            label counts seconds ("■ 12 s", named "Stop, ■ 12 s"), a press stops the draw
 //            (app.js stopDraw). A "run" plate shows its expected time beside Run (.run-est).
 "use strict";
 
@@ -287,7 +287,8 @@
     paint(share(t, draw.est));
     if (draw.counts && draw.label && !runBtn.classList.contains("loading")) {
       draw.label.textContent = `■ ${Math.floor(t / 1000)} s`;
-      if (runBtn.getAttribute("aria-label") !== "Stop") runBtn.setAttribute("aria-label", "Stop");
+      const sr = runBtn.querySelector(".run-sr");
+      if (sr && sr.textContent !== "Stop, ") sr.textContent = "Stop, ";
     }
   }
   function startDraw() {
@@ -315,7 +316,8 @@
     runBtn.classList.remove("drawing");
     if (draw.counts && draw.label && /^■ \d+ s$/.test(draw.label.textContent)) {
       draw.label.textContent = draw.labelText;
-      if (!runBtn.classList.contains("loading")) runBtn.removeAttribute("aria-label");
+      const sr = runBtn.querySelector(".run-sr");
+      if (sr && !runBtn.classList.contains("loading")) sr.textContent = "";
     }
     setTimeout(() => { if (!draw.on) paint(0); }, 400);
   }
