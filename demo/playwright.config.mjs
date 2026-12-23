@@ -1,5 +1,6 @@
 // G5 browser gate: browser.spec (the page), share.spec (links, keep, intent, loader, the
-// service worker), owndata.spec (your own CSV) and plates.spec (plate presets, scrubbing
+// service worker), security.spec (a link's code waits for Run, the worker's lockdown, the
+// service worker's hash checks), review.spec (the v3 review's other findings), owndata.spec (your own CSV) and plates.spec (plate presets, scrubbing
 // plates, the proof control), one worker, one server. Serves demo/dist
 // exactly as Marlin does (python3 -m http.server) on DEMO_PORT; share.spec also starts a
 // second server of its own on DEMO_PORT + 1 for one test.
@@ -13,7 +14,7 @@ const SHIM = !!process.env.DEMO_PROXY_SHIM;
 const PORT = Number(process.env.DEMO_PORT || 8772);
 export default defineConfig({
   testDir: "tests",
-  testMatch: /(browser|share|owndata|plates)\.spec\.mjs/,
+  testMatch: /(browser|share|owndata|plates|security|review)\.spec\.mjs/,
   timeout: 240000,
   workers: 1,
   reporter: [["list"], ["json", { outputFile: ".cache/g5.json" }]],

@@ -23,7 +23,10 @@ const LIVE_BUDGET_MS = 90000;
 const PATH = "/matplotlib-demo/";
 // Visible words of the page, counted by visibleWords(): the static copy is 70 words at 1440
 // (up to 3 more while live: the timing and run-state lines), recorded in .cache/g5-facts.json.
-const WORD_LIMIT = 75;
+// 100, not 75: the limit rose for one thing only, the open plate's use_when caption under
+// the panel (.pg-use, about 25 words), which shows what v3 is for (v3 review, item 12).
+// Without the caption every state stayed under 75.
+const WORD_LIMIT = 100;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
 mkdirSync(join(DEMO, ".cache"), { recursive: true });
@@ -51,10 +54,9 @@ function watch(page) {
 
 // The checker badge, as the build's badge_text() writes it.
 const badgeText = (c) => {
-  const warn = c.WARN ? [`${c.WARN} warn`] : [];
-  if (c.ERROR === 0 && c.STYLE === 0) return ["✓ clean", ...warn].join(" · ");
-  const parts = [...(c.ERROR ? [`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`] : []), ...(c.STYLE ? [`${c.STYLE} style`] : [])];
-  return [...parts, ...warn].join(" · ");
+  if (c.ERROR === 0 && c.STYLE === 0 && c.WARN === 0) return "✓ clean";
+  return [...(c.ERROR ? [`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`] : []), ...(c.STYLE ? [`${c.STYLE} style`] : []),
+    ...(c.WARN ? [`${c.WARN} warn`] : [])].join(" · ");
 };
 
 test.describe.configure({ mode: "serial" });
@@ -130,7 +132,9 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   await expect(page.locator("#timing-ms")).toHaveText("");
 
   // Nothing loads Python until the visitor asks: not the manifest, not the worker, not the CDN.
-  await expect(page.locator("#run-state")).toHaveText("Run loads Python · 30 MB");
+  // The line says what loads Python here: on desktop the pointer resting on the code does
+  // (intent), and how much comes over the wire (app.js PY_MB, measured).
+  await expect(page.locator("#run-state")).toHaveText("Pointing at the code loads Python · 28 MB");
   await page.waitForTimeout(1500);
   expect(pyRequests(reqs)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBeUndefined();
@@ -201,7 +205,14 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   for (const pr of hero.presets) {
     await runAndWait(page, () => page.locator(`.preset[data-preset="${pr.id}"]`).click());
     await expect(page.locator("#check-count")).toHaveText(badgeText(pr.counts));
-    await expect(page.locator("#issues")).toBeVisible({ visible: pr.counts.ERROR + pr.counts.WARN + pr.counts.STYLE > 0 });
+    // An error or a style finding shows its lines; warnings alone wait behind the badge
+    // (shown while it is focused).
+    await expect(page.locator("#issues")).toBeVisible({ visible: pr.counts.ERROR + pr.counts.STYLE > 0 });
+    if (pr.counts.WARN && !(pr.counts.ERROR + pr.counts.STYLE)) {
+      await page.locator("#check-count").focus();
+      await expect(page.locator("#issues")).toBeVisible();
+      await page.locator("#code").focus();
+    }
     await expect(page.locator(".hl .ln.changed")).toHaveCount(pr.edits.length);
     await runAndWait(page, () => page.locator("#reset").click());
   }
@@ -522,6 +533,13 @@ test("phone: nothing loads until Run; typing alone does not start Python", async
   page.on("request", (r) => reqs.push(r.url()));
   await page.goto(PATH);
   await expect(page.locator("#code")).toHaveValue(new RegExp(`^${opening.kind === "plate" ? "# /// script" : "#"}`));
+  await expect(page.locator("#run-state")).toHaveText("Run loads Python · 28 MB");
+  // The editor opens at the plate's first adaptable line (manifest adapt_line), unfocused.
+  if (opening.adapt_line > 1) {
+    const top = await page.evaluate(() => { const ta = document.querySelector("#code"); const cs = getComputedStyle(ta); return Math.round((ta.scrollTop - parseFloat(cs.paddingTop)) / parseFloat(cs.lineHeight)) + 1; });
+    expect(top).toBe(opening.adapt_line);
+    expect(await page.evaluate(() => document.activeElement === document.querySelector("#code"))).toBe(false);
+  }
   await page.locator("#code").focus();
   await page.keyboard.type("# a note\n");
   await page.waitForTimeout(1500);

@@ -889,7 +889,7 @@ for (const [w, opts] of [["1440", DESKTOP], ["390", PHONE2]]) {
     expect(vs, vs.join("\n")).toEqual([]);
     const words = await wordsIn(page);
     record(`atlas_own_data_words_${w}`, words);
-    expect(words).toBeLessThan(75);
+    expect(words).toBeLessThan(100); // the use_when caption: see plates.spec WORD_LIMIT
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (SHOTS) {
       mkdirSync(SHOTS, { recursive: true });

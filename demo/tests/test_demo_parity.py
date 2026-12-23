@@ -144,7 +144,11 @@ def test_manifest_hashes_match_shipped_files():
     on_disk = {p.relative_to(SHIP).as_posix() for p in SHIP.rglob("*") if p.is_file()}
     assert on_disk - {"manifest.json"} == set(MANIFEST["files"])
     for rel, h in MANIFEST["files"].items():
-        assert hashlib.sha256((SHIP / rel).read_bytes()).hexdigest() == h, rel
+        data = (SHIP / rel).read_bytes()
+        if rel == "index.html":  # it carries the manifest's digest: hashed in its blank form
+            digest = hashlib.sha256((SHIP / "manifest.json").read_bytes()).hexdigest()
+            data = build.blank_page(data.decode(), digest).encode()
+        assert hashlib.sha256(data).hexdigest() == h, rel
 
 
 def test_manifest_pins_the_committed_skill():
@@ -296,8 +300,8 @@ def test_plate_picture_thumb_and_ground_are_the_native_png(slug, mirror):
 
 # adapt_line: the first line the "Adapt:" paragraph points at (plates.adapt_line), read
 # off the plate files: a name in backticks, or a bare word in capitals, assigned at module
-# level (the earliest of them), else the first statement after the docstring that is not
-# an import.
+# level (the earliest of them), else the first assignment after the docstring that does
+# not find the repo from __file__ (ROOT's parents[3] is a handle that only breaks a plate).
 ADAPT = {
     "climate-poster": (27, "FIRST = 2015"),   # `FIRST`
     "bump": (26, "TOP = 15"),                 # `TOP` (26) before `EUROPE`, `AFRICA`
@@ -306,7 +310,7 @@ ADAPT = {
     "daylight-carpet": (30, "LAT, LON = 49.28"),  # LAT (capitals) before `altitude`
     "unit-chart": (36, "PER_ROW, BAND_GAP, ROW"),  # PER_ROW, in capitals, no backticks
     "arc-histogram": (38, "BIN = 15"),  # BIN; `spoke` is a def, not an assignment
-    "cycle-plot": (31, "ROOT = Path(__file__).resolve().parents[3]"),  # nothing assigned is named
+    "cycle-plot": (32, "SKY = LinearSegmentedColormap"),  # nothing named: the first constant, not ROOT
 }
 
 

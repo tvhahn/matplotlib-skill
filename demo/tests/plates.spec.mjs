@@ -18,7 +18,10 @@ const LIVE_MS = 180000;
 const manifest = JSON.parse(readFileSync(join(SHIP, "manifest.json"), "utf8"));
 const PLATES = manifest.entries.filter((e) => e.kind === "plate");
 const plate = (id) => PLATES.find((e) => e.id === id);
-const WORD_LIMIT = 75;
+// 100, not 75: the limit rose for one thing only, the open plate's use_when caption under
+// the panel (.pg-use, about 25 words), which shows what v3 is for (v3 review, item 12).
+// Without the caption every state stayed under 75.
+const WORD_LIMIT = 100;
 
 function watch(page) {
   const errors = [];
@@ -706,7 +709,8 @@ test("reduced motion: no cross-fade, no shelf glow; keyboard alone reaches shelv
 });
 
 // ------------------------------------------------------------------------- every state
-// axe-core (no serious or critical violation) and the visible words in <main> (under 75)
+// axe-core (no serious or critical violation) and the visible words in <main> (under
+// WORD_LIMIT, 100, and under 75 without the use_when caption, the one thing it rose for)
 // in each state of the bench, at 1440 and at 390: Atlas, Everyday, the mapper of your
 // CSV, a "run" plate drawing, the full-size view and the proof sheet open.
 // A modal dialog covers the page and makes it inert, so with one open the count is the
@@ -715,19 +719,35 @@ test("reduced motion: no cross-fade, no shelf glow; keyboard alone reaches shelv
 // behind it are recorded too ("behind"), not held to the limit.
 const WORDS_SKIP = "textarea, .hl, .gutter, pre, select, .thumb-label, .preset, script, noscript, .visually-hidden, .proof-nums, .proof-issues";
 const wordsIn = (page) => page.evaluate((SKIP) => {
+  // A word counts when it is drawn: in a box that clips its overflow (the use caption's
+  // one line with an ellipsis, two on a phone) only the words inside the box count.
+  const clipped = (el) => { const c = getComputedStyle(el); return c.overflow === "hidden" || c.webkitLineClamp !== "none" && c.webkitLineClamp !== ""; };
   const count = (root, skipDialogs) => {
     let n = 0;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let t = walker.nextNode(); t; t = walker.nextNode()) {
       const el = t.parentElement;
       if (!el || el.closest(SKIP) || (skipDialogs && el.closest("dialog")) || !el.checkVisibility({ visibilityProperty: true })) continue;
-      for (const w of t.textContent.split(/\s+/)) if (/[A-Za-z]/.test(w)) n++;
+      const box = clipped(el) ? el.getBoundingClientRect() : null;
+      const re = /\S+/g;
+      for (let m = re.exec(t.textContent); m; m = re.exec(t.textContent)) {
+        if (!/[A-Za-z]/.test(m[0])) continue;
+        if (box) {
+          const r = document.createRange();
+          r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+          const w = r.getBoundingClientRect();
+          if (w.right > box.right + 1 || w.bottom > box.bottom + 1) continue;
+        }
+        n++;
+      }
     }
     return n;
   };
   const main = document.querySelector("main");
   const dlg = main.querySelector("dialog[open]");
-  return dlg ? { words: count(dlg, false), behind: count(main, true) } : { words: count(main, false) };
+  const use = main.querySelector(".pg-use");
+  const caption = use ? count(use, false) : 0;
+  return dlg ? { words: count(dlg, false), behind: count(main, true), caption: 0 } : { words: count(main, false), caption };
 }, WORDS_SKIP);
 const axeSerious = async (page) => {
   const require = createRequire(import.meta.url);
@@ -744,16 +764,20 @@ for (const [w, opts] of [["1440", DESKTOP], ["390", { viewport: { width: 390, he
     const errors = watch(page);
     const table = {};
     const look = async (state) => {
-      const { words, behind } = await wordsIn(page);
+      const { words, behind, caption } = await wordsIn(page);
       const axe = await axeSerious(page);
-      table[state] = { words, behind, axe: axe.length };
+      table[state] = { words, caption, behind, axe: axe.length };
       expect(axe, `${w} ${state}`).toEqual([]);
       expect(words, `${w} ${state}`).toBeLessThan(WORD_LIMIT);
+      // The resting states stay under the old limit without the caption; an error adds its
+      // one line twice (run line and panel) and is held to WORD_LIMIT only.
+      if (state !== "error") expect(words - caption, `${w} ${state} without the caption`).toBeLessThan(75);
     };
     await page.goto(PATH);
     await look("atlas");
     await page.locator('.shelf input[value="everyday"]').check({ force: true });
     await expect.poll(() => page.evaluate(() => window.Playground.entry().kind || "pattern")).toBe("pattern");
+    await expect(page.locator(".pg-use")).toBeHidden(); // the entry's chrome has caught up
     await look("everyday");
     await page.evaluate(() => window.OwnData.useText("fruit,kg\napple,3\nbanana,5\ncherry,1.5\n", "tiny.csv"));
     await expect(page.locator("#od-map")).toBeVisible();
@@ -778,6 +802,18 @@ for (const [w, opts] of [["1440", DESKTOP], ["390", { viewport: { width: 390, he
     await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
     await look("proof");
     await page.keyboard.press("Escape");
+    // An error: a plate's own claim check fails (the error on the panel, the run line, the
+    // traceback under the row; the badge blank).
+    await page.evaluate((id) => window.Playground.selectEntry(id), "climate-poster");
+    await settled(page);
+    await page.evaluate(() => window.Playground.setText("skill", window.Playground.text("skill").replace("FIRST = 2015", "FIRST = 2030")));
+    await page.locator("#run").click();
+    await expect(page.locator("#run-state")).toHaveAttribute("data-state", "error", { timeout: 60000 });
+    await expect(page.locator("#out-msg")).toBeVisible();
+    await expect(page.locator("#out-msg")).toHaveText("Claim check: the title is no longer true.");
+    await expect(page.locator("#run-state")).toHaveText(/^The plate checks its claims: the title is no longer true \(line \d+\)\.$/);
+    await expect(page.locator("#check-count")).toHaveText("");
+    await look("error");
     console.log(`states at ${w}:`, JSON.stringify(table));
     expect(errors).toEqual([]);
     await ctx.close();

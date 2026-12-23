@@ -6,6 +6,7 @@ import { test, expect } from "@playwright/test";
 import { cpSync, mkdtempSync, utimesSync, readFileSync, mkdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +27,10 @@ const other = PLAYABLE.find((e) => groupOf(e) !== groupOf(first) && !npz(e));
 const small = PLAYABLE.find((e) => e.kind !== "plate" && !npz(e) && statSync(join(OUT, "matplotlib-demo", e.data)).size < 2500);
 const PATH = "/matplotlib-demo/";
 const LIVE_MS = 120000;
+// 100, not 75: the limit rose for one thing only, the open plate's use_when caption under
+// the panel (.pg-use, about 25 words), which shows what v3 is for (v3 review, item 12).
+// Without the caption every state stayed under 75.
+const WORD_LIMIT = 100;
 const DESKTOP = { viewport: { width: 1440, height: 900 } };
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
 mkdirSync(join(DEMO, ".cache"), { recursive: true });
@@ -511,12 +516,23 @@ test("service worker: a new build replaces the old one (page cache swapped, Pyod
   const root = mkdtempSync(join(tmpdir(), "share-flip-"));
   cpSync(join(OUT, "matplotlib-demo"), join(root, "A"), { recursive: true });
   cpSync(join(OUT, "matplotlib-demo"), join(root, "B"), { recursive: true });
+  // B is a whole build as build.py would make it: share.js's hash in its manifest, the
+  // page's blank form hashed, the manifest's own digest in the page (sw.js trust).
   const B = "flip-B";
+  const sha = (x) => createHash("sha256").update(x).digest("hex");
+  const bShare = readFileSync(join(root, "B", "share.js"), "utf8") + "\n// flip-B\n";
+  writeFileSync(join(root, "B", "share.js"), bShare);
   const bIndex = join(root, "B", "index.html");
-  writeFileSync(bIndex, readFileSync(bIndex, "utf8").replace(/<meta name="build-id" content="[^"]+">/, `<meta name="build-id" content="${B}">`));
+  const blank = readFileSync(bIndex, "utf8").replace(/<meta name="build-id" content="[^"]+">/, `<meta name="build-id" content="${B}">`)
+    .replace(/<meta name="files-digest" content="[0-9a-f]*">/, '<meta name="files-digest" content="">');
   const bMan = join(root, "B", "manifest.json");
-  writeFileSync(bMan, JSON.stringify({ ...JSON.parse(readFileSync(bMan, "utf8")), build_id: B }));
-  writeFileSync(join(root, "B", "share.js"), readFileSync(join(root, "B", "share.js"), "utf8") + "\n// flip-B\n");
+  const m = JSON.parse(readFileSync(bMan, "utf8"));
+  m.build_id = B;
+  m.files["share.js"] = sha(bShare);
+  m.files["index.html"] = sha(blank);
+  const manBytes = JSON.stringify(m, null, 1) + "\n";
+  writeFileSync(bMan, manBytes);
+  writeFileSync(bIndex, blank.replace('<meta name="files-digest" content="">', `<meta name="files-digest" content="${sha(manBytes)}">`));
   // http.server's Last-Modified has one-second steps: date B's edits later, as a deploy would be.
   const later = new Date(Date.now() + 60000);
   for (const f of ["index.html", "manifest.json", "share.js"]) utimesSync(join(root, "B", f), later, later);
@@ -548,6 +564,8 @@ test("service worker: a new build replaces the old one (page cache swapped, Pyod
     await expect.poll(cacheNames, { timeout: 30000 }).not.toContain(`mpl-demo-page-${manifest.build_id}`);
     const names = await cacheNames();
     expect(names).toContain(`mpl-demo-page-${B}`);
+    // B's worker trusts B's manifest: its share.js is stored, verified.
+    await expect.poll(() => page.evaluate(async (n) => { const r = await (await caches.open(n)).match(new URL("share.js", location.href).href); return r ? (await r.text()).includes("// flip-B") : false; }, `mpl-demo-page-${B}`), { timeout: 30000 }).toBe(true);
     expect(names).toContain(`mpl-demo-py-${manifest.pyodide}`);
     await page.reload();
     expect(await page.evaluate(() => fetch("share.js").then((r) => r.text()))).toContain("// flip-B");
@@ -567,7 +585,7 @@ test("words, axe and screenshots with the share link, 1440 live and 390 static",
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "ready");
   const words = await visibleWords(page);
   record("words_1440_live", { count: words.length, words: words.join(" ") });
-  expect(words.length).toBeLessThan(75);
+  expect(words.length).toBeLessThan(WORD_LIMIT);
   expect(await axeRun(page)).toEqual([]);
   await page.screenshot({ path: join(SCREENS, "share-1440-live.png") });
   await page.locator(".out-row").screenshot({ path: join(SCREENS, "share-1440-out-row.png") });
@@ -579,7 +597,7 @@ test("words, axe and screenshots with the share link, 1440 live and 390 static",
   await p.waitForTimeout(800);
   const wordsP = await visibleWords(p);
   record("words_390", wordsP.length);
-  expect(wordsP.length).toBeLessThan(75);
+  expect(wordsP.length).toBeLessThan(WORD_LIMIT);
   expect(await axeRun(p)).toEqual([]);
   expect(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await p.screenshot({ path: join(SCREENS, "share-390-static.png") });
