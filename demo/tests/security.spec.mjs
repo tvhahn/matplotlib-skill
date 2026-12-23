@@ -129,6 +129,31 @@ test("(a) a link's code never runs before Run: intent, typing, chips, scrub, svg
   await ctx.close();
 });
 
+test("(a) a link opened over another link: \"your edits\" brings back the first link's code still held", async ({ browser }) => {
+  const ctx = await browser.newContext(DESKTOP);
+  await spyOnWorker(ctx);
+  const page = await ctx.newPage();
+  const shipped = readFileSync(join(SHIP, first.variants.skill.script), "utf8");
+  const A = "LINK-ONE-91c2", B = "LINK-TWO-4d7e";
+  await page.goto(linkTo({ v: 1, e: first.id, s: `${shipped}\n# ${A}\n` }));
+  await expect.poll(() => page.inputValue("#code")).toContain(A);
+  // At once, before the kept copy is written: a second link to the same chart.
+  await page.evaluate((h) => { location.hash = h; }, linkTo({ v: 1, e: first.id, s: `${shipped}\n# ${B}\n` }).slice(PATH.length));
+  await expect.poll(() => page.inputValue("#code")).toContain(B);
+  await page.locator(".link-prior").click();
+  expect(await page.inputValue("#code")).toContain(A);
+  expect(await page.evaluate(() => window.Playground.untrusted())).toBe(true);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.hover("#code");
+  await live(page);
+  await page.evaluate(() => { const ta = document.querySelector("#code"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+  await page.keyboard.type("# typed\n");
+  await page.waitForTimeout(2000);
+  expect(await postedWith(page, A)).toBe(0);
+  expect(await postedWith(page, B)).toBe(0);
+  await ctx.close();
+});
+
 // What user Python can reach from the worker's global. "blocked" is an exception or an
 // undefined value; anything else is "reached". Run by a press of Run (consent), so layer
 // (a) plays no part.
@@ -208,7 +233,16 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   // (no trust kept in memory) on the caches as they were left.
   const dir = mkdtempSync(join(tmpdir(), "mpl-sw-"));
   const BASE = test.info().project.use.baseURL;
+  // Offline, the HTTP cache could answer a navigation or a script with the real bytes and
+  // hide what the service worker would serve: it is cleared before every offline open.
   const open = async (offline = false) => {
+    if (offline) {
+      const c = await chromium.launchPersistentContext(dir, { ...DESKTOP, baseURL: BASE });
+      const p = c.pages()[0] || await c.newPage();
+      const cdp = await c.newCDPSession(p);
+      await cdp.send("Network.clearBrowserCache");
+      await c.close();
+    }
     const ctx = await chromium.launchPersistentContext(dir, { ...DESKTOP, baseURL: BASE, offline });
     return { ctx, page: ctx.pages()[0] || await ctx.newPage() };
   };
@@ -273,9 +307,10 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   await page.goto(PATH);
   await expect(page).toHaveTitle("A playground for matplotlib");
   await page.waitForTimeout(1500);
-  // The planted app.js did not run (with no network the real one can only come from the
-  // HTTP cache), and it is not in the cache any more.
+  // The page came from the service worker's cache (the HTTP cache is empty); the planted
+  // app.js did not run and is not in the cache any more, and with no network no app.js ran.
   await expect(page).toHaveTitle("A playground for matplotlib");
+  expect(await page.evaluate(() => typeof window.Playground)).toBe("undefined");
   expect(await page.evaluate(async (n) => { const r = await (await caches.open(n)).match(location.origin + "/matplotlib-demo/app.js"); return r ? (await r.text()).includes("POISONED") : false; }, PAGE_CACHE)).toBe(false);
   await ctx.close();
 
@@ -299,7 +334,10 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   const digest = /<meta name="files-digest" content="([0-9a-f]{64})">/.exec(readFileSync(join(SHIP, "index.html"), "utf8"))[1];
   const EVIL_PAGE = `<!doctype html><meta name="files-digest" content="${digest}"><title>POISONED-MARKER</title><p>planted</p>`;
   const fake2 = JSON.parse(real);
-  fake2.files["index.html"] = sha(EVIL_PAGE.replace(digest, ""));
+  // The page's hash as this build's manifest holds it: of its blank form (or, in a build
+  // before that rule, of the page itself), so the plant attacks the rule the build has.
+  const pageRule = fake2.files["index.html"] === sha(readFileSync(join(SHIP, "index.html"))) ? "whole" : "blank";
+  fake2.files["index.html"] = sha(pageRule === "whole" ? EVIL_PAGE : EVIL_PAGE.replace(digest, ""));
   ({ ctx, page } = await open());
   await page.goto(PATH);
   await page.evaluate(async ({ PAGE_CACHE, EVIL_PAGE, m }) => {
