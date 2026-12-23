@@ -10,6 +10,7 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = join(DEMO, "..");
@@ -53,6 +54,32 @@ FILES["penguins_predictions.csv"] = pre("p13/penguins_predictions.csv");
 FILES["breast_cancer_predictions.csv"] = pre("p13/breast_cancer_predictions.csv");
 FILES["glue.csv"] = pre("p5/glue.csv");
 const JUNK = Buffer.from(Array.from({ length: 3000 }, (_, i) => (i * 7919 + 13) % 256)).toString("latin1");
+// 130,000 rows (1.4 MB, under the 2 MB cap): an id column of distinct strings and a number.
+// Profiling once spread every distinct value into Math.max and overflowed the call stack.
+const IDS = (() => {
+  const rows = ["id,value"];
+  for (let i = 0; i < 130000; i++) rows.push(`r${i},${(i * 37) % 1000}`);
+  return rows.join("\n") + "\n";
+})();
+// The pure core under Node: owndata.js sets module.exports when there is no window (the
+// package is an ES module, so the file runs as a script in a context of its own).
+const core = () => {
+  const module = { exports: {} };
+  vm.runInNewContext(readFileSync(join(DEMO, "src", "js", "owndata.js"), "utf8"), { module });
+  return module.exports;
+};
+// The visible words in <main>, counted as plates.spec counts them (its budget is 75).
+const WORDS_SKIP = "textarea, .hl, .gutter, pre, select, .thumb-label, .preset, script, noscript, .visually-hidden, .proof-nums, .proof-issues";
+const wordsIn = (page) => page.evaluate((SKIP) => {
+  let n = 0;
+  const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    const el = t.parentElement;
+    if (!el || el.closest(SKIP) || !el.checkVisibility({ visibilityProperty: true })) continue;
+    for (const w of t.textContent.split(/\s+/)) if (/[A-Za-z]/.test(w)) n++;
+  }
+  return n;
+}, WORDS_SKIP);
 
 function watch(page) {
   const errors = [];
@@ -791,6 +818,186 @@ test("together: typing while a newly opened chart loads is not kept under that c
   const kept = await page.evaluate(() => Object.fromEntries(Object.keys(sessionStorage).filter((k) => k.startsWith("mpl-demo:edits:")).map((k) => [k, sessionStorage.getItem(k)])));
   for (const v of Object.values(kept)) expect(v).not.toContain(sample.split("\n")[1]);
   expect(await page.evaluate(() => window.Playground.text("skill"))).not.toContain("typed while loading");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------ the Atlas, and stopping
+// Plates take no file: a file dropped on the Atlas opens the pattern that draws it, the
+// plates stay bright, and a plate opened meanwhile draws its own data and says so ("sample
+// data" after its name, only while a file is in use). The "×" beside the file's name in
+// the mapper row ends the file's use.
+const PHONE2 = { ...PHONE, deviceScaleFactor: 2 };
+for (const [w, opts] of [["1440", DESKTOP], ["390", PHONE2]]) {
+  test(`atlas at ${w}: a file dropped on a plate opens a pattern; plates stay bright, open on their sample data and say so; × stops`, async ({ browser }) => {
+    const ctx = await STALL(browser, opts);
+    const page = await ctx.newPage();
+    const errors = watch(page);
+    await page.goto(PATH);
+    await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+    await page.evaluate(() => window.Playground.ready());
+    await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+    const plateId = await page.evaluate(() => window.Playground.entry().id);
+    const rec = PLAYABLE.find((e) => e.id === plateId);
+    expect(rec.kind).toBe("plate");
+    const sampleCode = await page.inputValue("#code");
+    // At rest no new words: the tag and the stop button are hidden.
+    await expect(page.locator(".od-sample")).toBeHidden();
+    await expect(page.locator(".od-stop")).toBeHidden();
+
+    // Dropped on the plate: the page opens the pattern that draws the file, on Everyday.
+    await drag(page, "tiny.csv", FILES["tiny.csv"]);
+    await release(page);
+    await expect(page.locator("html")).toHaveAttribute("data-owndata", "1");
+    await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "everyday");
+    await expect.poll(() => page.evaluate(() => window.Playground.text("skill"))).toContain("# --- your data: tiny.csv, 3 rows");
+    const moved = await page.evaluate(() => window.Playground.entry().id);
+    expect(PLAYABLE.find((e) => e.id === moved).kind).toBeUndefined();
+    // The plates stay bright; the patterns that cannot draw the file still dim.
+    const plates = page.locator('#pg-pattern .thumb[data-shelf="atlas"]');
+    expect(await plates.count()).toBe(PLAYABLE.filter((e) => e.kind === "plate").length);
+    await expect(page.locator('#pg-pattern .thumb[data-shelf="atlas"].od-off')).toHaveCount(0);
+    expect(await plates.evaluateAll((ts) => ts.filter((t) => t.hasAttribute("title") && /Your file/.test(t.title)).length)).toBe(0);
+    await expect(page.locator('#pg-pattern [data-group="P9-pr-roc"]')).toHaveClass(/od-off/);
+
+    // Back on the Atlas: the plate as it was, on its own data, its picture, and the tag.
+    await page.locator('.shelf input[value="atlas"]').check({ force: true });
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(plateId);
+    await expect.poll(() => page.inputValue("#code")).toBe(sampleCode);
+    await expect(page.locator("#out-img")).toHaveAttribute("src", new RegExp(`${rec.variants.skill.prerender.replace(/\./g, "\\.")}$`));
+    await expect(page.locator(".pg-form + .od-sample")).toBeVisible();
+    await expect(page.locator(".od-sample")).toHaveText("sample data");
+    await expect(page.locator(".presets")).toBeVisible(); // a plate's chips work on its data
+    const map = page.locator("#od-map");
+    await expect(map).toBeVisible();
+    await expect(map.locator(".od-file")).toHaveText("tiny.csv · 3 rows");
+    await expect(map.locator(".od-msg")).toBeHidden(); // no "cannot draw" sentence on a plate
+    const stop = map.locator(".od-stop");
+    await expect(stop).toBeVisible();
+    await expect(stop).toHaveText("×");
+    await expect(stop).toHaveAccessibleName("Stop using tiny.csv");
+    // Another plate from the strip: opened on its sample, no dim, no dead end.
+    const otherId = await page.locator('#pg-pattern .thumb[data-shelf="atlas"]:not([aria-pressed="true"])').first().getAttribute("data-group");
+    await page.locator(`#pg-pattern [data-group="${otherId}"]`).click();
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(otherId);
+    await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+    await expect.poll(async () => page.evaluate(async (id) => window.Playground.text("skill") === (await window.Playground.originals(id)).skill, otherId)).toBe(true);
+    await expect(page.locator(".od-sample")).toBeVisible();
+    await expect(map.locator(".od-msg")).toBeHidden();
+    await expect(page.locator('#pg-pattern .thumb[data-shelf="atlas"].od-off')).toHaveCount(0);
+    const vs = await axe(page);
+    expect(vs, vs.join("\n")).toEqual([]);
+    const words = await wordsIn(page);
+    record(`atlas_own_data_words_${w}`, words);
+    expect(words).toBeLessThan(75);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.locator(".od-sample").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: join(SHOTS, `owndata-atlas-${w}.png`) });
+      await map.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: join(SHOTS, `owndata-atlas-map-${w}.png`) });
+    }
+
+    // ×: the file's use ends; the strip, the mapper and the plate return to normal.
+    await stop.click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-owndata", /.*/);
+    await expect(map).toBeHidden();
+    await expect(page.locator(".od-sample")).toBeHidden();
+    await expect(page.locator("#pg-pattern .od-off")).toHaveCount(0);
+    expect(await page.evaluate(() => document.activeElement.matches('#pg-pattern .thumb[aria-pressed="true"]'))).toBe(true);
+    // The pattern the file was drawn on has its sample texts again when opened.
+    await page.locator('.shelf input[value="everyday"]').check({ force: true });
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(moved);
+    await expect.poll(async () => page.evaluate(async (id) => {
+      const o = await window.Playground.originals(id);
+      return window.Playground.text("skill") === o.skill && window.Playground.text("data") === o.data;
+    }, moved)).toBe(true);
+    await expect(page.locator("#od-pick")).toBeVisible();
+    await expect(map).toBeHidden();
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}
+
+test("desktop: × beside the file's name ends its use: the open chart draws its sample, another gets its own back when opened", async ({ browser }) => {
+  test.setTimeout(LIVE_MS + 120000);
+  const { ctx, page, errors } = await open(browser, DESKTOP);
+  const hero = await page.evaluate(() => window.Playground.entry().id);
+  const sample = await page.inputValue("#code");
+  await nextDraw(page);
+  await drag(page, "tips.csv", FILES["tips.csv"]);
+  await release(page);
+  expect((await drawn(page)).ok).toBe(true);
+  // A second chart drawn for the file, then back on the first.
+  await nextDraw(page);
+  await page.locator('#pg-pattern [data-group="P4-violin-strip"]').click();
+  expect((await drawn(page)).ok).toBe(true);
+  const violin = await page.evaluate(() => window.Playground.entry().id);
+  // A plate opened live under the file: drawn on its own data, tagged, not dimmed.
+  await nextDraw(page, "bump");
+  await page.evaluate(() => window.Playground.selectEntry("bump"));
+  const b = await drawn(page);
+  expect(b.ok, b.error).toBe(true);
+  expect(b.counts.ERROR).toBe(0);
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+  expect(await page.evaluate(() => window.Playground.text("skill"))).not.toContain("# --- your data");
+  await expect(page.locator(".od-sample")).toBeVisible();
+  await expect(page.locator("#out")).not.toHaveClass(/od-wait/);
+  await expect(page.locator('#pg-pattern .thumb[data-shelf="atlas"].od-off')).toHaveCount(0);
+  await page.locator('.shelf input[value="everyday"]').check({ force: true });
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(violin);
+  await page.locator('#pg-pattern [data-group="P1-horizontal-bar"]').click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(hero);
+  await expect(page.locator(".od-sample")).toBeHidden(); // patterns take the file: no tag
+  const stop = page.locator("#od-map .od-stop");
+  await expect(stop).toHaveAccessibleName("Stop using tips.csv");
+  await nextDraw(page);
+  await stop.click();
+  const r = await drawn(page);
+  expect(r.ok, r.error).toBe(true);
+  expect(r.counts.ERROR).toBe(0);
+  expect(await page.inputValue("#code")).toBe(sample);
+  expect(await page.evaluate(async (id) => window.Playground.text("data") === (await window.Playground.originals(id)).data, hero)).toBe(true);
+  await expect(page.locator("html")).not.toHaveAttribute("data-owndata", /.*/);
+  await expect(page.locator("#od-map")).toBeHidden();
+  await expect(page.locator("#pg-pattern .od-off")).toHaveCount(0);
+  await expect(page.locator(".presets")).toBeVisible();
+  await expect(page.locator("#tab-before")).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe("od-pick");
+  await page.locator('#pg-pattern [data-group="P4-violin-strip"]').click();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(violin);
+  await expect.poll(async () => page.evaluate(async (id) => window.Playground.text("skill") === (await window.Playground.originals(id)).skill, violin)).toBe(true);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("core: a column of 130,000 distinct values is profiled (no call-stack overflow)", () => {
+  const t = core().parse(IDS);
+  expect(t.error).toBeUndefined();
+  expect(t.rows).toBe(130000);
+  expect(t.profile[0]).toMatchObject({ name: "id", type: "text", levels: 130000, chars: 7 });
+  expect(t.profile[1]).toMatchObject({ name: "value", type: "number", levels: 1000, min: 0, max: 999 });
+});
+
+test("desktop: a 130,000-row file with an id of distinct values is mapped and drawn", async ({ browser }) => {
+  test.setTimeout(LIVE_MS + 120000);
+  const { ctx, page, errors } = await open(browser, DESKTOP);
+  const hero = await page.evaluate(() => window.Playground.entry().id);
+  await nextDraw(page);
+  await drag(page, "ids.csv", IDS);
+  await release(page);
+  const r = await drawn(page);
+  expect(r.ok, r.error).toBe(true);
+  expect(r.counts.ERROR).toBe(0);
+  expect(r.entry).toBe(hero);
+  await expect(page.locator("#od-map .od-file")).toHaveText("ids.csv · 130,000 rows");
+  await expect(page.locator("#od-map .od-msg")).toBeHidden();
+  const code = await page.evaluate(() => window.Playground.text("skill"));
+  expect(code).toContain("# --- your data: ids.csv, 130,000 rows");
+  expect(code).toContain('df = df.nlargest(15, "value")  # the 15 largest, of 130000');
   expect(errors).toEqual([]);
   await ctx.close();
 });

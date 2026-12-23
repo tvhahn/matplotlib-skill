@@ -625,12 +625,18 @@ test("session keep on plates with a 250 KB data tab; your own data dropped on At
   expect(await page.evaluate(async () => (await window.Playground.originals()).data === null || window.Playground.text("data") === (await window.Playground.originals()).data)).toBe(true);
 
   // Your own CSV while a plate is open: plates cannot draw it, so the page moves to a
-  // pattern on Everyday and dims the plates.
+  // pattern on Everyday. The plates stay bright (not a dead end): back on the Atlas the
+  // plate opens on its own data and says so ("sample data" after its name).
   await page.evaluate(() => window.OwnData.useText("fruit,kg\napple,3\nbanana,5\ncherry,1.5\n", "tiny.csv"));
   await expect(page.locator("html")).toHaveAttribute("data-owndata", /.*/);
   await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "everyday");
   expect(await page.evaluate(() => window.Playground.entry().kind)).toBeUndefined();
-  expect(await page.locator(`#pg-pattern [data-group="${big.id}"]`).getAttribute("class")).toContain("od-off");
+  expect(await page.locator(`#pg-pattern [data-group="${big.id}"]`).getAttribute("class")).not.toContain("od-off");
+  await expect(page.locator('#pg-pattern .thumb[data-shelf="atlas"].od-off')).toHaveCount(0);
+  await page.locator('.shelf input[value="atlas"]').check({ force: true });
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(big.id);
+  await expect(page.locator(".od-sample")).toBeVisible();
+  await expect.poll(() => page.inputValue("#code")).toBe(readFileSync(join(SHIP, big.variants.skill.script), "utf8"));
   expect(errors).toEqual([]);
   await ctx.close();
 });

@@ -12,9 +12,13 @@
 //   3. writes the mapping as a visible "# --- your data ---" block at the top of the
 //      template, with every step in pandas (aggregation is an explicit groupby with a
 //      comment, never silent), fills titles and labels from the column names, and runs it.
-// The data tab holds the file exactly as dropped (BOM and CR removed). Charts that cannot
+// The data tab holds the file exactly as dropped (BOM and CR removed). Patterns that cannot
 // draw the file are dimmed in the strip (.npz charts always); when the open chart cannot,
-// the page moves to the best fit. Reset returns the sample data and code.
+// the page moves to the best fit (a file dropped on the Atlas opens the pattern that draws
+// it). Plates take no file: they stay bright and open on their own data, and while a file
+// is in use the open plate says so beside its name (.od-sample, "sample data"). The mapper
+// row's "×" button (.od-stop, named "Stop using <file>") ends the file's use, as Reset
+// does: the open chart gets its sample texts back now, every other chart when next opened.
 //
 // window.OwnData exposes the pure core (parse, profile, plan, build) for tests; under Node
 // the same object is module.exports when the file is evaluated as a CommonJS script.
@@ -151,7 +155,10 @@
       if (!vals.length) return p;
       const distinct = new Set(vals);
       p.levels = distinct.size;
-      p.chars = Math.max(...[...distinct].map((v) => v.trim().length));
+      // A loop, not Math.max(...values): spreading 100,000+ distinct values as arguments
+      // overflows the call stack (an id column of a big file).
+      p.chars = 0;
+      for (const v of distinct) { const k = v.trim().length; if (k > p.chars) p.chars = k; }
       const numRe = table.decimal === "," ? NUM_COMMA : NUM;
       let nums = 0, dates = 0, bools = 0, spaced = 0;
       for (const v of vals) {
@@ -665,23 +672,47 @@
   row.hidden = true;
   const chip = document.createElement("span");
   chip.className = "od-file";
+  // Beside the file's name, the way to stop using it (named in nameStop()).
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.className = "od-stop";
+  stop.textContent = "×";
+  stop.hidden = true;
   const roleBox = document.createElement("span");
   roleBox.className = "od-roles";
   const msg = document.createElement("span");
   msg.className = "od-msg";
   msg.setAttribute("role", "status");
-  row.append(chip, roleBox, msg);
+  row.append(chip, stop, roleBox, msg);
   const foot = section.querySelector(".code-foot");
   if (foot) foot.prepend(row);
+  // A plate open while a file is in use: two quiet words after its name under the chart
+  // (on phones the mapper row is below the code, far from the picture).
+  const sampleTag = document.createElement("span");
+  sampleTag.className = "od-sample";
+  sampleTag.textContent = "sample data";
+  sampleTag.hidden = true;
+  const formName = section.querySelector(".pg-form");
+  if (formName) formName.after(sampleTag);
 
   // --- helpers ---------------------------------------------------------------------
   const entries = () => (P.manifest() ? P.manifest().entries.filter((e) => e.playground !== false) : []);
   const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
   const headerLine = (text) => String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
+  const isPlate = (rec) => !!rec && rec.kind === "plate";
   function say(text) {
     msg.textContent = text || "";
     msg.hidden = !text;
     row.hidden = !own.table && !text;
+    // The stop button shows only while a file is in use (a refused file has none to stop),
+    // and the sample tag only on a plate opened meanwhile.
+    stop.hidden = !own.table;
+    if (own.table) {
+      stop.setAttribute("aria-label", `Stop using ${own.name}`);
+      stop.title = `Stop using ${own.name}: every chart goes back to its sample data`;
+    }
+    sampleTag.hidden = !own.table || !isPlate(P.entry());
+    sampleTag.title = own.table ? `This chart draws its own data, not ${own.name}` : "";
   }
   const ERRORS = {
     large: "Over 2 MB: try a smaller file.",
@@ -709,8 +740,11 @@
     fits = new Map(entries().map((e) => [e.id, plan(e, own.table, own.prefs)]));
   }
   const groupFits = (g) => entries().filter((e) => groupOf(e) === g && fits.get(e.id).ok);
+  // Only patterns dim: they are the charts that take a file, so a dimmed one says "not
+  // this file". A plate never takes one; dimming the whole Atlas would say nothing more.
   function dimStrip() {
     for (const b of section.querySelectorAll("#pg-pattern .thumb[data-group]")) {
+      if (b.dataset.shelf === "atlas") continue;
       const on = !own.table || groupFits(b.dataset.group).length > 0;
       b.classList.toggle("od-off", !on);
       if (!on) {
@@ -798,6 +832,8 @@
         roleBox.append(lab);
       }
       say("");
+    } else if (isPlate(rec)) {
+      say(""); // the sample tag beside the plate's name says it all
     } else if (pl) {
       say(`This chart ${pl.reason}.`);
     }
@@ -864,7 +900,8 @@
 
   // --- reading a file ------------------------------------------------------------------
   async function useText(text, name) {
-    const table = parse(text);
+    let table;
+    try { table = parse(text); } catch { table = { error: "unreadable" }; } // never silently
     if (table.error) {
       if (!own.table) { chip.textContent = name || ""; roleBox.replaceChildren(); }
       say(ERRORS[table.error] || ERRORS.unreadable);
@@ -895,7 +932,10 @@
   }
   async function useFile(file) {
     if (!file) return;
-    if (file.size > MAX_BYTES) { chip.textContent = file.name; roleBox.replaceChildren(); say(ERRORS.large); row.hidden = false; return; }
+    if (file.size > MAX_BYTES) {
+      if (!own.table) { chip.textContent = file.name; roleBox.replaceChildren(); } // the file in use stays named
+      say(ERRORS.large); row.hidden = false; return;
+    }
     let text;
     try { text = await file.text(); } catch { say(ERRORS.unreadable); row.hidden = false; return; }
     await useText(text, file.name);
@@ -916,6 +956,19 @@
     hideSampleChrome(false);
     $("out").classList.remove("od-wait");
   }
+
+  // The "×" beside the file's name: the open chart's sample texts back now (drawn when
+  // Python is live), every other chart's when it is next opened (own.touched keeps them).
+  stop.addEventListener("click", () => {
+    if (!own.table) return;
+    restore(P.entry().id, { run: P.isLive() });
+    clearOwn();
+    // The button is gone: focus goes to the "+ csv" button (not shown on the Atlas), else
+    // to the open chart's thumbnail.
+    const pickShown = pick.isConnected && pick.getClientRects().length > 0;
+    const thumb = [...section.querySelectorAll('#pg-pattern .thumb[aria-pressed="true"]')].find((t) => t.getClientRects().length > 0);
+    (pickShown ? pick : thumb || $("code")).focus();
+  });
 
   // Open another entry for this file: app.js opens it without drawing (its sample chart
   // would be thrown away), and the "entry" listener writes your texts and draws them.
