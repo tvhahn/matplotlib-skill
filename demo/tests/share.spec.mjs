@@ -452,7 +452,7 @@ test("service worker: registers after live, caches Pyodide, warm start, offline"
 });
 
 // Plates offline. The service worker keeps a plate's picture and data once they were
-// used online (not precached: 29 pictures and their data are 15 MB); scipy is kept once a
+// used online (not precached: 29 pictures and their data are 12.9 MB); scipy is kept once a
 // plate loaded it. A plate never opened online fails offline, quietly, and says so.
 test("service worker: plates visited online draw offline (scipy too); an unvisited one says so", async ({ browser }) => {
   test.setTimeout(600000);

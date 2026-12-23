@@ -425,6 +425,11 @@ test("a long draw stops: another chart restarts Python and draws; Run stops a dr
   await openPlate(page, rp.id);
   await page.click("#run");
   await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 60000 });
+  // A press in the draw's first 600 ms is the second click of a double click: no Stop.
+  await page.click("#run");
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.Playground.stoppable())).toBe(true);
+  await expect(page.locator("#run .run-label")).toHaveText(/^■ [1-9]\d* s$/, { timeout: 60000 });
   await page.click("#run");
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "stopped", { timeout: 120000 });
   await expect(page.locator("#run .run-label")).toHaveText("▶ Run");
