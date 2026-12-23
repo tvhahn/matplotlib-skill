@@ -78,10 +78,11 @@ CSS_UNUSED = ("steps.css", "checker.css", "gallery.css")
 
 # src/js/*.js ship flat beside index.html under their own names. Every file gets a
 # deferred <script> tag, except JS_UNTAGGED (worker.js is fetched by app.js as
-# "worker.js" and started from a blob: URL). JS_FIRST come first, in this order (app.js
+# "worker.js" and started from a blob: URL; proof-sheet.js is loaded by proof.js on the
+# first press of "proof", off the first view). JS_FIRST come first, in this order (app.js
 # needs window.DemoEditor from editor.js when it runs); every other file follows in
 # sorted order, so a feature script (scrub.js, ...) can use window.Playground at once.
-JS_UNTAGGED = ("worker.js",)
+JS_UNTAGGED = ("worker.js", "proof-sheet.js")
 JS_FIRST = ("page.js", "editor.js", "app.js")
 # The 10x page's section scripts, kept as source but not shipped.
 JS_UNUSED = ("gallery.js", "steps.js")
@@ -247,6 +248,10 @@ def build(out, native_dir=None):
     (ship / "py").mkdir(exist_ok=True)
     shutil.copy(SRC / "runtime.py", ship / "py" / "runtime.py")
     shutil.copy(SKILL / "scripts" / "check_figure.py", ship / "py" / "check_figure.py")
+    # The proof control runs the skill's proof.py as it is (fetched when first used).
+    shutil.copy(SKILL / "scripts" / "proof.py", ship / "py" / "proof.py")
+    if (ship / "py" / "proof.py").read_bytes() != (SKILL / "scripts" / "proof.py").read_bytes():
+        raise BuildError("py/proof.py is not the skill's scripts/proof.py byte for byte")
     wheel = catalog["seaborn_wheel"]
     bundle_name = f"wheels/{wheel['file'].removesuffix('.whl')}.json"
     ctx.ship(bundle_name, seaborn_bundle(wheel))

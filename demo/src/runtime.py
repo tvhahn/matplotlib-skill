@@ -16,6 +16,14 @@ Two kinds of script:
     save) and held to the free look, as proof.py does by default: STYLE findings and
     the classic "dimgrey" rule are dropped. The PNG shown is the one the script itself
     saved (its own size, dpi and ground). PDF saves are skipped (not drawn at all).
+
+Proof sheets (proof_sheet): render and render_plate called with keep="<entry>/<variant>"
+hold on to the figure they drew (and the rcParams it was drawn under), the last one per
+variant of one entry, so the page can ask for the proof sheet of the chart it shows
+without drawing it again. The sheet and the list of printed numbers come from the
+skill's own scripts/proof.py (shipped byte for byte beside check_figure.py, imported
+only when a sheet is first asked for; it needs Pillow, which Pyodide loads with
+matplotlib).
 """
 
 import ast
@@ -24,6 +32,7 @@ import os
 import sys
 import time
 import traceback
+import warnings
 from pathlib import Path
 
 import matplotlib
@@ -151,13 +160,14 @@ def png_size(png):
     return int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
 
 
-def render(code, workdir, name="chart.py", formats=("png",), check=True):
+def render(code, workdir, name="chart.py", formats=("png",), check=True, keep=None):
     """Run a script, inspect its figure, and return everything the page shows.
 
     A failing script returns {"ok": False, "error": {...}, "stdout": ...} instead
     of raising, so the page can show the error next to the code. check=False skips
     the checker (issues and counts are None): the page's frames while a value is
-    being scrubbed, where the checker can cost more than the render.
+    being scrubbed, where the checker can cost more than the render. keep: hold the
+    figure for proof_sheet under this key.
     """
     try:
         fig, stdout, ms = run_script(code, workdir, name)
@@ -180,6 +190,8 @@ def render(code, workdir, name="chart.py", formats=("png",), check=True):
     }
     if "png" in files:
         result["size_px"] = list(png_size(files["png"]))
+    if keep:
+        keep_figure(keep, fig, "tight")  # the page saves a pattern as the skill does
     plt.close("all")
     return result
 
@@ -278,6 +290,7 @@ def run_plate(code, root, rel_path, formats=("png",), check=True):
         out = original(fig, fname, *args, **kwargs)
         if first_png:
             saved["fig"] = fig
+            saved["bbox"] = kwargs.get("bbox_inches")
             if hasattr(fname, "getvalue"):
                 saved["png"] = fname.getvalue()
             elif isinstance(fname, (str, os.PathLike)):
@@ -327,10 +340,11 @@ def run_plate(code, root, rel_path, formats=("png",), check=True):
     return saved, buf.getvalue(), ms, timing["inspect"] * 1000
 
 
-def render_plate(code, root, rel_path, formats=("png",), check=True):
+def render_plate(code, root, rel_path, formats=("png",), check=True, keep=None):
     """render() for an atlas plate: the same result keys, plus "fonts" (the font files
     the figure's text is drawn with). files["png"] is the script's own PNG; "svg" is
-    the same figure saved as SVG with the same savefig arguments, when asked."""
+    the same figure saved as SVG with the same savefig arguments, when asked. keep:
+    hold the figure for proof_sheet under this key."""
     try:
         saved, stdout, ms, inspect_ms = run_plate(code, root, rel_path, formats, check)
     except ScriptError as err:
@@ -353,8 +367,54 @@ def render_plate(code, root, rel_path, formats=("png",), check=True):
         "size_px": list(png_size(files["png"])),
         "fonts": figure_fonts(fig),
     }
+    if keep:
+        keep_figure(keep, fig, saved.get("bbox"))
     plt.close("all")
     return result
+
+
+# --------------------------------------------------------------------------- proof sheet
+
+_kept = {}  # "<entry>/<variant>" -> (fig, rcParams, bbox_inches of the script's save)
+
+
+def keep_figure(key, fig, bbox):
+    """Hold the figure just drawn for proof_sheet: the last one per variant of one
+    entry (opening another entry lets the old figures go)."""
+    entry = key.rpartition("/")[0]
+    for k in [k for k in _kept if k.rpartition("/")[0] != entry]:
+        del _kept[k]
+    _kept[key] = (fig, dict(matplotlib.rcParams), bbox)
+
+
+def proof_sheet(key, path="/tmp/proof-sheet.png"):
+    """The skill's proof sheet for a kept figure, built by scripts/proof.py itself.
+
+    Returns {"ok", "png" (bytes of the sheet), "size_px", "numbers" (proof.printed_numbers),
+    "saved_mm" (proof.saved_size), "smallest_pt", "ms"}, as `proof.py chart.py` prints
+    them; {"ok": False, "error"} when no figure is kept under key. The figure is drawn
+    under the rcParams it was made with (a later script resets them).
+    """
+    import proof  # the skill's scripts/proof.py; imports Pillow
+
+    kept = _kept.get(key)
+    if kept is None:
+        return {"ok": False, "error": {"type": "NoFigure", "line": None, "traceback": "",
+                                       "message": "No figure drawn here yet to proof."}}
+    fig, rc, bbox = kept
+    t0 = time.perf_counter()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")  # restoring every rcParam may name deprecated ones
+        ctx = matplotlib.rc_context(rc)
+    with ctx:
+        proof.sheet(fig, path)
+        numbers = proof.printed_numbers(fig)
+        saved_mm = proof.saved_size(fig, bbox)
+        sizes = [t.get_fontsize() for _, t, _ in check_figure._collect_texts(fig, cells=True)]
+    png = Path(path).read_bytes()
+    return {"ok": True, "png": png, "size_px": list(png_size(png)), "numbers": numbers,
+            "saved_mm": list(saved_mm), "smallest_pt": round(min(sizes, default=0), 1),
+            "ms": round((time.perf_counter() - t0) * 1000)}
 
 
 def versions():

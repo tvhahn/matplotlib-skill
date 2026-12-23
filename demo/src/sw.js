@@ -22,7 +22,9 @@
 // charts and the atlas plates' pictures, cached as they are shown, and the plates' data
 // under data/raw/, cached when a plate first draws; the skill's fonts under fonts/skill/
 // are precached, since every plate needs them) and Pyodide's: the core files and the wheels of
-// PACKAGES with their dependencies, read from pyodide-lock.json. The Pyodide files are
+// PACKAGES with their dependencies, read from pyodide-lock.json (Pillow among them: it is
+// a dependency of matplotlib, and the proof control's py/proof.py, precached with the
+// page's files, needs nothing else). The Pyodide files are
 // immutable (max-age one year), so right after the first live start they mostly come
 // from the HTTP cache (measured in a Playwright context: 17 of 18 files; the 6.9 MB
 // matplotlib wheel was fetched again); the page's own files are revalidated (cache: "no-cache"), so a stale HTTP
