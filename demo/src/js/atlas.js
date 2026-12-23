@@ -8,7 +8,15 @@
 //            screens. share.js owns its keys, within the shown shelf.
 //   panel    #out[data-kind] "plate" or "pattern". Its ground (--g1 top, --g2 bottom)
 //            comes from the manifest's `ground` (#out[data-ground] for the first chart),
-//            then from each picture shown (a live draw's own facecolor).
+//            then from each picture shown (a live draw's own facecolor). --gt and --gb
+//            are where the contained picture's top and bottom edges sit, so the bands
+//            above and below it run flat in its edge colours (no seam on a gradient
+//            ground). A picture that cannot load leaves a quiet line (.out-gone).
+//   phone    one column: a chip pressed while Python loads (or during a long draw) shows
+//            its hint under the chips (.chip-note, aria-hidden: the chip's title says
+//            it), above the run line, until the run line itself shows the hint; the
+//            panel's foot bar mirrors Run's loading bar; a chip press brings the chart,
+//            the chips and the run line into one screen.
 //   name     .pg-form names the open plate; the full view's bar adds its "Use when".
 //   full     a modal <dialog> on the figure's ground: the "Full size" button or a click
 //            on the figure; Escape or close returns focus. A click, a tap or the zoom
@@ -107,7 +115,32 @@
       el.style.setProperty("--g1", g1);
       el.style.setProperty("--g2", g2 || g1);
     }
+    bands();
   }
+  // Where the picture (object-fit: contain in its <img> box) has its top and bottom edges,
+  // as percentages of the box that carries the gradient.
+  function edges(host, img) {
+    const h = host.getBoundingClientRect(), b = img.getBoundingClientRect();
+    const nw = img.naturalWidth || Number(img.getAttribute("width")) || 0;
+    const nh = img.naturalHeight || Number(img.getAttribute("height")) || 0;
+    if (!h.height || !b.width || !b.height || !nw || !nh) return null;
+    const ph = Math.min(b.height, b.width * nh / nw);
+    const top = b.top + (b.height - ph) / 2 - h.top;
+    const pct = (v) => `${Math.max(0, Math.min(100, (v / h.height) * 100)).toFixed(3)}%`;
+    return [pct(top), pct(top + ph)];
+  }
+  function bands() {
+    const m = out.dataset.kind === "plate" ? edges(matte, outImg) : null;
+    matte.style.setProperty("--gt", m ? m[0] : "0%");
+    matte.style.setProperty("--gb", m ? m[1] : "100%");
+    if (!fullDlg.open) return;
+    const f = !fimgZoomed() ? edges(fullDlg, fullDlg.querySelector(".full-img")) : null;
+    fullDlg.style.setProperty("--gt", f ? f[0] : "0%");
+    fullDlg.style.setProperty("--gb", f ? f[1] : "100%");
+  }
+  let fimgZoomed = () => false; // set by the full view below
+  new ResizeObserver(() => bands()).observe(matte);
+  outImg.addEventListener("load", bands);
   // The picture's own ground: the mean of its top and of its bottom rows of pixels.
   const canvas = document.createElement("canvas");
   canvas.width = 8; canvas.height = 2;
@@ -140,11 +173,14 @@
   }
   // A picture that cannot load (offline, a plate never opened online: its picture is cached
   // only once shown) is hidden rather than shown broken, and the run line says why.
+  const gone = matte.querySelector(".out-gone");
   outImg.addEventListener("error", () => {
     out.classList.add("missing");
+    gone.textContent = navigator.onLine ? "The picture did not load." : "Not saved for offline.";
+    gone.hidden = false;
     if (!navigator.onLine) $("run-state").textContent = "Offline: this chart's picture is not on this device yet.";
   });
-  outImg.addEventListener("load", () => out.classList.remove("missing"));
+  outImg.addEventListener("load", () => { out.classList.remove("missing"); gone.hidden = true; });
   new MutationObserver(() => {
     const src = outImg.getAttribute("src");
     if (src) sample(src);
@@ -171,6 +207,7 @@
     use.textContent = fullUse.textContent;
     use.title = fullUse.textContent;
     use.hidden = !use.textContent;
+    if (use.classList.contains("use-short")) { use.classList.remove("use-short"); use.style.removeProperty("margin-bottom"); shortUse(); }
     // A "run" plate says beside Run about how long a draw takes.
     runBtn = runBtn || $("run");
     if (plate && rec.live === "run" && rec.draw_ms) {
@@ -201,10 +238,11 @@
   const openBtn = section.querySelector(".full-open");
   let returnTo = null;
   let zoomed = false;
+  fimgZoomed = () => zoomed;
   function showFull() {
     fimg.src = outImg.currentSrc || outImg.src;
     fimg.alt = outImg.alt;
-    if (zoomed) fimg.decode().then(() => { if (zoomed) sizeZoom(); }).catch(() => {});
+    fimg.decode().then(() => { if (zoomed) sizeZoom(); bands(); }).catch(() => {});
   }
   function sizeZoom() {
     // Fit width of the picture in the view; zoomed: its own pixel size, or twice the fit
@@ -222,6 +260,7 @@
     zoomed = on;
     if (on) sizeZoom();
     scroller.classList.toggle("actual", on);
+    bands();
     zoomBtn.setAttribute("aria-pressed", String(on));
     zoomBtn.setAttribute("aria-label", on ? "Fit to screen" : "Zoom in");
     zoomBtn.title = on ? "Fit to screen" : "Zoom in";
@@ -240,6 +279,7 @@
     showFull();
     setZoom(false);
     fullDlg.showModal();
+    bands();
     document.documentElement.classList.add("pg-full-open");
     scroller.focus({ preventScroll: true });
   }
@@ -277,7 +317,7 @@
     if (drag && drag.moved) return;
     setZoom(!zoomed, { x: e.clientX, y: e.clientY });
   });
-  window.addEventListener("resize", () => { if (fullDlg.open && zoomed) sizeZoom(); }, { passive: true });
+  window.addEventListener("resize", () => { if (fullDlg.open && zoomed) sizeZoom(); if (fullDlg.open) bands(); }, { passive: true });
 
   // ---------------------------------------------------------------- drawing
   const bar = matte.querySelector(".draw-bar");
@@ -334,6 +374,80 @@
     const top = parseFloat(getComputedStyle(matte).scrollMarginTop) || 0;
     if (r.top < top - 1 || r.bottom > window.innerHeight + 1) matte.scrollIntoView({ block: "start", behavior: smooth() });
   }).observe(out, { attributes: true, attributeFilter: ["class"] });
+
+  // One column, a chip pressed while Python loads: the run line says "Loading Python…" and
+  // holds the chip's hint back until Python is up (app.js shows it only in quiet states),
+  // so the hint stands under the chips meanwhile (one copy at a time: never while the run
+  // line is itself the hint), and the panel's foot bar shows Run's loading progress.
+  const note = section.querySelector(".chip-note");
+  const presetList = $("preset-list");
+  function updateNote() {
+    const chip = presetList.querySelector('.preset[aria-pressed="true"]');
+    const st = runState.dataset.state || "";
+    const show = !!(chip && chip.title) && /^(loading|running)$/.test(st) && !runState.classList.contains("hint");
+    if (show) note.textContent = chip.title;
+    note.hidden = !show;
+    out.classList.toggle("py-loading", st === "loading");
+    shortUse();
+  }
+  new MutationObserver(updateNote).observe(runState, { attributes: true, attributeFilter: ["data-state", "class"], childList: true, characterData: true, subtree: true });
+  // While an error (said on the panel and in the run line) or a chip's hint shows, the use
+  // caption steps back to its first line, in the room it had, so nothing under it moves
+  // and the words on view stay under the page's limit (a hint is some 25 words). Wide, a
+  // hint hides it (.use-off, its room kept): one line there still made 103 to 106 words.
+  function shortUse() {
+    const hint = runState.classList.contains("hint") || note.getClientRects().length > 0;
+    const short = runState.dataset.state === "error" || hint;
+    use.classList.toggle("use-off", hint && !oneColumn.matches);
+    if (short === use.classList.contains("use-short")) return;
+    if (!short) { use.classList.remove("use-short"); use.style.removeProperty("margin-bottom"); return; }
+    // The box itself shrinks to the one line (a taller box would show the lines the clamp
+    // cuts); a margin under it takes up the rest, measured on the row (wide, it collapses
+    // with the row's own top margin).
+    const row = section.querySelector(".out-row");
+    const y0 = row.getBoundingClientRect().top;
+    use.classList.add("use-short");
+    let m = Math.max(0, y0 - row.getBoundingClientRect().top);
+    use.style.setProperty("margin-bottom", `${m}px`);
+    m = Math.max(0, m + y0 - row.getBoundingClientRect().top);
+    use.style.setProperty("margin-bottom", `${m}px`);
+  }
+  new MutationObserver(shortUse).observe(runState, { attributes: true, attributeFilter: ["data-state", "class"] });
+  oneColumn.addEventListener("change", shortUse);
+  new MutationObserver(updateNote).observe(presetList, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true, childList: true });
+  let runBar = null, barObs = null;
+  function mirrorBar() {
+    runBar = runBar || $("run").querySelector(".run-bar");
+    if (!runBar || barObs) return;
+    barObs = new MutationObserver(() => {
+      if (!out.classList.contains("py-loading") || draw.on) return;
+      paint(parseFloat(runBar.style.getPropertyValue("--p")) || 0);
+    });
+    barObs.observe(runBar, { attributes: true, attributeFilter: ["style"] });
+  }
+  P.on("progress", mirrorBar);
+  mirrorBar();
+  // A chip press on one column brings the chart, the chips, the hint and the run line
+  // into one screen when they are not, the chart's top under the sticky header. When all
+  // of that is taller than the screen, the run line, then the hint, give way: the whole
+  // chart and the lit chip always.
+  let chipAt = 0;
+  presetList.addEventListener("click", (e) => { if (e.target.closest(".preset")) { chipAt = performance.now(); setTimeout(fitChip, 120); } });
+  function fitChip() {
+    if (!oneColumn.matches || performance.now() - chipAt > 3000) return;
+    const margin = parseFloat(getComputedStyle(matte).scrollMarginTop) || 0;
+    const room = window.innerHeight - margin - 8;
+    const top = matte.getBoundingClientRect().top;
+    const foot = (el) => (el.getClientRects().length ? el.getBoundingClientRect().bottom : -Infinity);
+    const chips = foot(section.querySelector(".presets"));
+    const feet = [Math.max(chips, foot(note), foot(runState)), Math.max(chips, foot(note)), chips];
+    const bottom = feet.find((b) => b - top <= room) ?? chips;
+    if (top >= margin - 1 && bottom <= window.innerHeight + 1) return;
+    // An absolute target, so a scroll already under way (app.js revealing the edit, the
+    // running chart coming into view) and this one agree.
+    const dy = bottom - top <= room ? top - margin : bottom - (window.innerHeight - 8);
+    window.scrollTo({ top: window.scrollY + dy, behavior: smooth() });
+  }
 
   ends();
   // The strip's widths settle once the web font and the eager thumbnails are in.

@@ -15,6 +15,10 @@
   padding-top: 2rem;
   padding-bottom: 1.5rem;
 }
+/* A phone keeps the intro close, so the chart and its chips come up sooner. */
+@media (max-width: 599px) {
+  #top { padding-top: 1.25rem; padding-bottom: 1rem; }
+}
 #top .intro-title {
   font-size: clamp(1.875rem, 1.35rem + 1.6vw, 2.5rem);
   line-height: 1.1;

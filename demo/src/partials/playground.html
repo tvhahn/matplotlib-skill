@@ -26,7 +26,7 @@
         <div class="tabs" role="tablist" aria-label="Files">
           <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">{{SKILL_TAB}}</button>
           <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1"{{BEFORE_HIDDEN}}>plain.py</button>
-          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="{{DATA_NAME}}"{{DATA_HIDDEN}}><span class="tab-stem">{{DATA_STEM}}</span>{{DATA_EXT}}</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="{{DATA_NAME}}" aria-label="{{DATA_NAME}}"{{DATA_HIDDEN}}><span class="tab-stem">{{DATA_STEM}}</span><span class="tab-ext">{{DATA_EXT}}</span></button>
         </div>
         <span class="strip-actions">
           <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
@@ -54,6 +54,7 @@
 {{PRESET_BUTTONS}}
         </div>
       </div>
+      <p class="chip-note" aria-hidden="true" hidden></p>
     </div>
 
     <figure class="pg-fig out" id="out" data-ground="{{HERO_GROUND}}">
@@ -61,6 +62,7 @@
         <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="{{SKILL_ALT}}" fetchpriority="high">
         <span class="draw-bar" aria-hidden="true"></span>
         <p id="out-msg" class="out-msg" aria-hidden="true" hidden></p>
+        <p class="out-gone" aria-hidden="true" hidden></p>
       </div>
       <figcaption class="visually-hidden">Output of <span id="out-label">{{SKILL_TAB}}</span></figcaption>
     </figure>

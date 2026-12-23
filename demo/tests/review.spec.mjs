@@ -83,16 +83,25 @@ test("item 10, 4: one chip lit at a time, a second replaces the first, a lit chi
   // The next edit ends the hint.
   await page.keyboard.type("# more\n");
   await expect(page.locator("#run-state")).not.toHaveText(B.hint);
-  // Badge (item 4): a warning gets no tick; warnings alone wait behind the badge.
+  // Badge (item 4): the opening plate is clean, a tick and nothing else (item 8 of the
+  // second review chose it for that: cycle-plot, the opener before, shipped "1 warn");
+  // a warning gets no tick, and a plate's shipped warnings wait behind the badge. The
+  // warnings are checked on the first quick plate that ships some (cycle-plot today).
   await page.locator("#reset").click();
   await settled(page);
-  if (first.variants.skill.counts.WARN && !first.variants.skill.counts.ERROR) {
-    await expect(page.locator("#check-count")).toHaveText(`${first.variants.skill.counts.WARN} warn`);
-    await expect(page.locator("#check-count")).toHaveClass(/warned/);
-    await expect(page.locator("#issues")).toBeHidden();
-    await page.locator("#check-count").focus();
-    await expect(page.locator("#issues")).toBeVisible();
-  }
+  expect(first.variants.skill.counts).toEqual({ ERROR: 0, WARN: 0, STYLE: 0 });
+  await expect(page.locator("#check-count")).toHaveText("✓ clean");
+  await expect(page.locator("#check-count")).toHaveClass(/clean/);
+  await expect(page.locator("#issues")).toBeHidden();
+  const warned = manifest.entries.find((e) => e.kind === "plate" && e.live === "type" && e.variants.skill.counts.WARN && !e.variants.skill.counts.ERROR && !e.variants.skill.counts.STYLE);
+  await page.evaluate((id) => window.Playground.selectEntry(id), warned.id);
+  await page.waitForFunction((id) => window.Playground.entry().id === id, warned.id);
+  await settled(page);
+  await expect(page.locator("#check-count")).toHaveText(`${warned.variants.skill.counts.WARN} warn`);
+  await expect(page.locator("#check-count")).toHaveClass(/warned/);
+  await expect(page.locator("#issues")).toBeHidden();
+  await page.locator("#check-count").focus();
+  await expect(page.locator("#issues")).toBeVisible();
   // Chips wrap rather than clip (item 10): every chip of a four-chip pattern is inside
   // the bench's column at 1440.
   const many = manifest.entries.find((e) => e.kind !== "plate" && (e.presets || []).length >= 3);
@@ -248,7 +257,9 @@ test("item 12, 14: the use caption, proof beside the badge, one-line rows at 144
   await page.evaluate(() => window.Playground.ready());
   const use = page.locator(".pg-use");
   await expect(use).toHaveText(`Use when ${first.use_when}`);
-  expect(await use.evaluate((el) => el.getClientRects().length === 1 && el.getBoundingClientRect().height < 1.6 * parseFloat(getComputedStyle(el).lineHeight))).toBe(true);
+  // Second review, item 9: two lines tall at 1440 (the row under it stands at one height
+  // on every plate; it was one line with an ellipsis); the opener's sentence shows whole.
+  expect(await use.evaluate((el) => { const lh = parseFloat(getComputedStyle(el).lineHeight), h = el.getBoundingClientRect().height; return el.getClientRects().length === 1 && h > 1.6 * lh && h < 2.4 * lh && el.scrollHeight <= el.clientHeight + 1; })).toBe(true);
   expect(await use.getAttribute("title")).toBe(`Use when ${first.use_when}`);
   // proof sits right after the badge, a button with a border like the full-size one.
   expect(await page.evaluate(() => document.querySelector("#check-count").nextElementSibling.id)).toBe("dl-proof");

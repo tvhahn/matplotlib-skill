@@ -49,19 +49,24 @@
 }
 /* Edited beyond the plate's own code and chips, the code is no longer that form's. */
 #playground.code-own .pg-form { display: none; }
-/* The plate's "Use when", one line under the panel (all of it on hover, on focus and in
-   the full view); two lines on a phone. */
+/* The plate's "Use when" under the panel: up to two lines (an ellipsis past them; all of
+   it on hover, on focus and in the full view), in a box two lines tall on a wide screen,
+   so the row under it stands at one height on every plate; up to three on a phone. */
 #playground .pg-use {
   margin: 0.625rem 0 0; color: var(--pg-dim); font-size: 0.8125rem; line-height: 1.25rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  min-height: 2.5rem;
 }
-#playground .pg-use:focus-visible { white-space: normal; overflow: visible; }
-#playground .pg-use[hidden] { display: none; } /* a pattern has none; the phone's -webkit-box would show it */
-#playground .pg-use:focus-visible { outline: 1px solid var(--pg-hair); outline-offset: 2px; }
+#playground .pg-use[hidden] { display: none; } /* a pattern has none; -webkit-box would show it */
+#playground .pg-use:focus-visible { -webkit-line-clamp: unset; overflow: visible; outline: 1px solid var(--pg-hair); outline-offset: 2px; }
 @media (max-width: 899px) {
-  #playground .pg-use { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  #playground .pg-use:focus-visible { -webkit-line-clamp: unset; }
+  #playground .pg-use { -webkit-line-clamp: 3; min-height: 0; }
 }
+/* Beside an error (said on the panel and in the run line) or a chip's hint, the caption
+   keeps one line; a margin as tall as the lines it gave up (atlas.js) keeps the row under
+   it in place. */
+#playground .pg-use.use-short:not(:focus-visible) { -webkit-line-clamp: 1; min-height: 0; }
+#playground .pg-use.use-off { visibility: hidden; } /* wide, beside a hint (atlas.js) */
 /* proof: a small button beside the badge, the weight of the full-size button. */
 #playground .proof-btn {
   flex: none; height: 1.75rem; padding: 0 0.5rem; border: 1px solid var(--pg-hair); background: transparent;
@@ -76,7 +81,7 @@
 
 /* --- the full-size button (first in the row under the panel) and the panel's pointer */
 #playground .pg-matte img:not(.ghost) { cursor: zoom-in; }
-#playground .pg-matte { scroll-margin-top: 4.5rem; } /* Run brings it back on one column */
+#playground .pg-matte { scroll-margin-top: 4.75rem; } /* Run brings it back on one column, clear of the header (73 px) */
 #playground .full-open {
   flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0;
   border: 1px solid var(--pg-hair); background: transparent; color: var(--pg-ink);
@@ -92,6 +97,18 @@
   opacity: 0; transition: transform 0.25s linear, opacity 0.3s;
 }
 #playground .out.drawing .draw-bar { opacity: 1; }
+/* One column: while Python loads, the same bar shows Run's progress on the chart (atlas.js
+   mirrors Run's --p), and the pressed chip's hint stands under the chips (.chip-note),
+   above the run line's "Loading Python…": the run line takes the hint once Python is up. */
+#playground .chip-note {
+  margin: 0.5rem 0 0; color: var(--pg-ink); font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 0.8125rem; line-height: 1.25rem;
+}
+@media (min-width: 900px) { #playground .chip-note { display: none; } }
+@media (max-width: 899px) {
+  #playground .out.py-loading .draw-bar { opacity: 1; }
+  #playground .code-foot .chip-note { order: -1; }
+}
 #playground .strip-run .run-est {
   margin-left: 0.375rem; color: var(--pg-dim); text-transform: none; letter-spacing: 0.02em;
 }
@@ -103,7 +120,7 @@
   --g1: #f4f5f7; --g2: var(--g1);
   position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; overflow: hidden;
-  background: linear-gradient(var(--g1), var(--g2)); color: var(--pg-ink);
+  background: linear-gradient(var(--g1) var(--gt, 0%), var(--g2) var(--gb, 100%)); color: var(--pg-ink);
 }
 #playground .pg-full[open] { display: flex; flex-direction: column; }
 #playground .pg-full::backdrop { background: rgb(14 21 29 / 0.9); }
@@ -149,8 +166,14 @@ html.pg-full-open { overflow: hidden; }
   #playground .full-bar { padding-left: 0.75rem; }
 }
 
-/* A picture that failed to load (offline) is hidden, not shown broken. */
+/* A picture that failed to load (offline) is hidden, not shown broken, and a quiet line
+   in the panel says why (.out-gone, atlas.js). */
 #playground .out.missing .pg-matte > img:not(.ghost) { visibility: hidden; }
+#playground .out-gone {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; margin: 0; padding: 1rem;
+  background: var(--pg-inlet); color: var(--pg-dim); font-family: var(--pg-mono); font-size: 0.8125rem;
+  text-align: center; pointer-events: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #playground .shelf-opt span, #playground .full-open, #playground .draw-bar { transition: none; }

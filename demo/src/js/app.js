@@ -455,13 +455,18 @@
     $("switch").hidden = !before;
     $("tab-skill").textContent = skillName(rec);
     $("out-label").textContent = skillName(rec);
-    // The stem is visually hidden on a phone (CSS), so the tab reads ".csv" there and
-    // both tabs fit the strip beside Reset and Run; its name stays the whole file name.
+    // On a phone the stem and extension are visually hidden and the tab reads "data" (CSS
+    // ::after), so both tabs fit the strip beside Reset and Run; its name (aria-label),
+    // title and text stay the whole file name.
     const dn = dataName(rec), dot = dn.lastIndexOf(".");
     const stem = document.createElement("span");
     stem.className = "tab-stem";
     stem.textContent = dot > 0 ? dn.slice(0, dot) : dn;
-    $("tab-data").replaceChildren(stem, dot > 0 ? dn.slice(dot) : "");
+    const ext = document.createElement("span");
+    ext.className = "tab-ext";
+    ext.textContent = dot > 0 ? dn.slice(dot) : "";
+    $("tab-data").replaceChildren(stem, ext);
+    $("tab-data").setAttribute("aria-label", dn);
     $("tab-data").title = dn;
     $("tab-data").hidden = isPlate(rec) && rec.data_tab === "none";
     $("dl-data").textContent = dataName(rec);
