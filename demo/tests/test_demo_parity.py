@@ -202,14 +202,25 @@ def mirror(tmp_path_factory):
     return root
 
 
+_native = {}  # slug -> the plate's native render (as written), drawn once per session
+
+
+def native_plate(slug, mirror):
+    """The plate's native render from the shipped files, drawn once and kept: the
+    manifest test and the picture test below both read it."""
+    if slug not in _native:
+        rec = PLATES[slug]
+        _stage(rec, mirror)
+        code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
+        _native[slug] = runtime.render_plate(code, str(mirror), rec["run_path"])
+    return _native[slug]
+
+
 @pytest.mark.parametrize("slug", list(PLATES))
 def test_plate_renders_natively_as_the_manifest_says(slug, mirror):
     rec = PLATES[slug]
-    for f in rec["data_files"]:
-        (mirror / f["repo_path"]).parent.mkdir(parents=True, exist_ok=True)
-        (mirror / f["repo_path"]).write_bytes((SHIP / f["url"]).read_bytes())
     code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
-    r = runtime.render_plate(code, str(mirror), rec["run_path"])
+    r = native_plate(slug, mirror)
     assert r["ok"], r.get("error")
     assert r["issues"] == rec["variants"]["skill"]["issues"]
     assert r["counts"]["ERROR"] == 0 and r["counts"]["STYLE"] == 0
@@ -219,6 +230,99 @@ def test_plate_renders_natively_as_the_manifest_says(slug, mirror):
         assert any(f.startswith(("SourceSans", "SourceSerif")) for f in r["fonts"]), r["fonts"]
     # The script's own PNG: its size is the figure's inches times its own dpi, no crop.
     assert len(r["files"]["png"]) == rec["png"]["bytes"]
+
+
+# The static picture (variants.skill.prerender), the thumbnail and the ground are made
+# from the plate's native PNG (buildlib.plates.picture, thumb, ground_of), so the page
+# does not change when the live draw replaces the picture. The rule, the same as G3's
+# (tests/headless.mjs STATIC_*, which holds the picture to the Pyodide draw): the native
+# PNG resized (LANCZOS) to the picture's size, then a mean absolute difference (0-255,
+# all pixels and channels) of at most STATIC_MAX_MEAN and at most STATIC_MAX_OFF of the
+# pixels with a channel off by more than STATIC_OFF. Lossy encoding moves almost every
+# pixel a little (95 % of pixels differ at JPEG q86), so a pixel counts as differing only
+# beyond STATIC_OFF. Measured Dec 23, 2026 (WebP q85, 1100 px): worst mean 2.62, worst
+# share 0.50 % against the native PNG (2.63 and 0.84 % against Pyodide's); the skill's own
+# jpgs (matplotlib 3.11.2: other line spacing, the titles' leading among it) against the
+# same PNG: mean 3.61 to 8.62, share 2.14 % to 6.01 % (28 plates; unit-chart 8.62 and
+# 5.63 %, spotlight-stack 8.09 and 6.01 %; calendar-tiles' is a pixel shorter), so a
+# change of that size fails.
+STATIC_OFF = 32
+STATIC_MAX_MEAN = 3.5
+STATIC_MAX_OFF = 0.015
+
+
+def static_distance(picture, png):
+    """(mean abs diff, share of pixels off by > STATIC_OFF) between a decoded picture and
+    a PNG resized to its size."""
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    pic = Image.open(io.BytesIO(picture)).convert("RGB")
+    ref = Image.open(io.BytesIO(png)).convert("RGB").resize(pic.size, Image.Resampling.LANCZOS)
+    d = np.abs(np.asarray(pic, np.int16) - np.asarray(ref, np.int16))
+    return float(d.mean()), float((d.max(axis=-1) > STATIC_OFF).mean())
+
+
+@pytest.mark.parametrize("slug", list(PLATES))
+def test_plate_picture_thumb_and_ground_are_the_native_png(slug, mirror):
+    import io
+
+    from PIL import Image
+
+    rec = PLATES[slug]
+    r = native_plate(slug, mirror)
+    assert r["ok"], r.get("error")
+    png = r["files"]["png"]
+    W, H = Image.open(io.BytesIO(png)).size
+    pic = (SHIP / rec["variants"]["skill"]["prerender"]).read_bytes()
+    with Image.open(io.BytesIO(pic)) as im:
+        w, h = im.size
+        assert im.format == "WEBP"
+    # Its size: the PNG at most PICTURE_W wide, never enlarged, the PNG's aspect.
+    assert [w, h] == rec["variants"]["skill"]["size_px"]
+    assert w == min(W, plates_mod.PICTURE_W) and h == round(H * w / W), (W, H, w, h)
+    mean, off = static_distance(pic, png)
+    assert mean <= STATIC_MAX_MEAN and off <= STATIC_MAX_OFF, (mean, off)
+    # The thumbnail: the same PNG inside THUMB_BOX, its aspect within a pixel.
+    with Image.open(SHIP / rec["thumb"]) as t:
+        tw, th = t.size
+    assert [tw, th] == rec["thumb_size"]
+    assert tw <= plates_mod.THUMB_BOX[0] and th <= plates_mod.THUMB_BOX[1]
+    assert abs(th - H * tw / W) <= 1 and (tw == plates_mod.THUMB_BOX[0] or th == plates_mod.THUMB_BOX[1])
+    assert rec["ground"] == plates_mod.ground_of(png)
+
+
+# adapt_line: the first line the "Adapt:" paragraph points at (plates.adapt_line), read
+# off the plate files: a name in backticks assigned at module level (the earliest of
+# them), else the first statement after the docstring that is not an import.
+ADAPT = {
+    "climate-poster": (27, "FIRST = 2015"),   # `FIRST`
+    "bump": (26, "TOP = 15"),                 # `TOP` (26) before `EUROPE`, `AFRICA`
+    "horizon": (31, "BAND = 3.0"),            # `BAND`
+    "birth-wheel": (64, 'ratio = df.groupby(["month", "day"])["ratio"].mean()'),  # `ratio`, `NOTES`
+    "daylight-carpet": (109, "altitude = sun("),  # `altitude` (`utc_offset` is a def)
+    "unit-chart": (27, "ROOT = Path(__file__).resolve().parents[3]"),  # nothing in backticks
+    "arc-histogram": (29, "ROOT = Path(__file__)"),  # `spoke` is a def, not an assignment
+}
+
+
+@pytest.mark.parametrize("slug", list(ADAPT))
+def test_adapt_line_is_read_off_the_plate_file(slug):
+    line, text = ADAPT[slug]
+    code = (REPO / "skills/matplotlib/atlas" / f"{slug}.py").read_text()
+    assert PLATES[slug]["adapt_line"] == line == plates_mod.adapt_line(code)
+    assert code.splitlines()[line - 1].startswith(text)
+
+
+def test_adapt_line_of_every_plate_and_the_rule():
+    for slug, rec in PLATES.items():
+        assert rec["adapt_line"] == plates_mod.adapt_line((REPO / rec["run_path"]).read_text()), slug
+    code = ('"""Form: claim.\n\nAdapt: `B` first, then `A`; `f` is a def.\n"""\n'
+            "import os\nfrom pathlib import Path\n\nX = 1\nA = 2\nB, C = 3, 4\ndef f():\n    A = 5\n")
+    assert plates_mod.adapt_line(code) == 9  # A (line 9) before B (line 10), whatever the order named
+    assert plates_mod.adapt_line(code.replace("`B` first, then `A`", "B and A")) == 8  # no backticks: X
 
 
 def _stage(rec, mirror):

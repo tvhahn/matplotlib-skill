@@ -10,7 +10,12 @@ Manifest fields read, with defaults so an older catalog still builds:
   featured / hero            the first of these (else the first playground entry) opens first
   group                      picker group; default the pattern file's stem
   variants.before            optional: without it the plain.py tab and the switch are hidden
-  variants.*.prerender       the build-time image
+  variants.*.prerender       the build-time image (a plate's: buildlib.plates.picture, made
+                             from the build's own native PNG, so the page does not change
+                             when the live draw replaces it)
+  thumb, thumb_size          a plate's strip thumbnail (buildlib.plates.thumb, same PNG)
+  adapt_line                 a plate's first adaptable line (buildlib.plates.adapt_line);
+                             HERO_ADAPT_LINE is the first entry's, 1 for a pattern
 
 The strip has one thumbnail per group: the group's first playground entry, which is
 also the entry a click on it opens (app.js picks the same one). Its label comes from
@@ -183,8 +188,8 @@ def ground_of(e):
 def strip_html(ctx, groups, hero):
     """One thumbnail per group, plates first (the entries' order). A pattern group's
     label is catalog strip_labels (one missing fails the build) and its thumbnail is
-    made from the native render; a plate's label is its `strip` and its thumbnail was
-    shipped by buildlib.plates. The first STRIP_EAGER thumbnails load with the page
+    made from the native render; a plate's label is its `strip` and its thumbnail (WebP,
+    from the plate's native PNG) was shipped by buildlib.plates. The first STRIP_EAGER thumbnails load with the page
     (about what a 1440 px wide window shows); the rest are loading="lazy"."""
     labels = ctx.catalog.get("strip_labels") or {}
     missing = [g for g, m in groups.items()
@@ -230,6 +235,8 @@ def build(ctx):
     plate = is_plate(hero)
     values = {
         "HERO_ID": hero["id"],
+        # The editor's first adaptable line (1-based): a plate's adapt_line, else line 1.
+        "HERO_ADAPT_LINE": hero.get("adapt_line", 1) if plate else 1,
         "SKILL_SRC": s_src, "SKILL_W": s_w, "SKILL_H": s_h,
         "SKILL_TAB": esc(f"{hero['id']}.py" if plate else "skill.py"),
         "BEFORE_HIDDEN": "" if before else " hidden",

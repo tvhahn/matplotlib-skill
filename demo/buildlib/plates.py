@@ -17,10 +17,15 @@ What the build does per plate (contract in demo/README.md, "Plate entries"):
     opens a data file the reading missed fails the build, and so does one that does not
     open a file the reading found;
   * ships the script byte for byte (py/atlas/<slug>.py; asserted), its data once under
-    data/raw/... (or the path an identical file already ships under), the skill's
-    atlas/<slug>.jpg as the static picture and a small thumbnail made from it;
+    data/raw/... (or the path an identical file already ships under), and the static
+    picture, the strip thumbnail and the panel's ground, all made from the PNG the
+    script saved in this build's own native run (Pyodide's package versions; G3 holds
+    Pyodide's draw to it), not from the skill's atlas/<slug>.jpg, which build_atlas.py
+    makes with whatever matplotlib uv resolves (3.11.2 on Dec 22, 2026: other line
+    spacing), so the picture would change when Python goes live;
   * records the native checker result (free look, as proof.py), the script's own PNG
-    size and the fonts the figure is drawn with;
+    size, the fonts the figure is drawn with, and adapt_line (adapt_line(): the line the
+    docstring's "Adapt:" paragraph points at);
   * checks and renders its "Try" chips (catalog plates.<slug>.presets, plate_presets):
     exact edits matching once each, run natively with no exception and no checker
     ERROR, their counts recorded as for pattern presets.
@@ -61,6 +66,22 @@ PRESET_WORDS = (2, 4)  # a "Try" chip's label, in words
 NEEDS = ("scipy",)  # Pyodide packages loaded on demand, by import name
 STRIP_MAX = 16       # characters; a longer form name is shortened (see strip_label)
 THUMB_BOX = (176, 112)  # px; shown 4rem (3.5rem on a phone) tall at its own width
+# The static picture (img/prerender/<slug>.webp): the native PNG, LANCZOS to at most
+# PICTURE_W wide (never up), WebP at PICTURE_Q. The panel shows it at most about 600 CSS
+# px wide (1200 device px at 2x) and the full view at its own pixels before Python.
+# Measured Dec 23, 2026 on the 29 plates at 1100 px (KB: all 29 / climate-poster, the
+# first view's): JPEG q80 3838/161, q86 4527/187 (the skill's own jpgs: same width and
+# quality), q90 5228/214; WebP q75 2052/58, q80 2376/66, q85 2769/78, q90 3366/91; at
+# 1200 px JPEG q86 5125/210, WebP q85 3085/84. WebP q85 is 61 % of JPEG q86's bytes with
+# less error: worst share of pixels off by more than 32 (0-255) against the resized PNG
+# 0.50 % (JPEG q86 0.75 %), worst mean difference 2.62 (2.98). Chromium and Pyodide's
+# Pillow decode it.
+PICTURE_W = 1100
+PICTURE_Q = 85
+# Thumbnails: WebP q80. The 14 eager ones (the first view) are 35.2 KB, under JPEG q70's
+# 40.2 KB (what shipped before) at a higher setting; WebP q70 is 28.0 KB, q85 42.1 KB. At
+# 112 px tall q70 and q80 look alike; q80 keeps a margin for thin lines.
+THUMB_Q = 80
 GROUND_SPREAD = 12       # channel std dev (0-255) under which an edge row is one ground
 GROUND_NONE = "#0e151d"  # the page's inlet, for a picture with no plain edge
 # SVG download for a plate: offered when it costs one more draw of a plate that redraws
@@ -73,6 +94,43 @@ PLATE_SVG_MAX = 4 * 1024 * 1024
 
 def plates():
     return sorted(ATLAS.glob("*.py"))
+
+
+def _assigned(node):
+    """Names a module-level statement assigns (a = ..., a, b = ..., a: int = ..., a += ...)."""
+    if isinstance(node, ast.Assign):
+        targets = node.targets
+    elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+        targets = [node.target]
+    else:
+        return []
+    return [n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name)]
+
+
+def adapt_line(code):
+    """The first line worth changing, 1-based: where the editor puts the reader.
+
+    The docstring's "Adapt:" paragraph names what to change first. When it names, in
+    backticks, names that a module-level statement assigns (`FIRST`, `TOP`), this is the
+    line of the earliest such assignment (any of them, not the first one named). Otherwise
+    it is the first module-level statement after the docstring that is not an import
+    (for most plates that is `ROOT = Path(__file__)...`). A def or class does not count
+    as an assignment; a statement over several lines counts from its first line.
+    """
+    tree = ast.parse(code)
+    names = re.findall(r"`([A-Za-z_]\w*)`", describe(code)["Adapt"])
+    first = {}
+    for node in tree.body:
+        for name in _assigned(node):
+            first.setdefault(name, node.lineno)
+    named = [first[n] for n in names if n in first]
+    if named:
+        return min(named)
+    body = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
+    rest = [n for n in body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+    if not rest:
+        raise BuildError("a plate with nothing but imports after its docstring")
+    return rest[0].lineno
 
 
 def describe(code):
@@ -275,41 +333,49 @@ def _run_native(slug, code, rel, data, formats):
 
 # --------------------------------------------------------------------------- pictures
 
-def picture(slug):
-    """(bytes, (w, h)) of the skill's own atlas/<slug>.jpg."""
+def _rgb(png):
     from PIL import Image
 
-    path = ATLAS / f"{slug}.jpg"
-    if not path.is_file():
-        raise BuildError(f"atlas/{slug}.jpg is missing: run scripts/build_atlas.py in the skill")
-    data = path.read_bytes()
-    with Image.open(io.BytesIO(data)) as im:
-        return data, im.size
+    return Image.open(io.BytesIO(png)).convert("RGB")
 
 
-def thumb_jpg(jpg):
-    """A strip thumbnail of the plate's picture, fitted inside THUMB_BOX. Deterministic."""
+def picture(png):
+    """(bytes, (w, h)): the static picture of a plate, made from the PNG its script saved
+    in this build's native run: at most PICTURE_W wide (LANCZOS, never enlarged), WebP at
+    PICTURE_Q. Deterministic for one Pillow (libwebp) version: the build pins Pillow."""
     from PIL import Image
 
-    im = Image.open(io.BytesIO(jpg)).convert("RGB")
-    im.thumbnail(THUMB_BOX, Image.Resampling.LANCZOS)
+    im = _rgb(png)
+    if im.width > PICTURE_W:
+        im = im.resize((PICTURE_W, round(im.height * PICTURE_W / im.width)),
+                       Image.Resampling.LANCZOS)
     out = io.BytesIO()
-    # quality 70: shown at 4rem tall from 112 px, the strip's 14 eager thumbnails cost
-    # 9 KB less of the first view than at 80, with no visible change.
-    im.save(out, format="JPEG", quality=70, optimize=True, progressive=False)
+    im.save(out, format="WEBP", quality=PICTURE_Q, method=6)
     return out.getvalue(), im.size
 
 
-def ground_of(jpg):
-    """[top, bottom]: the picture's ground at its top and bottom edges, as hex. The page
+def thumb(png):
+    """A strip thumbnail of the plate's native PNG, fitted inside THUMB_BOX, WebP at
+    THUMB_Q. Deterministic."""
+    from PIL import Image
+
+    im = _rgb(png)
+    im.thumbnail(THUMB_BOX, Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    im.save(out, format="WEBP", quality=THUMB_Q, method=6)
+    return out.getvalue(), im.size
+
+
+def ground_of(png):
+    """[top, bottom]: the native PNG's ground at its top and bottom edges, as hex. The page
     fills the chart panel around a plate with it (a vertical gradient), so a tall or wide
     page sits on its own ground, not on a mat. An edge is ground when its row of pixels is
     one colour (no channel's spread over GROUND_SPREAD); a picture that runs to an edge
     (phase-field's bottom) takes the other edge's ground there, and one that runs to both
     (relief-map) the page's inlet. atlas.js reads a live draw the same way."""
-    from PIL import Image, ImageStat
+    from PIL import ImageStat
 
-    im = Image.open(io.BytesIO(jpg)).convert("RGB")
+    im = _rgb(png)
     w, h = im.size
     edges = []
     for row in (im.crop((0, 0, w, 3)), im.crop((0, h - 3, w, h))):
@@ -445,10 +511,11 @@ def build(ctx):
         else:
             tab = "none"
 
-        jpg, (w, h) = picture(slug)
-        pre = ctx.ship(f"img/prerender/{slug}.jpg", jpg)
-        tdata, tsize = thumb_jpg(jpg)
-        thumb = ctx.ship(f"img/thumbs/{slug}.jpg", tdata)
+        # The static picture, thumbnail and ground: from this run's native PNG.
+        pic, (w, h) = picture(r["png"])
+        pre = ctx.ship(f"img/prerender/{slug}.webp", pic)
+        tdata, tsize = thumb(r["png"])
+        turl = ctx.ship(f"img/thumbs/{slug}.webp", tdata)
 
         rec = {
             "id": slug, "kind": "plate", "pattern": "atlas", "group": slug,
@@ -456,6 +523,7 @@ def build(ctx):
             "form": info["title"], "claim": info["claim"],
             "use_when": info["Use when"], "avoid_when": info["Avoid when"],
             "technique": info["Technique"], "adapt": info["Adapt"],
+            "adapt_line": adapt_line(code),
             "hero": False, "featured": False, "playground": True, "gallery": False,
             "new": False,
             "run_path": rel,
@@ -471,7 +539,7 @@ def build(ctx):
             "svg": pol["live"] != "run" and r["svg_bytes"] <= PLATE_SVG_MAX,
             "svg_bytes": r["svg_bytes"],
             "fonts": r["fonts"],
-            "thumb": thumb, "thumb_size": list(tsize), "ground": ground_of(jpg),
+            "thumb": turl, "thumb_size": list(tsize), "ground": ground_of(r["png"]),
             "variants": {"skill": {
                 "script": script, "prerender": pre, "size_px": [w, h],
                 "counts": r["counts"], "issues": r["issues"], "alt": r["alt"],

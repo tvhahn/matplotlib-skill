@@ -43,7 +43,7 @@ NAV_ALLOW = {"../", "https://pyodide.org/", "https://linkedin.com/in/vonhahn",
 NAV_ALLOW_PREFIX = ("https://www.tvhahn.com/", "https://github.com/tvhahn")
 SITE = "https://www.tvhahn.com/matplotlib-demo/"
 # Binary files are allowed only with these extensions, and only under these folders.
-BINARY_EXT = (".woff2", ".ttf", ".png", ".jpg", ".npz", ".gz")
+BINARY_EXT = (".woff2", ".ttf", ".png", ".jpg", ".webp", ".npz", ".gz")
 BINARY_DIRS = ("fonts/", "img/", "data/")
 # The self-hosted fonts (same pins as demo/build.py FONTS, kept separately on purpose).
 FONTS = {
@@ -86,8 +86,10 @@ MANIFEST_PATH_KEYS = {"data", "script", "prerender", "path", "img", "clean_img",
 # Budgets (bytes). Measured on the plates build of Dec 22, 2026 (docs/specs/
 # 2026-12-22-playground-v3/README.md, "Foundation"):
 #   first view   unchanged at 600 KB. It is the page, CSS, scripts, two web fonts, the
-#                open chart's static picture (the skill's own atlas/<slug>.jpg for a
-#                plate) and the STRIP_EAGER thumbnails the page loads eagerly.
+#                open chart's static picture (for a plate a WebP made from the build's
+#                native PNG of it, buildlib.plates.picture; it was the skill's own
+#                atlas/<slug>.jpg until Dec 23, 2026) and the STRIP_EAGER thumbnails the
+#                page loads eagerly (WebP for plates).
 #   data file    a pattern's data (data/<entry>/) stays at 200 KB. A plate's data
 #                (data/raw/...) is the file the plate reads, as the skill ships it: up to
 #                1.7 MB (paper-composite's femto_results_summary_all.csv.gz, 1.6 MB).

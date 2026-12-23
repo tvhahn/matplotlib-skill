@@ -13,7 +13,8 @@
 //   full     a modal <dialog> on the figure's ground: the "Full size" button or a click
 //            on the figure; Escape or close returns focus. A click, a tap or the zoom
 //            button shows the picture at its pixel size (at least twice the fit) around
-//            that point; drag or scroll to move. Before Python: the skill's 1100 px jpg.
+//            that point; drag or scroll to move. Before Python: the plate's 1100 px static
+//            picture (WebP, made from the build's native PNG of the plate).
 //   drawing  a draw with draw_ms >= 1.5 s fills a lamp line along the panel's foot
 //            (#out.drawing, --p): 80 % at the expected time, then on toward the end
 //            without ever stopping (a busy machine is slower; the bar says so by moving
@@ -137,7 +138,7 @@
       else setGround("#0e151d");
     } catch { /* a picture the canvas may not read: keep the manifest's ground */ }
   }
-  // A picture that cannot load (offline, a plate never opened online: its jpg is cached
+  // A picture that cannot load (offline, a plate never opened online: its picture is cached
   // only once shown) is hidden rather than shown broken, and the run line says why.
   outImg.addEventListener("error", () => {
     out.classList.add("missing");

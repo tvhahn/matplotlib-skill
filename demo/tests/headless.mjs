@@ -6,8 +6,10 @@
 // shipped script must be the plate file byte for byte, its checker findings and PNG size
 // equal the native ones, its text be drawn with the same font files as natively (and
 // with Source Sans or Serif where the plate asks for them), its PNG pass the raster
-// rule against the native PNG (PLATE_RULES: a looser rule where one is justified), and,
-// where the page offers the SVG download, its SVG be within 2 % of the native size.
+// rule against the native PNG (PLATE_RULES: a looser rule where one is justified),
+// where the page offers the SVG download, its SVG be within 2 % of the native size, and
+// the shipped static picture (shown until the live draw replaces it) be the live draw:
+// the static rule (STATIC_*) below.
 //
 //   node demo/tests/headless.mjs            # G3
 //   node demo/tests/headless.mjs --recon    # also R3: PDF, SVG, in-memory zip
@@ -39,6 +41,25 @@ const MAX_MEAN_ABS_DIFF = 2.0; // 0-255 scale, mean over all pixels and channels
 // difference is compared on the overlapping area.
 const MAX_PIXELS_DIFFERING = 0.06; // fraction of pixels with any channel difference
 const SLOW_MS = 5000;
+// The static rule: a plate's shipped static picture (variants.skill.prerender, a WebP made
+// from the native PNG: buildlib.plates.picture) against the Pyodide draw resized (LANCZOS)
+// to the picture's size: mean absolute difference (0-255, all pixels and channels) at most
+// STATIC_MAX_MEAN, and at most STATIC_MAX_OFF of the pixels with a channel off by more
+// than STATIC_OFF. Lossy encoding moves almost every pixel a little (95 % of pixels differ
+// at JPEG q86), so a pixel counts only beyond STATIC_OFF. Measured Dec 23, 2026 (WebP q85,
+// 1100 px, all 29 plates): worst mean 2.63 (ship-tracks), worst share 0.84 % (cycle-plot).
+// A real change fails: the skill's own atlas jpgs (made with matplotlib 3.11.2, whose line
+// spacing differs: the titles' leading among it) against these Pyodide draws give mean
+// 3.61 to 8.62 and 2.14 % to 6.00 % of pixels off (28 plates; calendar-tiles' jpg is a
+// pixel shorter, so its size already fails). `static_control` in the output repeats that
+// for unit-chart and spotlight-stack on every run (Dec 23: 8.65 and 5.57 %, 8.12 and
+// 5.95 %): recorded, not a gate, since it holds only while the skill's jpgs come from
+// another matplotlib. G2 holds the picture to the native PNG with the same rule
+// (test_demo_parity.py STATIC_*).
+const STATIC_OFF = 32;
+const STATIC_MAX_MEAN = 3.5;
+const STATIC_MAX_OFF = 0.015;
+const STATIC_CONTROL = ["unit-chart", "spotlight-stack"];
 // Measured Dec 10, 2026: P9's figure comes out 0.09 pt narrower in Pyodide, so its SVG is
 // not byte-identical and the legend covers a few points fewer (2796 vs 2802). It does so
 // also as the first render of a fresh Pyodide session, so it is not state left by other
@@ -114,6 +135,18 @@ def parity(native_png, live_png):
             "mean_abs_diff": float(d.mean()), "max_abs_diff": float(d.max()),
             "pixels_differing": float((d.max(axis=-1) > 0).mean())}
 
+def static_parity(picture, live_png, off):
+    from PIL import Image
+    pic = Image.open(io.BytesIO(_b(picture))).convert("RGB")
+    live = Image.open(io.BytesIO(_b(live_png))).convert("RGB")
+    W, H = live.size
+    aspect_ok = pic.size[1] == round(H * pic.size[0] / W)
+    live = live.resize(pic.size, Image.Resampling.LANCZOS)
+    d = np.abs(np.asarray(pic, np.int16) - np.asarray(live, np.int16))
+    return {"size": list(pic.size), "format": Image.open(io.BytesIO(_b(picture))).format,
+            "aspect_ok": bool(aspect_ok), "mean_abs_diff": round(float(d.mean()), 3),
+            "pixels_off": round(float((d.max(axis=-1) > off).mean()), 5)}
+
 def zip_probe(files):
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -187,6 +220,7 @@ for (const e of PLAYABLE) {
 // PLATE_RULES: per-plate raster rules where the default does not hold, with the reason.
 const PLATE_RULES = {};
 const plates = [];
+const staticControl = [];
 const tScipy = {};
 for (const e of PLATES) {
   const code = shipped(e.variants.skill.script);
@@ -234,14 +268,23 @@ for (const e of PLATES) {
     const head = bytes ? Buffer.from(o2.files.svg.subarray(0, 200)).toString("utf8") : "";
     svg = { bytes, native_bytes: e.svg_bytes, ok: bytes > 0 && head.includes("<svg") && Math.abs(bytes - e.svg_bytes) <= 0.02 * e.svg_bytes };
   }
-  const ok = byteForByte && countsEqual && issuesEqual && sizeEqual && fontsOk && parityOk && png.length > 0 && (!svg || svg.ok);
+  // The static picture the page shows before the live draw, against that draw.
+  const stat = pyodide.globals.get("static_parity")(new Uint8Array(shipped(v.prerender)), png, STATIC_OFF).toJs({ dict_converter: Object.fromEntries });
+  stat.ok = stat.aspect_ok && JSON.stringify(stat.size) === JSON.stringify(v.size_px) &&
+    stat.mean_abs_diff <= STATIC_MAX_MEAN && stat.pixels_off <= STATIC_MAX_OFF;
+  if (STATIC_CONTROL.includes(e.id)) {
+    const jpg = new Uint8Array(readFileSync(join(REPO_DIR, "skills/matplotlib/atlas", `${e.id}.jpg`)));
+    const c = pyodide.globals.get("static_parity")(jpg, png, STATIC_OFF).toJs({ dict_converter: Object.fromEntries });
+    staticControl.push({ plate: e.id, skill_jpg: c, would_fail: !(c.mean_abs_diff <= STATIC_MAX_MEAN && c.pixels_off <= STATIC_MAX_OFF) });
+  }
+  const ok = byteForByte && countsEqual && issuesEqual && sizeEqual && fontsOk && parityOk && stat.ok && png.length > 0 && (!svg || svg.ok);
   if (!ok) failed = true;
   plates.push({ plate: e.id, ok, byte_for_byte: byteForByte, counts: out.counts, counts_equal_native: countsEqual,
     issues_equal_native: issuesEqual, live_issues: issuesEqual ? undefined : out.issues,
     size_px: out.size_px, size_equal_native: sizeEqual, fonts: out.fonts, fonts_equal_native: fontsEqual,
-    native_fonts: fontsEqual ? undefined : e.fonts, source_fonts: sourceDrawn, parity: par, rule, parity_ok: parityOk,
+    native_fonts: fontsEqual ? undefined : e.fonts, source_fonts: sourceDrawn, parity: par, rule, parity_ok: parityOk, static: stat,
     render_ms: out.ms, inspect_ms: out.inspect_ms, wall_ms: Math.round(wall), png_bytes: png.length, needs: e.needs, svg });
-  console.error(`plate ${e.id}: ${ok ? "ok" : "FAIL"} ${Math.round(wall)} ms`);
+  console.error(`plate ${e.id}: ${ok ? "ok" : "FAIL"} ${Math.round(wall)} ms; static mean ${stat.mean_abs_diff}, off ${(stat.pixels_off * 100).toFixed(2)} %`);
 }
 
 // Presets: the edited skill scripts give the same checker counts in Pyodide as natively.
@@ -300,10 +343,11 @@ errRes.destroy();
 const errorOk = errOut.ok === false && errOut.error.line === 2 && errOut.error.type === "NameError";
 if (!errorOk) failed = true;
 const summary = {
-  pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING },
+  pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING,
+    static: { off: STATIC_OFF, mean_abs_diff: STATIC_MAX_MEAN, pixels_off: STATIC_MAX_OFF } },
   timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm),
     fonts_to_fs: Math.round(tFonts), load_packages: tScipy },
-  results, plates, presets, proof: proofCheck, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
+  results, plates, static_control: staticControl, presets, proof: proofCheck, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
 };
 writeFileSync(join(DEMO, ".cache", ONLY || process.env.G3_DIST ? "g3-partial.json" : "g3.json"), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify(summary, null, 1));
