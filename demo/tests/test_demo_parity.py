@@ -337,6 +337,77 @@ def _stage(rec, mirror):
         (mirror / f["repo_path"]).write_bytes((SHIP / f["url"]).read_bytes())
 
 
+# The opening plate (catalog first_entry, chosen by test in the second review, item 8):
+# landscape, so it fills a wide panel; redrawn as you type; no checker finding at rest, so
+# the first screen's badge is "✓ clean" (cycle-plot, the opener before, shipped "1 warn").
+def test_opening_plate_is_clean_at_rest(mirror):
+    first = next(e for e in MANIFEST["entries"] if e["featured"])
+    assert first["id"] == CATALOG["first_entry"] and first.get("kind") == "plate"
+    assert first["live"] == "type"
+    w, h = first["png"]["size_px"]
+    assert w > h
+    clean = {"ERROR": 0, "WARN": 0, "STYLE": 0}
+    assert first["variants"]["skill"]["counts"] == clean
+    r = native_plate(first["id"], mirror)
+    assert r["ok"] and r["counts"] == clean, r.get("issues")
+    assert first["clamp"], "the opener's first screen of constants is clamped"
+
+
+# Scrub bounds (catalog plates.<slug>.clamp; buildlib.plates.clamp_of, scrub.js): each
+# names a constant of the plate, on a line scrub.js can map; a scrub stops at the bounds,
+# so the plate drawn at every bound has no finding beyond the plate's own.
+def _set_constant(code, name, value):
+    """The plate with NAME's literal set to value, printed with the literal's decimals,
+    as a scrub would leave it."""
+    import ast
+    import re
+
+    node = next(n for n in ast.parse(code).body if name in plates_mod._assigned(n))
+    lines = code.split("\n")
+    line = lines[node.lineno - 1]
+    m = plates_mod.CLAMP_LINE.match(line)
+    names = [n.strip() for n in m.group(1).split(",")]
+    lit = list(re.finditer(plates_mod.NUM, m.group(2)))[names.index(name)]
+    text = lit.group(0)
+    dec = len(text.split(".")[1]) if "." in text else 0
+    at = m.start(2) + lit.start()
+    lines[node.lineno - 1] = line[:at] + f"{value:.{dec}f}" + line[at + len(text):]
+    return "\n".join(lines)
+
+
+CLAMPS = [(slug, name, end) for slug, rec in PLATES.items() for name in rec["clamp"]
+          for end in (0, 1)]
+
+
+def test_clamps_name_constants_of_the_plate():
+    from buildlib import BuildError
+
+    for slug, rec in PLATES.items():
+        conf = (CATALOG.get("plates") or {}).get(slug) or {}
+        code = (REPO / rec["run_path"]).read_text()
+        assert rec["clamp"] == plates_mod.clamp_of(slug, code, conf), slug
+        for name, (lo, hi) in rec["clamp"].items():
+            assert name in code and lo < hi
+    code = '"""d"""\nN = 5  # x\nA, B = (1, -2.5)\nC = f(3)\n'
+    assert plates_mod.clamp_of("t", code, {"clamp": {"N": [1, 9], "B": [-3.0, 0.0]}}) == {
+        "N": [1, 9], "B": [-3.0, 0.0]}
+    for bad in ({"C": [1, 9]}, {"Z": [1, 9]}, {"N": [6, 9]}, {"N": [1.5, 9]}, {"N": [9, 1]}):
+        with pytest.raises(BuildError):
+            plates_mod.clamp_of("t", code, {"clamp": bad})
+    assert _set_constant(code, "B", -3.0).split("\n")[2] == "A, B = (1, -3.0)"
+
+
+@pytest.mark.parametrize("slug,name,end", CLAMPS)
+def test_plate_at_each_clamp_bound_has_no_finding(slug, name, end, mirror):
+    rec = PLATES[slug]
+    _stage(rec, mirror)
+    code = _set_constant((SHIP / rec["variants"]["skill"]["script"]).read_text(), name,
+                         rec["clamp"][name][end])
+    r = runtime.render_plate(code, str(mirror), rec["run_path"])
+    assert r["ok"], r.get("error")
+    assert r["counts"] == rec["variants"]["skill"]["counts"], r["issues"]
+
+
 # Plate presets: the build renders every one natively (buildlib.plates.plate_presets);
 # here the ones of plates that redraw live are drawn again from the shipped files and the
 # catalog (the four "run" plates' presets cost about 2 minutes more and are left to the build).

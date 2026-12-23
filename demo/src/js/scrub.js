@@ -14,6 +14,13 @@
 //   keyboard  with the caret on a handle: Alt+Up/Down steps a number (Shift 10x),
 //             toggles a boolean or moves to the next palette; Alt+Enter opens the
 //             colour picker or the palette popover, or toggles a boolean.
+//   bounds    a plate's manifest `clamp` ({NAME: [lo, hi]}, catalog plates.<slug>.clamp)
+//             stops a drag or a step of NAME's number at lo and hi. The number belongs
+//             to NAME when its line is "NAME = 1.2" or "A, NAME = 3, 1.2" at column 0
+//             (CLAMP_LINE, the same pattern as buildlib/plates.py; one literal per name).
+//             Bounds widen to take in the value the drag started from, so a value typed
+//             outside them never jumps; past a bound the drag rebases, so the way back
+//             starts at once. Only the plate's own code tab; typing is never bounded.
 //
 // Hit testing never fights ordinary editing. The textarea gets every pointer event; the
 // highlight layer under it is only measured (DemoEditor.handleAt maps a point to the
@@ -93,6 +100,34 @@
   }
   const lineOf = (text, pos) => text.slice(0, pos).split("\n").length;
 
+  // Bounds (the header's "bounds"): the constant a number handle sets, read off its line.
+  const NUM = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+  const CLAMP_LINE = new RegExp(String.raw`^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=\s*\(?\s*(${NUM}(?:\s*,\s*${NUM})*)\s*,?\s*\)?\s*(?:#.*)?$`);
+  function constantOf(text, h) {
+    const ls = text.lastIndexOf("\n", h.start - 1) + 1;
+    let le = text.indexOf("\n", h.start);
+    if (le < 0) le = text.length;
+    const line = text.slice(ls, le);
+    const m = CLAMP_LINE.exec(line);
+    if (!m) return null;
+    const names = m[1].split(",").map((s) => s.trim());
+    const at = line.indexOf(m[2], line.indexOf("=", m[1].length)); // the literals, not the comment
+    const starts = [];
+    const re = new RegExp(NUM, "g");
+    for (let n; (n = re.exec(m[2])); ) starts.push(at + n.index);
+    const k = starts.indexOf(h.start - ls);
+    return starts.length === names.length && k >= 0 ? names[k] : null;
+  }
+  // [lo, hi] for a constant on the open plate's code tab (null: unbounded), widened to
+  // take in v0, the value the scrub started from. Read each time: the manifest may load
+  // after the drag began.
+  function boundsOf(name, v0) {
+    const c = name && P.file() === "skill" && P.entry().clamp;
+    const b = c && c[name];
+    return b ? [Math.min(b[0], v0), Math.max(b[1], v0)] : null;
+  }
+  const clampTo = (v, b) => (b ? Math.min(Math.max(v, b[0]), b[1]) : v);
+
   // ---------------------------------------------------------------- previews
   // A scrub or a pick previews: the editor paints the new token, Playground holds the new
   // text and redraws, the textarea keeps the old text until commit() or cancel().
@@ -163,7 +198,8 @@
     const h = press.h;
     beginPreview(h);
     const info = numInfo(h.text);
-    drag = { x0: press.x, info, base: info.value, mods: `${e.shiftKey}${e.altKey}`, scroll: [ta.scrollTop, ta.scrollLeft], value: info.value };
+    drag = { x0: press.x, info, base: info.value, mods: `${e.shiftKey}${e.altKey}`, scroll: [ta.scrollTop, ta.scrollLeft], value: info.value,
+      name: constantOf(pv.orig, h), v0: info.value };
     ta.classList.add("scrubbing");
     root.classList.add("pg-scrubbing");
     hideChip();
@@ -189,7 +225,9 @@
     }
     const { step, dec, isFloat } = stepFor(drag.info, e);
     const steps = Math.round((e.clientX - drag.x0) / STEP_PX);
-    const value = drag.base + steps * step;
+    const free = drag.base + steps * step;
+    const value = clampTo(free, boundsOf(drag.name, drag.v0));
+    if (value !== free) { drag.base = value; drag.x0 = e.clientX; } // at a bound: the way back starts here
     drag.value = value;
     const text = formatNum(value, dec, isFloat);
     // keep the decimals the literal grew to (Alt) for the rest of the drag
@@ -505,7 +543,9 @@
       if (h.kind === "num") {
         const info = numInfo(h.text);
         const step = (info.isFloat && info.dec > 0 ? 10 ** -info.dec : 1) * (e.shiftKey ? 10 : 1);
-        commitNow(h, formatNum(info.value + dir * step, info.dec, info.isFloat));
+        const b = boundsOf(constantOf(ta.value, h), info.value);
+        const text = formatNum(clampTo(info.value + dir * step, b), info.dec, info.isFloat);
+        if (text !== h.text) commitNow(h, text); // at a bound: nothing to change
       } else if (h.kind === "bool") toggle(h);
       else if (h.kind === "pal") {
         const list = palettesFor(h);

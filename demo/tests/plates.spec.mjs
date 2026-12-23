@@ -203,7 +203,11 @@ test('scrubbing a plate: "type" redraws and checks once, "pause" keeps no queue,
   await goLive(page);
   await settled(page);
 
-  // "type" (climate-poster, open): the figure width follows the drag; one checked run at the end.
+  // "type" (climate-poster): the figure width follows the drag; one checked run at the end.
+  // (It was the opening plate; the opener now sets its size through W, H, which are clamped.)
+  await openPlate(page, "climate-poster");
+  await page.waitForFunction(() => window.__ev.some((x) => x.entry === "climate-poster"), null, { timeout: 60000 });
+  await settled(page);
   const h = await figsizeHandle(page);
   let n = await events(page);
   await scrub(page, h.start);
@@ -284,6 +288,96 @@ test('scrubbing a plate: "type" redraws and checks once, "pause" keeps no queue,
   await page.waitForFunction((n) => window.__ev.length > n && window.__ev.at(-1).checked, n, { timeout: 60000 });
   const code = await page.evaluate(() => window.Playground.text("skill"));
   expect(code.slice(c.start, c.start + 7)).toBe("#aa2255");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// A plate's clamp (catalog plates.<slug>.clamp, the opening plate's first screen of
+// constants): a drag, a Shift drag and Alt+Up/Down stop at the bounds; the way back from
+// a bound starts at once; a value typed outside the bounds never jumps; an unclamped
+// number on the same plate is free. Bounds are read off the text, so they hold before
+// Python is live.
+test("a clamped constant stops at its bounds: drag, Shift drag, the way back, Alt+Up/Down, a typed value", async ({ browser }) => {
+  test.setTimeout(240000);
+  const { ctx, page, errors } = await open(browser);
+  await page.evaluate(() => window.Playground.ready());
+  const e = plate(await page.evaluate(() => window.Playground.entry().id));
+  expect(e.featured).toBe(true);
+  expect(Object.keys(e.clamp).length, "the opening plate is clamped").toBeGreaterThan(0);
+  const [lo, hi] = e.clamp.RAIL;
+  const [hlo] = e.clamp.H;
+  // The start of a number on the line that begins with `head` (the k-th literal on it).
+  const at = (head, k = 0) => page.evaluate(([head, k]) => {
+    const ed = window.Playground.editor;
+    const ls = ed.value.indexOf(`\n${head}`) + 1;
+    return ed.handles.filter((h) => h.kind === "num" && h.start > ls && h.line === ed.value.slice(0, ls).split("\n").length)[k].start;
+  }, [head, k]);
+  const valueAt = (start) => page.evaluate((s) => window.Playground.text("skill").slice(s).match(/^-?[\d.]+/)[0], start);
+  // Press on the number, move through `xs` (px from the press), let go.
+  async function drag(start, xs, { shift = false } = {}) {
+    const p = await page.evaluate((start) => {
+      const ed = window.Playground.editor;
+      const h = ed.handles.find((x) => x.start === start);
+      document.getElementById("code").scrollIntoView({ block: "center" });
+      ed.reveal(h.line);
+      const r = ed.spanOf(h).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, start);
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    if (shift) await page.keyboard.down("Shift");
+    for (const x of xs) { await page.mouse.move(p.x + x, p.y); await page.waitForTimeout(20); }
+    await page.mouse.up();
+    if (shift) await page.keyboard.up("Shift");
+    // The commit runs after the browser's own mouseup and ends the editor's preview.
+    await page.waitForFunction(() => !window.Playground.editor.previewing);
+  }
+  const steps = (from, to, by = 5) => Array.from({ length: Math.abs(to - from) / by }, (_, k) => from + Math.sign(to - from) * by * (k + 1));
+  const rail = await at("RAIL = ");
+  await expect.poll(() => valueAt(rail)).toBe("1.20");
+  // 300 px right: 60 steps of 0.01 would reach 1.80; it stops at hi.
+  await drag(rail, steps(0, 300));
+  await expect.poll(() => valueAt(rail).then(Number)).toBe(hi);
+  // Past the bound and straight back 5 steps: 5 steps under the bound, not a dead zone.
+  await drag(rail, [...steps(0, 200), ...steps(200, 175)]);
+  await expect.poll(() => valueAt(rail).then(Number)).toBeCloseTo(hi - 0.05, 5);
+  // 600 px left: stops at lo.
+  await drag(rail, steps(0, -600));
+  await expect.poll(() => valueAt(rail).then(Number)).toBe(lo);
+  // Shift (10x) to the right: still hi.
+  await drag(rail, steps(0, 100), { shift: true });
+  await expect.poll(() => valueAt(rail).then(Number)).toBe(hi);
+  // The second name of a tuple line takes its own bounds: H in "W, H = 12.0, 9.0".
+  const hh = await at("W, H = ", 1);
+  await drag(hh, steps(0, -300));
+  await expect.poll(() => valueAt(hh).then(Number)).toBe(hlo);
+  // Alt+Up at hi changes nothing; Alt+Down steps; Alt+Shift+Down floors at lo.
+  const caret = (s) => page.evaluate((s) => { const ta = document.getElementById("code"); ta.focus({ preventScroll: true }); ta.setSelectionRange(s + 1, s + 1); }, s);
+  await drag(rail, steps(0, 300));
+  const before = await page.evaluate(() => window.Playground.text("skill"));
+  await caret(rail);
+  await page.keyboard.press("Alt+ArrowUp");
+  expect(await page.evaluate(() => window.Playground.text("skill"))).toBe(before);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect.poll(() => valueAt(rail).then(Number)).toBeCloseTo(hi - 0.01, 5);
+  for (let k = 0; k < 8; k++) { await caret(rail); await page.keyboard.press("Alt+Shift+ArrowDown"); }
+  await expect.poll(() => valueAt(rail).then(Number)).toBe(lo);
+  // A value typed outside the bounds is kept, and a step from it never jumps to a bound:
+  // the bounds widen to the value a step starts from (so from 1.99 the way up ends there).
+  await page.evaluate((s) => {
+    const t = window.Playground.text("skill");
+    window.Playground.setText("skill", t.slice(0, s) + "2.00" + t.slice(s + 4), { run: false });
+  }, rail);
+  await caret(rail);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect.poll(() => valueAt(rail)).toBe("1.99");
+  await caret(rail);
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect.poll(() => valueAt(rail)).toBe("1.99");
+  // An unclamped number on the same plate drags freely: `range(1, ...)` in swarm().
+  const free = await at("    for i in range(");
+  await drag(free, steps(0, 50));
+  await expect.poll(() => valueAt(free)).toBe("11");
   expect(errors).toEqual([]);
   await ctx.close();
 });

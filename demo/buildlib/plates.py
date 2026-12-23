@@ -29,6 +29,8 @@ What the build does per plate (contract in demo/README.md, "Plate entries"):
   * checks and renders its "Try" chips (catalog plates.<slug>.presets, plate_presets):
     exact edits matching once each, run natively with no exception and no checker
     ERROR, their counts recorded as for pattern presets.
+  * checks the scrub bounds of its constants (catalog plates.<slug>.clamp, clamp_of)
+    against the plate's source and carries them to the manifest for scrub.js.
 """
 
 import ast
@@ -60,7 +62,15 @@ DATA_TAB_MAX = 300 * 1024
 DEFAULT_POLICY = {"live": "pause", "watchdog_ms": 30000}
 DEFAULT_POLICY_SCIPY = {"live": "run", "watchdog_ms": 120000}
 LIVE_VALUES = ("type", "pause", "run")
-PLATE_KEYS = {"live", "watchdog_ms", "strip", "draw_ms", "note", "presets"}
+PLATE_KEYS = {"live", "watchdog_ms", "strip", "draw_ms", "note", "presets", "clamp"}
+# A clamped constant's line (catalog plates.<slug>.clamp): at column 0, names assigned to
+# number literals only, one literal per name ("RAIL = 1.20", "W, H = 12.0, 9.0"). scrub.js
+# maps a number to its constant by the same pattern (CLAMP_LINE there), so keep the two
+# equal.
+NUM = r"-?(?:\d+(?:\.\d*)?|\.\d+)"
+CLAMP_LINE = re.compile(
+    rf"^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=\s*\(?\s*({NUM}(?:\s*,\s*{NUM})*)\s*,?\s*\)?\s*(?:#.*)?$"
+)
 PRESET_KEYS = {"id", "label", "hint", "edits"}
 PRESET_WORDS = (2, 4)  # a "Try" chip's label, in words
 NEEDS = ("scipy",)  # Pyodide packages loaded on demand, by import name
@@ -440,6 +450,54 @@ def plate_presets(slug, code, rel, data, conf):
     return out
 
 
+def clamp_of(slug, code, conf):
+    """catalog plates.<slug>.clamp, checked against the plate: {NAME: [lo, hi]}.
+
+    Each NAME is a module-level constant assigned once, on one line that CLAMP_LINE
+    matches with one number literal per name; lo < hi, lo <= the literal <= hi, and a
+    bound has no more decimals than the literal (a drag in the literal's steps lands on
+    it). Returns the bounds as numbers, ints for an int literal.
+    """
+    where = f"catalog plates.{slug}.clamp"
+    clamp = conf.get("clamp") or {}
+    if not isinstance(clamp, dict):
+        raise BuildError(f"{where} must map constant names to [lo, hi]")
+    tree = ast.parse(code)
+    lines = code.splitlines()
+    stmts = {}
+    for node in tree.body:
+        for name in _assigned(node):
+            stmts.setdefault(name, []).append(node)
+    out = {}
+    for name, bounds in clamp.items():
+        w = f"{where}.{name}"
+        if (not isinstance(bounds, list) or len(bounds) != 2
+                or not all(isinstance(b, (int, float)) and not isinstance(b, bool) for b in bounds)
+                or not bounds[0] < bounds[1]):
+            raise BuildError(f"{w}: bounds must be [lo, hi] with lo < hi")
+        nodes = stmts.get(name, [])
+        if len(nodes) != 1:
+            raise BuildError(f"{w}: assigned {len(nodes)} times at module level, not once")
+        node = nodes[0]
+        line = lines[node.lineno - 1]
+        m = CLAMP_LINE.match(line)
+        if node.end_lineno != node.lineno or not m:
+            raise BuildError(f"{w}: line {node.lineno} is not one line of names = number literals")
+        names = [n.strip() for n in m.group(1).split(",")]
+        nums = re.findall(NUM, m.group(2))
+        if len(names) != len(nums) or name not in names:
+            raise BuildError(f"{w}: line {node.lineno} needs one number literal per name")
+        text = nums[names.index(name)]
+        dec = len(text.split(".")[1]) if "." in text else 0
+        lo, hi = bounds
+        if not lo <= float(text) <= hi:
+            raise BuildError(f"{w}: the plate's value {text} is outside [{lo}, {hi}]")
+        if any(abs(round(b, dec) - b) > 1e-9 for b in bounds):
+            raise BuildError(f"{w}: a bound has more decimals than the literal {text}")
+        out[name] = [int(lo), int(hi)] if "." not in text else [float(lo), float(hi)]
+    return out
+
+
 def policy(ctx, slug, needs):
     conf = (ctx.catalog.get("plates") or {}).get(slug) or {}
     unknown = set(conf) - PLATE_KEYS
@@ -554,6 +612,7 @@ def build(ctx):
                 "counts": r["counts"], "issues": r["issues"], "alt": r["alt"],
             }},
             "presets": plate_presets(slug, code, rel, data, conf),
+            "clamp": clamp_of(slug, code, conf),
         }
         if tab == "listing":
             rec["npz_listing"] = npz_listing(REPO / main["repo_path"])
