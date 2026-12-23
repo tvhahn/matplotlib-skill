@@ -125,10 +125,12 @@ test("item 5: an endless loop on any plate turns Run into Stop after 2 s; leavin
   await expect(page.locator("#run-state")).toHaveText(/^Running .+… \d+ s$/, { timeout: 6000 });
   await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/);
   await expect(page.locator("#run")).toHaveAccessibleName(/^Stop, ■ \d+ s$/);
-  // Stop: Python restarts, the chart stays as it was, marked stale (the code is not it).
+  // Stop: Python restarts, the chart stays as it was, dimmed with a blank badge (the code
+  // is not it; second review, item 6: it was marked "stale" and kept its badge).
   await page.locator("#run").click();
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "stopped", { timeout: LIVE_MS });
-  await expect(page.locator("#out")).toHaveClass(/stale/);
+  await expect(page.locator("#out")).toHaveClass(/behind/);
+  await expect(page.locator("#check-count")).toHaveText("");
   await expect(page.locator("#run .run-label")).toHaveText("▶ Run");
   // Again, and this time another chart is opened during the loop: it is drawn.
   await page.locator("#run").click();
@@ -163,7 +165,7 @@ test("item 7: a scipy plate says Loading only while loading, then Running; after
   // Every "Loading" line comes before the first "Running … n s" line.
   expect(seen.lastIndexOf(loading[loading.length - 1])).toBeLessThan(seen.indexOf(running[0]));
   // A chip on this "run" plate draws; Stop it: the chip stays lit with its edit in the
-  // code, the edited dot shows, the chart is marked stale.
+  // code, the edited dot shows, the chart is dimmed and its badge blank.
   const chip = sci.presets[0];
   await page.locator(`.preset[data-preset="${chip.id}"]`).click();
   await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 10000 });
@@ -173,7 +175,8 @@ test("item 7: a scipy plate says Loading only while loading, then Running; after
   expect(await lit(page)).toEqual([chip.id]);
   expect(await code(page)).toBe(applyEdits(shipped(sci), chip.edits));
   await expect(page.locator("#dirty")).toBeVisible();
-  await expect(page.locator("#out")).toHaveClass(/stale/);
+  await expect(page.locator("#out")).toHaveClass(/behind/);
+  await expect(page.locator("#check-count")).toHaveText("");
   expect(errors).toEqual([]);
   await ctx.close();
 });
@@ -201,7 +204,9 @@ test("item 13: a link over your edits keeps them; a failed start can be retried;
   await page.goto(PATH);
   await page.evaluate(() => window.Playground.ready());
   const orig = shipped(first);
-  await page.evaluate((t) => window.Playground.setText("skill", t), orig + "# mine\n");
+  // Typed by the visitor (source "edit"): an unlabelled setText clears nothing since the
+  // second review (app.js "Cleared texts").
+  await page.evaluate((t) => window.Playground.setText("skill", t, { source: "edit" }), orig + "# mine\n");
   await page.waitForTimeout(600);
   // A link to the same chart with other code, opened in this tab.
   const theirs = orig + "# theirs\n";
@@ -215,7 +220,7 @@ test("item 13: a link over your edits keeps them; a failed start can be retried;
   await expect(page.locator(".link-prior")).toBeHidden();
   expect(await page.evaluate(() => window.Playground.untrusted())).toBe(false);
   // No clipboard: the link goes into the address bar; a reload keeps the kept edits.
-  await page.evaluate((t) => window.Playground.setText("skill", t), orig + "# mine, later\n");
+  await page.evaluate((t) => window.Playground.setText("skill", t, { source: "edit" }), orig + "# mine, later\n");
   await page.locator(".share-link").click();
   await expect(page.locator(".share-link")).toHaveText(/in address bar/);
   expect(page.url()).toContain("#mpl=");

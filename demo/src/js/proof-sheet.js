@@ -6,8 +6,9 @@
 // printed on the figure, its saved size and smallest text, as `proof.py chart.py` prints
 // them, and the bench's checker lines (the classic look for patterns). Escape or × closes
 // it and focus returns to the button; the sheet fits the width, a click (or Enter) shows
-// it at full size, where a mouse drag pans; "png" downloads it. Its styles are added
-// through the CSSOM (the CSP allows no injected <style>), into the page's own site.css.
+// it at full size, where a mouse drag pans; "png" downloads it. Its styles, each scoped
+// to the dialog (.proof-dlg: the row's own proof button shares the class proof-btn),
+// are added through the CSSOM (the CSP allows no injected <style>) into site.css.
 "use strict";
 
 window.ProofSheet = (() => {
@@ -16,26 +17,26 @@ window.ProofSheet = (() => {
     "#playground .proof-dlg { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--pg-inlet); color: var(--pg-ink); }",
     "#playground .proof-dlg[open] { display: flex; flex-direction: column; }",
     "#playground .proof-dlg::backdrop { background: rgb(14 21 29 / 0.9); }",
-    "#playground .proof-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--pg-hair); font: 0.75rem var(--pg-mono); }",
-    "#playground .proof-title { margin: 0; font: inherit; color: var(--pg-strong); }",
-    "#playground .proof-state { flex: 1; margin: 0; color: var(--pg-dim); }",
-    "#playground .proof-btn { min-width: 2.25rem; height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--pg-hair); background: none; color: var(--pg-ink); font: inherit; }",
-    "#playground .proof-btn:hover:not(:disabled) { color: var(--pg-strong); }",
-    "#playground .proof-btn:disabled { color: var(--pg-faint); }",
-    "#playground .proof-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 20rem; }",
-    "#playground .proof-scroll { overflow: auto; overscroll-behavior: contain; cursor: zoom-in; background: #fff; }",
-    "#playground .proof-scroll.actual { cursor: grab; }",
-    "#playground .proof-scroll.panning { cursor: grabbing; user-select: none; }",
-    "#playground .proof-img { display: block; width: 100%; height: auto; }",
-    "#playground .actual .proof-img { width: auto; max-width: none; }",
-    "#playground .proof-img[hidden] { display: none; }",
-    "#playground .proof-report { overflow: auto; padding: 1rem; border-left: 1px solid var(--pg-hair); font-size: 0.8125rem; line-height: 1.45; }",
-    "#playground .proof-report p { margin: 0 0 0.75rem; }",
-    "#playground .proof-h { margin: 1rem 0 0.375rem; font-size: 0.75rem; font-weight: 500; color: var(--pg-dim); }",
-    "#playground .proof-report ul { margin: 0; padding-left: 1rem; }",
-    "#playground .proof-report li + li { margin-top: 0.25rem; }",
+    "#playground .proof-dlg .proof-bar { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-bottom: 1px solid var(--pg-hair); font: 0.75rem var(--pg-mono); }",
+    "#playground .proof-dlg .proof-title { margin: 0; font: inherit; color: var(--pg-strong); }",
+    "#playground .proof-dlg .proof-state { flex: 1; margin: 0; color: var(--pg-dim); }",
+    "#playground .proof-dlg .proof-btn { min-width: 2.25rem; height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--pg-hair); background: none; color: var(--pg-ink); font: inherit; }",
+    "#playground .proof-dlg .proof-btn:hover:not(:disabled) { color: var(--pg-strong); }",
+    "#playground .proof-dlg .proof-btn:disabled { color: var(--pg-faint); }",
+    "#playground .proof-dlg .proof-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 20rem; }",
+    "#playground .proof-dlg .proof-scroll { overflow: auto; overscroll-behavior: contain; cursor: zoom-in; background: #fff; }",
+    "#playground .proof-dlg .proof-scroll.actual { cursor: grab; }",
+    "#playground .proof-dlg .proof-scroll.panning { cursor: grabbing; user-select: none; }",
+    "#playground .proof-dlg .proof-img { display: block; width: 100%; height: auto; }",
+    "#playground .proof-dlg .actual .proof-img { width: auto; max-width: none; }",
+    "#playground .proof-dlg .proof-img[hidden] { display: none; }",
+    "#playground .proof-dlg .proof-report { overflow: auto; padding: 1rem; border-left: 1px solid var(--pg-hair); font-size: 0.8125rem; line-height: 1.45; }",
+    "#playground .proof-dlg .proof-report p { margin: 0 0 0.75rem; }",
+    "#playground .proof-dlg .proof-h { margin: 1rem 0 0.375rem; font-size: 0.75rem; font-weight: 500; color: var(--pg-dim); }",
+    "#playground .proof-dlg .proof-report ul { margin: 0; padding-left: 1rem; }",
+    "#playground .proof-dlg .proof-report li + li { margin-top: 0.25rem; }",
     "#playground .proof-dlg :focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: -2px; }",
-    "@media (max-width: 767px) { #playground .proof-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3fr 2fr; } #playground .proof-report { border-left: 0; border-top: 1px solid var(--pg-hair); } }",
+    "@media (max-width: 767px) { #playground .proof-dlg .proof-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3fr 2fr; } #playground .proof-dlg .proof-report { border-left: 0; border-top: 1px solid var(--pg-hair); } }",
   ];
   const el = (tag, cls, text, attrs) => {
     const e = document.createElement(tag);

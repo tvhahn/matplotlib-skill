@@ -1,7 +1,11 @@
-// The proof control: the word "proof", a small button beside the checker's badge. Like png it needs a live
-// draw, so it follows #dl-png's disabled state. Its first press loads proof-sheet.js
-// (the dialog and its styles, kept out of the first view), then every press opens it:
-// the skill's proof sheet of the chart on view, built by the skill's own proof.py.
+// The proof control: the word "proof", a small button beside the checker's badge. It is
+// always on: when the picture on view is not a live draw of the code on view (before
+// Python, after an edit, a Stop or a link), a press first does what Run would
+// (Playground.prepareProof: start Python, draw the code; a link's code still waits for
+// Run, and the run line says so), the button counting the seconds meanwhile ("proof 7 s",
+// aria-busy), then opens the sheet. Its first opening loads proof-sheet.js (the dialog and
+// its styles, kept out of the first view): the skill's proof sheet of the chart on view,
+// built by the skill's own proof.py.
 "use strict";
 
 (() => {
@@ -15,16 +19,32 @@
   btn.textContent = "proof";
   btn.title = "Proof sheet: phone width, greyscale, colour-blind, the busiest regions at full size, and every number printed";
   btn.setAttribute("aria-haspopup", "dialog");
-  const follow = () => { btn.disabled = png.disabled; };
-  follow();
   // Beside the checker's badge: the proof is the rest of the check.
   const badge = document.getElementById("check-count");
   (badge || png.closest(".downloads") || png).after(btn);
-  new MutationObserver(follow).observe(png, { attributes: true, attributeFilter: ["disabled"] });
 
   let loading = null;
+  let busy = false;
+  function counting(on) {
+    busy = on;
+    clearInterval(counting.timer);
+    if (!on) { btn.textContent = "proof"; btn.removeAttribute("aria-busy"); btn.classList.remove("busy"); return; }
+    const t0 = performance.now();
+    btn.setAttribute("aria-busy", "true");
+    btn.classList.add("busy");
+    const tick = () => { btn.textContent = `proof ${Math.floor((performance.now() - t0) / 1000)} s`; };
+    tick();
+    counting.timer = setInterval(tick, 250);
+  }
   btn.addEventListener("click", async () => {
-    if (document.querySelector("#playground .pg-full[open]")) return; // one modal at a time
+    if (busy || document.querySelector("#playground .pg-full[open]")) return; // one modal at a time
+    if (!P.drawn()) {
+      counting(true);
+      let r;
+      try { r = await P.prepareProof(); } catch (err) { r = { ok: false, error: { message: String(err && err.message || err) } }; }
+      counting(false);
+      if (!r.ok) return; // the run line says why (held, a failed draw or start)
+    }
     loading = loading || new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "proof-sheet.js";

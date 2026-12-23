@@ -285,6 +285,10 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .out.running .pg-matte img { opacity: 0.6; }
 #playground .run-state[data-state="pending"] { color: var(--pg-lamp); letter-spacing: 0.2em; }
 #playground .out.stale .pg-matte img { opacity: 0.35; filter: grayscale(0.6); }
+/* The code on view is not what drew the picture (app.js syncStale): dimmed, its timing
+   gone, until that code is drawn. */
+#playground .out.behind .pg-matte img:not(.ghost) { opacity: 0.45; }
+#playground .timing.behind { visibility: hidden; }
 /* A failed draw names itself on the panel, over the dimmed last good chart (app.js
    showError); the traceback stays under the row. */
 #playground .out-msg {

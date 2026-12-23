@@ -396,7 +396,9 @@ test("proof: a sheet of the plate on view, its numbers, Escape, focus, download,
   const { ctx, page, errors } = await open(browser);
   const btn = page.locator("#dl-proof");
   await expect(btn).toHaveText("proof");
-  await expect(btn).toBeDisabled(); // no live draw yet, like the png download
+  // Enabled before Python (second review, item 5: it was disabled and dropped presses): a
+  // press starts Python and draws first; second.spec covers that.
+  await expect(btn).toBeEnabled();
   await expect(page.locator(".proof-dlg")).toHaveCount(0); // made on first use
   // One visible word more than before, still under the limit.
   const words = await page.evaluate(() => {
