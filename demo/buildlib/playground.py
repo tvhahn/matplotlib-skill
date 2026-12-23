@@ -26,8 +26,9 @@ from buildlib import BuildError, badge_text, issues_html
 
 esc = html.escape
 THUMB_BOX = (240, 150)  # strip thumbnails fit inside this, in pixels (shown at about half)
-# Strip thumbnails that load with the page: as many as a 1440 px window shows (thumbnails
-# are 5rem + 0.5rem gap); the rest are loading="lazy" and come as the strip scrolls.
+# Strip thumbnails that load with the page: as many as the atlas shelf shows at 1440 px
+# (14; each is 4rem tall at its own width, 0.5rem apart, beside the shelf switch); the
+# rest, and the everyday shelf's, are loading="lazy" and come as the strip scrolls.
 STRIP_EAGER = 14
 
 
@@ -149,6 +150,17 @@ def is_plate(e):
     return e.get("kind") == "plate"
 
 
+def shelf_of(e):
+    """The strip shelf an entry sits on: "atlas" (plates) or "everyday" (patterns)."""
+    return "atlas" if is_plate(e) else "everyday"
+
+
+def ground_of(e):
+    """[top, bottom] ground of an entry's picture (plates: buildlib.plates.ground_of;
+    the patterns draw on white). The page fills the chart panel with it."""
+    return e.get("ground") or ["#ffffff", "#ffffff"]
+
+
 def strip_html(ctx, groups, hero):
     """One thumbnail per group, plates first (the entries' order). A pattern group's
     label is catalog strip_labels (one missing fails the build) and its thumbnail is
@@ -171,7 +183,8 @@ def strip_html(ctx, groups, hero):
         on = "true" if gid == group_of(hero) else "false"
         lazy = "" if k < STRIP_EAGER or gid == group_of(hero) else ' loading="lazy"'
         buttons.append(
-            f'<button type="button" class="thumb" data-group="{esc(gid)}" aria-pressed="{on}">'
+            f'<button type="button" class="thumb" data-group="{esc(gid)}" aria-pressed="{on}" '
+            f'data-shelf="{shelf_of(lead)}">'
             f'<span class="thumb-img"><img src="{esc(src)}" width="{w}" height="{h}" alt=""'
             f'{lazy} decoding="async"></span>'
             f'<span class="thumb-label">{esc(label)}</span></button>')
@@ -218,5 +231,13 @@ def build(ctx):
             f'title="{esc(p["hint"])}">{esc(p["label"])}</button>'
             for p in hero.get("presets", [])),
         "PRESETS_HIDDEN": "" if hero.get("presets") else " hidden",
+        # The bench (atlas.js): the shelf the first entry sits on, its ground, its name.
+        "SHELF": shelf_of(hero),
+        "ATLAS_CHECKED": " checked" if plate else "",
+        "EVERYDAY_CHECKED": "" if plate else " checked",
+        "HERO_GROUND": " ".join(ground_of(hero)),
+        "HERO_FORM": esc(hero.get("form") or hero.get("label") or ""),
+        "HERO_FORM_HIDDEN": "" if plate else " hidden",
+        "HERO_USE": esc(f"Use when {hero['use_when']}" if plate and hero.get("use_when") else ""),
     }
     return {"values": values, "manifest": {"strip": list(groups), "palettes": palettes()}}

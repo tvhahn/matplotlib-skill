@@ -432,20 +432,23 @@
   const stripEl = $("pg-pattern");
   const thumbs = [...stripEl.querySelectorAll(".thumb")];
   stripEl.setAttribute("role", "toolbar");
+  // Only the shown shelf's thumbnails take part (atlas.js hides the other shelf's).
+  const shownThumbs = () => thumbs.filter((t) => t.getClientRects().length > 0);
   let openTimer = null;
   const strip = {
     // One tab stop: the open chart's thumbnail (or the focused one while arrowing).
     sync(scroll) {
-      const on = thumbs.find((t) => t.getAttribute("aria-pressed") === "true") || thumbs[0];
-      const focused = thumbs.includes(document.activeElement) ? document.activeElement : on;
+      const vis = shownThumbs(); // the open shelf's (atlas.js)
+      const on = vis.find((t) => t.getAttribute("aria-pressed") === "true") || vis[0];
+      const focused = vis.includes(document.activeElement) ? document.activeElement : on;
       for (const t of thumbs) t.tabIndex = t === focused ? 0 : -1;
       if (scroll && on) strip.reveal(on);
     },
     // Scroll the strip (only the strip, never the page) so a thumbnail is in view and
-    // clear of the fade at its right end.
+    // clear of the fades at its ends.
     reveal(t) {
       const s = stripEl.getBoundingClientRect(), r = t.getBoundingClientRect();
-      const pad = 6, fade = 44;
+      const pad = 44, fade = 44;
       let dx = 0;
       if (r.left < s.left + pad) dx = r.left - s.left - pad;
       else if (r.right > s.right - fade) dx = r.right - (s.right - fade);
@@ -453,13 +456,14 @@
     },
   };
   stripEl.addEventListener("keydown", (e) => {
-    const i = thumbs.indexOf(document.activeElement);
+    const vis = shownThumbs();
+    const i = vis.indexOf(document.activeElement);
     if (i < 0) return;
-    const n = thumbs.length;
+    const n = vis.length;
     const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    const t = thumbs[to];
+    const t = vis[to];
     for (const x of thumbs) x.tabIndex = x === t ? 0 : -1;
     t.focus({ preventScroll: true });
     strip.reveal(t);

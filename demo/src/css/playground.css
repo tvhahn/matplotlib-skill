@@ -1,5 +1,6 @@
 /* The playground (#playground): a strip of chart thumbnails, then the bench, a night
-   code block beside the chart on the paper matte. Everything here is scoped to
+   code block beside the chart panel (atlas.css adds the shelves, the full-size view and
+   the panel's ground). Everything here is scoped to
    #playground (or to the loader it owns), so it cannot restyle other sections.
    Colours come from the blog tokens in theme.css; the fallbacks after each var() are
    the same values, for a build without theme.css. One lamp accent per region: the
@@ -34,33 +35,48 @@
 #playground button:disabled { cursor: default; opacity: 0.5; }
 #playground :focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
 
-/* --- picker: the thumbnail strip and a small dataset select ---------------- */
+/* --- picker: the shelf switch, the thumbnail strip, a small dataset select ------
+   The strip is a contact sheet: every thumbnail at one height and its own width, no
+   label (the label names the button and shows over the picture on hover or focus).
+   atlas.js shows one shelf at a time (section[data-shelf]) and fades the strip's ends
+   where it scrolls (.strip-wrap.can-l / .can-r). */
 #playground .pg-picker { display: flex; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+#playground .strip-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
 #playground .strip {
-  display: flex; gap: 0.5rem; flex: 1 1 auto; min-width: 0;
-  overflow-x: auto; padding: 4px 2.5rem 6px 4px; margin: -4px -4px -6px; scrollbar-width: thin;
-  /* The last tile fades out where the strip overflows; the end padding lets it clear. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-  scrollbar-color: var(--color-steel-700, #334155) transparent;
+  --fade-l: 0rem; --fade-r: 0rem;
+  display: flex; align-items: flex-end; gap: 0.5rem; min-width: 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 6px;
+  padding: 6px; margin: -6px; scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
 }
+#playground .strip::-webkit-scrollbar { display: none; }
+#playground .strip-wrap.can-l .strip { --fade-l: 3rem; }
+#playground .strip-wrap.can-r .strip { --fade-r: 3rem; }
 #playground .thumb {
-  flex: none; width: 5rem; display: flex; flex-direction: column; gap: 0.375rem;
-  padding: 0; border: 0; background: transparent; color: var(--pg-dim);
-  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.75rem; line-height: 1.2; text-align: left;
+  position: relative; flex: none; display: block; padding: 0; border: 0; background: transparent;
+  scroll-snap-align: start;
 }
+/* The other shelf's thumbnails (none hidden without JavaScript: the whole strip shows). */
+html:not(.no-js) #playground[data-shelf="atlas"] .thumb[data-shelf="everyday"],
+html:not(.no-js) #playground[data-shelf="everyday"] .thumb[data-shelf="atlas"] { display: none; }
 #playground .thumb-img {
-  display: block; height: 3.25rem; padding: 3px; background: var(--pg-matte);
-  outline: 1px solid transparent; outline-offset: 2px; opacity: 0.6;
-  transition: opacity 0.15s, outline-color 0.15s;
+  display: block; height: var(--thumb-h, 4rem); outline: 1px solid rgb(148 163 184 / 0.16); outline-offset: 0;
+  opacity: 0.62; transition: opacity 0.15s, outline-color 0.15s;
 }
-#playground .thumb-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
-#playground .thumb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#playground .thumb-img img { display: block; width: auto; height: 100%; max-width: 9.5rem; object-fit: contain; }
+#playground .thumb-label {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 0.125rem 0.3125rem;
+  background: rgb(14 21 29 / 0.88); color: var(--pg-strong);
+  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.6875rem; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  clip-path: inset(50%); pointer-events: none;
+}
+#playground .thumb:hover .thumb-label, #playground .thumb:focus-visible .thumb-label { clip-path: none; }
 #playground .thumb:hover .thumb-img { opacity: 1; }
-#playground .thumb:hover { color: var(--pg-ink); }
-#playground .thumb[aria-pressed="true"] { color: var(--pg-strong); }
-#playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline-color: var(--pg-lamp); }
+#playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
 #playground .thumb:focus-visible { outline: none; }
-#playground .thumb:focus-visible .thumb-img { outline: 2px solid var(--pg-lamp); }
+#playground .thumb:focus-visible .thumb-img { opacity: 1; outline: 2px solid var(--pg-strong); outline-offset: 2px; }
+#playground .thumb[aria-pressed="true"]:focus-visible .thumb-img { outline: 3px solid var(--pg-lamp); }
 #playground .pg-entry {
   flex: none; max-width: 13rem; min-height: 2rem; padding: 0.25rem 0.5rem;
   border: 1px solid var(--pg-hair); border-radius: 0; background: var(--pg-inlet); color: var(--pg-ink);
@@ -86,19 +102,21 @@
   min-width: 0; min-height: 0; display: flex; flex-direction: column;
   background: var(--pg-inlet); border: 1px solid var(--pg-hair);
 }
+/* One line whatever the file names: the tabs scroll inside it, Reset and Run stay. */
 #playground .pg-strip {
-  display: flex; flex-wrap: wrap; align-items: stretch; min-height: var(--pg-strip);
+  display: flex; flex-wrap: nowrap; align-items: stretch; min-height: var(--pg-strip);
   gap: 0; padding: 0; border-bottom: 1px solid var(--pg-hair);
   font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase;
 }
-#playground .tabs { display: flex; align-items: stretch; }
+#playground .tabs { display: flex; align-items: stretch; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#playground .tab { flex: none; white-space: nowrap; }
 #playground .tab {
   padding: 0 0.625rem; min-height: var(--pg-strip); border: 0; border-right: 1px solid var(--pg-hair-soft);
   background: transparent; color: var(--pg-faint); font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
 #playground .tab:hover { color: var(--pg-ink); }
 #playground .tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--pg-lamp); color: var(--pg-strong); }
-#playground .strip-actions { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; padding-right: 0.375rem; }
+#playground .strip-actions { margin-left: auto; flex: none; display: flex; align-items: center; gap: 0.25rem; padding-right: 0.375rem; }
 /* "Edited" is a lamp dot (its word is for screen readers), so the strip never grows
    or wraps when the code changes and the code never moves under a scrub. */
 #playground .dirty { flex: none; width: 0.375rem; height: 0.375rem; margin: 0 0.5rem; border-radius: 50%; background: var(--pg-lamp); }
@@ -224,25 +242,31 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .preset-list { display: flex; gap: 0.5rem; }
 #playground .preset { flex: none; white-space: nowrap; background: transparent; }
 
-/* --- output: the chart on the paper matte, one row under it ------------------ */
+/* --- output: the chart panel, one row under it ------------------------------ */
 #playground .pg-fig { margin: 0; position: relative; }
-/* The matte keeps one shape whatever the chart's: the image is placed inside it, out of
-   flow, so a tall chart can never stretch the bench (it is letterboxed instead). */
+/* The panel: one box of a fixed height on a wide screen (it fills the window under the
+   strip), whatever the chart's shape; the picture is contained in it, out of flow, so a
+   tall or wide page never stretches the bench and the code beside it, and the live PNG
+   replaces the static picture in the same box. The panel takes the picture's own ground
+   (--g1 at the top, --g2 at the bottom; atlas.js sets them through CSSOM from the
+   manifest's ground and from each picture shown), so a poster sits on its paper and a
+   night sky on its night, not on a mat. A pattern keeps 12px of its white around it. */
 #playground .pg-matte {
-  position: relative; aspect-ratio: 4 / 3; max-height: calc(100svh - 21rem); min-height: 16rem;
-  background: var(--pg-matte);
+  --g1: #f4f5f7; --g2: var(--g1);
+  position: relative; height: clamp(20rem, calc(100svh - 25rem), 46rem);
+  background: linear-gradient(var(--g1), var(--g2));
+  outline: 1px solid rgb(148 163 184 / 0.14); outline-offset: 0;
 }
 #playground .pg-matte img {
-  position: absolute; inset: 12px; display: block; width: calc(100% - 24px); height: calc(100% - 24px);
+  position: absolute; inset: var(--inset, 0); display: block;
+  width: calc(100% - 2 * var(--inset, 0px)); height: calc(100% - 2 * var(--inset, 0px));
   object-fit: contain; transition: opacity 0.15s;
 }
+#playground .out[data-kind="pattern"] .pg-matte { --inset: 12px; }
 /* The cross-fade: app.js stacks the previous chart on a ghost <img> in the same box and
    fades it out once the new one has decoded. Absolute at every width, so it never moves
    the layout. */
-#playground .pg-matte img.ghost {
-  position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px);
-  object-fit: contain; pointer-events: none; opacity: 1; transition: opacity 0.18s ease-out;
-}
+#playground .pg-matte img.ghost { pointer-events: none; opacity: 1; transition: opacity 0.18s ease-out; }
 #playground .pg-matte img.ghost.fading { opacity: 0; }
 #playground .out.running .pg-matte img { opacity: 0.6; }
 #playground .run-state[data-state="pending"] { color: var(--pg-lamp); letter-spacing: 0.2em; }
@@ -286,38 +310,36 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .stdout summary { cursor: pointer; color: var(--pg-dim); font-family: var(--pg-mono); }
 #playground .stdout pre { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; background: var(--pg-inlet); font-family: var(--pg-mono); font-size: 0.75rem; overflow: auto; max-height: 12rem; }
 
-/* --- loading and failure --------------------------------------------------- */
-#playground .loader {
-  position: fixed; top: 5.25rem; right: 1rem; z-index: 20; width: 13rem;
-  padding: 0.625rem 0.875rem; background: var(--color-steel-900, #0f172a); border: 1px solid var(--color-steel-700, #334155);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
-  font-family: var(--pg-mono); font-size: 0.75rem;
-}
-#playground .loader-head { margin: 0 0 0.375rem; display: flex; justify-content: space-between; gap: 0.5rem; white-space: nowrap; color: var(--pg-strong); }
-#playground #loader-time { color: var(--pg-dim); }
-#playground .loader progress { display: block; width: 100%; height: 3px; accent-color: var(--pg-lamp); }
+/* --- failure (the #loader card is retired: share.css hides it, Run is the loader) --- */
 #playground .failed { margin: 1rem 0 0; padding: 0.625rem 0.875rem; border-left: 2px solid #f87171; color: var(--pg-err); font-size: 0.875rem; }
 
-/* --- narrower screens: one column, the chart under the code ---------------- */
+/* --- narrower screens: one column, the chart above the code ---------------- */
 @media (max-width: 899px) {
-  #playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "code-foot" "fig" "fig-foot"; }
-  #playground .code-foot { margin-bottom: 1.5rem; }
+  /* One column, the chart first and large, then its row, then the code. */
+  #playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "fig-foot" "code" "code-foot"; }
+  #playground .out-foot { margin-bottom: 1.25rem; }
   #playground .editor { flex: none; height: clamp(18rem, 52vh, 34rem); }
-  #playground .pg-matte { aspect-ratio: auto; max-height: none; min-height: 0; padding: 12px; }
-  #playground .pg-matte img { position: static; width: 100%; height: auto; max-height: 75vh; }
+  /* The panel hugs the picture (its width and height attributes give the shape before it
+     loads); a very tall page stops at 72% of the screen and sits on its ground. */
+  #playground .pg-matte { height: auto; }
+  #playground .pg-matte img { position: static; width: 100%; height: auto; max-height: 72svh; }
+  #playground .out[data-kind="pattern"] .pg-matte { padding: 12px; }
+  #playground .out[data-kind="pattern"] .pg-matte img { width: 100%; height: auto; }
+  #playground .pg-matte img.ghost { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #playground .out[data-kind="pattern"] .pg-matte img.ghost { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
 }
 @media (max-width: 599px) {
+  /* The strip runs to the screen's edges: a thumbnail cut by the edge says "swipe". */
   #playground .pg-picker { flex-wrap: wrap; }
-  #playground .strip { flex-basis: 100%; }
-  #playground .thumb { width: 4.5rem; }
-  #playground .thumb-img { height: 3rem; }
+  #playground .strip-wrap { flex-basis: 100%; margin-inline: -1rem; }
+  #playground .strip { margin: -6px 0; padding: 6px 1rem; scroll-padding-inline: 1rem; }
+  #playground { --thumb-h: 3.5rem; }
   #playground .pg-entry { max-width: none; width: 100%; min-height: 2.5rem; }
   #playground .pg-strip { letter-spacing: 0.06em; }
   #playground .tab { padding: 0 0.5rem; }
   #playground .strip-actions { padding-right: 0.25rem; }
   #playground .strip-btn { padding: 0 0.375rem; }
   #playground .downloads { margin-left: 0; }
-  #playground .loader { top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   #playground .pg-matte img, #playground .pg-matte img.ghost, #playground .thumb-img { transition: none; }

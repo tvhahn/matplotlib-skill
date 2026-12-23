@@ -1,1 +1,133 @@
-/* Atlas/Everyday switch and the plate bench. */
+/* The bench for the atlas (atlas.js): the shelf switch, the strip's ends, the plate's
+   name under the panel, the full-size button and view, and the draw bar. Classes only
+   (G4 holds every #id in site.css to the static markup); colours are the --pg-* tokens
+   of playground.css. One lamp accent: the open thumbnail. */
+
+/* --- the shelf switch: two words stacked beside the strip --------------------- */
+#playground .shelf {
+  flex: none; display: flex; flex-direction: column; gap: 0.125rem; margin: 0; padding: 0; border: 0;
+  min-width: 0;
+}
+#playground .shelf-opt { position: relative; display: block; cursor: pointer; }
+#playground .shelf-opt input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+#playground .shelf-opt span {
+  display: block; padding: 0.3125rem 0.625rem 0.3125rem 0.75rem; border-left: 1px solid var(--pg-hair);
+  color: var(--pg-faint); font-family: var(--pg-mono); font-size: 0.6875rem; line-height: 1.25rem;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+#playground .shelf-opt:hover span { color: var(--pg-ink); }
+#playground .shelf-opt input:checked + span { color: var(--pg-strong); border-left: 2px solid var(--pg-strong); padding-left: calc(0.75rem - 1px); }
+#playground .shelf-opt input:focus-visible + span { outline: 2px solid var(--pg-lamp); outline-offset: 1px; }
+/* Moved by something other than the switch (a link, your CSV): the new shelf glows once. */
+#playground .shelf-opt.moved span { animation: shelf-moved 1.4s ease-out; }
+@keyframes shelf-moved { 0%, 35% { color: var(--pg-lamp); border-left-color: var(--pg-lamp); } }
+.no-js #playground .shelf, .no-js #playground .full-open { display: none; }
+
+/* --- the strip's ends: small arrows over the fades (pointer screens only) --------- */
+#playground .strip-nav {
+  position: absolute; top: 50%; z-index: 2; display: none; place-items: center;
+  width: 1.75rem; height: 1.75rem; margin-top: -0.875rem; padding: 0; border: 1px solid var(--pg-hair);
+  background: rgb(14 21 29 / 0.85); color: var(--pg-ink);
+}
+#playground .strip-nav svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#playground .strip-nav:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+#playground .strip-prev { left: -0.25rem; }
+#playground .strip-next { right: -0.25rem; }
+@media (hover: hover) and (pointer: fine) {
+  #playground .strip-wrap.can-l .strip-prev, #playground .strip-wrap.can-r .strip-next { display: grid; }
+}
+
+/* --- under the panel: the plate's name ---------------------------------------- */
+#playground .pg-form {
+  color: var(--pg-ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.25rem;
+}
+/* The "+ csv" button belongs to the everyday charts (a plate takes no CSV; a file dropped
+   on the atlas opens the everyday chart that draws it). */
+#playground[data-shelf="atlas"] .od-pick { display: none; }
+
+/* --- the full-size button (first in the row under the panel) and the panel's pointer */
+#playground .pg-matte img:not(.ghost) { cursor: zoom-in; }
+#playground .pg-matte { scroll-margin-top: 4.5rem; } /* Run brings it back on one column */
+#playground .full-open {
+  flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0;
+  border: 1px solid var(--pg-hair); background: transparent; color: var(--pg-ink);
+}
+#playground .full-open svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+#playground .full-open:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+@media (pointer: coarse) { #playground .full-open { width: 2.5rem; height: 2.5rem; } }
+
+/* --- a long draw: a lamp line along the panel's foot, filled by atlas.js (--p) ---- */
+#playground .draw-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 3px; pointer-events: none;
+  background: var(--pg-lamp); transform-origin: left center; transform: scaleX(var(--p, 0));
+  opacity: 0; transition: transform 0.25s linear, opacity 0.3s;
+}
+#playground .out.drawing .draw-bar { opacity: 1; }
+#playground .strip-run .run-est {
+  margin-left: 0.375rem; color: var(--pg-dim); text-transform: none; letter-spacing: 0.02em;
+}
+#playground .strip-run.loading .run-est, #playground .strip-run.drawing .run-est { display: none; }
+#playground .strip-run.drawing .run-label { text-transform: none; letter-spacing: 0.04em; }
+
+/* --- the full-size view: a modal <dialog> on the figure's own ground --------------- */
+#playground .pg-full {
+  --g1: #f4f5f7; --g2: var(--g1);
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: linear-gradient(var(--g1), var(--g2)); color: var(--pg-ink);
+}
+#playground .pg-full[open] { display: flex; flex-direction: column; }
+#playground .pg-full::backdrop { background: rgb(14 21 29 / 0.9); }
+#playground .full-bar {
+  flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: rgb(14 21 29 / 0.92); border-bottom: 1px solid var(--pg-hair);
+}
+#playground .full-text {
+  flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.25rem;
+}
+#playground .full-name { color: var(--pg-strong); font-weight: 500; }
+#playground .full-use { margin-left: 0.5rem; color: var(--pg-dim); }
+#playground .full-btn {
+  flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: 1px solid var(--pg-hair); background: transparent; color: var(--pg-ink);
+}
+#playground .full-btn:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+#playground .full-btn[aria-pressed="true"] { background: var(--color-steel-800, #1c2536); color: var(--pg-strong); }
+#playground .full-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#playground .full-scroll {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  display: block; cursor: zoom-in;
+}
+#playground .full-scroll:focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: -2px; }
+/* Fit: the whole page on the screen. Actual: one picture pixel to one CSS pixel; drag
+   or scroll to move around (atlas.js keeps the clicked point under the pointer). */
+#playground .full-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#playground .full-scroll.actual { display: grid; place-items: start; cursor: grab; }
+#playground .full-scroll.actual .full-img { width: var(--nat-w); max-width: none; height: auto; max-height: none; margin: auto; }
+#playground .full-scroll.panning { cursor: grabbing; user-select: none; }
+html.pg-full-open { overflow: hidden; }
+@media (max-width: 599px) {
+  /* The switch is one row over the strip; the open shelf is underlined. */
+  #playground .shelf { flex-direction: row; gap: 1.25rem; }
+  #playground .shelf-opt span, #playground .shelf-opt input:checked + span {
+    padding: 0.5rem 0 0.375rem; border-left: 0; border-bottom: 2px solid transparent;
+  }
+  #playground .shelf-opt input:checked + span { border-bottom-color: var(--pg-strong); }
+  #playground .full-use { display: none; }
+  /* Long file names scroll in the code strip; the cut one fades out before Reset. */
+  #playground .tabs { mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+  #playground .full-bar { padding-left: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #playground .shelf-opt span, #playground .full-open, #playground .draw-bar { transition: none; }
+  #playground .shelf-opt.moved span { animation: none; }
+}
+@media (forced-colors: active) {
+  #playground .shelf-opt input:checked + span { border-left-color: Highlight; }
+  #playground .draw-bar { background: Highlight; }
+}

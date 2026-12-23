@@ -1,9 +1,18 @@
-<section id="playground" class="pg" aria-label="Playground">
+<section id="playground" class="pg" aria-label="Playground" data-shelf="{{SHELF}}">
   <p id="status" class="visually-hidden" role="status" aria-live="polite">Pre-rendered</p>
 
   <div class="pg-picker">
-    <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
+    <fieldset class="shelf">
+      <legend class="visually-hidden">Shelf</legend>
+      <label class="shelf-opt"><input type="radio" name="shelf" value="atlas" autocomplete="off"{{ATLAS_CHECKED}}><span>Atlas</span></label>
+      <label class="shelf-opt"><input type="radio" name="shelf" value="everyday" autocomplete="off"{{EVERYDAY_CHECKED}}><span>Everyday</span></label>
+    </fieldset>
+    <div class="strip-wrap">
+      <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
 {{PG_STRIP}}
+      </div>
+      <button type="button" class="strip-nav strip-prev" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button type="button" class="strip-nav strip-next" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
     </div>
     <select id="pg-entry" class="pg-entry" aria-label="Dataset"{{ENTRY_HIDDEN}}>
 {{PG_ENTRY_OPTIONS}}
@@ -47,14 +56,17 @@
       </div>
     </div>
 
-    <figure class="pg-fig out" id="out">
+    <figure class="pg-fig out" id="out" data-ground="{{HERO_GROUND}}">
       <div class="pg-matte">
         <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="{{SKILL_ALT}}" fetchpriority="high">
+        <span class="draw-bar" aria-hidden="true"></span>
       </div>
       <figcaption class="visually-hidden">Output of <span id="out-label">{{SKILL_TAB}}</span></figcaption>
     </figure>
     <div class="out-foot">
       <div class="out-row">
+        <button type="button" class="full-open" aria-haspopup="dialog" aria-label="Full size" title="Full size"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
+        <span class="pg-form"{{HERO_FORM_HIDDEN}}>{{HERO_FORM}}</span>
         <div id="switch" class="switch" role="group" aria-label="Show"{{BEFORE_HIDDEN}}>
           <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
           <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
@@ -86,6 +98,17 @@
   </div>
 
   <p id="failed" class="failed" role="alert" hidden></p>
+
+  <dialog class="pg-full" aria-labelledby="full-name">
+    <div class="full-bar">
+      <p class="full-text"><span class="full-name" id="full-name">{{HERO_FORM}}</span> <span class="full-use">{{HERO_USE}}</span></p>
+      <button type="button" class="full-btn full-zoom" aria-pressed="false" aria-label="Actual size" title="Actual size"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg></button>
+      <button type="button" class="full-btn full-close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+    <div class="full-scroll" tabindex="0" role="region" aria-label="Figure at full size">
+      <img class="full-img" alt="" width="{{SKILL_W}}" height="{{SKILL_H}}" decoding="async">
+    </div>
+  </dialog>
 
   <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
   <script type="application/json" id="config">{"pyodide_cdn":"{{PYODIDE_CDN}}","hero":"{{HERO_ID}}"}</script>
