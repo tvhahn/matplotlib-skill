@@ -428,7 +428,7 @@ test("a long draw stops: another chart restarts Python and draws; Run stops a dr
   await page.click("#run");
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "stopped", { timeout: 120000 });
   await expect(page.locator("#run .run-label")).toHaveText("▶ Run");
-  await expect(page.locator("#run")).toHaveAccessibleName("▶ Run");
+  await expect(page.locator("#run")).toHaveAccessibleName(/^▶ Run \d+ s$/); // Run and its expected time, no "Stop"
   await expect(page.locator("#out-img")).toHaveAttribute("src", rp.variants.skill.prerender);
   await expect(page.locator("#run-error")).toBeHidden();
   expect(await page.evaluate((id) => window.__ev.filter((x) => x.entry === id).length, rp.id)).toBe(0);
