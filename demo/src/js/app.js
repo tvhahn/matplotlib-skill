@@ -408,7 +408,14 @@
     $("switch").hidden = !before;
     $("tab-skill").textContent = skillName(rec);
     $("out-label").textContent = skillName(rec);
-    $("tab-data").textContent = dataName(rec);
+    // The stem is visually hidden on a phone (CSS), so the tab reads ".csv" there and
+    // both tabs fit the strip beside Reset and Run; its name stays the whole file name.
+    const dn = dataName(rec), dot = dn.lastIndexOf(".");
+    const stem = document.createElement("span");
+    stem.className = "tab-stem";
+    stem.textContent = dot > 0 ? dn.slice(0, dot) : dn;
+    $("tab-data").replaceChildren(stem, dot > 0 ? dn.slice(dot) : "");
+    $("tab-data").title = dn;
     $("tab-data").hidden = isPlate(rec) && rec.data_tab === "none";
     $("dl-data").textContent = dataName(rec);
     $("dl-data").hidden = !rec.data;

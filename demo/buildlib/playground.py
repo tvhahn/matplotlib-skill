@@ -70,6 +70,12 @@ def thumb_png(native_png):
     return out.getvalue(), im.size
 
 
+def split_ext(name):
+    """("climate-poster", ".csv"); a name without a dot is all stem."""
+    stem, dot, ext = name.rpartition(".")
+    return (stem, dot + ext) if stem else (name, "")
+
+
 def og_image(ctx, hero):
     """img/og.png, 1200x630: the title over the inlet ground, the first chart on the matte."""
     import matplotlib
@@ -234,6 +240,10 @@ def build(ctx):
         "ISSUES_HIDDEN": "" if skill["issues"] else " hidden",
         "SKILL_CODE": esc((ctx.ship_dir / skill["script"]).read_text()),
         "DATA_NAME": esc(data_name(hero) if hero.get("data_as") else "data"),
+        # The data tab's name in two parts: on a phone only the extension shows (the
+        # stem is visually hidden, still in the tab's name), so both tabs fit the strip.
+        "DATA_STEM": esc(split_ext(data_name(hero) if hero.get("data_as") else "data")[0]),
+        "DATA_EXT": esc(split_ext(data_name(hero) if hero.get("data_as") else "data")[1]),
         "DATA_HIDDEN": " hidden" if plate and hero.get("data_tab") == "none" else "",
         "DL_DATA_HIDDEN": "" if hero.get("data") else " hidden",
         "SVG_HIDDEN": " hidden" if plate and not hero.get("svg") else "",

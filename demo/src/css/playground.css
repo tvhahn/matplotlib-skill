@@ -336,7 +336,10 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
   #playground { --thumb-h: 3.5rem; }
   #playground .pg-entry { max-width: none; width: 100%; min-height: 2.5rem; }
   #playground .pg-strip { letter-spacing: 0.06em; }
-  #playground .tab { padding: 0 0.5rem; }
+  #playground .tab { position: relative; padding: 0 0.5rem; }
+  /* The data tab shows its extension only (".csv"): the stem is the plate's own name or
+     in its title, and with it both file tabs, Reset and Run did not fit 390 px. */
+  #playground .tab-stem { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #playground .strip-actions { padding-right: 0.25rem; }
   #playground .strip-btn { padding: 0 0.375rem; }
   #playground .downloads { margin-left: 0; }
