@@ -30,7 +30,13 @@
 // matplotlib wheel was fetched again); the page's own files are revalidated (cache: "no-cache"), so a stale HTTP
 // copy of an older build is never stored under this build's name.
 // Requests from the Python worker (a blob: worker) go through this worker too: Chromium
-// gives a blob: worker its creator's service worker.
+// gives a blob: worker its creator's service worker. Not the first Python worker of a
+// first visit, though: it starts before this worker is registered, and claim() does not
+// reach it. So the page also posts { type: "keep", urls, packages } (share.js) for what
+// its draws used: a plate's data files and picture, and the Pyodide packages it loaded
+// (scipy). This worker caches those it lacks: own files under LAZY only, packages with
+// their dependencies from pyodide-lock.json. A plate drawn on a first visit then draws
+// offline as well.
 "use strict";
 
 const PREFIX = "mpl-demo-";
@@ -165,8 +171,39 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// share.js asks for these numbers in tests ("stats"); nothing else is accepted.
+async function keep(urls, packages) {
+  const have = await caches.open(PAGE_CACHE);
+  const tasks = [];
+  for (const u of urls) {
+    const url = new URL(String(u), SCOPE).href;
+    if (!isOwn(url) || !LAZY.some((p) => url.slice(SCOPE.length).startsWith(p))) continue;
+    tasks.push(have.match(url).then((hit) => hit || fetchAndPut(PAGE_CACHE, ownRequest(new Request(url)), url)));
+  }
+  if (CDN && packages.length) {
+    const lock = await caches.match(CDN + "pyodide-lock.json", { cacheName: PY_CACHE });
+    const pkgs = lock ? (await lock.json()).packages || {} : {};
+    const files = new Set();
+    const walk = (name) => {
+      const p = pkgs[name];
+      if (!p || files.has(p.file_name)) return;
+      files.add(p.file_name);
+      (p.depends || []).forEach(walk);
+    };
+    packages.forEach((n) => walk(String(n)));
+    const py = await caches.open(PY_CACHE);
+    for (const f of files) tasks.push(py.match(CDN + f).then((hit) => hit || fetchAndPut(PY_CACHE, cdnRequest(CDN + f))));
+  }
+  await Promise.allSettled(tasks);
+}
+
+// share.js asks for these numbers in tests ("stats") and posts "keep" (above); nothing
+// else is accepted.
 self.addEventListener("message", (event) => {
+  const d = event.data;
+  if (d && d.type === "keep" && Array.isArray(d.urls)) {
+    event.waitUntil(keep(d.urls.slice(0, 200), Array.isArray(d.packages) ? d.packages.slice(0, 8) : []).catch(() => {}));
+    return;
+  }
   if (event.data !== "stats" || !event.source) return;
   // What this worker's own fetches cost on the wire (jsDelivr sends Timing-Allow-Origin).
   const res = performance.getEntriesByType("resource").filter((e) => isCdn(e.name));

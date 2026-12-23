@@ -427,6 +427,24 @@
   const later = (fn) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 5000 }) : fn()), 3000);
   P.on("live", () => later(registerSW));
   if ("serviceWorker" in navigator && navigator.serviceWorker.controller) registerSW();
+  // What the draws used, for the service worker to keep (sw.js "keep"): on a first visit
+  // the Python worker starts before the service worker exists, and its fetches pass it by.
+  const used = { urls: new Set(), packages: new Set() };
+  function keep() {
+    const c = "serviceWorker" in navigator && navigator.serviceWorker.controller;
+    if (!c || !used.urls.size) return;
+    c.postMessage({ type: "keep", urls: [...used.urls], packages: [...used.packages] });
+  }
+  P.on("result", ({ entry }) => {
+    const m = P.manifest();
+    const rec = m && m.entries.find((e) => e.id === entry);
+    if (!rec || rec.kind !== "plate") return;
+    for (const f of rec.data_files || []) used.urls.add(f.url);
+    if (rec.variants.skill.prerender) used.urls.add(rec.variants.skill.prerender);
+    for (const n of rec.needs || []) used.packages.add(n);
+    keep();
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", keep);
 
   // ---------------------------------------------------------------- strip
   const stripEl = $("pg-pattern");

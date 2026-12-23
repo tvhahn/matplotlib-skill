@@ -887,7 +887,11 @@
       if (err.cancelled) return { ok: false, cancelled: true }; // stopDraw: no error to show
       const error = err.timeout
         ? { message: `Stopped: ${fileName(script)} ran for more than ${Math.round(watchdog(entryRec()) / 1000)} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
-        : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
+        : !navigator.onLine
+          // Offline, a chart never drawn here has no data or picture in the cache: the
+          // service worker keeps a plate's files once it was opened online.
+          ? { message: "Offline: this chart's files are not on this device yet. Open it once while online.", traceback: "", line: null }
+          : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
       showError(script, error);
       emit("error", { entry, script, reason: opts.reason, quiet: false, error });
       if (err.timeout) {

@@ -137,6 +137,13 @@
       else setGround("#0e151d");
     } catch { /* a picture the canvas may not read: keep the manifest's ground */ }
   }
+  // A picture that cannot load (offline, a plate never opened online: its jpg is cached
+  // only once shown) is hidden rather than shown broken, and the run line says why.
+  outImg.addEventListener("error", () => {
+    out.classList.add("missing");
+    if (!navigator.onLine) $("run-state").textContent = "Offline: this chart's picture is not on this device yet.";
+  });
+  outImg.addEventListener("load", () => out.classList.remove("missing"));
   new MutationObserver(() => {
     const src = outImg.getAttribute("src");
     if (src) sample(src);

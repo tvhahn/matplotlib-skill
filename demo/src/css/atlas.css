@@ -123,6 +123,9 @@ html.pg-full-open { overflow: hidden; }
   #playground .full-bar { padding-left: 0.75rem; }
 }
 
+/* A picture that failed to load (offline) is hidden, not shown broken. */
+#playground .out.missing .pg-matte > img:not(.ghost) { visibility: hidden; }
+
 @media (prefers-reduced-motion: reduce) {
   #playground .shelf-opt span, #playground .full-open, #playground .draw-bar { transition: none; }
   #playground .shelf-opt.moved span { animation: none; }

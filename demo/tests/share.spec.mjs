@@ -451,6 +451,60 @@ test("service worker: registers after live, caches Pyodide, warm start, offline"
   await ctx.close();
 });
 
+// Plates offline. The service worker keeps a plate's picture and data once they were
+// used online (not precached: 29 pictures and their data are 15 MB); scipy is kept once a
+// plate loaded it. A plate never opened online fails offline, quietly, and says so.
+test("service worker: plates visited online draw offline (scipy too); an unvisited one says so", async ({ browser }) => {
+  test.setTimeout(600000);
+  const plates = manifest.entries.filter((e) => e.kind === "plate");
+  const pause = plates.find((e) => e.id === "winter-sky");
+  const sci = plates.find((e) => e.id === "ship-tracks");
+  const never = plates.find((e) => e.id === "quake-globe");
+  const ctx = await browser.newContext(DESKTOP);
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  await goLive(page);
+  await expect.poll(() => page.evaluate(async () => {
+    const r = await navigator.serviceWorker.getRegistration();
+    return !!(r && r.active && r.active.state === "activated" && navigator.serviceWorker.controller);
+  }), { timeout: 120000 }).toBe(true);
+  const drawn = (p, id, ms = 240000) => p.waitForFunction((id) => window.__demo.last && window.__demo.last.entry === id, id, { timeout: ms });
+  for (const e of [pause, sci]) {
+    await page.evaluate((id) => window.Playground.selectEntry(id), e.id);
+    if (e.live === "run") await page.locator("#run").click();
+    await drawn(page, e.id);
+  }
+  // The first Python worker started before the service worker: the page told it what
+  // the draws used (sw.js "keep"), so the plates' data and scipy are in its caches.
+  const want = [first, pause, sci].flatMap((e) => e.data_files.map((f) => f.url));
+  await expect.poll(() => page.evaluate(async (want) => {
+    const names = await caches.keys();
+    const page = await caches.open(names.find((n) => n.startsWith("mpl-demo-page-")));
+    const py = await caches.open(names.find((n) => n.startsWith("mpl-demo-py-")));
+    const have = await Promise.all(want.map((u) => page.match(new URL(u, location.href).href)));
+    const sci = (await py.keys()).some((r) => /\/scipy-[^/]*\.whl$/.test(r.url));
+    return have.every(Boolean) && sci;
+  }, want), { timeout: 120000 }).toBe(true);
+  await ctx.setOffline(true);
+  await page.reload();
+  await goLive(page); // the reload reopens ship-tracks (session keep); Run draws it
+  await drawn(page, sci.id);
+  for (const e of [first, pause, sci]) {
+    await page.evaluate((id) => window.Playground.selectEntry(id), e.id);
+    if (e.live === "run") await page.locator("#run").click();
+    await drawn(page, e.id);
+    expect(await page.evaluate(() => window.__demo.last.counts)).toEqual(e.variants.skill.counts);
+  }
+  await page.evaluate((id) => window.Playground.selectEntry(id), never.id);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "error", { timeout: 60000 });
+  await expect(page.locator("#err-head")).toContainText("Offline");
+  await page.screenshot({ path: join(SCREENS, "share-1440-offline-unvisited.png") });
+  await ctx.setOffline(false);
+  expect(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource|Failed to fetch/.test(e))).toEqual([]);
+  await ctx.close();
+});
+
 test("service worker: a new build replaces the old one (page cache swapped, Pyodide cache kept)", async ({ browser }) => {
   // Two builds behind one URL: A is the build under test, B a copy with another build id
   // and a marked share.js. The server's folder is a symlink flipped from A to B.
