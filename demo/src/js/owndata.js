@@ -424,9 +424,10 @@
   };
   const titled = (name) => words(unitOf(name)[0]).split(" ").map((w, k) =>
     (k && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
-  // Text going into a Python string literal: backslashes, quotes, newlines, and $ (two $
-  // in one label would switch on mathtext; \$ draws a plain dollar sign).
-  const lit = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ").replace(/\$/g, "\\\\$");
+  // Text going into a Python string literal: backslashes, quotes, every control
+  // character (a raw \r ends the line, as \n does), and $ (two $ in one label would
+  // switch on mathtext; \$ draws a plain dollar sign).
+  const lit = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\x00-\x1f\x7f\x85\u2028\u2029]/g, " ").replace(/\$/g, "\\\\$");
   const fmtFor = (p) => (!p || p.type !== "number" ? ".1f" : p.unit && !p.binary ? ".0%" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 10 ? ".2f" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 100 ? ".1f" : ",.0f");
   const PCT = /(%|pct|percent|share|rate)/i;
 
@@ -459,7 +460,7 @@
     const opts = [];
     if (table.sep !== ",") opts.push(`sep=${table.sep === "\t" ? '"\\t"' : py(table.sep)}`);
     if (table.decimal !== ".") opts.push(`decimal=${py(table.decimal)}`);
-    L.push(`# --- your data: ${(fileName || "pasted").replace(/[\r\n]/g, " ")}, ${table.rows.toLocaleString("en-US")} rows; read in this tab, never uploaded ---`);
+    L.push(`# --- your data: ${(fileName || "pasted").replace(/[\x00-\x1f\x7f\x85\u2028\u2029]/g, " ")}, ${table.rows.toLocaleString("en-US")} rows; read in this tab, never uploaded ---`);
     L.push(`src = pd.read_csv(${py(dataAs)}${opts.length ? ", " + opts.join(", ") : ""})`);
     const prof = (c) => table.profile.find((p) => p.name === c);
     const colExpr = (f, c, spec) => {
