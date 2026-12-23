@@ -249,6 +249,9 @@ def main():
     js_refs = []
     for name in ("app.js", "worker.js"):
         js_refs += [(name, m) for m in re.findall(r"""fetch\(\s*["']([^"']+)["']""", (SHIP / name).read_text())]
+    # A script loaded on demand from another (proof.js loads proof-sheet.js: s.src = "...").
+    for p in sorted(SHIP.glob("*.js")):
+        js_refs += [(p.name, m) for m in re.findall(r"""\.src\s*=\s*["']([^"'/]+\.js)["']""", p.read_text())]
     # share.js registers the service worker, sw.js?b=..., at the folder root.
     if (SHIP / "share.js").is_file():
         js_refs += [("share.js", m) for m in re.findall(

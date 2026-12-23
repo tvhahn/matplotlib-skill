@@ -260,7 +260,40 @@ for (const e of PLAYABLE) {
     presets.push({ entry: e.id, preset: pr.id, counts: out.counts, expected: pr.counts, ok });
   }
 }
+// Plate presets (the "Try" chips), applied as the page applies them (first match), give
+// the native counts; the four "run" plates' presets are left to the build (minutes here).
+for (const e of PLATES) {
+  if (e.live === "run") continue;
+  for (const pr of e.presets || []) {
+    for (const f of e.data_files) putRepo(f.repo_path, shipped(f.url));
+    let code = shipped(e.variants.skill.script).toString("utf8");
+    for (const ed of pr.edits) code = code.replace(ed.old, () => ed.new);
+    const res = pyodide.globals.get("runtime").render_plate(code, REPO, e.run_path);
+    const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+    res.destroy();
+    const ok = out.ok && JSON.stringify(out.counts) === JSON.stringify(pr.counts);
+    if (!ok) failed = true;
+    presets.push({ entry: e.id, preset: pr.id, counts: out.counts, expected: pr.counts, ok, error: out.ok ? undefined : out.error });
+  }
+}
+// The proof control: the skill's proof.py, shipped as is, builds a sheet in Pyodide.
+let proofCheck = null;
+{
+  const e = manifest.entries.find((x) => x.id === "climate-poster");
+  pyodide.FS.writeFile("/home/pyodide/demo/proof.py", shipped("py/proof.py"));
+  for (const f of e.data_files) putRepo(f.repo_path, shipped(f.url));
+  pyodide.globals.get("runtime").render_plate.callKwargs(shipped(e.variants.skill.script).toString("utf8"), REPO, e.run_path, { keep: "climate-poster/skill" }).destroy();
+  const t = performance.now();
+  const res = pyodide.globals.get("runtime").proof_sheet("climate-poster/skill");
+  const out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+  res.destroy();
+  const ok = out.ok && out.size_px[0] === 1500 && out.numbers.length > 0;
+  if (!ok) failed = true;
+  proofCheck = { ok, size_px: out.size_px, numbers: out.numbers && out.numbers.length, ms: out.ms, wall_ms: Math.round(performance.now() - t), error: out.error };
+  console.error(`proof sheet: ${ok ? "ok" : "FAIL"} ${proofCheck.wall_ms} ms`);
+}
 // A failing script comes back as a structured error with the user's line number.
+pyodide.FS.mkdirTree("/home/pyodide/work"); // not made yet when G3_ONLY skips the patterns
 const errRes = pyodide.globals.get("runtime").render("x = 1\ny = undefined_name\n", "/home/pyodide/work", "user.py");
 const errOut = errRes.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
 errRes.destroy();
@@ -270,7 +303,7 @@ const summary = {
   pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING },
   timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm),
     fonts_to_fs: Math.round(tFonts), load_packages: tScipy },
-  results, plates, presets, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
+  results, plates, presets, proof: proofCheck, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
 };
 writeFileSync(join(DEMO, ".cache", ONLY || process.env.G3_DIST ? "g3-partial.json" : "g3.json"), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify(summary, null, 1));

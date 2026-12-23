@@ -65,6 +65,8 @@ function watch(page) {
 const HERO = manifest.entries.find((e) => e.hero);
 async function toHero(page) {
   if (manifest.entries.find((e) => e.featured)?.id === HERO.id) return;
+  // The patterns are on the "everyday" shelf (atlas.js); the page opens on "atlas".
+  await page.locator('.shelf input[value="everyday"]').check();
   await page.locator(`#pg-pattern [data-group="${HERO.group}"]`).click();
   await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(HERO.id);
 }
@@ -778,6 +780,7 @@ test("together: typing while a newly opened chart loads is not kept under that c
   await page.goto(PATH);
   await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
   await page.evaluate(() => window.Playground.ready());
+  await toHero(page); // the patterns' shelf, from the chart open there
   const sample = await page.inputValue("#code");
   await ctx.route(/\/py\/charts\/P2-/, async (r) => { await new Promise((res) => setTimeout(res, 1500)); await r.continue(); });
   await page.locator('#pg-pattern [data-group="P2-vertical-bar"]').click();

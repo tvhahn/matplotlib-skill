@@ -55,7 +55,10 @@ async function stalled(browser, opts) {
 const ready = (page) => page.evaluate(() => window.Playground.ready());
 // Open an entry through the strip (and the dataset menu) and wait until its texts are in.
 async function openEntry(page, e) {
-  await page.locator(`#pg-pattern [data-group="${groupOf(e)}"]`).click();
+  // The strip shows one shelf (atlas.js): plates on "atlas", patterns on "everyday".
+  const t = page.locator(`#pg-pattern [data-group="${groupOf(e)}"]`);
+  if (!(await t.isVisible())) await page.locator(`.shelf input[value="${e.kind === "plate" ? "atlas" : "everyday"}"]`).check();
+  await t.click();
   await expect(page.locator(`#pg-pattern [data-group="${groupOf(e)}"]`)).toHaveAttribute("aria-pressed", "true");
   if ((await page.inputValue("#pg-entry")) !== e.id) await page.selectOption("#pg-entry", e.id);
   // Playground.text() gives the editor's text while an entry's own texts load: wait for
@@ -338,8 +341,10 @@ test("strip: one tab stop, arrows move and open, the open thumbnail is scrolled 
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(`#pg-pattern [data-group="${GROUPS[1]}"]`)).toBeFocused();
   await expect(page.locator(`#pg-pattern [data-group="${GROUPS[1]}"]`)).toHaveAttribute("aria-pressed", "true");
+  // End: the last thumbnail of the shelf on show (the atlas; the patterns are on "everyday").
   await page.keyboard.press("End");
-  const last = page.locator(`#pg-pattern [data-group="${GROUPS.at(-1)}"]`);
+  const ATLAS = PLAYABLE.filter((e) => e.kind === "plate").map(groupOf);
+  const last = page.locator(`#pg-pattern [data-group="${ATLAS.at(-1)}"]`);
   await expect(last).toBeFocused();
   await expect(last).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(600); // smooth scroll

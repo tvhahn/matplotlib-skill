@@ -69,12 +69,21 @@ async function runAndWait(page, trigger) {
   await doneRun(page);
 }
 const thumb = (page, g) => page.locator(`#pg-pattern [data-group="${g}"]`);
+// The strip shows one shelf at a time (atlas.js): the plates on "atlas" (the default),
+// the patterns on "everyday". pick() opens a group's thumbnail, switching shelf first
+// when it is on the other one.
+const shelfOf = (g) => (PLATES.some((e) => groupOf(e) === g) ? "atlas" : "everyday");
+async function pick(page, g) {
+  const t = thumb(page, g);
+  if (!(await t.isVisible())) await page.locator(`.shelf input[value="${shelfOf(g)}"]`).check();
+  await t.click();
+}
 // Open the page, then the pattern hero from the strip (no Python: the manifest and the
 // entry's texts load, nothing else).
 async function openHero(page) {
   await page.goto(PATH);
   if (opening.id !== hero.id) {
-    await thumb(page, groupOf(hero)).click();
+    await pick(page, groupOf(hero));
     await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(hero.id);
   }
   await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
@@ -127,7 +136,7 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   expect(await page.evaluate(() => document.documentElement.dataset.pyStart)).toBeUndefined();
   // Opening the pattern hero from the strip is free too.
   if (opening.id !== hero.id) {
-    await thumb(page, groupOf(hero)).click();
+    await pick(page, groupOf(hero));
     await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(hero.id);
   }
   await expect(page.locator("#code")).toHaveValue(/sns\.set_theme/);
@@ -229,7 +238,7 @@ test("desktop: instant first paint, Python only on Run, edit and run, switch, ev
   const npz = PATTERNS.find((e) => e.data_kind === "npz" && e.data_as.includes("/")) || PATTERNS.find((e) => e.data_kind === "npz");
   for (const e of PATTERNS.filter((x) => x.id !== hero.id)) {
     const last = e.variants.before ? "before" : "skill";
-    await thumb(page, groupOf(e)).click();
+    await pick(page, groupOf(e));
     await expect(thumb(page, groupOf(e))).toHaveAttribute("aria-pressed", "true");
     if ((await page.inputValue("#pg-entry")) !== e.id) await page.selectOption("#pg-entry", e.id);
     await page.waitForFunction(([id, s]) => window.__demo.last && window.__demo.last.entry === id && window.__demo.last.script === s, [e.id, last], { timeout: 60000 });
@@ -591,7 +600,7 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   const tall = [...PLAYABLE].sort((a, b) => area(b) - area(a))[0];
   const wide = [...PLAYABLE].sort((a, b) => area(a) - area(b))[0];
   for (const e of [tall, wide]) {
-    await thumb(page, groupOf(e)).click();
+    await pick(page, groupOf(e));
     await expect(thumb(page, groupOf(e))).toHaveAttribute("aria-pressed", "true");
     if ((await page.inputValue("#pg-entry")) !== e.id) await page.selectOption("#pg-entry", e.id);
     await expect(page.locator("#out-img")).toHaveAttribute("src", e.variants.skill.prerender);
@@ -602,7 +611,7 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   // The strip: one thumbnail per group, each selects its group's first entry.
   await expect(page.locator("#pg-pattern [data-group]")).toHaveCount(GROUPS.length);
   for (const g of GROUPS) {
-    await thumb(page, g).click();
+    await pick(page, g);
     await expect(thumb(page, g)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('#pg-pattern [aria-pressed="true"]')).toHaveCount(1);
     const lead = inGroup(g)[0];
@@ -615,7 +624,7 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   }
   // The switch before Python: the plain pre-render, its code and its checker counts.
   const withPlain = PLAYABLE.find((e) => e.variants.before && e.id !== opening.id);
-  await thumb(page, groupOf(withPlain)).click();
+  await pick(page, groupOf(withPlain));
   if ((await page.inputValue("#pg-entry")) !== withPlain.id) await page.selectOption("#pg-entry", withPlain.id);
   await page.locator("#show-before").click();
   await expect(page.locator("#out-img")).toHaveAttribute("src", withPlain.variants.before.prerender);
@@ -624,7 +633,7 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   await page.locator("#show-skill").click();
   await expect(page.locator("#out-img")).toHaveAttribute("src", withPlain.variants.skill.prerender);
   const noPlain = PLAYABLE.find((e) => !e.variants.before);
-  await thumb(page, groupOf(noPlain)).click();
+  await pick(page, groupOf(noPlain));
   if ((await page.inputValue("#pg-entry")) !== noPlain.id) await page.selectOption("#pg-entry", noPlain.id);
   await expect(page.locator("#switch")).toBeHidden();
   await expect(page.locator("#tab-before")).toBeHidden();
@@ -640,6 +649,82 @@ test("layout: the strip picks groups, the switch, few words, the first viewport 
   expect(want).toContain('ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib');
   expect(want).toContain('ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib');
   await expect(copyBtn).not.toContainText("Copied", { timeout: 4000 });
+  expect(w.csp).toEqual([]);
+  expect(w.errors).toEqual([]);
+  await ctx.close();
+});
+
+test("shelves and the full-size view: Atlas first, Everyday holds the patterns, the view opens and closes", async ({ browser }) => {
+  const { ctx, page } = await staticPage(browser, DESKTOP);
+  const w = watch(page);
+  await page.goto(PATH);
+  const entryId = () => page.evaluate(() => window.Playground.entry().id);
+  const shownGroups = () => page.$$eval("#pg-pattern .thumb", (ts) => ts.filter((t) => t.getClientRects().length).map((t) => t.dataset.group));
+  // Atlas is the default shelf: its thumbnails show, the patterns' do not.
+  await expect(page.locator('.shelf input[value="atlas"]')).toBeChecked();
+  expect(await shownGroups()).toEqual(GROUPS.filter((g) => shelfOf(g) === "atlas"));
+  // Everyday: the patterns; the first one opens, with its plain-matplotlib switch.
+  await page.locator('.shelf input[value="everyday"]').check();
+  expect(await shownGroups()).toEqual(GROUPS.filter((g) => shelfOf(g) === "everyday"));
+  await expect.poll(entryId).toBe(PATTERNS[0].id);
+  await expect(page.locator("#switch")).toBeVisible({ visible: !!PATTERNS[0].variants.before });
+  // Back to Atlas: the plate that was open comes back. The arrow keys move between shelves.
+  await page.locator('.shelf input[value="atlas"]').check();
+  await expect.poll(entryId).toBe(opening.id);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator('.shelf input[value="everyday"]')).toBeChecked();
+  await expect.poll(entryId).toBe(PATTERNS[0].id);
+  // A chart opened on the other shelf (as a link or your CSV does) moves the switch there.
+  await page.evaluate((id) => window.Playground.selectEntry(id), opening.id);
+  await expect(page.locator('.shelf input[value="atlas"]')).toBeChecked();
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+
+  // The full-size view: the button under the panel opens a modal with the same picture.
+  const open = page.locator(".full-open");
+  const dlg = page.locator(".pg-full");
+  await open.focus();
+  await page.keyboard.press("Enter");
+  await expect(dlg).toBeVisible();
+  expect(await page.$eval(".full-img", (i) => i.src)).toBe(await page.$eval("#out-img", (i) => i.src));
+  // Zoomed, the picture is at least its own pixel size.
+  await page.locator(".full-zoom").click();
+  await expect(page.locator(".full-zoom")).toHaveAttribute("aria-pressed", "true");
+  const [zw, nw] = await page.$eval(".full-img", (i) => [i.getBoundingClientRect().width, i.naturalWidth]);
+  expect(zw).toBeGreaterThanOrEqual(nw - 1);
+  // Escape closes it and focus goes back to the button; a click on the figure opens it too.
+  await page.keyboard.press("Escape");
+  await expect(dlg).toBeHidden();
+  await expect(open).toBeFocused();
+  await page.locator("#out-img").click();
+  await expect(dlg).toBeVisible();
+  const vs = await axeRun(page);
+  record("axe_full_view", vs.map((v) => `${v.impact}: ${v.id} (${v.nodes.length})`));
+  expect(serious(vs)).toEqual([]);
+  await page.locator(".full-close").click();
+  await expect(dlg).toBeHidden();
+
+  // The shelf follows the chart however it opens: a share link to a pattern...
+  const shelf = page.locator("#playground");
+  const pat = PATTERNS.find((e) => groupOf(e) !== groupOf(PATTERNS[0]));
+  const onShelf = async (e) => {
+    await expect.poll(entryId).toBe(e.id);
+    await expect(shelf).toHaveAttribute("data-shelf", shelfOf(groupOf(e)));
+    await expect(thumb(page, groupOf(e))).toBeVisible();
+    await expect(thumb(page, groupOf(e))).toHaveAttribute("aria-pressed", "true");
+  };
+  await page.goto(`${PATH}#mpl=0.${Buffer.from(JSON.stringify({ v: 1, e: pat.id })).toString("base64url")}`);
+  await onShelf(pat);
+  // ...a reload that brings it back (the session keep)...
+  await page.reload();
+  await onShelf(pat);
+  // ...and a CSV given while the atlas shows: plates take none, so an everyday chart opens.
+  await page.locator('.shelf input[value="atlas"]').check();
+  await onShelf(opening);
+  await page.evaluate(() => window.OwnData.useText("year,value\n2001,3\n2002,5\n2003,4\n2004,6\n", "drop.csv"));
+  await expect(page.locator("html")).toHaveAttribute("data-owndata", "1");
+  await expect(shelf).toHaveAttribute("data-shelf", "everyday");
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().kind || "pattern")).toBe("pattern");
+  await expect(page.locator('#pg-pattern .thumb[aria-pressed="true"]')).toBeVisible();
   expect(w.csp).toEqual([]);
   expect(w.errors).toEqual([]);
   await ctx.close();
@@ -735,7 +820,7 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
   expect(readFileSync(await py.path(), "utf8")).toBe(shipped(opening));
 
   // A "pause" plate: typing redraws after a pause, unchecked; Run checks.
-  await thumb(page, pausePlate.id).click();
+  await pick(page, pausePlate.id);
   await page.waitForFunction((id) => window.__demo.last && window.__demo.last.entry === id, pausePlate.id, { timeout: 60000 });
   await expect(page.locator("#check-count")).toHaveText(badgeText(pausePlate.variants.skill.counts));
   const src0 = await page.$eval("#out-img", (i) => i.src);
@@ -753,7 +838,7 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
   // A "run" plate that needs scipy: opening and typing draw nothing; Run loads scipy, draws.
   const reqs = [];
   page.on("request", (r) => reqs.push(r.url()));
-  await thumb(page, runPlate.id).click();
+  await pick(page, runPlate.id);
   await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(runPlate.id);
   await expect(page.locator("#out-img")).toHaveAttribute("src", runPlate.variants.skill.prerender);
   await code.focus();
@@ -779,7 +864,7 @@ test("plates: the default plate draws live as written, a pause plate, a scipy pl
   const p2 = await ctx2.newPage();
   const w2 = watch(p2);
   await p2.goto(PATH);
-  await thumb(p2, runPlate.id).click();
+  await pick(p2, runPlate.id);
   await expect.poll(() => p2.evaluate(() => window.Playground.entry().id)).toBe(runPlate.id);
   await p2.locator("#code").focus();
   await expect(p2.locator("html")).toHaveAttribute("data-py-start", "intent");
@@ -822,12 +907,17 @@ test("phone at 390x844: first viewport, axe, no sideways page scroll", async ({ 
   await page.goto(PATH);
   const h1 = await rect(page, "#top-h");
   const strip = await rect(page, "#pg-pattern");
+  const img = await rect(page, "#out-img");
   const editor = await rect(page, "#editor");
-  record("geometry_390", { h1, strip, editor_top: editor.top });
+  record("geometry_390", { h1, strip, img, editor_top: editor.top });
   expect(h1.top).toBeGreaterThanOrEqual(0);
   expect(h1.bottom).toBeLessThanOrEqual(844);
   expect(strip.bottom).toBeLessThanOrEqual(844);
-  expect(editor.top).toBeLessThan(844 - 60);
+  // On a phone the chart comes first, large, and the code under it: the first viewport
+  // holds most of the chart (at least 300 px of it, full width), the editor follows it.
+  expect(img.top).toBeLessThan(844 - 300);
+  expect(img.right - img.left).toBeGreaterThan(390 - 40);
+  expect(editor.top).toBeGreaterThan(img.bottom);
   const words = await visibleWords(page);
   record("visible_words_390", words.length);
   expect(words.length).toBeLessThan(WORD_LIMIT);

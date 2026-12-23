@@ -89,7 +89,8 @@ def test_generated_script_is_template_plus_marked_substitutions(entry_id):
     assert all(any(o in ln for o in olds) for ln in changed), changed
 
 
-PRESETS = [(e["id"], p["id"]) for e in MANIFEST["entries"] for p in e.get("presets", [])]
+PRESETS = [(e["id"], p["id"]) for e in MANIFEST["entries"] for p in e.get("presets", [])
+           if e.get("kind") != "plate"]  # plate presets: test_plate_preset_* below
 
 
 @pytest.mark.parametrize("entry_id,preset_id", PRESETS)
@@ -218,6 +219,80 @@ def test_plate_renders_natively_as_the_manifest_says(slug, mirror):
         assert any(f.startswith(("SourceSans", "SourceSerif")) for f in r["fonts"]), r["fonts"]
     # The script's own PNG: its size is the figure's inches times its own dpi, no crop.
     assert len(r["files"]["png"]) == rec["png"]["bytes"]
+
+
+def _stage(rec, mirror):
+    for f in rec["data_files"]:
+        (mirror / f["repo_path"]).parent.mkdir(parents=True, exist_ok=True)
+        (mirror / f["repo_path"]).write_bytes((SHIP / f["url"]).read_bytes())
+
+
+# Plate presets: the build renders every one natively (buildlib.plates.plate_presets);
+# here the ones of plates that redraw live are drawn again from the shipped files and the
+# catalog (the four "run" plates' presets cost about 2 minutes more and are left to the build).
+PLATE_PRESETS = [(e["id"], p["id"]) for e in PLATES.values() for p in e["presets"]
+                 if e["live"] != "run"]
+
+
+@pytest.mark.parametrize("slug,preset_id", PLATE_PRESETS)
+def test_plate_preset_counts_match_manifest(slug, preset_id, mirror):
+    from buildlib.entries import apply_edits
+
+    rec = PLATES[slug]
+    pre = next(p for p in rec["presets"] if p["id"] == preset_id)
+    cat = next(p for p in CATALOG["plates"][slug]["presets"] if p["id"] == preset_id)
+    assert pre["edits"] == [{"old": x["old"], "new": x["new"]} for x in cat["edits"]]
+    _stage(rec, mirror)
+    code = apply_edits((SHIP / rec["variants"]["skill"]["script"]).read_text(), cat["edits"],
+                       f"{slug}:{preset_id}")
+    r = runtime.render_plate(code, str(mirror), rec["run_path"])
+    assert r["ok"], r.get("error")
+    assert r["counts"] == pre["counts"] and r["counts"]["ERROR"] == 0, r["issues"]
+
+
+def test_plate_presets_follow_the_catalog():
+    """Presets are optional (a new plate needs none); declared ones all reach the page."""
+    for slug, conf in (CATALOG.get("plates") or {}).items():
+        want = [p["id"] for p in conf.get("presets") or []]
+        assert [p["id"] for p in PLATES[slug]["presets"]] == want, slug
+        for p in PLATES[slug]["presets"]:
+            assert 2 <= len(p["label"].split()) <= 4, p["label"]
+
+
+# The proof control: runtime.proof_sheet builds the sheet of a kept figure with the
+# skill's own proof.py; it must equal proof.py's sheet of the same figure, built directly.
+@pytest.mark.parametrize("slug", ["climate-poster", "forest", "spark-table"])
+def test_proof_sheet_is_proof_py_on_the_kept_figure(slug, mirror, tmp_path):
+    import proof
+    from PIL import Image, ImageChops
+
+    rec = PLATES[slug]
+    _stage(rec, mirror)
+    code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
+    key = f"{slug}/skill"
+    assert runtime.render_plate(code, str(mirror), rec["run_path"], keep=key)["ok"]
+    runtime.reset_style()  # a later draw resets rcParams; the sheet must not change
+    got = runtime.proof_sheet(key, str(tmp_path / "page.png"))
+    assert got["ok"]
+    fig, rc, bbox = runtime._kept[key]
+    with matplotlib.rc_context(rc):
+        proof.sheet(fig, tmp_path / "direct.png")
+        assert got["numbers"] == proof.printed_numbers(fig)
+        assert got["saved_mm"] == list(proof.saved_size(fig, bbox))
+    a, b = Image.open(tmp_path / "page.png"), Image.open(tmp_path / "direct.png")
+    assert a.size == b.size == tuple(got["size_px"])
+    assert ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox() is None
+
+
+def test_proof_sheet_of_a_pattern_and_without_a_figure(tmp_path):
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == "P1-femto")
+    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
+    code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
+    r = runtime.render(code, str(tmp_path), name="P1-femto-skill.py", keep="P1-femto/skill")
+    assert r["ok"]
+    got = runtime.proof_sheet("P1-femto/skill", str(tmp_path / "sheet.png"))
+    assert got["ok"] and got["numbers"] and got["size_px"][0] == 1500
+    assert runtime.proof_sheet("nothing/skill")["ok"] is False
 
 
 def test_plate_error_keeps_the_structured_error_path(mirror):
