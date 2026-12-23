@@ -295,16 +295,18 @@ def test_plate_picture_thumb_and_ground_are_the_native_png(slug, mirror):
 
 
 # adapt_line: the first line the "Adapt:" paragraph points at (plates.adapt_line), read
-# off the plate files: a name in backticks assigned at module level (the earliest of
-# them), else the first statement after the docstring that is not an import.
+# off the plate files: a name in backticks, or a bare word in capitals, assigned at module
+# level (the earliest of them), else the first statement after the docstring that is not
+# an import.
 ADAPT = {
     "climate-poster": (27, "FIRST = 2015"),   # `FIRST`
     "bump": (26, "TOP = 15"),                 # `TOP` (26) before `EUROPE`, `AFRICA`
     "horizon": (31, "BAND = 3.0"),            # `BAND`
     "birth-wheel": (64, 'ratio = df.groupby(["month", "day"])["ratio"].mean()'),  # `ratio`, `NOTES`
-    "daylight-carpet": (109, "altitude = sun("),  # `altitude` (`utc_offset` is a def)
-    "unit-chart": (27, "ROOT = Path(__file__).resolve().parents[3]"),  # nothing in backticks
-    "arc-histogram": (29, "ROOT = Path(__file__)"),  # `spoke` is a def, not an assignment
+    "daylight-carpet": (30, "LAT, LON = 49.28"),  # LAT (capitals) before `altitude`
+    "unit-chart": (36, "PER_ROW, BAND_GAP, ROW"),  # PER_ROW, in capitals, no backticks
+    "arc-histogram": (38, "BIN = 15"),  # BIN; `spoke` is a def, not an assignment
+    "cycle-plot": (31, "ROOT = Path(__file__).resolve().parents[3]"),  # nothing assigned is named
 }
 
 

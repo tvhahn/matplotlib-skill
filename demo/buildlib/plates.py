@@ -112,13 +112,16 @@ def adapt_line(code):
 
     The docstring's "Adapt:" paragraph names what to change first. When it names, in
     backticks, names that a module-level statement assigns (`FIRST`, `TOP`), this is the
-    line of the earliest such assignment (any of them, not the first one named). Otherwise
+    line of the earliest such assignment (any of them, not the first one named); a bare
+    word in capitals that a module-level statement assigns (WINDOW) counts too. Otherwise
     it is the first module-level statement after the docstring that is not an import
     (for most plates that is `ROOT = Path(__file__)...`). A def or class does not count
     as an assignment; a statement over several lines counts from its first line.
     """
     tree = ast.parse(code)
-    names = re.findall(r"`([A-Za-z_]\w*)`", describe(code)["Adapt"])
+    adapt = describe(code)["Adapt"]
+    # Named in backticks (`FIRST`), or as a bare constant in capitals (WINDOW, BANDWIDTH).
+    names = re.findall(r"`([A-Za-z_]\w*)`", adapt) + re.findall(r"\b([A-Z][A-Z0-9_]+)\b", adapt)
     first = {}
     for node in tree.body:
         for name in _assigned(node):
