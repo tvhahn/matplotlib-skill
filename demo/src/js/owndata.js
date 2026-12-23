@@ -20,7 +20,11 @@
 // row's "×" button (.od-stop, named "Stop using <file>") ends the file's use, as Reset
 // does: the open chart gets its sample texts back now, every other chart when next opened.
 //
-// window.OwnData exposes the pure core (parse, profile, plan, build) for tests; under Node
+// Where a file opens is land() in the core: the open chart, else a chart of its group, else
+// best() (most columns used, strip order on ties), the same before Python starts and after.
+// A whole-number column with a different value in every row is a measure, never a category.
+//
+// window.OwnData exposes the pure core (parse, profile, plan, best, land, build) for tests; under Node
 // the same object is module.exports when the file is evaluated as a CommonJS script.
 "use strict";
 
@@ -183,7 +187,9 @@
           if (!Number.isInteger(x)) integer = false;
         }
         Object.assign(p, { min, max, integer });
-        p.year = integer && min >= 1000 && max <= 2200;
+        // Years: whole numbers 1000..2200, named as years or close together (a measure
+        // such as visitors 1200, 1800, 2000 is spread wide for its few values).
+        p.year = integer && min >= 1000 && max <= 2200 && (/year|yr|season/i.test(c.name) || max - min + 1 <= 10 * p.levels);
         p.binary = integer && min >= 0 && max <= 1 && p.levels <= 2;
         p.unit = min >= 0 && max <= 1;
         // An id: integers counting up by one, row after row, or a column called id/index.
@@ -206,11 +212,16 @@
     });
   }
 
+  // Every present value differs from the others: one row per value.
+  const distinct = (p) => p.levels >= p.rows - p.missing;
   // Does column profile p satisfy one type word of a field?
   function typeOk(word, p) {
     switch (word) {
       case "number": return p.type === "number" && !p.id;
-      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id);
+      // A whole-number column is a category only when its values repeat (cylinders, a
+      // class): all distinct, it is a measure (visitors), not a name. (Year fields take
+      // years by their own word.)
+      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id && !distinct(p));
       case "year": return p.type === "number" && p.year;
       // step: an integer axis the rows share (days, sizes, ranks): values repeat.
       case "step": return p.type === "number" && p.integer && !p.id && p.levels >= 3 && p.levels <= 0.5 * (p.rows - p.missing);
@@ -249,7 +260,7 @@
       if (p.year) s -= 60;                             // a year is rarely the value
       if (p.binary) s -= 30;
       if (p.levels <= 2) s -= 20;
-      else if (p.integer && p.levels <= 12) s -= 25;   // a code (cylinders, class), not a measure
+      else if (p.integer && p.levels <= 12 && !distinct(p)) s -= 25;   // a code (cylinders, class), not a measure
     }
     s -= p.missing / Math.max(1, p.rows) * 10;
     return s;
@@ -401,6 +412,46 @@
     if (a.ok || !roles.alt) return a;
     const b = planOne({ ...roles.alt, script: roles.script }, table, prefs);
     return b.ok ? b : a;
+  }
+
+  // --- where a file lands -----------------------------------------------------------
+  const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
+  // The best chart for the file (fits: entry id -> plan): the one using the most of its
+  // columns, strip order on ties. An optional grouping (the scatter's colour, a line per
+  // series) on a column with one row per value groups nothing, so it does not count: a
+  // name column and numbers make ranked bars, not one colour per point. And when the
+  // file's only categories are names (text, one row per value: cities, models), a chart
+  // that draws the names comes first: they are what the reader will look for, and a
+  // correlation heatmap of the numbers would drop them.
+  function best(entries, fits, table) {
+    const prof = (c) => table.profile.find((p) => p.name === c);
+    const names = new Set(table.profile.filter((p) => p.type === "text" && distinct(p)).map((p) => p.name));
+    const byName = names.size > 0 && !table.profile.some((p) => typeOk("label", p) && !distinct(p));
+    let top = null, topScore = -1;
+    entries.forEach((e, k) => {
+      const pl = fits.get(e.id);
+      if (!pl || !pl.ok) return;
+      let used = 0, named = false;
+      for (const x of Object.values(pl.fields)) {
+        if (x.many) { used += x.col.length; continue; }
+        if (x.col == null || x.col === "count") continue;
+        const p = prof(x.col);
+        if (x.spec.optional && String(x.spec.type).split("|").includes("label") && p && distinct(p)) continue;
+        if (names.has(x.col)) named = true;
+        used++;
+      }
+      const s = (byName && named ? 100000 : 0) + used * 100 - k;
+      if (s > topScore) { topScore = s; top = e; }
+    });
+    return top;
+  }
+  // Where a file opens from the open entry rec: rec when it can draw the file, else the
+  // first entry of rec's group that can, else best(). The same answer before Python
+  // starts and after: nothing here depends on it. null: no chart can draw the file.
+  function land(entries, fits, table, rec) {
+    const here = rec && fits.get(rec.id);
+    if (here && here.ok) return rec;
+    return (rec && entries.find((e) => groupOf(e) === groupOf(rec) && fits.get(e.id) && fits.get(e.id).ok)) || best(entries, fits, table);
   }
 
   // --- script -----------------------------------------------------------------
@@ -606,7 +657,7 @@
     }
     return prefs;
   }
-  const core = { MAX_BYTES, parse, profile, plan, build, prefsFromCode, titled, sentence };
+  const core = { MAX_BYTES, parse, profile, plan, best, land, build, prefsFromCode, titled, sentence };
   if (typeof window === "undefined") { if (typeof module !== "undefined") module.exports = core; return; }
   window.OwnData = core;
 
@@ -698,7 +749,6 @@
 
   // --- helpers ---------------------------------------------------------------------
   const entries = () => (P.manifest() ? P.manifest().entries.filter((e) => e.playground !== false) : []);
-  const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
   const headerLine = (text) => String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
   const isPlate = (rec) => !!rec && rec.kind === "plate";
   function say(text) {
@@ -783,18 +833,6 @@
     const many = sel.options.length > 1;
     if (!own.table) sel.hidden = !many;
     else sel.hidden = shown < 2;
-  }
-  // The best chart for the file: the one using the most of its columns, strip order on ties.
-  function bestEntry() {
-    let best = null, bestScore = -1;
-    entries().forEach((e, k) => {
-      const pl = fits.get(e.id);
-      if (!pl || !pl.ok) return;
-      const used = Object.values(pl.fields).reduce((n, x) => n + (x.many ? x.col.length : x.col && x.col !== "count" ? 1 : 0), 0);
-      const s = used * 100 - k;
-      if (s > bestScore) { bestScore = s; best = e; }
-    });
-    return best;
   }
 
   // --- the mapper row ---------------------------------------------------------------
@@ -923,12 +961,12 @@
     if (!P.isLive()) $("out").classList.add("od-wait");
     P.ensureLive("owndata").then(() => { if (!P.isLive()) $("out").classList.remove("od-wait"); });
     const rec = P.entry();
-    const here = fits.get(rec.id);
-    if (here && here.ok) { applyTo(rec, { run: true }); return true; }
-    // The open chart cannot draw it: a sibling in the same group, else the best fit.
-    const best = groupFits(groupOf(rec))[0] || bestEntry();
-    if (best) await moveTo(best.id); // the "entry" listener applies and draws it
-    else { showMapper(here, rec); say("No chart here can draw this file."); }
+    // The open chart, else a sibling in its group, else the best fit (land() in the core):
+    // the same choice whether Python has started or not.
+    const to = land(entries(), fits, own.table, rec);
+    if (to && to.id === rec.id) { applyTo(rec, { run: true }); return true; }
+    if (to) await moveTo(to.id); // the "entry" listener applies and draws it
+    else { showMapper(fits.get(rec.id), rec); say("No chart here can draw this file."); }
     return true;
   }
   async function useFile(file) {

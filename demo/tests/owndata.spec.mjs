@@ -44,6 +44,9 @@ const FILES = {
   "wide.csv": wide,
   "semicolon.csv": "\uFEFFregion;quarter;sales;cost\r\nNord;Q1;1234,5;800,25\r\nNord;Q2;1300,0;820,5\r\nSüd;Q1;980,75;600\r\nSüd;Q2;1010,25;640,5\r\n\"Ost; Mitte\";Q1;700,5;500\r\n\"Ost; Mitte\";Q2;760;510,75\r\n",
   "quoted.tsv": "name\tscore\tteam\n\"Smith, J\"\t81\tred\n\"O'Neil \"\"Ace\"\"\"\t77\tblue\nLee\t90\tred\nKim\t68\tblue\nNg\t85\tred\nPark\t72\tblue\n",
+  // One name column and two numbers, one of them whole and all distinct (the second
+  // review's file): ranked bars of visitors by city, never visitors as a category.
+  "my.csv": 'city,visitors,rating\nVancouver,1200,4.5\nVictoria,800,4.1\nKelowna,450,3.9\nNanaimo,300,3.7\n"Prince <b>George</b>",220,3.2\n',
 };
 for (const f of ["tips.csv", "penguins.csv", "mpg.csv", "gapminder.csv", "stocks.csv", "iowa_electricity.csv", "titanic.csv"]) FILES[f] = pub(f);
 // Shapes no public table has: predictions (confusion matrix, calibration), named
@@ -980,6 +983,103 @@ test("core: a column of 130,000 distinct values is profiled (no call-stack overf
   expect(t.rows).toBe(130000);
   expect(t.profile[0]).toMatchObject({ name: "id", type: "text", levels: 130000, chars: 7 });
   expect(t.profile[1]).toMatchObject({ name: "value", type: "number", levels: 1000, min: 0, max: 999 });
+});
+
+// A whole-number column with one row per value is a measure, not a category: my.csv
+// (city, visitors, rating) makes ranked bars of visitors by city from any start, the
+// Atlas included (it once landed on stacked bars with visitors along x).
+test("core: a name column and numbers land on ranked bars; an all-distinct whole number is never a category", () => {
+  const C = core();
+  const t = C.parse(FILES["my.csv"]);
+  expect(t.error).toBeUndefined();
+  const fits = new Map(PLAYABLE.map((e) => [e.id, C.plan(e, t, {})]));
+  for (const [id, pl] of fits) {
+    if (!pl.fields) continue;
+    for (const [f, x] of Object.entries(pl.fields)) {
+      if (String(x.spec.type).split("|").includes("label")) expect(x.col, `${id} ${f}`).not.toBe("visitors");
+    }
+  }
+  const plate = PLAYABLE.find((e) => e.kind === "plate");
+  for (const from of [plate, HERO]) {
+    const to = C.land(PLAYABLE, fits, t, from);
+    expect(to && to.id, `from ${from.id}`).toBe("P1-femto");
+    expect(fits.get(to.id).pick).toEqual({ category: "city", value: "visitors" });
+  }
+  // The scatter colours each city by itself: that grouping does not outweigh ranked bars.
+  expect(fits.get("other-penguins").ok).toBe(true);
+  expect(C.best(PLAYABLE, fits, t).id).toBe("P1-femto");
+  // Visitors in the years' range (spread wide: not years), and a third number (the
+  // heatmap would drop the names): still ranked bars of visitors by city, from anywhere.
+  for (const text of [
+    "city,visitors,rating\nVancouver,1200,4.5\nVictoria,1800,4.1\nKelowna,1450,3.9\nNanaimo,1300,3.7\nPG,2000,3.2\n",
+    "city,visitors,rating,area\nVancouver,1200,4.5,115\nVictoria,800,4.1,19.5\nKelowna,450,3.9,211\nNanaimo,300,3.7,91\nPrince George,220,3.2,318\n",
+  ]) {
+    const t2 = C.parse(text);
+    expect(t2.profile[1].year).toBe(false);
+    const f2 = new Map(PLAYABLE.map((e) => [e.id, C.plan(e, t2, {})]));
+    for (const from of [plate, HERO]) {
+      const to = C.land(PLAYABLE, f2, t2, from);
+      expect(to && to.id, `${text.split("\n")[0]} from ${from.id}`).toBe("P1-femto");
+      expect(f2.get(to.id).pick).toEqual({ category: "city", value: "visitors" });
+    }
+  }
+});
+
+// The same file dropped on the Atlas before Python starts and after: the same chart, the
+// same columns, drawn, the title naming them.
+test("atlas: a name-and-numbers file lands on ranked bars, cold or live, and draws", async ({ browser }) => {
+  test.setTimeout(2 * LIVE_MS + 120000);
+  const landed = [];
+  for (const live of [false, true]) {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+    const page = await ctx.newPage();
+    const errors = watch(page);
+    await page.goto(PATH);
+    await page.waitForFunction(() => !!window.Playground && !!window.OwnData);
+    await page.evaluate(() => window.Playground.ready());
+    expect((await page.evaluate(() => window.Playground.entry())).kind).toBe("plate");
+    if (live) {
+      await page.evaluate(() => window.Playground.ensureLive("test"));
+      await page.waitForFunction(() => document.documentElement.dataset.live === "1", null, { timeout: LIVE_MS });
+    }
+    expect(await page.evaluate(() => window.Playground.isLive())).toBe(live);
+    // The next skill.py draw of a chart other than the plate (a cold start draws once
+    // Python is up; a late draw of the plate itself is not the file's).
+    await page.evaluate((ms) => {
+      const plate = window.Playground.entry().id;
+      window.__draw = new Promise((res) => {
+        const offs = [];
+        const done = (x) => { offs.forEach((f) => f()); res(x); };
+        const mine = (r) => r.script === "skill" && r.entry !== plate;
+        offs.push(window.Playground.on("result", (r) => { if (mine(r)) done({ ok: true, entry: r.entry, counts: r.counts }); }));
+        offs.push(window.Playground.on("error", (r) => { if (mine(r)) done({ ok: false, entry: r.entry, error: r.error.message }); }));
+        setTimeout(() => done({ ok: false, error: `no draw within ${ms} ms` }), ms);
+      });
+    }, LIVE_MS);
+    await drag(page, "my.csv", FILES["my.csv"]);
+    await release(page);
+    await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "everyday");
+    await expect.poll(() => page.evaluate(() => window.Playground.text("skill"))).toContain("# --- your data: my.csv, 5 rows");
+    const at = await page.evaluate(() => ({ entry: window.Playground.entry().id, pick: window.OwnData.fits().get(window.Playground.entry().id).pick }));
+    landed.push(at);
+    const code = await page.evaluate(() => window.Playground.text("skill"));
+    expect(code).toContain('"category": src["city"], "value": src["visitors"]');
+    expect(code).toContain('"Visitors by City"');
+    const d = await drawn(page);
+    expect(d.ok, d.error).toBe(true);
+    expect(d.entry).toBe(at.entry);
+    expect(d.counts.ERROR).toBe(0);
+    if (SHOTS && !live) {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.waitForFunction(() => !document.querySelector("#out").classList.contains("od-wait"));
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: join(SHOTS, "owndata-atlas-names-and-numbers.png") });
+    }
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }
+  expect(landed[0]).toEqual({ entry: "P1-femto", pick: { category: "city", value: "visitors" } });
+  expect(landed[1]).toEqual(landed[0]);
 });
 
 test("desktop: a 130,000-row file with an id of distinct values is mapped and drawn", async ({ browser }) => {
