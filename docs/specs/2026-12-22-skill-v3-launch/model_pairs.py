@@ -2,9 +2,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow"]
 # ///
-"""docs/readme/models.jpg and models-more.jpg: three smaller models, without and with.
+"""docs/readme/opus-pair.jpg, models.jpg and models-more.jpg: without and with the skill.
 
-Needs the benchmark runs in logs/bench (local only): ds100-*, luna-all-*, haiku-all-*.
+Needs the benchmark runs in logs/bench (local only): fresh-*, ds100-*, luna-all-*, haiku-all-*.
 """
 
 from pathlib import Path
@@ -18,9 +18,10 @@ GROUND, INK, QUIET, RED = "#eef0f2", "#1b1f24", "#6b7178", "#bd0c0c"
 W, PAD, GAP = 2000, 36, 28
 
 MODELS = {
-    "DeepSeek V4.1 Flash": ("ds100-{}", "deepseek--deepseek-v4.1-flash"),
-    "GPT-6 Luna": ("luna-all-{}", "gpt-6-luna"),
-    "Haiku 5.5": ("haiku-all-{}", "claude-haiku-5-5"),
+    "Opus 5.6": ({"noskill": "fresh-noskill", "skill": "fresh-v32"}, "claude-opus-5-6"),
+    "DeepSeek V4.1 Flash": ({"noskill": "ds100-noskill", "skill": "ds100-skill"}, "deepseek--deepseek-v4.1-flash"),
+    "GPT-6 Luna": ({"noskill": "luna-all-noskill", "skill": "luna-all-skill"}, "gpt-6-luna"),
+    "Haiku 5.5": ({"noskill": "haiku-all-noskill", "skill": "haiku-all-skill"}, "claude-haiku-5-5"),
 }
 
 
@@ -30,8 +31,8 @@ def font(size, bold=False):
 
 
 def chart(model, case, side):
-    label, folder = MODELS[model]
-    run = BENCH / label.format(side) / folder / case
+    labels, folder = MODELS[model]
+    run = BENCH / labels[side] / folder / case
     png = max(run.glob("*.png"), key=lambda p: p.stat().st_size)
     return Image.open(png).convert("RGB")
 
@@ -49,7 +50,9 @@ def sheet(rows, target):
     for model, case, ask, tall in rows:
         d.text((PAD, y), model, font=font(60, True), fill=INK)
         x = PAD + d.textlength(model, font=font(60, True)) + 24
-        d.text((x, y + 14), ask, font=font(42), fill=QUIET)
+        ask_font = font(42)
+        assert x + d.textlength(ask, font=ask_font) <= W - PAD, f"Header overflows: {model} {ask}"
+        d.text((x, y + 14), ask, font=ask_font, fill=QUIET)
         y += 92
         ims = [fit(chart(model, case, s), w, tall) for s in ("noskill", "skill")]
         h = max(i.height for i in ims)
@@ -58,10 +61,22 @@ def sheet(rows, target):
             d.text((x, y), word, font=font(48, True), fill=RED if k else QUIET)
             page.paste(im, (x, y + 68))
         y += 68 + h + 64
-    page.crop((0, 0, W, y - 64 + PAD)).save(OUT / target, quality=84, optimize=True)
-    print(target, page.width, y)
+    out = page.crop((0, 0, W, y - 64 + PAD))
+    out.save(OUT / target, quality=84, optimize=True)
+    print(target, out.width, out.height)
 
 
+sheet(
+    [
+        (
+            "Opus 5.6",
+            "f-sky-pageviews",
+            "“what makes people look up the sky on wikipedia?”",
+            920,
+        ),
+    ],
+    "opus-pair.jpg",
+)
 sheet(
     [
         (
@@ -72,8 +87,8 @@ sheet(
         ),
         (
             "GPT-6 Luna",
-            "f-shop-monthly",
-            "“bar chart of monthly sales from [the shop file]”",
+            "f-budget-slide",
+            "“need one slide for a talk: where the US government's money came from…”",
             640,
         ),
         (
@@ -89,21 +104,21 @@ sheet(
     [
         (
             "DeepSeek V4.1 Flash",
-            "f-plane-etiquette",
-            "“whats the rudest thing you can do on a plane…”",
-            1100,
+            "f-ping-hist",
+            "“histogram of the average ping times…”",
+            640,
         ),
         (
             "GPT-6 Luna",
-            "g-refugee-cover",
-            "“we need a cover image for our annual report…”",
-            1100,
+            "f-cedar-key",
+            "“plot [the Cedar Key water level file]”",
+            640,
         ),
         (
             "Haiku 5.5",
-            "g-hummingbird-gift",
-            "“my mum is obsessed with hummingbirds…”",
-            1100,
+            "f-movies-scatter",
+            "“scatter plot of movie budget vs worldwide gross…”",
+            640,
         ),
     ],
     "models-more.jpg",

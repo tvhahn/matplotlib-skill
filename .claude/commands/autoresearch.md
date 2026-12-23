@@ -39,7 +39,7 @@ ${ARGUMENTS ? `**User input:** ${ARGUMENTS}` : ""}
 
 ## Guardrails
 
-- **Immutable:** `style-reference.md` Invariants section, `SKILL.md` Design Philosophy
+- **Immutable:** `style-reference.md` Invariants section, the bold lines of `SKILL.md` section 4 (Compose)
 - **Immutable calls:** `sns.set_theme()` and `sns.despine()` — never modify
 - **No pattern deletions** — add/modify only
 - **Single file modified per experiment:** the target `patterns/PN-*.md` file

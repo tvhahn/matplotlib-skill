@@ -12,7 +12,7 @@ Last updated: 2026-03-21.
 
 ## Constraints
 
-- **Immutable:** `style-reference.md` Invariants section, `SKILL.md` Design Philosophy
+- **Immutable:** `style-reference.md` Invariants section, the bold lines of `SKILL.md` section 4 (Compose)
 - **Immutable style calls:** `sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")` and `sns.despine(left=True, bottom=True)` — never modify
 - **No pattern deletions** — add/modify only
 - **Single file scope:** only the target `patterns/PN-*.md` file is modified per experiment
@@ -34,7 +34,7 @@ When improving a pattern, try these approaches in order:
 3. **Template alignment** — ensure template code matches Signature claims. Inconsistencies between template and Signature are the highest-leverage fixes.
 4. **Parameter defaults** — replace vague descriptions with sensible defaults. Use "default" language to allow data-driven adaptation. Avoid mandating exact values in rules.
 5. **Palette refinement** — ensure palette name + slice indices are explicit
-6. **Annotation guidance** — encourage data-specific annotations (Design Philosophy P6). Never remove annotations solely to improve scores.
+6. **Annotation guidance** — encourage data-specific annotations (`SKILL.md` section 4: notes answer what a reader would ask). Never remove annotations solely to improve scores.
 
 ## When Stuck
 
