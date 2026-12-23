@@ -1,6 +1,6 @@
 # Playground on skill v3: what shipped
 
-The record of the rebuild planned in `plan.md`, packet by packet. The contracts are in `demo/README.md` (section "Plate entries") and the headers of `demo/buildlib/plates.py`, `demo/src/runtime.py`, `demo/src/js/app.js`, `demo/src/js/worker.js` and `demo/src/sw.js`; this file is history. Nothing is pushed or deployed.
+The record of the rebuild planned in `plan.md`, packet by packet. The contracts are in `demo/README.md` (sections "Plate entries" and "The bench") and the headers of `demo/buildlib/plates.py`, `demo/src/runtime.py`, `demo/src/js/app.js`, `demo/src/js/worker.js` and `demo/src/sw.js`; this file is history. Nothing is pushed or deployed.
 
 ## Foundation (Packet A)
 
@@ -108,3 +108,76 @@ Build `24d5cf8-1ff790e452` (skill at 24d5cf8, the last commit under `skills/`; `
 - The intro still says "change the code, press Run" and the strip is one row of 43 thumbnails; the Atlas/Everyday switch is Packet B's.
 - The plates have no presets yet (Packet C), and no proof control.
 - Warm start is no faster than cold, as before plates: the time is Python starting and importing, not downloading.
+
+## The bench (Packet B, 156cfd7)
+
+- **Shelves.** A two-word radio switch, Atlas (default) and Everyday, splits the strip: the 29 plates on one shelf, the 14 pattern groups on the other, shown by CSS so the strip works without JS. A shelf remembers its last open chart; a link, a kept session or your CSV that opens a chart on the other shelf moves the shelf with it, which glows once.
+- **Plate-aware panel.** The panel takes the figure's own ground (`ground` per plate, read from the plate's jpg by `plates.ground_of`; a live draw is sampled the same way), holds one box so a tall or wide page never moves the code, and names the form under it. The strip's ends fade and get arrows on pointer screens.
+- **Full-size view.** A modal on the figure's ground: fit, or the picture at its own pixels around the clicked point; drag or scroll pans.
+- **Draw progress.** A lamp line along the panel's foot for draws of 1.5 s or more; a "run" plate counts seconds in Run's label and shows its expected time beside Run.
+- **Phone order.** One column under 900 px: chart, its row, code, the code's foot.
+- **Copy.** The install band and the line under the title follow the v3 README (done in Packet A at the coordinator's request).
+
+## Try and proof (Packet C, 1f0f45c and 968edfe)
+
+- **66 plate presets**, two or three per plate, each an exact-count edit applied, rendered natively and checked by the build; a chip on a "run" plate draws it as Run does.
+- **Scrubbing on plates**: a queued checked run stays checked when a typing run replaces it; the colour picker keeps an 8-digit hex's alpha.
+- **Proof.** A `proof` control runs the skill's own `scripts/proof.py` (shipped byte for byte) in the worker on the figure the last draw kept, and shows the sheet with the list of printed numbers, saved size, smallest text and the checker lines. Pillow comes with matplotlib in Pyodide, so it costs no extra download; a sheet takes 0.7 to 1 s. The dialog's styles go in through the CSSOM (no injected `<style>`).
+
+B and C were written in parallel in one tree and committed without being built or tested together; Packet D did that.
+
+## Integration (Packet D)
+
+### What changed, by the items of the brief
+
+1. **A pause plate's test read the old picture.** It was a real ordering bug, not the test: a run set `window.__demo.last` and emitted "result" while `setImage` still waited for the ghost of the old picture to decode, so anything that heard of a result found the old `src` in `#out-img` (the full-size view and the ground sampler follow the `src` itself, so they were unaffected). `setImage` now resolves once `#out-img` holds the new `src`; the fade finishes on its own; `runOnce` awaits the swap before it announces. The test is unchanged and passes. (65154e3)
+2. **First view 599 to 548 KB** (budget 600). The build ships site.css without comments (64 to 51 KB) and the tagged scripts without whole-line `//` comments (each opens with a line naming its commented source; the build fails if a literal spans lines): app.js 52 to 40 KB, owndata.js 52 to 42 KB, share.js 23 to 18 KB, scrub.js 22 to 17 KB, atlas.js 16 to 13 KB, editor.js 15 to 13 KB; 58 KB less in all, with this packet's own additions on top. Not done: the dead selectors of the 10x page in theme.css and base.css (about 3.5 KB, used only by unshipped partials) stay, since theme.css is the blog's shared theme; index.html (37 KB, mostly the plate's code and the strip markup) and the thumbnails (14 x 2 to 4 KB) are unchanged; atlas.js was not split, since the part that could wait (the full view, 3.6 KB without comments) is not worth a second request. (310d388)
+3. **Presets true as printed.** state-tiles "Fossil fuels in colour" rewrites the key ("Coal is brown, oil orange, gas red"); relief-before-after "Without the orange" names its one ramp in the key; spotlight-stack "Spotlight from 2015" retitles to "22% ... in nine years" (coal was 22.4% in 2015, 29.7% in 2014, 0.67% in 2024), moves the start note to "down from 30% in 2014" and shrinks the Coal label to fit its layer; paper-composite "Cut-off at 0.1" became "Cut-off at 0.15", where both titles in panels d and e still hold (at 0.1 "MSE gains most" holds under one reading and not the other). Every render was looked at and its printed numbers recomputed from the data; every plate keeps two or three presets. (c5f0b15)
+4. **A long draw can be stopped.** While a "run" plate draws, opening another chart or pressing Run (which reads "■ 12 s" and is named "Stop, ■ 12 s") terminates the worker and starts a fresh one. The queue is dropped, the old worker can post nothing, the fresh worker's Pyodide, fonts and scipy come from the service worker's caches (G5 asserts every one of those responses came from it), the open chart is drawn as opening it would, and a Stop leaves the chart as it was (`stopped`). The fresh worker keeps no figure, so a proof of a chart drawn before redraws it first. Restart after leaving phase-field: 10.7 s to the next plate drawn live. (4edff6d)
+5. **Honest progress.** The draw bar reaches 80 % at the expected time and keeps moving, ever slower (1 - 0.2 est/t), for as long as the draw runs; the seconds keep counting. (4edff6d)
+6. **Phone code strip.** At 390 px a plate's two file tabs did not fit beside Reset and Run, so the data tab ran under the fade as "CLIMATE-PO". Under 600 px the data tab shows its extension only (".CSV"); the stem is visually hidden, so its name and title stay the whole file name. (cec7b78)
+7. **screens.mjs** now presses Run and shoots each review state at 1440 and 390, deviceScaleFactor 2. (801650a)
+8. **Build cache.** Native renders of the 29 plates and 66 presets are cached in `demo/.cache/renders/` by a sha256 of everything that decides them; `--check` implies the new `--no-cache`, so it still compares against renders made in that run. Build 5 min 29 s cold, 37 s warm; `--check` 5 min 56 s. og.png now has its own look instead of the last render's leftovers (a cached build skips those renders). (b4fb96b)
+9. **Crossings**, each now a G5 test: a link to an edited plate with a preset applied, and to a run plate, opens on Atlas with the code and Run draws it (it failed once in the test itself: the clipboard still held the first link; the test now clears it); session keep holds a 260 KB data tab (horizon) and the code across a reload; your CSV dropped on Atlas moves to Everyday and dims the plates; proof on a pattern's plain.py (Packet C's test) and after a preset (the preset's own figure, no redraw); the proof and full-size dialogs never open together (each now declines while the other is open, 0cb628c); the full view after a live draw shows the live PNG at its own pixels; reduced motion (no cross-fade, no shelf glow); a keyboard-only pass from the shelves through the strip, editor, Run, proof and full size. **Offline** was broken for a first visit: the first Python worker starts before the service worker exists, so its fetches passed it by and even the opening plate could not draw offline, nor scipy load. The page now posts what each plate draw used and the service worker caches what it lacks; a plate drawn on a first visit draws offline, scipy too. A plate never opened online fails offline quietly: its picture is hidden rather than shown broken, and the run line says its files are not on the device yet. Decided against precaching the plates: 29 pictures and their data are about 15 MB. (17ab84d)
+10. **Every chart live.** G5 draws all 29 plates and the first entry of all 14 pattern groups in Chromium: counts equal the manifest's native counts, no console error, a picture whose pixels vary (luminance spread 10.9 to 86.5 of 255). Draw walls under load: phase-field 57.8 s, relief-before-after 26.1 s, relief-map 25.8 s, ship-tracks 11.6 s, winter-sky 6.3 s, every other plate under 4 s, every pattern under 1.6 s.
+11. **Install.** The page's install band carries the README's two install commands byte for byte (the agents' folder and Claude Code's), and "Get the skill" goes to it; the README's plugin route is not on the page (one band, few words).
+
+Found on the way and fixed: axe reported a serious label-content-name mismatch on Run while Python loaded (its aria-label "Run: loading Python" hid "▶ 7 s"), and the same would have held for Stop; a visually hidden prefix now carries the state (f98ec47). On a pattern's plain.py the checker count shrank to a 6 px dot and its words ran over the downloads: the edited dot's `.dirty` rule also matched `.count.dirty` (from an earlier round); the dot's rules now name the strip (de56223).
+
+### Deviations from plan.md
+
+- Plates got two or three presets each (66), not "one or two"; the build caps them at three.
+- The proof sheet is in, built in the browser: Pillow comes with matplotlib in Pyodide, so the plan's fallback (leave it out) was not needed.
+- The first-view budget stays 600 KB; the headroom came from shipping CSS and the tagged scripts without comments, not from trimming the first screen.
+- The build caches native plate renders (not in the plan), with `--check` uncached.
+- A long draw can be stopped (not in the plan; it was the Foundation's open problem).
+- With a modal open, the word limit counts the dialog's own words (see demo/README.md "Copy"); the plan said under 75 visible words without saying how a dialog counts.
+
+### Gates (final `demo/dist`, build `24d5cf8-fb9dd5f3f5`)
+
+- G1 skill tests: 107 passed (3 min 7 s).
+- G2 native parity under Pyodide's versions: 274 passed (8 min 47 s), its byte-identical rebuild included.
+- G3 real Pyodide in Node: PASS (7 min 16 s): 56 pattern scripts, 29 plates, 71 presets (14 pattern, 57 plate; the 9 on the four "run" plates are covered by the build's native render and G5), the proof sheet (1500x1608 px, 14 numbers, 0.7 s) and the error case.
+- G4 static checks: 38 PASS, 1 SKIP (R1 check-dist rules, as before), 0 FAIL; CSP byte-identical; first view 548 KB; total 21,984 KB in 331 files.
+- G5 (`DEMO_PORT=8851 npx playwright test`, browser, share, owndata and plates specs): 69 tests, 68 passed and 1 failed in 21.8 min. The failure was the new long-draw test's own expectation (after a Stop, Run's name is "▶ Run 15 s", the expected time included; it asked for "▶ Run"); with that corrected it passed 3 of 3 runs (restart 10.4, 10.5, 9.9 s). Earlier in this packet two new tests failed on test races and were fixed in the tests: the link test read a clipboard that still held the previous link, and the session test expected a chart that Reset had forgotten.
+- `uv run demo/build.py --check`: byte-identical, 331 shipped files (5 min 56 s, no cache).
+- axe: no serious or critical violation at 1440 and 390 in Atlas, Everyday, the mapper, a run plate drawing, full size and proof (G5 "every state"), and in browser.spec's live and phone tests.
+- Visible words in `<main>` (G5 "every state"), 1440 / 390: Atlas 64 / 64, Everyday 69 / 65, mapper 64 / 64, run plate drawing 63 / 63, full size 17 / 3 and proof 27 / 27 (dialog words; 63 behind it).
+- `git diff origin/skill/v3 -- skills/ data/`: empty.
+- Screens: `screens/final-<state>-<width>.png`, 12 states at 1440 and 390, deviceScaleFactor 2, no console error in any; looked at, and the Everyday one led to de56223.
+
+### Timings (headless Chromium, local server, Pyodide from jsDelivr, Dec 22 evening)
+
+- Cold start to the first plate drawn live (climate-poster): 9.95 s (runtime 2.0, packages 1.1, code and imports 4.8, fonts 0.1). Warm (reload, HTTP cache): 9.91 s.
+- Restart after leaving a long draw, to the next plate drawn live: 9.9 to 10.7 s.
+- Build: 5 min 29 s cold (no cache), 37 s warm; `--check` 5 min 56 s.
+
+### Rough edges left
+
+- Phone: under a pattern with svg and a long data name the "link" button wraps alone onto the row's second line.
+- The offline message for a plate never opened online is honest but blunt: the panel is empty on the plate's ground until the visitor goes online.
+- Warm start is still no faster than cold: the time is Python starting and importing.
+- Proof after a restart redraws the chart first; for a "run" plate that is its full draw time again.
+- The render cache is never pruned (`rm -r demo/.cache/renders`): a build writes 95 entries (about 31 MB), and after this packet's changes to plates.py it held 190 (62 MB).
+- theme.css and base.css still carry about 3.5 KB of the 10x page's rules.
+- Not pushed, not deployed; the marlin preview (8772/8447) serves whatever demo/pyodide holds on GitHub, which is behind.
