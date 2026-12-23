@@ -8,7 +8,7 @@
 <meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="24d5cf8-1ff790e452">
+<meta name="build-id" content="24d5cf8-fb9dd5f3f5">
 <meta property="og:title" content="A playground for matplotlib">
 <meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
@@ -24,7 +24,9 @@
 <script src="page.js" defer></script>
 <script src="editor.js" defer></script>
 <script src="app.js" defer></script>
+<script src="atlas.js" defer></script>
 <script src="owndata.js" defer></script>
+<script src="proof.js" defer></script>
 <script src="scrub.js" defer></script>
 <script src="share.js" defer></script>
 </head>
@@ -64,56 +66,65 @@
 <main>
 <section id="top" class="intro" aria-labelledby="top-h">
   <h1 id="top-h" class="ps-title intro-title">A playground for matplotlib.</h1>
-  <p class="intro-line">Pick a chart, change the code, press Run. Every chart starts from my matplotlib skill for coding agents. <a class="intro-link" href="#install">Get the skill</a></p>
+  <p class="intro-line">Pick a chart and change its code. Every chart starts from my matplotlib skill for coding agents. <a class="intro-link" href="#install">Get the skill</a></p>
 </section>
-<section id="playground" class="pg" aria-label="Playground">
+<section id="playground" class="pg" aria-label="Playground" data-shelf="atlas">
   <p id="status" class="visually-hidden" role="status" aria-live="polite">Pre-rendered</p>
 
   <div class="pg-picker">
-    <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
-<button type="button" class="thumb" data-group="alluvial" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/alluvial.jpg" width="143" height="112" alt="" decoding="async"></span><span class="thumb-label">Alluvial</span></button>
-<button type="button" class="thumb" data-group="arc-histogram" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/arc-histogram.jpg" width="101" height="112" alt="" decoding="async"></span><span class="thumb-label">Arc histogram</span></button>
-<button type="button" class="thumb" data-group="beeswarm" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/beeswarm.jpg" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
-<button type="button" class="thumb" data-group="birth-wheel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/birth-wheel.jpg" width="103" height="112" alt="" decoding="async"></span><span class="thumb-label">Polar year wheel</span></button>
-<button type="button" class="thumb" data-group="bump" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/bump.jpg" width="107" height="112" alt="" decoding="async"></span><span class="thumb-label">Bump chart</span></button>
-<button type="button" class="thumb" data-group="calendar-tiles" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/calendar-tiles.jpg" width="121" height="112" alt="" decoding="async"></span><span class="thumb-label">Calendar</span></button>
-<button type="button" class="thumb" data-group="climate-poster" aria-pressed="true"><span class="thumb-img"><img src="img/thumbs/climate-poster.jpg" width="84" height="112" alt="" decoding="async"></span><span class="thumb-label">Rising stripes</span></button>
-<button type="button" class="thumb" data-group="connected-path" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/connected-path.jpg" width="134" height="112" alt="" decoding="async"></span><span class="thumb-label">Connected path</span></button>
-<button type="button" class="thumb" data-group="cycle-plot" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/cycle-plot.jpg" width="160" height="112" alt="" decoding="async"></span><span class="thumb-label">Cycle plot</span></button>
-<button type="button" class="thumb" data-group="daylight-carpet" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/daylight-carpet.jpg" width="156" height="112" alt="" decoding="async"></span><span class="thumb-label">Carpet plot</span></button>
-<button type="button" class="thumb" data-group="elegant-scatter" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/elegant-scatter.jpg" width="100" height="112" alt="" decoding="async"></span><span class="thumb-label">Scatter</span></button>
-<button type="button" class="thumb" data-group="forest" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/forest.jpg" width="148" height="112" alt="" decoding="async"></span><span class="thumb-label">Forest plot</span></button>
-<button type="button" class="thumb" data-group="horizon" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/horizon.jpg" width="74" height="112" alt="" decoding="async"></span><span class="thumb-label">Horizon chart</span></button>
-<button type="button" class="thumb" data-group="marimekko" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/marimekko.jpg" width="174" height="112" alt="" decoding="async"></span><span class="thumb-label">Marimekko</span></button>
-<button type="button" class="thumb" data-group="paper-composite" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/paper-composite.jpg" width="169" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Journal figure</span></button>
-<button type="button" class="thumb" data-group="phase-field" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/phase-field.jpg" width="176" height="76" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Domain colouring</span></button>
-<button type="button" class="thumb" data-group="pulsar-ridges" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/pulsar-ridges.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Joy plot</span></button>
-<button type="button" class="thumb" data-group="quake-globe" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/quake-globe.jpg" width="163" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Point map</span></button>
-<button type="button" class="thumb" data-group="raincloud" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/raincloud.jpg" width="106" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Raincloud</span></button>
-<button type="button" class="thumb" data-group="relief-before-after" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/relief-before-after.jpg" width="166" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Before and after</span></button>
-<button type="button" class="thumb" data-group="relief-map" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/relief-map.jpg" width="113" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Relief map</span></button>
-<button type="button" class="thumb" data-group="ridgeline" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/ridgeline.jpg" width="86" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ridgeline</span></button>
-<button type="button" class="thumb" data-group="ship-tracks" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/ship-tracks.jpg" width="176" height="86" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Track map</span></button>
-<button type="button" class="thumb" data-group="spark-table" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/spark-table.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Small charts</span></button>
-<button type="button" class="thumb" data-group="spotlight-stack" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/spotlight-stack.jpg" width="176" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Spotlight stack</span></button>
-<button type="button" class="thumb" data-group="state-tiles" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/state-tiles.jpg" width="128" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Tile-grid map</span></button>
-<button type="button" class="thumb" data-group="streamgraph" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/streamgraph.jpg" width="174" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Streamgraph</span></button>
-<button type="button" class="thumb" data-group="unit-chart" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/unit-chart.jpg" width="155" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Unit chart</span></button>
-<button type="button" class="thumb" data-group="winter-sky" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/winter-sky.jpg" width="147" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Star chart</span></button>
-<button type="button" class="thumb" data-group="P1-horizontal-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P1-horizontal-bar.png" width="208" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ranked bars</span></button>
-<button type="button" class="thumb" data-group="P2-vertical-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P2-vertical-bar.png" width="175" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Columns</span></button>
-<button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Time series</span></button>
-<button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Violins</span></button>
-<button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
-<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Boundary</span></button>
-<button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
-<button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Multiples</span></button>
-<button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
-<button type="button" class="thumb" data-group="P10-slope-dumbbell" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P10-slope-dumbbell.png" width="231" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Slope</span></button>
-<button type="button" class="thumb" data-group="P11-stacked-bar" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P11-stacked-bar.png" width="232" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Stacked</span></button>
-<button type="button" class="thumb" data-group="P12-area-band" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P12-area-band.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Bands</span></button>
-<button type="button" class="thumb" data-group="P13-confusion-calibration" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/P13-confusion-calibration.png" width="209" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Confusion</span></button>
-<button type="button" class="thumb" data-group="other-charts" aria-pressed="false"><span class="thumb-img"><img src="img/thumbs/other-charts.png" width="240" height="133" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Other charts</span></button>
+    <fieldset class="shelf">
+      <legend class="visually-hidden">Shelf</legend>
+      <label class="shelf-opt"><input type="radio" name="shelf" value="atlas" autocomplete="off" checked><span>Atlas</span></label>
+      <label class="shelf-opt"><input type="radio" name="shelf" value="everyday" autocomplete="off"><span>Everyday</span></label>
+    </fieldset>
+    <div class="strip-wrap">
+      <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
+<button type="button" class="thumb" data-group="alluvial" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/alluvial.jpg" width="143" height="112" alt="" decoding="async"></span><span class="thumb-label">Alluvial</span></button>
+<button type="button" class="thumb" data-group="arc-histogram" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/arc-histogram.jpg" width="101" height="112" alt="" decoding="async"></span><span class="thumb-label">Arc histogram</span></button>
+<button type="button" class="thumb" data-group="beeswarm" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/beeswarm.jpg" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
+<button type="button" class="thumb" data-group="birth-wheel" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/birth-wheel.jpg" width="103" height="112" alt="" decoding="async"></span><span class="thumb-label">Polar year wheel</span></button>
+<button type="button" class="thumb" data-group="bump" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/bump.jpg" width="107" height="112" alt="" decoding="async"></span><span class="thumb-label">Bump chart</span></button>
+<button type="button" class="thumb" data-group="calendar-tiles" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/calendar-tiles.jpg" width="121" height="112" alt="" decoding="async"></span><span class="thumb-label">Calendar</span></button>
+<button type="button" class="thumb" data-group="climate-poster" aria-pressed="true" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/climate-poster.jpg" width="84" height="112" alt="" decoding="async"></span><span class="thumb-label">Rising stripes</span></button>
+<button type="button" class="thumb" data-group="connected-path" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/connected-path.jpg" width="134" height="112" alt="" decoding="async"></span><span class="thumb-label">Connected path</span></button>
+<button type="button" class="thumb" data-group="cycle-plot" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/cycle-plot.jpg" width="160" height="112" alt="" decoding="async"></span><span class="thumb-label">Cycle plot</span></button>
+<button type="button" class="thumb" data-group="daylight-carpet" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/daylight-carpet.jpg" width="156" height="112" alt="" decoding="async"></span><span class="thumb-label">Carpet plot</span></button>
+<button type="button" class="thumb" data-group="elegant-scatter" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/elegant-scatter.jpg" width="100" height="112" alt="" decoding="async"></span><span class="thumb-label">Scatter</span></button>
+<button type="button" class="thumb" data-group="forest" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/forest.jpg" width="148" height="112" alt="" decoding="async"></span><span class="thumb-label">Forest plot</span></button>
+<button type="button" class="thumb" data-group="horizon" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/horizon.jpg" width="74" height="112" alt="" decoding="async"></span><span class="thumb-label">Horizon chart</span></button>
+<button type="button" class="thumb" data-group="marimekko" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/marimekko.jpg" width="174" height="112" alt="" decoding="async"></span><span class="thumb-label">Marimekko</span></button>
+<button type="button" class="thumb" data-group="paper-composite" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/paper-composite.jpg" width="169" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Journal figure</span></button>
+<button type="button" class="thumb" data-group="phase-field" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/phase-field.jpg" width="176" height="76" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Domain colouring</span></button>
+<button type="button" class="thumb" data-group="pulsar-ridges" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/pulsar-ridges.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Joy plot</span></button>
+<button type="button" class="thumb" data-group="quake-globe" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/quake-globe.jpg" width="163" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Point map</span></button>
+<button type="button" class="thumb" data-group="raincloud" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/raincloud.jpg" width="106" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Raincloud</span></button>
+<button type="button" class="thumb" data-group="relief-before-after" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/relief-before-after.jpg" width="166" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Before and after</span></button>
+<button type="button" class="thumb" data-group="relief-map" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/relief-map.jpg" width="113" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Relief map</span></button>
+<button type="button" class="thumb" data-group="ridgeline" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/ridgeline.jpg" width="86" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ridgeline</span></button>
+<button type="button" class="thumb" data-group="ship-tracks" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/ship-tracks.jpg" width="176" height="86" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Track map</span></button>
+<button type="button" class="thumb" data-group="spark-table" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/spark-table.jpg" width="79" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Small charts</span></button>
+<button type="button" class="thumb" data-group="spotlight-stack" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/spotlight-stack.jpg" width="176" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Spotlight stack</span></button>
+<button type="button" class="thumb" data-group="state-tiles" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/state-tiles.jpg" width="128" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Tile-grid map</span></button>
+<button type="button" class="thumb" data-group="streamgraph" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/streamgraph.jpg" width="174" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Streamgraph</span></button>
+<button type="button" class="thumb" data-group="unit-chart" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/unit-chart.jpg" width="155" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Unit chart</span></button>
+<button type="button" class="thumb" data-group="winter-sky" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/winter-sky.jpg" width="147" height="112" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Star chart</span></button>
+<button type="button" class="thumb" data-group="P1-horizontal-bar" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P1-horizontal-bar.png" width="208" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Ranked bars</span></button>
+<button type="button" class="thumb" data-group="P2-vertical-bar" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P2-vertical-bar.png" width="175" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Columns</span></button>
+<button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Time series</span></button>
+<button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Violins</span></button>
+<button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
+<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Boundary</span></button>
+<button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
+<button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Multiples</span></button>
+<button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
+<button type="button" class="thumb" data-group="P10-slope-dumbbell" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P10-slope-dumbbell.png" width="231" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Slope</span></button>
+<button type="button" class="thumb" data-group="P11-stacked-bar" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P11-stacked-bar.png" width="232" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Stacked</span></button>
+<button type="button" class="thumb" data-group="P12-area-band" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P12-area-band.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Bands</span></button>
+<button type="button" class="thumb" data-group="P13-confusion-calibration" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P13-confusion-calibration.png" width="209" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Confusion</span></button>
+<button type="button" class="thumb" data-group="other-charts" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/other-charts.png" width="240" height="133" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Other charts</span></button>
+      </div>
+      <button type="button" class="strip-nav strip-prev" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button type="button" class="strip-nav strip-next" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
     </div>
     <select id="pg-entry" class="pg-entry" aria-label="Dataset" hidden>
 <option value="climate-poster" selected>Rising stripes</option>
@@ -127,7 +138,7 @@
         <div class="tabs" role="tablist" aria-label="Files">
           <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">climate-poster.py</button>
           <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1" hidden>plain.py</button>
-          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1">climate-poster.csv</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="climate-poster.csv"><span class="tab-stem">climate-poster</span>.csv</button>
         </div>
         <span class="strip-actions">
           <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
@@ -348,22 +359,26 @@ if __name__ == &quot;__main__&quot;:
     </div>
     <div class="code-foot">
       <p id="run-state" class="run-state" aria-live="polite"></p>
-      <div class="presets" hidden>
+      <div class="presets">
         <span class="presets-head">Try</span>
         <div id="preset-list" class="preset-list">
-
+<button type="button" class="ps-chip preset" data-preset="start-2014" title="The claim still holds from 2014, but only just: the line sits about 0.02 °C above 2010, the warmest earlier year.">Start in 2014</button>
+<button type="button" class="ps-chip preset" data-preset="no-ticks" title="The short ticks above each stripe are the months warmer than their year; without them the stripes lose the weather.">Without the warm months</button>
         </div>
       </div>
     </div>
 
-    <figure class="pg-fig out" id="out">
+    <figure class="pg-fig out" id="out" data-ground="#f4f5f7 #f4f5f7">
       <div class="pg-matte">
         <img id="out-img" src="img/prerender/climate-poster.jpg" width="1100" height="1467" alt="Rising stripes: every year since 2015 has been warmer than every year before it." fetchpriority="high">
+        <span class="draw-bar" aria-hidden="true"></span>
       </div>
       <figcaption class="visually-hidden">Output of <span id="out-label">climate-poster.py</span></figcaption>
     </figure>
     <div class="out-foot">
       <div class="out-row">
+        <button type="button" class="full-open" aria-haspopup="dialog" aria-label="Full size" title="Full size"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
+        <span class="pg-form">Rising stripes</span>
         <div id="switch" class="switch" role="group" aria-label="Show" hidden>
           <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
           <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
@@ -396,6 +411,17 @@ if __name__ == &quot;__main__&quot;:
 
   <p id="failed" class="failed" role="alert" hidden></p>
 
+  <dialog class="pg-full" aria-labelledby="full-name">
+    <div class="full-bar">
+      <p class="full-text"><span class="full-name" id="full-name">Rising stripes</span> <span class="full-use">Use when one long yearly series has a level that recent values have left behind, and the figure has to work across a room as well as up close.</span></p>
+      <button type="button" class="full-btn full-zoom" aria-pressed="false" aria-label="Actual size" title="Actual size"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg></button>
+      <button type="button" class="full-btn full-close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+    <div class="full-scroll" tabindex="0" role="region" aria-label="Figure at full size">
+      <img class="full-img" alt="" width="1100" height="1467" decoding="async">
+    </div>
+  </dialog>
+
   <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
   <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"climate-poster"}</script>
 </section>
@@ -414,7 +440,7 @@ mkdir -p ~/.agents/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplot
 # Claude Code
 mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-meta">Runs in your browser. Nothing you type leaves the page. Skill 24d5cf8, build 24d5cf8-1ff790e452.</p>
+  <p class="install-meta">Nothing you type leaves your browser. Skill 24d5cf8, build 24d5cf8-fb9dd5f3f5.</p>
 </section>
 </main>
 <footer class="site-footer">

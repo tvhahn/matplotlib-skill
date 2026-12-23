@@ -13,6 +13,13 @@
 //   render { entry, variant, code, ... }  a pattern: data_text or data, data_as
 //          { kind: "plate", entry, code, run_path, files: [{ url, repo_path }], data_as,
 //            data_text }  a plate
+//          Every successful draw is kept in Python as "<entry>/<variant>" (the last one
+//          per variant of one entry) for "proof".
+//   proof  { key }  the skill's proof sheet of that kept figure, built by its own
+//          scripts/proof.py (fetched once, on the first proof); replies { type:
+//          "proof", ok, png, size_px, numbers, saved_mm, smallest_pt, ms } or
+//          { ok: false, error }. Pillow, which proof.py needs, came with matplotlib.
+// Renders and proofs run one after another (a proof waits for the draw before it).
 "use strict";
 
 const REPO = "/repo";
@@ -112,7 +119,7 @@ async function renderPlate(msg) {
   let res;
   try {
     res = run.callKwargs(msg.code, REPO, repoPath(msg.run_path).slice(REPO.length + 1),
-      { formats: fmts, check: msg.check !== false });
+      { formats: fmts, check: msg.check !== false, keep: `${msg.entry}/skill` });
   } finally {
     fmts.destroy();
     run.destroy();
@@ -144,7 +151,7 @@ async function render(msg) {
   const fmts = pyodide.toPy(formats);
   let res;
   try {
-    res = run.callKwargs(code, workdir, { name: `${msg.entry}-${msg.variant}.py`, formats: fmts, check: msg.check !== false });
+    res = run.callKwargs(code, workdir, { name: `${msg.entry}-${msg.variant}.py`, formats: fmts, check: msg.check !== false, keep: `${msg.entry}/${msg.variant}` });
   } finally {
     fmts.destroy();
     run.destroy();
@@ -166,11 +173,36 @@ function finish(msg, res, t0) {
   }, transfer);
 }
 
+let proofLoaded = null;
+async function proof(msg) {
+  if (!proofLoaded) {
+    proofLoaded = fetchOk(new URL("py/proof.py", base).href)
+      .then((text) => pyodide.FS.writeFile("/home/pyodide/demo/proof.py", text));
+    proofLoaded.catch(() => { proofLoaded = null; });
+  }
+  await proofLoaded;
+  const runtime = pyodide.globals.get("runtime");
+  const make = runtime.proof_sheet;
+  let out;
+  try {
+    const res = make(String(msg.key));
+    out = res.toJs({ dict_converter: Object.fromEntries, create_proxies: false });
+    res.destroy();
+  } finally { make.destroy(); runtime.destroy(); }
+  post({ type: "proof", id: msg.id, ...out }, out.png ? [out.png.buffer] : []);
+}
+
+// Draws and proofs queue: a proof reads the figure the draw before it kept.
+let chain = Promise.resolve();
+const queued = (fn) => (msg) => (chain = chain.then(() => fn(msg), () => fn(msg)));
+const renderQ = queued(render), proofQ = queued(proof);
+
 self.onmessage = async (e) => {
   const msg = e.data;
   try {
     if (msg.type === "init") await init(msg);
-    else if (msg.type === "render") await render(msg);
+    else if (msg.type === "render") await renderQ(msg);
+    else if (msg.type === "proof") await proofQ(msg);
     else if (msg.type === "load") await load(msg);
     else if (msg.type === "probe") {
       // Used by the browser gate only: proves the worker is bound by the page's CSP.

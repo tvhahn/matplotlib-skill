@@ -1,10 +1,4 @@
-// A small code editor: a plain <textarea> over a syntax-highlighted <pre>.
-// No library and no injected styles, so it works under the page's CSP
-// (style-src 'self'); every colour lives in playground.css as a .tok-* class.
-// Languages: "python", "csv", and "text" (no highlighting; used for the read-only
-// listing of an .npz file). A data text over PLAIN_OVER characters (your own CSV can be
-// 2 MB) is not highlighted: the layer under it is emptied and the textarea shows its own
-// text (class "raw"), so a keystroke lays out one copy of the text, not two.
+// Commented source: demo/src/js/editor.js in the matplotlib-skill repository.
 "use strict";
 
 window.DemoEditor = (() => {
@@ -15,7 +9,6 @@ window.DemoEditor = (() => {
   const MODULES = new Set(["plt", "sns", "np", "pd", "Path"]);
   const PLAIN_OVER = 200000;
 
-  // One regex, tried at each position; the first group that matches names the token.
   const PY = new RegExp([
     "(#[^\\n]*)",                                                       // 1 comment
     "((?:[rRbBuUfF]{1,2})?(?:\"\"\"[\\s\\S]*?(?:\"\"\"|$)|'''[\\s\\S]*?(?:'''|$)|\"(?:\\\\.|[^\"\\\\\\n])*\"?|'(?:\\\\.|[^'\\\\\\n])*'?))", // 2 string
@@ -24,19 +17,11 @@ window.DemoEditor = (() => {
     "(@[A-Za-z_][\\w.]*)",                                              // 5 decorator
   ].join("|"), "y");
 
-  // Scrub handles (scrub.js): number literals ("num"), True/False ("bool"), and strings
-  // that name a colour ("color") or one of the skill's palettes ("pal"). Each handle is
-  // { kind, start, end, text, line } over the source; for a string, start..end is the
-  // text between the quotes. Numbers inside strings, f-strings and comments are never
-  // handles, since those are tokenized whole. A minus sign is part of a number when it is
-  // unary (after an operator, a bracket, a comma, "=" or the start of the line).
   const SIMPLE_NUM = /^(?:\d+(?:\.\d*)?|\.\d+)$/;
   const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
   let palettes = new Map(); // name -> { colors, cmap }
   let probe = null;
   const named = new Map();
-  // A CSS colour for a matplotlib colour string, or null. Named colours are the CSS4
-  // names (matplotlib's list is the same); the canvas normalises them to hex.
   function cssColor(name) {
     if (HEX.test(name)) return name;
     if (!/^[a-z]{3,20}$/i.test(name) || /^(transparent|currentcolor|inherit|initial|none)$/i.test(name)) return null;
@@ -133,9 +118,6 @@ window.DemoEditor = (() => {
     return out;
   }
 
-  // Split a token stream into one <span class="ln"> per source line, so a line can be marked.
-  // A handle's span gets "sc sc-<kind>" and data-h (its index in `handles`); a colour or
-  // palette span carries its colours as custom properties (CSSOM, allowed by the CSP).
   function paint(pre, tokens, marks, handles, hot) {
     const frag = document.createDocumentFragment();
     let line = document.createElement("span");
@@ -221,7 +203,6 @@ window.DemoEditor = (() => {
       if (e.key === "Escape") { tabReleased = true; return; }
       if (e.key === "Tab" && !tabReleased && !e.shiftKey && !textarea.readOnly) {
         e.preventDefault();
-        // execCommand keeps the browser's undo history; fall back to a direct edit.
         if (!document.execCommand || !document.execCommand("insertText", false, "    ")) {
           const { selectionStart: a, selectionEnd: b, value } = textarea;
           textarea.value = value.slice(0, a) + "    " + value.slice(b);
@@ -246,13 +227,11 @@ window.DemoEditor = (() => {
         textarea.scrollLeft = 0;
         render();
       },
-      // Mark lines (1-based) with a class: "err" for the failing line, "changed" for a preset edit.
       mark(lines, cls) {
         marks = {};
         for (const n of lines) marks[n] = cls;
         render();
       },
-      // Replace the whole text in place: scroll and selection stay (no undo entry).
       replace(value) {
         const { scrollTop, scrollLeft, selectionStart: a, selectionEnd: b } = textarea;
         previewText = null;
@@ -264,7 +243,6 @@ window.DemoEditor = (() => {
         textarea.scrollLeft = scrollLeft;
         render();
       },
-      // Paint `value` (and line marks) without touching the textarea; null ends the preview.
       preview(value, lines = [], cls = "changed") {
         previewText = value;
         marks = {};
@@ -272,8 +250,6 @@ window.DemoEditor = (() => {
         render();
       },
       get previewing() { return previewText !== null; },
-      // Replace textarea[start, end) with text as an edit the browser can undo (Ctrl+Z).
-      // Ends any preview and fires "input" (so onChange runs).
       commit(start, end, text) {
         previewText = null;
         const { scrollTop, scrollLeft } = textarea;
@@ -287,12 +263,9 @@ window.DemoEditor = (() => {
         textarea.scrollLeft = scrollLeft;
         sync();
       },
-      // --- scrub handles (scrub.js) ---
       get handles() { return handles; },
       get lang() { return lang; },
       get previewText() { return previewText; },
-      // The handle under a viewport point, or null. Line from y (one row per line, no
-      // wrapping), then the handle spans of that line by their boxes.
       handleAt(x, y) {
         const r = hl.getBoundingClientRect();
         if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
@@ -307,7 +280,6 @@ window.DemoEditor = (() => {
         }
         return null;
       },
-      // The handle that contains (or ends at) a source offset, or null.
       handleAtOffset(pos) {
         return handles.find((h) => h.start <= pos && pos <= h.end) || null;
       },
@@ -315,7 +287,6 @@ window.DemoEditor = (() => {
         const k = handles.indexOf(h);
         return k < 0 ? null : hl.querySelector(`[data-h="${k}"]`);
       },
-      // Highlight one handle (by start offset) with a class; null clears it.
       setHot(start, cls = "hot") {
         const next = start == null ? null : { start, cls };
         if ((hot && hot.start) === (next && next.start) && (hot && hot.cls) === (next && next.cls)) return;

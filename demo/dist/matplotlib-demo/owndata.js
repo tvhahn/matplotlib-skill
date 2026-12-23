@@ -1,29 +1,8 @@
-// Your own data (move 3 of docs/specs/2026-12-21-playground-alive/plan.md): drop a CSV
-// anywhere on the page, pick one with the "+ csv" button by the data tab, or paste one
-// into the data tab. The file is read here, in this tab; nothing is uploaded.
-//
-// What a chart needs is the entry's `roles` in catalog.yaml (carried into the manifest by
-// buildlib/entries.py, with `roles.script`: the pattern's template block as is). This file
-// is a generic interpreter of roles; it names no entry. For the open chart it
-//   1. parses the CSV (quotes, BOM, comma, semicolon, tab or pipe, decimal comma) and
-//      types each column the way pandas will read it: number, date, text;
-//   2. maps the file's columns onto the template's fields (by type, levels and name
-//      hints), showing a one-row mapper only when a field has more than one candidate;
-//   3. writes the mapping as a visible "# --- your data ---" block at the top of the
-//      template, with every step in pandas (aggregation is an explicit groupby with a
-//      comment, never silent), fills titles and labels from the column names, and runs it.
-// The data tab holds the file exactly as dropped (BOM and CR removed). Charts that cannot
-// draw the file are dimmed in the strip (.npz charts always); when the open chart cannot,
-// the page moves to the best fit. Reset returns the sample data and code.
-//
-// window.OwnData exposes the pure core (parse, profile, plan, build) for tests; under Node
-// the same object is module.exports when the file is evaluated as a CommonJS script.
+// Commented source: demo/src/js/owndata.js in the matplotlib-skill repository.
 "use strict";
 
 (() => {
-  // ================================================================== pure core
   const MAX_BYTES = 2 * 1024 * 1024;
-  // pandas' default NA strings (read_csv na_values): these cells are missing, not text.
   const NA = new Set(["", "#N/A", "#N/A N/A", "#NA", "-1.#IND", "-1.#QNAN", "-NaN", "-nan", "1.#IND",
     "1.#QNAN", "<NA>", "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null"]);
   const NUM = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -39,9 +18,7 @@
   ];
   const MONTHS = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
 
-  // --- CSV ------------------------------------------------------------------
   function sniffSep(text) {
-    // The separator is the candidate that splits the first line (outside quotes) most.
     const line = text.slice(0, (text.indexOf("\n") + 1 || text.length + 1) - 1);
     const counts = { ",": 0, ";": 0, "\t": 0, "|": 0 };
     let q = false;
@@ -74,7 +51,6 @@
     if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
     return rows.filter((r) => !(r.length === 1 && r[0] === ""));   // pandas skips blank lines
   }
-  // pandas renames empty headers ("Unnamed: 3") and repeated ones (x, x.1, x.2).
   function headerNames(raw) {
     const seen = new Map();
     return raw.map((h, k) => {
@@ -90,8 +66,6 @@
     });
   }
 
-  // Parse a CSV the way pd.read_csv will read it. Returns { error } or a table:
-  // { text, sep, decimal, names, cols: [{ name, values }], rows }.
   function parse(input) {
     if (typeof input !== "string") return { error: "unreadable" };
     if (input.length > MAX_BYTES) return { error: "large" };
@@ -103,10 +77,8 @@
     const names = headerNames(rows[0]);
     const width = names.length;
     const body = rows.slice(1);
-    // Rows with more cells than the header: pandas fails; so does this.
     if (body.some((r) => r.length > width)) return { error: "ragged" };
     const cols = names.map((name, k) => ({ name, values: body.map((r) => (k < r.length ? r[k] : "")) }));
-    // Decimal comma: only with a non-comma separator, and only if no number has a point.
     let decimal = ".";
     if (sep !== ",") {
       let comma = 0, point = 0;
@@ -118,15 +90,12 @@
       if (comma > 0 && point === 0) decimal = ",";
     }
     const table = { text, sep, decimal, names, cols, rows: body.length };
-    // A "CSV" whose header is one long line of prose, or that has a single column of
-    // free text, is not something any chart can draw: profile() decides.
     table.profile = profile(table);
     if (!table.profile.some((p) => p.type !== "empty")) return { error: "junk" };
     if (width === 1 && table.profile[0].type === "text" && table.profile[0].levels > 0.9 * body.length) return { error: "junk" };
     return table;
   }
 
-  // --- column types -----------------------------------------------------------
   const toNum = (v, decimal) => Number(decimal === "," ? v.replace(",", ".") : v);
   function isDate(v) {
     if (ISO_DATE.test(v)) {
@@ -136,9 +105,6 @@
     if (OTHER_DATE.some((re) => re.test(v))) return !/[A-Za-z]/.test(v) || MONTHS.test(v.replace(/^\d{1,2} /, ""));
     return false;
   }
-  // One record per column: type (number, date, text, bool, empty), missing, levels (distinct
-  // non-missing values), clean (every non-missing cell parses exactly as its type), and for
-  // numbers min, max, integer, year (integers 1000..2200), binary (0/1), unit (0..1).
   function profile(table) {
     return table.cols.map((c) => {
       const vals = [];
@@ -179,7 +145,6 @@
         p.year = integer && min >= 1000 && max <= 2200;
         p.binary = integer && min >= 0 && max <= 1 && p.levels <= 2;
         p.unit = min >= 0 && max <= 1;
-        // An id: integers counting up by one, row after row, or a column called id/index.
         let steps = 0;
         if (integer && p.levels === n && n > 5) {
           for (let k = 1; k < n; k++) if (toNum(vals[k].trim(), table.decimal) - toNum(vals[k - 1].trim(), table.decimal) === 1) steps++;
@@ -199,13 +164,11 @@
     });
   }
 
-  // Does column profile p satisfy one type word of a field?
   function typeOk(word, p) {
     switch (word) {
       case "number": return p.type === "number" && !p.id;
       case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id);
       case "year": return p.type === "number" && p.year;
-      // step: an integer axis the rows share (days, sizes, ranks): values repeat.
       case "step": return p.type === "number" && p.integer && !p.id && p.levels >= 3 && p.levels <= 0.5 * (p.rows - p.missing);
       case "date": return p.type === "date";
       case "binary": return (p.type === "number" && p.binary) || p.type === "bool";
@@ -218,13 +181,11 @@
     if (l == null) return [1, Infinity];
     return Array.isArray(l) ? [l[0], l[1]] : [1, l];
   };
-  // How well column p fits a field: higher is better; -1 when it cannot.
   function score(spec, p) {
     const words = String(spec.type).split("|");
     const at = words.findIndex((w) => typeOk(w, p));
     if (at < 0) return -1;
     const [lo, hi] = levelsRange(spec);
-    // A date going into a year field (year|date) counts its years, not its days.
     const lv = p.type === "date" && words[0] !== "date" ? p.years : p.levels;
     if (lv < lo || lv > hi) return -1;
     if (spec.ge != null && p.type === "number" && p.min < spec.ge) return -1;
@@ -234,8 +195,6 @@
     const word = words[at];
     if (word === "label") {
       if (p.type === "number") s -= 40;                // text names before integer codes
-      // More categories make a better chart, up to the cap; a column of all-distinct
-      // free text is a name column, which a label wants too.
       s += Math.min(p.levels, 30);
     }
     if (word === "number") {
@@ -250,7 +209,6 @@
 
   const fieldsOf = (roles) => Object.entries(roles.fields || {});
 
-  // Rows of the table as objects of the mapped columns (raw strings), for checks.
   function mappedRows(table, pick) {
     const idx = {};
     for (const [f, col] of Object.entries(pick)) if (col != null && col !== "count") idx[f] = table.names.indexOf(col);
@@ -269,12 +227,6 @@
   }
   const keyOf = (o, by) => by.map((f) => o[f] ?? "").join("\u0001");
 
-  // Plan one roles object against a table. Returns
-  //   { ok, reason, roles, fields: { f: { spec, cands: [col], col } }, pick, facts }
-  // facts carry what the script and the labels need (repeats, first/last period, ...).
-  // prefs: { field: column | null | "count" } the visitor chose in the mapper; a choice
-  // that is still a candidate holds (its column is reserved before the other fields
-  // pick), and null ("none") or "count" ("row count") hold for an optional field.
   function planOne(roles, table, prefs = {}) {
     const prof = table.profile;
     const fields = {};
@@ -285,12 +237,10 @@
         .filter((x) => x.s >= 0)
         .sort((a, b) => b.s - a.s || prof.indexOf(a.p) - prof.indexOf(b.p))
         .map((x) => x.p.name);
-      // named: only columns whose name matches the hint (P5's min, max and avg).
       return spec.named ? ranked.filter((c) => new RegExp(spec.hint, "i").test(c)) : ranked;
     };
     const extraOf = (spec) => (spec.optional ? [spec.optional === "count" ? "count" : null] : []);
     const all = fieldsOf(roles).map(([f, spec]) => ({ f, spec, cands: spec.many ? null : candsOf(spec) }));
-    // A choice holds when the field still offers it.
     const held = (x) => Object.prototype.hasOwnProperty.call(prefs, x.f) && x.cands &&
       [...x.cands, ...extraOf(x.spec)].includes(prefs[x.f]);
     const used = new Set(all.filter((x) => held(x) && prefs[x.f] != null && prefs[x.f] !== "count").map((x) => prefs[x.f]));
@@ -331,7 +281,6 @@
     return `needs ${kind}`;
   }
 
-  // The data checks and the facts the script needs. Returns a reason or null.
   function checkSteps(roles, table, pick, facts) {
     const many = fieldsOf(roles).some(([, s]) => s.many);
     if (many) return null;
@@ -345,7 +294,6 @@
       const both = [...A].filter((v) => B.has(v)).length;
       if (both < Math.max(2, 0.5 * Math.max(A.size, B.size))) return "needs two columns with the same classes";
     }
-    // Repeats: several rows per key (a violin per category, a band per x).
     if (roles.repeats) {
       const by = roles.repeats.by.filter((f) => pick[f] != null);
       const counts = new Map();
@@ -353,7 +301,6 @@
       const ok = [...counts.values()].filter((c) => c >= roles.repeats.min).length;
       if (ok < Math.max(1, 0.5 * counts.size)) return `needs ${roles.repeats.min}+ rows per ${by.join(" and ")}`;
     }
-    // Aggregation: do keys repeat? (facts.mean: the template shows means, not values)
     if (roles.agg) {
       const by = roles.agg.by.filter((f) => pick[f] != null);
       const keys = new Set(rows.map((o) => keyOf(o, by)));
@@ -386,7 +333,6 @@
     return null;
   }
 
-  // Plan an entry: its roles, then its alt roles. Always returns a plan (ok or not).
   function plan(rec, table, prefs) {
     const roles = rec && rec.roles;
     if (!roles) return { ok: false, reason: rec && rec.data_kind === "npz" ? "draws its own binary data" : "has no data mapping" };
@@ -396,15 +342,11 @@
     return b.ok ? b : a;
   }
 
-  // --- script -----------------------------------------------------------------
   const py = (s) => JSON.stringify(String(s));
-  // A label from a column name: snake, kebab and camel case become words.
   function words(name) {
     return String(name).replace(/[{}]/g, "").replace(/([a-z])([A-Z])(?=[a-z])/g, (m, x, y) => `${x} ${y.toLowerCase()}`).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_\-.]+/g, " ").replace(/\s+/g, " ").trim();
   }
   const SMALL = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "per", "the", "to", "vs"]);
-  // A unit at the end of a name (bill_length_mm, price_usd): axis labels show it in
-  // brackets, titles leave it out.
   const UNIT = /^(.+?)[ _-](mm|cm|m|km|g|kg|mg|lb|lbs|oz|s|sec|ms|min|h|hr|hrs|usd|eur|gbp|pct|kwh|mwh|gwh|mph|kmh|ppm)$/i;
   const unitOf = (name) => {
     const m = String(name).match(UNIT);
@@ -417,13 +359,10 @@
   };
   const titled = (name) => words(unitOf(name)[0]).split(" ").map((w, k) =>
     (k && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
-  // Text going into a Python string literal: backslashes, quotes, newlines, and $ (two $
-  // in one label would switch on mathtext; \$ draws a plain dollar sign).
   const lit = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ").replace(/\$/g, "\\\\$");
   const fmtFor = (p) => (!p || p.type !== "number" ? ".1f" : p.unit && !p.binary ? ".0%" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 10 ? ".2f" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 100 ? ".1f" : ",.0f");
   const PCT = /(%|pct|percent|share|rate)/i;
 
-  // Fill the <tokens> of a replace's `new` text.
   function fill(text, pl, table, fileName) {
     return text.replace(/<([A-Za-z_]+)(?: ([A-Za-z_]+))?>/g, (all, a, b) => {
       const col = (f) => {
@@ -443,8 +382,6 @@
     });
   }
 
-  // The "# --- your data ---" block: pandas that reads the file and hands the template
-  // exactly what its sample adapter did.
   function adapter(pl, table, rec, fileName) {
     const r = pl.roles;
     const L = [];
@@ -463,18 +400,14 @@
         const dt = `pd.to_datetime(${s}${p.iso ? "" : ', format="mixed"'}, errors="coerce")`;
         return words_[0] === "date" ? dt : `${dt}.dt.year`;  // year|date: the year of each date
       }
-      // Years where the template wants dates (the line chart): January 1 of each year.
       if (p.type === "number" && p.year && words_[0] === "date") return `pd.to_datetime(${s}.astype("Int64").astype(str), format="%Y", errors="coerce")`;
       if (p.type === "number" && !p.clean && !words_.includes("label")) return `pd.to_numeric(${s}, errors="coerce")`;
-      // True/False read as booleans; as categories they become names that survive the
-      // CSV round trip (a pivot on booleans would select rows instead of columns).
       if (p.type === "bool" && words_.includes("label")) {
         const w = words(unitOf(c)[0]).toLowerCase();
         return `${s}.map({True: ${py(w.charAt(0).toUpperCase() + w.slice(1))}, False: ${py("Not " + w)}})`;
       }
       return s;
     };
-    // --- the frame of mapped columns
     const many = Object.values(pl.fields).find((x) => x.many);
     if (r.hand === "corr") {
       const cols = many.col;
@@ -495,7 +428,6 @@
     if (one.length < 70) L.push(`df = pd.DataFrame({${one}}).dropna()`);
     else { L.push("df = pd.DataFrame({"); for (const p of parts) L.push(`    ${p},`); L.push("}).dropna()"); }
     L.push(...fills);
-    // --- steps
     if (r.keep) {
       for (const [f, n] of Object.entries(r.keep)) {
         const lv = pl.facts[f] ? pl.facts[f].levels : 0;
@@ -554,8 +486,6 @@
     return L;
   }
 
-  // The whole script for a plan: header, the your-data block, the template with its
-  // replaces. Returns { code, marks } (marks: 1-based lines that differ from the template).
   function build(pl, table, rec, template, fileName) {
     const head = [
       `# ${rec.pattern} template from skills/matplotlib/patterns/${rec.pattern_file} (block ${rec.block}),`,
@@ -563,7 +493,6 @@
     ];
     const block = adapter(pl, table, rec, fileName);
     block.push("# --- end of your data ---", "");
-    // The template, line by line; a replace may span lines, and all of them are marked.
     let body = (template.replace(/\s+$/, "") + "\n").split("\n").map((text) => ({ text, changed: false }));
     for (const rep of pl.roles.replace || []) {
       const nu = fill(rep.new, pl, table, fileName);
@@ -580,8 +509,6 @@
     return { code: lines.map((l) => l.text).join("\n"), marks };
   }
 
-  // The mapper's choices held in a script's "your data" block (build() writes them):
-  // { field: column | "count" | null }.
   function prefsFromCode(code) {
     const prefs = {};
     const lines = String(code || "").split("\n");
@@ -602,7 +529,6 @@
   if (typeof window === "undefined") { if (typeof module !== "undefined") module.exports = core; return; }
   window.OwnData = core;
 
-  // ================================================================== page
   const P = window.Playground;
   if (!P) return;
   const $ = (id) => document.getElementById(id);
@@ -623,7 +549,6 @@
     moving: null,      // entry id this file opens without app.js drawing it (drawn here)
   };
 
-  // --- DOM: the drop overlay, the "+ csv" button, the mapper row ---------------
   const drop = document.createElement("div");
   drop.className = "od-drop";
   drop.hidden = true;
@@ -650,7 +575,6 @@
   pick.type = "button";
   pick.id = "od-pick";
   pick.className = "od-pick";
-  // One visible word (the page's word budget); the name says the rest.
   pick.textContent = "csv";
   pick.setAttribute("aria-label", "Your CSV: chart your own file (or drop one anywhere); it stays in this tab");
   pick.title = "Chart your own CSV, or drop one anywhere. It stays in this tab.";
@@ -674,7 +598,6 @@
   const foot = section.querySelector(".code-foot");
   if (foot) foot.prepend(row);
 
-  // --- helpers ---------------------------------------------------------------------
   const entries = () => (P.manifest() ? P.manifest().entries.filter((e) => e.playground !== false) : []);
   const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
   const headerLine = (text) => String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
@@ -700,10 +623,8 @@
     }
     return own.templates.get(rel);
   }
-  // Every template, once, so applying to an entry never waits on the network.
   const prefetch = () => Promise.all(entries().filter((e) => e.roles).map(templateOf));
 
-  // --- strip: dim what cannot draw the file ------------------------------------------
   let fits = new Map(); // entry id -> plan
   function planAll() {
     fits = new Map(entries().map((e) => [e.id, plan(e, own.table, own.prefs)]));
@@ -720,9 +641,6 @@
     }
     relabelEntries();
   }
-  // The dataset menu names sample datasets; under your data its entries differ only by
-  // template, so it lists each chart that can draw the file once, by its roles.chart
-  // name, and hides when there is one. Without your data it is the build's again.
   function relabelEntries() {
     const sel = $("pg-entry");
     if (!sel) return;
@@ -749,7 +667,6 @@
     if (!own.table) sel.hidden = !many;
     else sel.hidden = shown < 2;
   }
-  // The best chart for the file: the one using the most of its columns, strip order on ties.
   function bestEntry() {
     let best = null, bestScore = -1;
     entries().forEach((e, k) => {
@@ -762,14 +679,11 @@
     return best;
   }
 
-  // --- the mapper row ---------------------------------------------------------------
-  // The prefs a choice makes: this field takes c; a field that held c gives it up.
   function prefsWith(f, c) {
     const next = { ...own.prefs, [f]: c };
     if (c != null && c !== "count") for (const g of Object.keys(next)) if (g !== f && next[g] === c) delete next[g];
     return next;
   }
-  // A select lists only the columns that keep the chart drawable.
   function showMapper(pl, rec) {
     chip.textContent = `${own.name} · ${own.table.rows.toLocaleString("en-US")} rows`;
     roleBox.replaceChildren();
@@ -812,7 +726,6 @@
     applyTo(P.entry(), { run: true });
   });
 
-  // --- applying the file to the open entry --------------------------------------------
   function applyTo(rec, { run }) {
     if (!own.table || !rec || !rec.id) return false;
     const pl = fits.get(rec.id) || plan(rec, own.table, own.prefs);
@@ -822,8 +735,6 @@
     if (!pl.ok) { restore(rec.id, { run }); return false; }
     const template = own.templates.get(rec.roles.script);
     if (template == null) return false;
-    // Back on a chart already written for this file and mapping: its texts (and any
-    // edits made to them) stay, and so does its chart.
     const sig = `${own.version}|${JSON.stringify(pl.pick)}`;
     if (own.applied.get(rec.id) === sig && own.touched.has(rec.id)) return true;
     if (!own.touched.has(rec.id)) own.touched.set(rec.id, { skill: P.text("skill"), data: P.text("data") });
@@ -839,7 +750,6 @@
       return done;
     } finally { own.applying = false; }
   }
-  // Put an entry's sample texts back (when it cannot draw the file, or after Reset).
   function restore(id, { run } = {}) {
     const saved = own.touched.get(id);
     if (!saved || P.entry().id !== id) return;
@@ -852,7 +762,6 @@
       P.setText("skill", saved.skill, { source: "owndata", run: !!run, reason: "api" });
     } finally { own.applying = false; }
   }
-  // Under your data, plain.py (sample-only), the switch and the "Try" presets do not apply.
   function hideSampleChrome(hide) {
     const rec = P.entry();
     const before = !!(rec && rec.variants && rec.variants.before);
@@ -862,7 +771,6 @@
     if (hide && P.file() === "before") P.showFile("skill");
   }
 
-  // --- reading a file ------------------------------------------------------------------
   async function useText(text, name) {
     const table = parse(text);
     if (table.error) {
@@ -880,14 +788,11 @@
     planAll();
     dimStrip();
     document.documentElement.dataset.owndata = "1";
-    // A file is a request to see it drawn: Python starts here (on phones too); the
-    // live start draws the open entry's texts, which by then are yours.
     if (!P.isLive()) $("out").classList.add("od-wait");
     P.ensureLive("owndata").then(() => { if (!P.isLive()) $("out").classList.remove("od-wait"); });
     const rec = P.entry();
     const here = fits.get(rec.id);
     if (here && here.ok) { applyTo(rec, { run: true }); return true; }
-    // The open chart cannot draw it: a sibling in the same group, else the best fit.
     const best = groupFits(groupOf(rec))[0] || bestEntry();
     if (best) await moveTo(best.id); // the "entry" listener applies and draws it
     else { showMapper(here, rec); say("No chart here can draw this file."); }
@@ -901,7 +806,6 @@
     await useText(text, file.name);
   }
 
-  // Back to the sample data everywhere (Reset).
   function clearOwn() {
     own.table = null;
     own.applied.clear();
@@ -917,50 +821,28 @@
     $("out").classList.remove("od-wait");
   }
 
-  // Open another entry for this file: app.js opens it without drawing (its sample chart
-  // would be thrown away), and the "entry" listener writes your texts and draws them.
   function moveTo(id) {
     own.moving = id;
     return P.selectEntry(id, { autoRun: false }).finally(() => { if (own.moving === id) own.moving = null; });
   }
 
-  // --- events ----------------------------------------------------------------------------
-  // selectEntry draws an entry itself only the first time it is opened live (an entry
-  // with no live result yet); a later visit keeps its last chart, so the texts set here
-  // need their own run. drawn: entries with a live skill.py result.
   const drawn = new Set();
   const needsRun = (id) => P.isLive() && drawn.has(id);
   P.on("entry", ({ id, rec }) => {
-    // The dim belongs to the chart it was set for: a chart drawn from its own code (or
-    // showing its sample with its sample code) is not dimmed.
     $("out").classList.remove("od-wait");
     if (own.table) {
       const pl = fits.get(id);
-      // A strip click opened a chart that cannot draw the file, but a sibling can.
       if (pl && !pl.ok) {
         const sib = groupFits(groupOf(rec))[0];
         if (sib && sib.id !== id) { moveTo(sib.id); return; }
       }
       applyTo(rec, { run: needsRun(id) || (own.moving === id && P.isLive()) });
-      // Before Python: your code, but the sample's pre-render beside it.
       if (pl && pl.ok && !P.isLive()) $("out").classList.add("od-wait");
       dimStrip();
     } else if (own.touched.has(id)) {
       restore(id, { run: needsRun(id) });
     }
   });
-  // A reload (share.js keeps edits in sessionStorage) or a share link can bring a chart's
-  // texts, your file and its code included. A data text whose header is not the sample's
-  // is your file again: the strip, the mapper and Reset follow it, and the code stays as
-  // it came. The mapper's choices are read back from the code's "your data" block, so
-  // its selects show the mapping the code holds. Several charts can come back with the
-  // same file (each one kept): they share one table. With another file already in use, a
-  // link brings its file (the newer ask); a kept text from an earlier visit does not, and
-  // the file in use is written to that chart instead.
-  // Mark what differs from the template, as a drop does: the "your data" block and the
-  // lines it filled, plus any edit since (a line diff against the sample would mark
-  // nearly the whole file). Same line count: line by line; else what lies between the
-  // common first and last lines.
   function markOwn(pl, rec, code) {
     const template = pl && pl.ok && own.templates.get(rec.roles.script);
     if (!template || P.file() !== "skill" || P.text("skill") !== code) return;
@@ -985,8 +867,6 @@
       const orig = await P.originals(entryId);
       if (!orig) return;
       if (headerLine(orig.data) === headerLine(value)) {
-        // The sample, edited. A link that brings the sample data (its file did not fit, or
-        // it had none) ends the file in use: what it opens runs on the sample.
         if (source === "link" && own.table) { clearOwn(); own.touched.delete(entryId); }
         return;
       }
@@ -1016,7 +896,6 @@
         showMapper(pl, rec);
         hideSampleChrome(!!(pl && pl.ok));
         markOwn(pl, rec, skillText);
-        // The chart shown is the sample's pre-render until your code runs: dim it.
         if (!P.isLive() && pl && pl.ok) $("out").classList.add("od-wait");
       }
     } catch { /* offline or gone: the texts still run as they came */ }
@@ -1032,8 +911,6 @@
       return;
     }
     if (file === "data" && source === "edit" && own.table) {
-      // Edits to the data keep the mapping, and the table follows the text, so a later
-      // re-map or chart switch keeps them (parsed after a pause: a file can be 2 MB).
       clearTimeout(own.editTimer);
       own.editTimer = setTimeout(() => {
         const text = P.text("data");
@@ -1046,7 +923,6 @@
   P.on("result", (r) => { if (r.script === "skill") { drawn.add(r.entry); $("out").classList.remove("od-wait"); } });
   P.on("error", (r) => { if (r.script === "skill") $("out").classList.remove("od-wait"); });
 
-  // Pasting a CSV with a new header into the data tab makes it your data.
   const code = $("code");
   code.addEventListener("paste", () => {
     if (P.file() !== "data") return;
@@ -1061,7 +937,6 @@
   pick.addEventListener("click", () => picker.click());
   picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; useFile(f); });
 
-  // The page-wide drop target: a calm overlay while a file is dragged over the window.
   let depth = 0;
   const hasFiles = (e) => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
   const showDrop = (on) => {

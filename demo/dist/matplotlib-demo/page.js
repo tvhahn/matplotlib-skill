@@ -1,11 +1,4 @@
-// Page-wide behaviour that needs no Python: the no-js switch, the Copy buttons and
-// the blog's pageswap guard.
-//
-// Copy buttons (plan 6.6): <button class="copy" data-copy-target="<id>"> anywhere on the
-// page, including ones added later (the gallery dialog), via one delegated listener.
-// The label lives in a .copy-label child when there is one, else the button itself.
-// Clipboard API first; when it is missing (plain http) or rejects, the block's text is
-// selected so Ctrl+C / Cmd+C copies it.
+// Commented source: demo/src/js/page.js in the matplotlib-skill repository.
 (function () {
   "use strict";
   document.documentElement.classList.remove("no-js");
@@ -57,8 +50,6 @@
     }
   });
 
-  // The blog's pageswap guard, copied from the site: a navigation to the home page
-  // skips the cross-document view transition, as it does on the blog.
   window.addEventListener("pageswap", function (e) {
     var vt = e.viewTransition;
     if (!vt || !e.activation) return;

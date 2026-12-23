@@ -1,42 +1,4 @@
-// Share and keep, and feel instant (plan moves 4 and 5). Everything here goes through
-// window.Playground (app.js); it adds DOM of its own and edits no other file's markup.
-//
-//   link      a "link" button beside the downloads copies a URL whose hash holds the
-//             open chart and whatever of its code (and, when small, its data) differs
-//             from the shipped text:
-//               #mpl=1.<base64url of deflate-raw(JSON)>   (0.<base64url of JSON> where
-//                                                         CompressionStream is missing)
-//               JSON { v: 1, e: entry id, s?: skill.py, b?: plain.py, d?: data text }
-//             The URL is held under MAX_URL characters: the data goes first, then the
-//             button says "too long". With your own CSV in use (html[data-owndata]) the
-//             data rides along when it fits (a hash never reaches a server); the button's
-//             name says so, and so does its confirmation ("copied, with your data", or
-//             "copied, code only" when the file is too big for a link). Opening such a URL (or pasting one into the address
-//             bar) restores the chart and the texts once Playground.ready() has the
-//             manifest, without starting Python: the pre-render stays until Run or an
-//             edit, the edited dot gets a lamp ring and Run a lamp border. The hash is
-//             untrusted: it is size-capped before and after inflating, the entry id must
-//             be a playable entry of the manifest, and the texts only ever become editor
-//             text (Playground.setText), never markup. The hash is then removed from the
-//             address bar, so a reload keeps later edits (below).
-//   keep      edited texts per chart live in sessionStorage ("mpl-demo:edits:<id>", only
-//             the files that differ from the shipped text) and the open chart in
-//             "mpl-demo:open"; a reload restores both, all of a chart's files or none
-//             (a chart whose write failed, sessionStorage being full, keeps nothing,
-//             so its code never comes back without its data). Reset forgets them.
-//             A plain visit with nothing kept fetches nothing.
-//   intent    on desktop (Playground.eager(), app.js's first-edit rule: not phones or
-//             tablets, Save-Data or reduced-data), the pointer resting on the code or focus landing in it
-//             starts Python (Playground.ensureLive("intent")), so the first edit usually
-//             finds it up. Looking at the chart and flipping the switch download nothing.
-//   loader    the Run button is the progress indicator: a lamp bar along its bottom edge
-//             follows the "progress" events and its label counts the seconds ("▶ 7 s").
-//             The floating #loader card is hidden by share.css.
-//   offline   after Python first goes live (or at once when a service worker already
-//             controls the page), sw.js is registered; see its header.
-//   strip     the chart strip is a toolbar: one tab stop, arrow keys, Home and End move
-//             along it and open the chart they land on; the open chart's thumbnail is
-//             scrolled into the strip's view.
+// Commented source: demo/src/js/share.js in the matplotlib-skill repository.
 "use strict";
 
 (() => {
@@ -54,7 +16,6 @@
   const MAX_TEXT = 400000;       // characters per file, in a link
   const MAX_KEEP = 2300000;      // characters per file, kept for a reload (your CSV is up to 2 MB)
 
-  // ---------------------------------------------------------------- shipped texts
   const hasBefore = (rec) => !!(rec && rec.variants && rec.variants.before);
   const isNpz = (rec) => !!rec && (rec.data_kind === "npz" || /\.npz$/i.test(rec.data_as || ""));
   const originalsNow = new Map(); // shipped texts once loaded (for the synchronous pagehide write)
@@ -68,8 +29,6 @@
     const m = P.manifest();
     return (m && typeof id === "string" && m.entries.find((e) => e.id === id && e.playground !== false)) || null;
   };
-  // Lines (1-based) of `after` that differ from `before`: what lies between the common
-  // first and last lines, so one inserted line marks one line, not the rest of the file.
   function changedLines(before, after) {
     const a = String(before ?? "").split("\n"), b = String(after).split("\n");
     let i = 0;
@@ -80,11 +39,9 @@
     for (let k = i; k < b.length - j; k++) out.push(k + 1);
     return out;
   }
-  // A plate's data is text only when its tab is editable (data_tab "edit").
   const dataText = (rec) => (rec && rec.kind === "plate" ? rec.data_tab === "edit" : !isNpz(rec));
   const fileApplies = (rec, f) => (f === "before" ? hasBefore(rec) : f === "data" ? dataText(rec) : true);
 
-  // ---------------------------------------------------------------- session keep
   const store = {
     get(k) { try { return JSON.parse(sessionStorage.getItem(`mpl-demo:${k}`)); } catch { return null; } },
     set(k, v) {
@@ -103,8 +60,6 @@
     clearTimeout(flushTimer);
     flushTimer = setTimeout(flush, 400);
   }
-  // Keep the files of an entry that differ from the shipped text (all of them when the
-  // shipped text is not loaded yet; a later write trims them).
   function write(entry, files, rec, orig) {
     const kept = Object.assign({}, (store.get(`edits:${entry}`) || {}).files, files);
     const changed = {};
@@ -127,7 +82,6 @@
       write(entry, files, rec, orig);
     }
   }
-  // The page is going away (a reload inside the debounce): write now, synchronously.
   window.addEventListener("pagehide", () => {
     clearTimeout(flushTimer);
     for (const [entry, files] of pending) write(entry, files, playableRec(entry), originalsNow.get(entry));
@@ -155,17 +109,14 @@
     const kept = store.get(`edits:${id}`);
     if (!kept || !kept.files) return;
     const files = FILES.filter((f) => kept.files[f] !== undefined && fileApplies(rec, f));
-    // All or nothing: code written for a file never comes back without that file.
     if (files.some((f) => typeof kept.files[f] !== "string" || kept.files[f].length > MAX_KEEP)) { store.del(`edits:${id}`); return; }
     for (const f of files) {
       const v = kept.files[f];
       const now = P.text(f);
-      // A plate's data text may not be loaded yet (null): the kept text is set all the same.
       if (now !== v) P.setText(f, v, { mark: now == null ? [] : changedLines(now, v), source: "session" });
     }
   });
 
-  // ---------------------------------------------------------------- link: encoding
   const enc = new TextEncoder();
   const dec = new TextDecoder();
   function b64url(bytes) {
@@ -179,7 +130,6 @@
     for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
     return out;
   }
-  // Pipe bytes through a (de)compression stream, stopping past `cap` output bytes.
   async function through(bytes, stream, cap) {
     const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
     const parts = [];
@@ -228,7 +178,6 @@
   const pageUrl = () => location.href.split("#")[0];
   const dropHash = () => { if (location.hash) history.replaceState(history.state, "", pageUrl()); };
 
-  // ---------------------------------------------------------------- link: open
   let linked = null; // entry id opened from a link and not reset or left since
   const dirty = $("dirty");
   const dirtyText = dirty.querySelector(".visually-hidden");
@@ -264,7 +213,6 @@
     } catch { return false; } finally { linkTarget = null; }
   }
 
-  // ---------------------------------------------------------------- link: copy
   const row = document.querySelector("#playground .out-row");
   const linkBtn = document.createElement("button");
   linkBtn.type = "button";
@@ -272,9 +220,7 @@
   linkBtn.textContent = "link";
   row.append(linkBtn);
   const ownData = () => "owndata" in document.documentElement.dataset;
-  // The visible word stays "link"; its name says what the link carries.
   function nameLink() {
-    // The name starts with the visible word (WCAG 2.5.3).
     const t = ownData() ? "Link: copies a link to this chart with your code, and your data when it fits (in the link itself; nothing is uploaded)"
       : "Link: copies a link to this chart and your code";
     linkBtn.title = t;
@@ -298,7 +244,6 @@
     const rec = P.entry();
     const orig = await originals(rec);
     const st = { v: 1, e: rec.id };
-    // A text still loading (null) counts as unchanged.
     const changed = (f) => fileApplies(rec, f) && typeof P.text(f) === "string" && P.text(f) !== orig[f];
     for (const f of ["skill", "before"]) if (changed(f)) st[KEYS[f]] = P.text(f);
     const data = changed("data") ? P.text("data") : null;
@@ -310,7 +255,6 @@
     const u = await url(st);
     return u.length <= MAX_URL ? { url: u, noData: data != null } : { tooLong: true };
   }
-  // What the confirmation says the link holds.
   function carried(res) {
     if (res.noData) return "code only";
     return res.withData && ownData() ? "with your data" : "";
@@ -330,7 +274,6 @@
     }
   });
 
-  // ---------------------------------------------------------------- start: link, else session
   if (location.hash.startsWith(HASH)) openLink();
   else if (store.any()) {
     const open = store.get("open"); // read now: the first "entry" event rewrites it
@@ -340,7 +283,6 @@
   }
   window.addEventListener("hashchange", () => { if (location.hash.startsWith(HASH)) openLink(); });
 
-  // ---------------------------------------------------------------- intent preload
   const code = $("code");
   if (P.eager()) {
     let dwell = null;
@@ -354,8 +296,6 @@
     code.addEventListener("focus", intent);
   }
 
-  // ---------------------------------------------------------------- loader in Run
-  // Each stage's share of the bar, roughly by bytes and time on a first visit.
   const SPAN = { boot: [0, 0.05], runtime: [0.05, 0.45], packages: [0.45, 0.86], seaborn: [0.86, 0.9], code: [0.9, 0.93], fonts: [0.93, 1] };
   const label = document.createElement("span");
   label.className = "run-label";
@@ -363,7 +303,9 @@
   const bar = document.createElement("span");
   bar.className = "run-bar";
   bar.setAttribute("aria-hidden", "true");
-  run.replaceChildren(label, bar);
+  const sr = document.createElement("span");
+  sr.className = "run-sr visually-hidden";
+  run.replaceChildren(sr, label, bar);
   const runText = label.textContent;
   const load = { on: false, t0: 0, frac: 0, hi: 0, ticker: null };
   const paint = () => bar.style.setProperty("--p", load.frac.toFixed(4));
@@ -377,7 +319,7 @@
     Object.assign(load, { on: true, t0: performance.now(), frac: 0, hi: SPAN.boot[1] });
     run.classList.add("loading");
     run.classList.remove("nudge");
-    run.setAttribute("aria-label", "Run: loading Python");
+    sr.textContent = "Loading Python, ";
     bar.classList.remove("done");
     paint();
     tick();
@@ -391,7 +333,7 @@
     paint();
     bar.classList.add("done");
     run.classList.remove("loading");
-    run.removeAttribute("aria-label");
+    sr.textContent = "";
     label.textContent = runText;
     run.dataset.loadMs = String(Math.round(performance.now() - load.t0));
   }
@@ -404,18 +346,11 @@
     if (state === "done" && step >= steps) endLoad(true);
   });
   P.on("live", () => { endLoad(true); run.classList.remove("nudge"); });
-  // ensureLive() sets html[data-py-start] before the manifest and worker are fetched:
-  // the bar starts at once. A failed start ends in #run-state[data-state="failed"].
   new MutationObserver(() => { if (document.documentElement.dataset.pyStart && !P.isLive()) startLoad(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-py-start"] });
   new MutationObserver(() => { if ($("run-state").dataset.state === "failed") endLoad(false); })
     .observe($("run-state"), { attributes: true, attributeFilter: ["data-state"] });
 
-  // ---------------------------------------------------------------- service worker
-  // Registered only where it can work (a secure context), after the first live start,
-  // when the browser is idle; at once when a worker already controls the page (a return
-  // visit), so a new build's worker replaces the old one.
-  // The build id and the Pyodide version come from the page itself (no manifest fetch).
   function registerSW() {
     const meta = document.querySelector('meta[name="build-id"]');
     const cdn = String(config.pyodide_cdn || "");
@@ -427,25 +362,39 @@
   const later = (fn) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 5000 }) : fn()), 3000);
   P.on("live", () => later(registerSW));
   if ("serviceWorker" in navigator && navigator.serviceWorker.controller) registerSW();
+  const used = { urls: new Set(), packages: new Set() };
+  function keep() {
+    const c = "serviceWorker" in navigator && navigator.serviceWorker.controller;
+    if (!c || !used.urls.size) return;
+    c.postMessage({ type: "keep", urls: [...used.urls], packages: [...used.packages] });
+  }
+  P.on("result", ({ entry }) => {
+    const m = P.manifest();
+    const rec = m && m.entries.find((e) => e.id === entry);
+    if (!rec || rec.kind !== "plate") return;
+    for (const f of rec.data_files || []) used.urls.add(f.url);
+    if (rec.variants.skill.prerender) used.urls.add(rec.variants.skill.prerender);
+    for (const n of rec.needs || []) used.packages.add(n);
+    keep();
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange", keep);
 
-  // ---------------------------------------------------------------- strip
   const stripEl = $("pg-pattern");
   const thumbs = [...stripEl.querySelectorAll(".thumb")];
   stripEl.setAttribute("role", "toolbar");
+  const shownThumbs = () => thumbs.filter((t) => t.getClientRects().length > 0);
   let openTimer = null;
   const strip = {
-    // One tab stop: the open chart's thumbnail (or the focused one while arrowing).
     sync(scroll) {
-      const on = thumbs.find((t) => t.getAttribute("aria-pressed") === "true") || thumbs[0];
-      const focused = thumbs.includes(document.activeElement) ? document.activeElement : on;
+      const vis = shownThumbs(); // the open shelf's (atlas.js)
+      const on = vis.find((t) => t.getAttribute("aria-pressed") === "true") || vis[0];
+      const focused = vis.includes(document.activeElement) ? document.activeElement : on;
       for (const t of thumbs) t.tabIndex = t === focused ? 0 : -1;
       if (scroll && on) strip.reveal(on);
     },
-    // Scroll the strip (only the strip, never the page) so a thumbnail is in view and
-    // clear of the fade at its right end.
     reveal(t) {
       const s = stripEl.getBoundingClientRect(), r = t.getBoundingClientRect();
-      const pad = 6, fade = 44;
+      const pad = 44, fade = 44;
       let dx = 0;
       if (r.left < s.left + pad) dx = r.left - s.left - pad;
       else if (r.right > s.right - fade) dx = r.right - (s.right - fade);
@@ -453,17 +402,17 @@
     },
   };
   stripEl.addEventListener("keydown", (e) => {
-    const i = thumbs.indexOf(document.activeElement);
+    const vis = shownThumbs();
+    const i = vis.indexOf(document.activeElement);
     if (i < 0) return;
-    const n = thumbs.length;
+    const n = vis.length;
     const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    const t = thumbs[to];
+    const t = vis[to];
     for (const x of thumbs) x.tabIndex = x === t ? 0 : -1;
     t.focus({ preventScroll: true });
     strip.reveal(t);
-    // The chart follows the focus once the keys rest (holding an arrow skims the strip).
     clearTimeout(openTimer);
     openTimer = setTimeout(() => { if (document.activeElement === t && t.getAttribute("aria-pressed") !== "true") t.click(); }, 220);
   });

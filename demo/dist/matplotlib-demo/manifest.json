@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-1ff790e452",
+ "build_id": "24d5cf8-fb9dd5f3f5",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -70,6 +70,10 @@
     143,
     112
    ],
+   "ground": [
+    "#0f2231",
+    "#0f2231"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/alluvial.py",
@@ -87,7 +91,40 @@
      "alt": "Alluvial: a woman in third class was likelier to survive than a man in first."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "from-dark",
+     "label": "Start in the dark",
+     "hint": "Each ribbon now starts almost in the colour of the sea, so the classes on the left sink into the ground and only the outcome is lit.",
+     "edits": [
+      {
+       "old": "    start = 0.5 * np.array(to_rgb(end)) + 0.5 * np.array(to_rgb(SEA))",
+       "new": "    start = 0.1 * np.array(to_rgb(end)) + 0.9 * np.array(to_rgb(SEA))"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "flat",
+     "label": "Flat colour",
+     "hint": "Without the gradient every ribbon is already gold or blue at the class stage, as if the outcome were decided before the voyage.",
+     "edits": [
+      {
+       "old": "    start = 0.5 * np.array(to_rgb(end)) + 0.5 * np.array(to_rgb(SEA))",
+       "new": "    start = to_rgb(end)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "arc-histogram",
@@ -142,6 +179,10 @@
     101,
     112
    ],
+   "ground": [
+    "#15212f",
+    "#15212f"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/arc-histogram.py",
@@ -159,7 +200,52 @@
      "alt": "Arc histogram: New York's loud hours run from 8 pm to 2 am, in one piece"
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "wedges",
+     "label": "Wedges instead of bars",
+     "hint": "Bars that widen with radius, as in a polar bar chart: the tall night bars gain area as well as length and crowd into a solid fan.",
+     "edits": [
+      {
+       "old": "from matplotlib.patches import Arc, Circle, PathPatch, Rectangle",
+       "new": "from matplotlib.patches import Arc, Circle, PathPatch, Polygon, Rectangle"
+      },
+      {
+       "old": "        Rectangle(\n            (-width / 2, INNER),\n            width,\n            c * unit,",
+       "new": "        Polygon(\n            [(-width / 2, INNER), (width / 2, INNER),\n             (width / 2 * (1 + c * unit / INNER), INNER + c * unit),\n             (-width / 2 * (1 + c * unit / INNER), INNER + c * unit)],"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "inset-noon",
+     "label": "Inset cut at noon",
+     "hint": "The small straight version now runs noon to noon and keeps the night in one piece too; the circle's case is that it needs no cut at all.",
+     "edits": [
+      {
+       "old": "for k, (h, c) in enumerate(zip(hours, counts)):",
+       "new": "half = len(counts) // 2\nfor k, (h, c) in enumerate(zip(np.roll(hours, half), np.roll(counts, half))):"
+      },
+      {
+       "old": "    (left, \"midnight\", \"left\"),\n    (0, \"noon\", \"center\"),\n    (right, \"midnight\", \"right\"),",
+       "new": "    (left, \"noon\", \"left\"),\n    (0, \"midnight\", \"center\"),\n    (right, \"noon\", \"right\"),"
+      },
+      {
+       "old": "\"A straight axis cuts\\nthe same night in two\"",
+       "new": "\"Cut at noon, a straight\\naxis keeps the night whole\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "beeswarm",
@@ -214,6 +300,10 @@
     149,
     112
    ],
+   "ground": [
+    "#eef2f5",
+    "#eef2f5"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/beeswarm.py",
@@ -231,7 +321,40 @@
      "alt": "Beeswarm: most planets we have measured are a size our solar system does not have"
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "sorted",
+     "label": "Pack in sorted order",
+     "hint": "Packed smallest first instead of shuffled, the dots line up in slanted columns, and the named planets land on the far rim from their labels.",
+     "edits": [
+      {
+       "old": "df = df.sample(frac=1, random_state=1919).sort_values(",
+       "new": "df = df.sort_values(\"pl_rade\").sort_values("
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "named-first",
+     "label": "Named packed first",
+     "hint": "The six named planets are packed first, so they sit on the spine deep inside the crowd and their hairlines have to cross it.",
+     "edits": [
+      {
+       "old": "    \"named\", kind=\"stable\", ignore_index=True",
+       "new": "    \"named\", ascending=False, kind=\"stable\", ignore_index=True"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "birth-wheel",
@@ -287,6 +410,10 @@
     103,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/birth-wheel.py",
@@ -304,7 +431,40 @@
      "alt": "Polar year wheel: US births fall by a fifth to two fifths on the big holidays."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "baseline-50",
+     "label": "Baseline at 50%",
+     "hint": "Spokes start at 50% instead of zero: every holiday notch looks twice as deep, which is why the plate keeps a true zero.",
+     "edits": [
+      {
+       "old": "    return R0 + (R100 - R0) * np.asarray(share)",
+       "new": "    return R0 + (R100 - R0) * (np.asarray(share) - 0.5) / 0.5"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "by-date",
+     "label": "Average by date",
+     "hint": "Moving holidays measured by calendar date instead of on the day itself: Thanksgiving's dip shrinks from 40% to 9% and Labor Day turns into a gain.",
+     "edits": [
+      {
+       "old": "    share = on_the_day.get(name, ratio[span].mean())",
+       "new": "    share = ratio[span].mean()"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "bump",
@@ -360,6 +520,10 @@
     107,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/bump.py",
@@ -377,7 +541,40 @@
      "alt": "Bump chart: five of the six European countries in the 1950 top 15 have left it."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "no-casing",
+     "label": "Without the casing",
+     "hint": "Without the white casing under each ribbon, crossings merge into knots and you can no longer tell which ribbon passes over.",
+     "edits": [
+      {
+       "old": "        ax.plot(x, y, color=GROUND, lw=lw + 4,",
+       "new": "        0 and ax.plot(x, y, color=GROUND, lw=lw + 4,"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "no-easing",
+     "label": "Without easing",
+     "hint": "With almost no blur a swap becomes a vertical jump, and two countries trading places no longer read as a crossing.",
+     "edits": [
+      {
+       "old": "def ease(rank, per_year=12, width=0.75):",
+       "new": "def ease(rank, per_year=12, width=0.04):"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "calendar-tiles",
@@ -433,6 +630,10 @@
     121,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/calendar-tiles.py",
@@ -450,7 +651,48 @@
      "alt": "Calendar heat map: in Seattle it rains on one July day in eleven."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "equal-bins",
+     "label": "Equal bins",
+     "hint": "Bins 12 mm wide instead of the skewed edges: nearly every wet day falls in the palest blue and the wet winters lose their texture.",
+     "edits": [
+      {
+       "old": "EDGES = [0, 2, 5, 10, 25, np.inf]",
+       "new": "EDGES = [0, 12, 24, 36, 48, np.inf]"
+      },
+      {
+       "old": "    names = [\"dry\", \"under 2\", \"2 to 5\", \"5 to 10\", \"10 to 25\", \"25+ mm\"]",
+       "new": "    names = [\"dry\", \"under 12\", \"12 to 24\", \"24 to 36\", \"36 to 48\", \"48+ mm\"]"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "no-zero-class",
+     "label": "No class for zero",
+     "hint": "Dry days take the same pale blue as a drizzle, so the dry Julys and the 48-day spell vanish into the rest of the year.",
+     "edits": [
+      {
+       "old": "    colour = np.array([DRY, *WET])[level]",
+       "new": "    colour = np.array([WET[0], *WET])[level]"
+      },
+      {
+       "old": "enumerate(zip([DRY, *WET], names))",
+       "new": "enumerate(zip([WET[0], *WET], names))"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "climate-poster",
@@ -505,6 +747,10 @@
     84,
     112
    ],
+   "ground": [
+    "#f4f5f7",
+    "#f4f5f7"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/climate-poster.py",
@@ -522,7 +768,40 @@
      "alt": "Rising stripes: every year since 2015 has been warmer than every year before it."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "start-2014",
+     "label": "Start in 2014",
+     "hint": "The claim still holds from 2014, but only just: the line sits about 0.02 °C above 2010, the warmest earlier year.",
+     "edits": [
+      {
+       "old": "FIRST = 2015  #",
+       "new": "FIRST = 2014  #"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "no-ticks",
+     "label": "Without the warm months",
+     "hint": "The short ticks above each stripe are the months warmer than their year; without them the stripes lose the weather.",
+     "edits": [
+      {
+       "old": "    ax.add_collection(LineCollection(",
+       "new": "    0 and ax.add_collection(LineCollection("
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "connected-path",
@@ -578,6 +857,10 @@
     134,
     112
    ],
+   "ground": [
+    "#eef4f2",
+    "#eef4f2"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/connected-path.py",
@@ -595,7 +878,72 @@
      "alt": "Connected path: the US pays the most for health and its people live the shortest."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "linear",
+     "label": "Linear spending axis",
+     "hint": "On a linear axis the 1970s and 1980s crowd into the left edge, the recent years take most of the width, and the pandemic tail now runs into the 2019 label.",
+     "edits": [
+      {
+       "old": "    ax.set_xscale(\"log\")",
+       "new": "    ax.set_xscale(\"linear\")"
+      },
+      {
+       "old": "    dollars = [125, 250, 500, 1000, 2000, 4000, 8000, 16000]",
+       "new": "    dollars = [2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000]"
+      },
+      {
+       "old": "a year (log scale)",
+       "new": "a year"
+      },
+      {
+       "old": "ax.text(112, 85.15, ",
+       "new": "ax.text(112, 84.4, "
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "mark-2005",
+     "label": "Compare in 2005",
+     "hint": "The dots, the Japan bracket and the subtitle move to 2005; every path is dashed after it, so the comparison stays within one year.",
+     "edits": [
+      {
+       "old": "MARK = 2019  # compare within this year: the last one before the pandemic",
+       "new": "MARK = 2005  # compare within this year"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "even-width",
+     "label": "Even line width",
+     "hint": "With one width from start to end the paths lose their direction: nothing tells 1970 from 2019 without the year labels.",
+     "edits": [
+      {
+       "old": "path(ax, d, PEER, 1.2, 3.8, zorder=2 + i)",
+       "new": "path(ax, d, PEER, 2.5, 2.5, zorder=2 + i)"
+      },
+      {
+       "old": "path(ax, df[df[\"Country\"] == \"USA\"], US, 2.0, 7.0, zorder=14)",
+       "new": "path(ax, df[df[\"Country\"] == \"USA\"], US, 4.5, 4.5, zorder=14)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "cycle-plot",
@@ -651,6 +999,10 @@
     160,
     112
    ],
+   "ground": [
+    "#113a66",
+    "#5c9ac3"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/cycle-plot.py",
@@ -673,7 +1025,48 @@
      "alt": "Cycle plot: every month's traffic grew, and July's grew the most."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "log",
+     "label": "Log scale",
+     "hint": "On a log axis equal growth is an equal climb: every month rises by about the same amount and July's lead shrinks to a small one.",
+     "edits": [
+      {
+       "old": "Y0, Y1 = -8, 850",
+       "new": "Y0, Y1 = 50, 2000"
+      },
+      {
+       "old": "    ax.set_ylim(Y0, Y1)",
+       "new": "    ax.set_yscale(\"log\")\n    ax.set_ylim(Y0, Y1)"
+      },
+      {
+       "old": "i + 0.5, Y0 + 47, name",
+       "new": "i + 0.5, Y0 * 1.22, name"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "translucent",
+     "label": "Translucent trails",
+     "hint": "White with transparency instead of colours mixed by hand: the overlapping joints build up into bright knots at every bend of the trails.",
+     "edits": [
+      {
+       "old": "        colours = sky * (1 - white) + np.array(to_rgb(WHITE)) * white",
+       "new": "        colours = np.c_[np.ones((len(white), 3)), white]"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "daylight-carpet",
@@ -724,6 +1117,10 @@
     156,
     112
    ],
+   "ground": [
+    "#0f1839",
+    "#0f1839"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/daylight-carpet.py",
@@ -750,7 +1147,52 @@
      "alt": "Carpet plot: Vancouver keeps summer time, so its midwinter sun rises after 9 am."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "graded",
+     "label": "Graded twilight",
+     "hint": "Twilight graded smoothly into night instead of three flat bands: the edges of dawn and dusk blur and no longer read as lines.",
+     "edits": [
+      {
+       "old": "DAY = [(-0.833, \"#F4A872\"),",
+       "new": "DAY = [(-18, NIGHT), (-6, \"#7F7C9E\"), (-0.833, \"#F4A872\"),"
+      },
+      {
+       "old": "    rgb[(altitude >= low) & (altitude < high)] = to_rgb(colour)",
+       "new": "    pass  # no flat bands"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "prince-george",
+     "label": "Move to Prince George",
+     "hint": "Five degrees further north on the same clock: sunrise stays after 9 am from late November to the end of January, and May to July has no full night.",
+     "edits": [
+      {
+       "old": "LAT, LON = 49.28, -123.12",
+       "new": "LAT, LON = 53.92, -122.75  # Prince George"
+      },
+      {
+       "old": "The year Vancouver’s clocks",
+       "new": "The year Prince George’s clocks"
+      },
+      {
+       "old": "49.28° N, 123.12° W.",
+       "new": "53.92° N, 122.75° W."
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 2,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "elegant-scatter",
@@ -805,6 +1247,10 @@
     100,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/elegant-scatter.py",
@@ -835,7 +1281,40 @@
      "alt": "Annotated scatter with rugs: two median men, 1 cm and 52 kg apart."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "no-white-layer",
+     "label": "Without the white layer",
+     "hint": "The white discs hide every outline inside the crowd; without them each athlete's ring shows through and the dense middle turns to tangle.",
+     "edits": [
+      {
+       "old": "ax.scatter(df.x, df.y, s=DISC, fc=\"white\", ec=\"none\", zorder=-10)",
+       "new": "0 and ax.scatter(df.x, df.y, s=DISC, fc=\"white\", ec=\"none\", zorder=-10)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "no-outline",
+     "label": "Without the outline",
+     "hint": "With no outline layer the pale crowd loses its edge, and lone athletes at the margins fade into the page.",
+     "edits": [
+      {
+       "old": "ax.scatter(df.x, df.y, s=DISC, fc=\"none\", ec=OUTLINE, lw=1.4, zorder=-20)",
+       "new": "0 and ax.scatter(df.x, df.y, s=DISC, fc=\"none\", ec=OUTLINE, lw=1.4, zorder=-20)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "forest",
@@ -891,6 +1370,10 @@
     148,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/forest.py",
@@ -921,7 +1404,52 @@
      "alt": "Forest plot with a table: the farther from the equator, the better BCG worked."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "by-year",
+     "label": "Order by year",
+     "hint": "Ordered by year instead of latitude, the leaders from the latitude scale cross and the expected band zigzags, so the pattern disappears (the checker also notes that neighbouring rows now share near-identical colours).",
+     "edits": [
+      {
+       "old": "d = d.sort_values([\"abs_latitude\", \"year\"], ascending=[False, True])",
+       "new": "d = d.sort_values([\"year\", \"abs_latitude\"], ascending=[True, False])"
+      },
+      {
+       "old": "ordered by distance from the \"",
+       "new": "ordered by year, not by distance from the \""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "fixed-effect",
+     "label": "Fixed effect model",
+     "hint": "With the spread between trials set to zero, TPT Madras takes most of the weight, the pooled risk ratio moves from 0.49 to 0.65, and the diamond and the band both shrink to a false precision.",
+     "edits": [
+      {
+       "old": "tau2 = max(tau2 + step, 0)",
+       "new": "tau2 = 0  # edited: fixed effect"
+      },
+      {
+       "old": "\"All trials, random effects\"",
+       "new": "\"All trials, fixed effect\""
+      },
+      {
+       "old": "(random-effects meta-regression, REML)",
+       "new": "(fixed-effect meta-regression)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 3,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "horizon",
@@ -977,6 +1505,10 @@
     74,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/horizon.py",
@@ -999,7 +1531,64 @@
      "alt": "Horizon chart: in Lagos almost every week since 2023 was warmer than normal."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "band-2",
+     "label": "Bands of 2 °C",
+     "hint": "Narrower bands fold more often, so the northern rows fill with dark red and dark blue and the quiet tropical rows show more texture.",
+     "edits": [
+      {
+       "old": "BAND = 3.0  # degrees C",
+       "new": "BAND = 2.0  # degrees C"
+      },
+      {
+       "old": "w, gap, unit = 0.27, 0.055, 0.0185",
+       "new": "w, gap, unit = 0.27, 0.055, 0.0123"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "band-6",
+     "label": "Bands of 6 °C",
+     "hint": "Wide bands rarely fold; the rows go pale and the cold and warm spells that make the pattern are hard to see.",
+     "edits": [
+      {
+       "old": "BAND = 3.0  # degrees C",
+       "new": "BAND = 6.0  # degrees C"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "cold-floor",
+     "label": "Cold from the floor",
+     "hint": "Cold bands now rise from the floor like warm ones, in the key too, so in greyscale a cold week and a warm week look the same.",
+     "edits": [
+      {
+       "old": "ax.fill_between(x, floor + high - down, floor + high, color=cold, **kw)",
+       "new": "ax.fill_between(x, floor, floor + down, color=cold, **kw)"
+      },
+      {
+       "old": "\"laid in one row, cold from the top\"",
+       "new": "\"laid in one row, cold from the floor\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "marimekko",
@@ -1056,6 +1645,10 @@
     174,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/marimekko.py",
@@ -1073,7 +1666,60 @@
      "alt": "Marimekko: the average American emits as much CO2 as 14 people in Africa."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "india",
+     "label": "Compare with India",
+     "hint": "The title, the note and the enlarged label now compare the United States with India; the average American emits as much as 6 Indians, and India has 65% of the US total.",
+     "edits": [
+      {
+       "old": "STARS = {\"United States\", \"Africa\"}",
+       "new": "STARS = {\"United States\", \"India\"}"
+      },
+      {
+       "old": "blocks.loc[\"United States\"], blocks.loc[\"Africa\"]",
+       "new": "blocks.loc[\"United States\"], blocks.loc[\"India\"]"
+      },
+      {
+       "old": "f\"Africa has {",
+       "new": "f\"India has {"
+      },
+      {
+       "old": "{ratio:.0f} people in Africa\"",
+       "new": "{ratio:.0f} people in India\""
+      },
+      {
+       "old": "    africa[\"x\"],",
+       "new": "    max(africa[\"x\"], 5.75),"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "one-colour",
+     "label": "Without the fuel split",
+     "hint": "Each block is one grey, and the fuel names inside China go with the colours; the areas read more plainly as totals, but you can no longer see that China burns mostly coal.",
+     "edits": [
+      {
+       "old": "b.people, h, fc=colour, ec=\"none\"))",
+       "new": "b.people, h, fc=\"#5d6367\", ec=\"none\"))"
+      },
+      {
+       "old": "        word,",
+       "new": "        \"\","
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "paper-composite",
@@ -1143,6 +1789,10 @@
     169,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/paper-composite.py",
@@ -1165,7 +1815,60 @@
      "alt": "Journal composite at true size: a Weibull term in the loss helps on one of two sets."
     }
    },
-   "presets": [],
+   "presets": [
+    {
+     "id": "cutoff-03",
+     "label": "Cut-off at 0.3",
+     "hint": "A stricter R² cut-off moves the dashed line in f and g and pulls every dot in d and e to the left; Standard plus Weibull still leads for MSE on PRONOSTIA.",
+     "edits": [
+      {
+       "old": "THRESHOLD = 0.2",
+       "new": "THRESHOLD = 0.3"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "cutoff-015",
+     "label": "Cut-off at 0.15",
+     "hint": "A looser R² cut-off moves the dashed line in f and g to 0.15 and lets about two networks in three pass on IMS with Standard and Standard plus Weibull; both titles in d and e still hold.",
+     "edits": [
+      {
+       "old": "THRESHOLD = 0.2",
+       "new": "THRESHOLD = 0.15"
+      },
+      {
+       "old": "ax.set(xlim=(0, 70), xlabel=\"Networks that pass (%)\"",
+       "new": "ax.set(xlim=(0, 80), xlabel=\"Networks that pass (%)\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "linear-colour",
+     "label": "Linear colour scale",
+     "hint": "Without the square-root colour scale panel a goes nearly black; only the loudest bins near the end of the record still show.",
+     "edits": [
+      {
+       "old": "norm=PowerNorm(0.5, 0, 0.26)",
+       "new": "norm=PowerNorm(1, 0, 0.26)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ],
    "npz_listing": [
     {
      "name": "spectrum",
@@ -1265,6 +1968,10 @@
     176,
     76
    ],
+   "ground": [
+    "#e1e7e7",
+    "#e1e7e7"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/phase-field.py",
@@ -1287,7 +1994,44 @@
      "alt": "Domain colouring: the first ten nontrivial zeros of zeta sit on one line."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "no-steps",
+     "label": "Without the steps",
+     "hint": "With no shading by the fractional part of log2|f|, the colours still find the zeros but the rings that show the size of the function round them are gone.",
+     "edits": [
+      {
+       "old": "def paint(f, shade=0.2):",
+       "new": "def paint(f, shade=0):"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "tenfold-steps",
+     "label": "Steps every tenfold",
+     "hint": "Each step in the shading now marks a tenfold rise in |ζ| instead of a doubling, so about a third as many rings cross the plane and the size reads more coarsely.",
+     "edits": [
+      {
+       "old": "np.log2(np.abs(f)) + 0.5",
+       "new": "np.log10(np.abs(f)) + 0.5"
+      },
+      {
+       "old": "\"doubling of |ζ|.",
+       "new": "\"tenfold rise in |ζ|."
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "pulsar-ridges",
@@ -1343,6 +2087,10 @@
     79,
     112
    ],
+   "ground": [
+    "#0c0d0f",
+    "#0c0d0f"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/pulsar-ridges.py",
@@ -1360,7 +2108,56 @@
      "alt": "Joy plot (occluding line stack): pulses of CP 1919 differ, averages of 40 agree"
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "no-fill",
+     "label": "Without the fill",
+     "hint": "Each trace is no longer a polygon in the ground colour, so far lines show through near ones and the stack turns to a net.",
+     "edits": [
+      {
+       "old": "    stack.add_patch(",
+       "new": "    0 and stack.add_patch("
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "lift-high",
+     "label": "Lift 0.33",
+     "hint": "Taller traces cross many more neighbours and hide them, and the single pulses start to blur into one mountain range.",
+     "edits": [
+      {
+       "old": "LIFT = 0.20",
+       "new": "LIFT = 0.33"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "lift-low",
+     "label": "Lift 0.06",
+     "hint": "Short traces never cross; the stack reads as a ledger of nearly flat lines.",
+     "edits": [
+      {
+       "old": "LIFT = 0.20",
+       "new": "LIFT = 0.06"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "quake-globe",
@@ -1423,6 +2220,10 @@
     163,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/quake-globe.py",
@@ -1481,7 +2282,60 @@
      "alt": "Double-hemisphere point map: ten years of earthquakes draw the plate boundaries."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "orthographic",
+     "label": "Orthographic view",
+     "hint": "A globe as seen from space squeezes the rim, so the Tonga trench on the right edge piles into a dark smear and density near the edge can no longer be judged by eye.",
+     "edits": [
+      {
+       "old": "k = np.sqrt(2 / np.maximum(1 + cos_c, 1e-9))",
+       "new": "k = np.sqrt(2) / np.where(cos_c >= 0, 1, np.maximum(np.sqrt(1 - cos_c**2), 1e-9))"
+      },
+      {
+       "old": "Natural Earth.\\nLambert azimuthal \"",
+       "new": "Natural Earth.\\nOrthographic, not \""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 10,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "centre-130",
+     "label": "Centre on 130° E",
+     "hint": "Turned 14 degrees east, the Tonga trench moves in from the rim, but Central America and the Tehuantepec quake slide onto the seam at the left edge.",
+     "edits": [
+      {
+       "old": "CENTRE = (116, 16)",
+       "new": "CENTRE = (130, 16)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 9,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "same-size",
+     "label": "One dot size",
+     "hint": "With every dot the same size the plate edges look sharper, but the great quakes no longer stand out from the thousands of small ones.",
+     "edits": [
+      {
+       "old": "return 3.4 * 3.8 ** (np.asarray(mag) - 5)",
+       "new": "return 3.4 + 0 * np.asarray(mag)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 10,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "raincloud",
@@ -1537,6 +2391,10 @@
     106,
     112
    ],
+   "ground": [
+    "#a9c7d2",
+    "#a9c7d2"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/raincloud.py",
@@ -1554,7 +2412,40 @@
      "alt": "Raincloud: the heavier penguin of a pair is usually the male, in three species"
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "bw-narrow",
+     "label": "Bandwidth 40 g",
+     "hint": "A narrow kernel breaks each cloud into humps; the share of random pairs on the right does not change, because it needs no smoothing.",
+     "edits": [
+      {
+       "old": "BANDWIDTH = 0.12  # kg",
+       "new": "BANDWIDTH = 0.04  # kg"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "bw-wide",
+     "label": "Bandwidth 300 g",
+     "hint": "A wide kernel melts the clouds into smooth hills that overlap more than the dots do; the share of random pairs on the right stays the same.",
+     "edits": [
+      {
+       "old": "BANDWIDTH = 0.12  # kg",
+       "new": "BANDWIDTH = 0.30  # kg"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "relief-before-after",
@@ -1615,6 +2506,10 @@
     166,
     112
    ],
+   "ground": [
+    "#0c2126",
+    "#0c2126"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/relief-before-after.py",
@@ -1632,7 +2527,48 @@
      "alt": "Before and after relief: Mount St. Helens lost its top 400 metres in one day."
     }
    },
-   "presets": [],
+   "presets": [
+    {
+     "id": "no-orange",
+     "label": "Without the orange",
+     "hint": "With one colour ramp on both sheets nothing marks how far the ground moved; the debris that buried the valley looks like the land around it, and you find it only by comparing the two sheets.",
+     "edits": [
+      {
+       "old": "page = paint(z[when], moved * i)",
+       "new": "page = paint(z[when], moved * 0)"
+      },
+      {
+       "old": "s=\"Orange: \", color=\"#F39455\"",
+       "new": "s=\"One ramp: \", color=\"#B9CACB\""
+      },
+      {
+       "old": "s=f\"ground that dropped or rose by more than {MOVED} m.\"",
+       "new": "s=\"both sheets in the colours of the land.\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "moved-5",
+     "label": "Changes over 5 m",
+     "hint": "A threshold below the 7 m error between the two maps paints orange across ground that did not move.",
+     "edits": [
+      {
+       "old": "MOVED = 20  # metres",
+       "new": "MOVED = 5  # metres"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ],
    "npz_listing": [
     {
      "name": "before_m",
@@ -1733,6 +2669,10 @@
     113,
     112
    ],
+   "ground": [
+    "#0e151d",
+    "#0e151d"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/relief-map.py",
@@ -1750,7 +2690,68 @@
      "alt": "Cut-paper relief map: Mount Baker falls 2,900 m in 8 km, shown in paper sheets."
     }
    },
-   "presets": [],
+   "presets": [
+    {
+     "id": "no-shadows",
+     "label": "Without the shadows",
+     "hint": "The same sheets with no drop shadows flatten into a plain contour map; the shadows are what lift each sheet off the one below.",
+     "edits": [
+      {
+       "old": "for (dy, dx), blur, dark in [((4, 4), 3, 0.34), ((15, 15), 13, 0.36)]:",
+       "new": "for (dy, dx), blur, dark in []:"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "light-from-below",
+     "label": "Light from below",
+     "hint": "Light from the lower right instead of the upper left: the shadows fall on the top edges of the sheets.",
+     "edits": [
+      {
+       "old": "for (dy, dx), blur, dark in [((4, 4), 3, 0.34), ((15, 15), 13, 0.36)]:",
+       "new": "for (dy, dx), blur, dark in [((-4, -4), 3, 0.34), ((-15, -15), 13, 0.36)]:"
+      },
+      {
+       "old": "lit = np.clip(m - shift(m, (2.2, 2.2), order=1, mode=\"nearest\"), 0, 1)",
+       "new": "lit = np.clip(m - shift(m, (-2.2, -2.2), order=1, mode=\"nearest\"), 0, 1)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "step-400",
+     "label": "Sheets of 400 m",
+     "hint": "Eight sheets instead of fifteen; the cone keeps its shape but the ridges around it merge into a few broad terraces.",
+     "edits": [
+      {
+       "old": "STEP = 200  # metres",
+       "new": "STEP = 400  # metres"
+      },
+      {
+       "old": "Rectangle((left + i * 0.0112 * w, 0.924 * h - tall), 0.0112 * w, tall,",
+       "new": "Rectangle((left + i * 0.0224 * w, 0.924 * h - tall), 0.0224 * w, tall,"
+      },
+      {
+       "old": "(len(sheets) * 0.0112 * w, \"over 3,200 m\", \"right\")",
+       "new": "(len(sheets) * 0.0224 * w, \"over 3,200 m\", \"right\")"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ],
    "npz_listing": [
     {
      "name": "elevation_m",
@@ -1835,6 +2836,10 @@
     86,
     112
    ],
+   "ground": [
+    "#eff1f0",
+    "#eff1f0"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/ridgeline.py",
@@ -1852,7 +2857,64 @@
      "alt": "Ridgeline with a value gradient: two humps of life expectancy became nearly one"
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "bw-narrow",
+     "label": "Bandwidth 1 year",
+     "hint": "A narrow kernel turns the biggest countries into spikes; China and India stand out as towers in every year.",
+     "edits": [
+      {
+       "old": "BANDWIDTH = 3.5  # years",
+       "new": "BANDWIDTH = 1.0  # years"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "bw-wide",
+     "label": "Bandwidth 5 years",
+     "hint": "A wider kernel partly fills the gap of 1952 and turns the ridges of the 1960s into one broad hill, so the two worlds look closer than they were.",
+     "edits": [
+      {
+       "old": "BANDWIDTH = 3.5  # years",
+       "new": "BANDWIDTH = 5.0  # years"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "unweighted",
+     "label": "Every country equal",
+     "hint": "Without population weights China and India count once each, and the many small African countries keep a second low hump alive in 2007.",
+     "edits": [
+      {
+       "old": "density(g[\"lifeExp\"].to_numpy(), g[\"pop\"].to_numpy())",
+       "new": "density(g[\"lifeExp\"].to_numpy(), np.ones(len(g)))"
+      },
+      {
+       "old": "with every country counted by its \"",
+       "new": "with every country counted once\""
+      },
+      {
+       "old": "f\"population.\\nIndia trailed",
+       "new": "f\".\\nIndia trailed"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "ship-tracks",
@@ -1911,6 +2973,10 @@
     176,
     86
    ],
+   "ground": [
+    "#081621",
+    "#091824"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/ship-tracks.py",
@@ -1928,7 +2994,40 @@
      "alt": "Track map with no base map: ships' logs draw the coastlines by themselves."
     }
    },
-   "presets": [],
+   "presets": [
+    {
+     "id": "linear-light",
+     "label": "Linear brightness",
+     "hint": "Brightness straight from the count instead of its logarithm; only the busiest lanes survive and the coastlines go dark.",
+     "edits": [
+      {
+       "old": "glow = np.clip(np.log1p(total * 1.2) / np.log1p(full * 1.2), 0, 1)[..., None] ** 1.15",
+       "new": "glow = np.clip(total / full, 0, 1)[..., None] ** 1.15"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "positions-only",
+     "label": "Positions only",
+     "hint": "One grain per logged position instead of sixty along each day's sail; the lanes break into dust and the coastlines lose their edge.",
+     "edits": [
+      {
+       "old": "def light(pick, steps=60):",
+       "new": "def light(pick, steps=1):"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ],
    "npz_listing": [
     {
      "name": "lat_step",
@@ -2021,6 +3120,10 @@
     79,
     112
    ],
+   "ground": [
+    "#ffffff",
+    "#ffffff"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/spark-table.py",
@@ -2043,7 +3146,64 @@
      "alt": "Table of small charts: people live longer on both sides of peak carbon."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "carbon-one-scale",
+     "label": "Carbon on one scale",
+     "hint": "Drawn on one shared height, the low emitters flatten to lines along the floor and you can no longer see when they turned.",
+     "edits": [
+      {
+       "old": "yy = scale(s, 0, s.max(), y - 0.02, y + 0.26)",
+       "new": "yy = scale(s, 0, df.co2_per_person.max(), y - 0.02, y + 0.26)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "income-linear",
+     "label": "Linear income scale",
+     "hint": "Without the log scale the poorer countries crowd against the left edge and their growth since 1990 nearly vanishes.",
+     "edits": [
+      {
+       "old": "return scale(np.log10(v), 3, 5, *COL[\"money\"])",
+       "new": "return scale(v, 0, 1e5, *COL[\"money\"])"
+      },
+      {
+       "old": "(money(1e3), r\"\\$1,000\"),",
+       "new": "(money(5e4), r\"\\$50,000\"),"
+      },
+      {
+       "old": "\"1990 to 2025, log\"",
+       "new": "\"1990 to 2025, linear\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "crisis-2",
+     "label": "Falls of 2 years",
+     "hint": "A lower threshold marks smaller dips in life expectancy, so the pandemic year 2021 gets a red circle in the United States, Poland, Mexico, India and others.",
+     "edits": [
+      {
+       "old": "CRISIS = 5",
+       "new": "CRISIS = 2"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "spotlight-stack",
@@ -2099,6 +3259,10 @@
     176,
     112
    ],
+   "ground": [
+    "#f2f6f7",
+    "#f2f6f7"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/spotlight-stack.py",
@@ -2116,7 +3280,52 @@
      "alt": "Spotlight stack: UK coal power fell from 39% in 2012 to under 1% in 2024."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "window-2015",
+     "label": "Spotlight from 2015",
+     "hint": "Start the window three years later and the claim changes with it; coal was 22% of electricity in 2015, so the title must say 22% and nine years, and the thinner Coal layer needs a smaller label. Where the window starts is part of the claim.",
+     "edits": [
+      {
+       "old": "WINDOW = (2012, 2024)",
+       "new": "WINDOW = (2015, 2024)"
+      },
+      {
+       "old": "(start, f\"in {start}, a high year:\\n{start - 1} was {share[start - 1]:.0f}%\"),",
+       "new": "(start, f\"in {start}, down from\\n{share[start - 1]:.0f}% in {start - 1}\"),"
+      },
+      {
+       "old": "\"UK coal fell from 39% of electricity to under 1% in twelve years\",",
+       "new": "\"UK coal fell from 22% of electricity to under 1% in nine years\","
+      },
+      {
+       "old": "ax.text(start + 0.35, 30, \"Coal\", color=\"white\", fontsize=21, weight=\"bold\")",
+       "new": "ax.text(start + 0.2, 8, \"Coal\", color=\"white\", fontsize=12, weight=\"bold\")"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "no-spotlight",
+     "label": "Without the spotlight",
+     "hint": "The same stack all in slate; the twelve years the title is about no longer stand out from the thirty before them.",
+     "edits": [
+      {
+       "old": "inside = df.index.to_series().between(start, end)",
+       "new": "inside = df.index.to_series().between(end + 1, end + 1)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "state-tiles",
@@ -2172,6 +3381,10 @@
     128,
     112
    ],
+   "ground": [
+    "#f0f4f5",
+    "#f0f4f5"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/state-tiles.py",
@@ -2189,7 +3402,56 @@
      "alt": "Tile-grid map of area charts: coal led in 31 states in 1990 and in nine by 2024."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "fossil-colour",
+     "label": "Fossil fuels in colour",
+     "hint": "Give coal, oil and gas hues of their own and the key has to name each one, and the one boundary between burning and not burning no longer reads from across the room.",
+     "edits": [
+      {
+       "old": "\"coal\": (\"Coal\", \"#1d1c1c\"),",
+       "new": "\"coal\": (\"Coal\", \"#8c3b12\"),"
+      },
+      {
+       "old": "\"oil\": (\"Oil\", \"#6d6763\"),",
+       "new": "\"oil\": (\"Oil\", \"#e0822b\"),"
+      },
+      {
+       "old": "\"gas\": (\"Gas\", \"#b5aea7\"),",
+       "new": "\"gas\": (\"Gas\", \"#d84a4a\"),"
+      },
+      {
+       "old": "Greys are fossil fuels. The words above name the\\nlargest source in {last}, ",
+       "new": "Coal is brown, oil orange, gas red. The words above\\nname the largest source in {last}, "
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "coal-on-top",
+     "label": "Coal on top",
+     "hint": "Stacked last, coal hangs from the top of each tile and its fall reads as everything else rising; on the baseline it had a shape of its own.",
+     "edits": [
+      {
+       "old": "    \"coal\": (\"Coal\", \"#1d1c1c\"),\n",
+       "new": ""
+      },
+      {
+       "old": "    \"other\": (\"Other\", \"#7d9b52\"),\n",
+       "new": "    \"other\": (\"Other\", \"#7d9b52\"),\n    \"coal\": (\"Coal\", \"#1d1c1c\"),\n"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "streamgraph",
@@ -2246,6 +3508,10 @@
     174,
     112
    ],
+   "ground": [
+    "#f1f3f0",
+    "#f1f3f0"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/streamgraph.py",
@@ -2263,7 +3529,52 @@
      "alt": "Streamgraph: eleven names have ever ranked first for US girls; none matched Mary."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "flat-baseline",
+     "label": "Flat baseline",
+     "hint": "Stacked on a flat floor, every stream above the first inherits the bumps of those below it, and the late names tilt down the right-hand slope.",
+     "edits": [
+      {
+       "old": "base = -((len(ORDER) - 0.5 - k) * thick).sum(axis=0) / len(ORDER)",
+       "new": "base = 0 * thick[0]"
+      },
+      {
+       "old": "[(1897, \"left\", y0, 40), (2024, \"right\", y1, 43)]",
+       "new": "[(1897, \"left\", y0, 88), (2024, \"right\", y1, 75)]"
+      },
+      {
+       "old": "ax.plot([1916, 1916], [-60, -40]",
+       "new": "ax.plot([1930, 1930], [64, 84]"
+      },
+      {
+       "old": "    1917.2,\n    -50,",
+       "new": "    1931.2,\n    74,"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "raw-letters",
+     "label": "Letters on raw streams",
+     "hint": "The names now follow the stream year by year instead of a smoothed copy of it, and JENNIFER and ASHLEY crumple where their streams pinch.",
+     "edits": [
+      {
+       "old": "calm, axis = calmed(thick[i]), calmed(middle)",
+       "new": "calm, axis = thick[i], middle"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "unit-chart",
@@ -2319,6 +3630,10 @@
     155,
     112
    ],
+   "ground": [
+    "#f3f7f8",
+    "#a8c3ce"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/unit-chart.py",
@@ -2336,7 +3651,44 @@
      "alt": "Unit chart: on the Titanic most boys under 10 lived; of males 15 to 24, 1 in 10."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "boys-under-15",
+     "label": "Boys under 15",
+     "hint": "Widen the boys' bracket by one age band and the wider group only just clears half, so how far \"most\" reaches depends on where the bracket ends.",
+     "edits": [
+      {
+       "old": "male[male[\"age\"] < 10]",
+       "new": "male[male[\"age\"] < 15]"
+      },
+      {
+       "old": "\"of boys under 10 lived\"",
+       "new": "\"of boys under 15 lived\""
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "women-at-line",
+     "label": "Women at the waterline",
+     "hint": "Seat women and girls next to the line and red fills the rows the eye reads first, while the men the title is about move to the far ends of each column.",
+     "edits": [
+      {
+       "old": "df = df.sort_values([\"sex\", \"age\"], ascending=[False, True], kind=\"stable\")",
+       "new": "df = df.sort_values([\"sex\", \"age\"], ascending=[True, True], kind=\"stable\")"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 0,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "winter-sky",
@@ -2403,6 +3755,10 @@
     147,
     112
    ],
+   "ground": [
+    "#111a2b",
+    "#111a2b"
+   ],
    "variants": {
     "skill": {
      "script": "py/atlas/winter-sky.py",
@@ -2425,7 +3781,40 @@
      "alt": "Star chart: seven of the 20 brightest stars share a tenth of the sky, round Orion."
     }
    },
-   "presets": []
+   "presets": [
+    {
+     "id": "no-milky-way",
+     "label": "Without the Milky Way",
+     "hint": "The haze is an image warped through the inverse projection; without it the band that runs from Cygnus past Capella to Sirius is gone.",
+     "edits": [
+      {
+       "old": "rgba[..., 3] = np.clip(glow * 0.15, 0, 0.55)",
+       "new": "rgba[..., 3] = np.clip(glow * 0, 0, 0.55)"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    },
+    {
+     "id": "city-sky",
+     "label": "City sky",
+     "hint": "Only stars brighter than magnitude 4, about what a city or this Moon leaves you; the hexagon is still easy to find.",
+     "edits": [
+      {
+       "old": "up = stars[stars[\"alt\"] > 0]",
+       "new": "up = stars[(stars[\"alt\"] > 0) & (stars[\"mag\"] < 4)]"
+      }
+     ],
+     "counts": {
+      "ERROR": 0,
+      "WARN": 1,
+      "STYLE": 0
+     }
+    }
+   ]
   },
   {
    "id": "P1-femto",
@@ -7173,7 +8562,8 @@
   ]
  },
  "files": {
-  "app.js": "9a41c1f8429365440710d8d7dc5f89333e245720e7b376d0a5032520cfcef68c",
+  "app.js": "f6e46331b0c9bc64715adcfa63f248f150c40be7567e7b99e37294cc5a6bb6f7",
+  "atlas.js": "b362b90276f2e6ca57cef07d611cdf9bfda927537c4c5ef0ebecb03c555c5dda",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -7236,7 +8626,7 @@
   "data/raw/weibull/femto_results_filtered.csv": "b9302a1fbc7fa5c6d3b29b22a7c6cfd74fb4644f4551c8c0ae1ddc1641bcb26e",
   "data/raw/weibull/femto_results_summary_all.csv.gz": "85c145fa990bbf3ce52259d4091f947ce7e977a2400087688d352d37ef6b020c",
   "data/raw/weibull/ims_results_summary_all.csv.gz": "d43f0a3d0c7b3f96a955c3d3d76afa21f6518421e6f348271eabb77339a0b4e0",
-  "editor.js": "83bfb7b63155258fbdd9e16ba3bc3dcc29f879a238441cef5f06b9a78baa5510",
+  "editor.js": "66040d2adcdd3b0ec6ef9e0a0f5ee176f796f0da9e62e3c0f6f87d8b47499fc7",
   "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
   "fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
   "fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
@@ -7353,39 +8743,41 @@
   "img/thumbs/P7-heatmap.png": "d843a328e7883036393f599a05d3018ba6e5b4c31d164c02364208b72106bdab",
   "img/thumbs/P8-multi-panel.png": "3a8a30b54560d618f1ba5dad89c2aa9bb597dbc613c043aa234ee5fbb36a41bd",
   "img/thumbs/P9-pr-roc.png": "5a984508f8b84b674b7b6f0e4ecfbd7113eb7b15e9292ef804287d2021e7aa76",
-  "img/thumbs/alluvial.jpg": "737375c03216d740c0b6ad694bab41c4a8cfeafa92a2f5deed013a2e1cd7df33",
-  "img/thumbs/arc-histogram.jpg": "3365a8f640f193965ed65378d3599e9adbaaf8127525594d3192b9622f4b08fe",
-  "img/thumbs/beeswarm.jpg": "3f213159f5706c927a3a35e7910e8817c8b223d106467d603ed9d59611f1c8b8",
-  "img/thumbs/birth-wheel.jpg": "8dccb43c07d91e6b1aecb5e62e8215faed48e5ce7a261f9366a9cc5bdebd7a50",
-  "img/thumbs/bump.jpg": "cd25f16ab17303116cecc37e8d2aa9021c215e2e546d49e407c4e773adca0c96",
-  "img/thumbs/calendar-tiles.jpg": "a65b872543a0c61f338a914806ed44dfe901830a2b57726add9f53c3533200c3",
-  "img/thumbs/climate-poster.jpg": "4a1c0b929c31bc13b55b0518a61ff6ec9dcfaa97577147787fe0d66038fddab0",
-  "img/thumbs/connected-path.jpg": "6fbe1bb5896d1c20572b679951e3cdc0619b62fcd04e68a903ebf9c719250213",
-  "img/thumbs/cycle-plot.jpg": "34f8bfaa1a85a20c1d613a554a577eb53763ff6898cd257ed3b15bf27868256d",
-  "img/thumbs/daylight-carpet.jpg": "353da94d6169b23bf501ac08e2b6d6d91293e8bfee0db7315896734de21733dc",
-  "img/thumbs/elegant-scatter.jpg": "0ad571073811d1e7d5a2e6462f67f949b79af87e096c46221f9a8c676e20e719",
-  "img/thumbs/forest.jpg": "11784cc7d4c9f7bb877f4a5f409e550ba657314e05b63fdcdd761c94bb372532",
-  "img/thumbs/horizon.jpg": "899a8646b72c1c63ecc133d6353b902891ac2ebd689e3b50aae1bda5cebf4c99",
-  "img/thumbs/marimekko.jpg": "a670c89891a2165aaf0d149d11c33c4598441f102294fccc71d9dd698a7a3baa",
+  "img/thumbs/alluvial.jpg": "223851dce0049ce51842e289d9f5e3ae14ffb300c725b3831b94a44814d61fa8",
+  "img/thumbs/arc-histogram.jpg": "9e576a2d70bcbd1001c6aead899dce4574bff4a1d653f251c72e982aebdd9837",
+  "img/thumbs/beeswarm.jpg": "a0bc87c59b0f39be7815b90fe4afb44dff9beabc0a564497d3149451c43d320c",
+  "img/thumbs/birth-wheel.jpg": "4fd94b0982e2106ebcc7e97f8ebde02dd8efa6dda2328d40840604ee8da63dff",
+  "img/thumbs/bump.jpg": "8f1075c71eead06e159615120736cc8c421eea82bff49284a746d97a0059291f",
+  "img/thumbs/calendar-tiles.jpg": "53400ed83140529e3fa8e39282c97eefb52e7eb43f16c5c0ae70a17a66d3502f",
+  "img/thumbs/climate-poster.jpg": "11c5225da41a52a1348958216a133e48858c0f77adcd0d8c877006c253fccf37",
+  "img/thumbs/connected-path.jpg": "79829403bc5c6a9cae2af3f7f8543a1432e7b7ec14c84cd9c15144e24ae8e2b5",
+  "img/thumbs/cycle-plot.jpg": "802d130f591375cedfaa433fb8e9add982349bf0d2e9028c50767d3132155787",
+  "img/thumbs/daylight-carpet.jpg": "5d6a427fc33317f711bccfc56af0fab45c9c4f445ea3ee95d57a139e7a9fb09e",
+  "img/thumbs/elegant-scatter.jpg": "36d6d1e1648a075029e2cab96469bc6bdd53c7c7a15372b3b9de5ba1674e2bd3",
+  "img/thumbs/forest.jpg": "406604f452dc83d8c948d519088f5b3dcf5fc1b872dc675a07d55905da200f50",
+  "img/thumbs/horizon.jpg": "d4d286c50c54b25b4e639d414d8bae4071481786bf26113c53c62bd1c23c98d3",
+  "img/thumbs/marimekko.jpg": "1042078d8284e6dd988b20c6de868b6ca6f109feb9005455243634f5ed176568",
   "img/thumbs/other-charts.png": "33513ab932773b842a006e99abca0c341303f333bde8302b4f1b936513025277",
-  "img/thumbs/paper-composite.jpg": "fc6048068d61fb76442be5791ad34c4c60f6851069fd3f744b8e4c3c72af7249",
-  "img/thumbs/phase-field.jpg": "71a07e4e063c01a111f3ed5638ee3ba92e43b1a76157edd45279c9ab7b193dc7",
-  "img/thumbs/pulsar-ridges.jpg": "57d8aca1e41bc34a08dec16782204e051bdf331f4b131dcacc5e266e08f4ccbf",
-  "img/thumbs/quake-globe.jpg": "763ca3cca4ff19c22b7c65dd62463a2110c8bea1e16be5ffbd48222dac3c1383",
-  "img/thumbs/raincloud.jpg": "a8f59462bb9672d09805783728b2f7e5a1d9197a01c49666e1a228a2eb8670a3",
-  "img/thumbs/relief-before-after.jpg": "d8dd2a6e5e73ad712e14ca8e94bc754a20c2987f60d39b0097ee23824a13525c",
-  "img/thumbs/relief-map.jpg": "263d53000699b1dd4c88b954027bd762225f6ef49c3922d091886761641adf4e",
-  "img/thumbs/ridgeline.jpg": "4b7ccdacca31ffdf5d66b2530fb80bb6cac4f890ebc8c22f9bcf04aaf6203eb1",
-  "img/thumbs/ship-tracks.jpg": "ded069193268445efb3d3db8261ef9cefa2524701625f204d2e8a76987c3e18c",
-  "img/thumbs/spark-table.jpg": "5141fd691272501faa214239affa7321ebb0e5c1b4bc78bc57f150d2d8042f19",
-  "img/thumbs/spotlight-stack.jpg": "70701a2a842316e416e1c347283aded6df79d8d5e3c19e40863f992342aea42b",
-  "img/thumbs/state-tiles.jpg": "628ebcb26743ae03e39bb066205c70b56bfe35149b176a76d00026a40f919d59",
-  "img/thumbs/streamgraph.jpg": "1d0e0e04734ca830165266cabee1d5bddb08d02155b73611a488deee91f7f94b",
-  "img/thumbs/unit-chart.jpg": "58a261a93dd955afb2e5e29340e3a7b4c66861aec8b1512f42d0a93fbaaff439",
-  "img/thumbs/winter-sky.jpg": "fdbfe56f1c2f1b18ffb41c551c5cad2ea91f489c29d0648bd84743eb33a7dbd8",
-  "index.html": "3b32306c32e28e3c38e4e63ad77957ea006ae2a3f7898afa612b8a756aac5688",
-  "owndata.js": "572f4e6ed23f5e97c59808b6f97afb13b1e35c167760acdaae66ec85a217c597",
-  "page.js": "3ecbfb8c2c43ceb43b70239cb32daa00eff78daa11f3d500355fe00e2fc7aee0",
+  "img/thumbs/paper-composite.jpg": "11948232a499e4ac01275cbcfd9fa9142aac27a36d554e62bb5ef2683846602c",
+  "img/thumbs/phase-field.jpg": "05ee6bab0560f08397fa6b219df4635db2a989e79d8af59d4ba6506dfbaf7b36",
+  "img/thumbs/pulsar-ridges.jpg": "3cc57c5dd01780a350c308a2b044c6bad6711bbf8a550036e54940e4e8ac9911",
+  "img/thumbs/quake-globe.jpg": "d8dea8e9c439132644c4ef5e1c080273be2d6c1fa170f3469b1e1603d1e74a7a",
+  "img/thumbs/raincloud.jpg": "ce01bd6dcbfea9b687a6ce068be8f1ec948de0d4f55be54664687742fc4d3ced",
+  "img/thumbs/relief-before-after.jpg": "7166faed5fc710fcf6f3d5e4aee4ad8d2252fa17c5e9e3d2d008d161f709a5c8",
+  "img/thumbs/relief-map.jpg": "604aea09863467106d875ddf74cebaf9563beae4f828d745bb04d6993a05f560",
+  "img/thumbs/ridgeline.jpg": "8b4ca684311aadbdb27a3d2519c19997eed079ccd28953c77a5e18c3035b7358",
+  "img/thumbs/ship-tracks.jpg": "3350b4a1a05c36461daa583085c118c7213cc030622c6efc8c32df4151c41215",
+  "img/thumbs/spark-table.jpg": "b955a20c99c0c7e4068e4e58f8cf02a8551de0efe1775bee2db98c3da6b281fc",
+  "img/thumbs/spotlight-stack.jpg": "f69d8431e0d6c468df08c5a2a9e883efb68da331624a91753dcc9ee02acd581d",
+  "img/thumbs/state-tiles.jpg": "83cf9e7076540963cbe93d5e7ca2395925245b4cf18454f21c81aaf437e9bf03",
+  "img/thumbs/streamgraph.jpg": "978bcaf4981922bcbf05e388c6d023f910cfa33923e9ba1a4718aae5e3802ef1",
+  "img/thumbs/unit-chart.jpg": "feae89dc595b4c68514713badec64c95b2c4357a834ba86af37b76e84dd9cdef",
+  "img/thumbs/winter-sky.jpg": "364fde1fc44c2e677dd1e3483e89e7283119c164d9c44b8f65fa96d0e6949e6f",
+  "index.html": "01c55fcb77f8868cad9ac8b300bc58de385c77c82eb1984570fb2c3f291fe0f3",
+  "owndata.js": "8be6a47fb8b066580a1d0304ac7632b9cadea60bdac80537e580684046606581",
+  "page.js": "688fc36cd80b9d12809f2d514baf362887ad79f66cb768e8d359536e1bc6da46",
+  "proof-sheet.js": "f2d37d60e38f8997a43e3fe25d359bcf192ff0367d4debf5290f631f3dc08374",
+  "proof.js": "cf95c51939e6daf88707627e3f2cf2d55a35300348589f73affc25260034258e",
   "py/atlas/alluvial.py": "99cfabc9ff06020d433635ed82ce26429fce8c6ccd0a6d78328c6e92b16649ce",
   "py/atlas/arc-histogram.py": "e16265aac62b3bba65f2b72e3cab3b228305c79e7d75a92f9b35f8550f40622b",
   "py/atlas/beeswarm.py": "ed086806c05ed2f9efe0df60f1b67387221c7d6cce49e921d4e4e8c46e48bd03",
@@ -7492,12 +8884,13 @@
   "py/own/other-charts-3.py": "b11bb23de675119b8312bea3a0a0fe00b472743de037c2819a2b7d0e0fa7601e",
   "py/own/other-charts-4.py": "36ea0288702f0d624606e80221bf86cb8afd21718190cd0f2166c66510ce66fa",
   "py/own/other-charts-5.py": "b3be459679ad1ef59a1aefc656b54b3d1b6f99334ccf6198724aa888b8d92e3e",
-  "py/runtime.py": "8c060550f529c9985e053d1a57870452f8b4e87408cd7bcdc51137e647308000",
-  "scrub.js": "5216c5a1fcf57af5cd5fa76ca452b6ce13457553e53fb852641df0829592c327",
-  "share.js": "a568129bd9c13a6a6f4ee2fe8e0433fd4b9fd02b26a03cfb334778ff3ca00d26",
-  "site.css": "9caebfa236597c14c5b4703868fcfdcced280c6e2dadf032ceea3a0cee6b893b",
-  "sw.js": "14bdbb215f48b8d2bf31aabde2051f910d4bc9743c2bb30db3ca7c2aeedfaddb",
+  "py/proof.py": "d7143cf205ebd2d88c9b8804a1014221a5e9cca7c6dc3b51f3ff416769c5ac87",
+  "py/runtime.py": "d15ce133274c14bf7ea39fbe4a948960ed8e44b1ec4f06f9af44c4743e8b1390",
+  "scrub.js": "04f9bc883a65ca9aa827ee294b79ac3476b31112c050b05660bc232c88eda689",
+  "share.js": "c15e2fb0615e33c60daf4ff55585e479e50a8fcf416da9bd2df961f34ba507ca",
+  "site.css": "26e3cb5d6502d5a2c2c61af4d186156bb31400d686c17f200b31ac4785824058",
+  "sw.js": "630c38eeb4a18ea9d8d278473082ebb3e8df9b303384c3485261acf1f8d427c4",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "39677df11f2568dfd2aabe17b2a1e3d2ec742e4f23372a3f3d913fe2c78c5790"
+  "worker.js": "99d583965a95c0a2230e80d13112dd65e591711a1fee46d72df5bde655ececa7"
  }
 }

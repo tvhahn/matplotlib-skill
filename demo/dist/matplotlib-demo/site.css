@@ -1,17 +1,4 @@
 /* ---- css/theme.css ---- */
-/* The blog's theme ("Pacific Signal"), copied for this standalone page.
-
-   Source: feelit_tim origin/master 1de84bd6fc143ca4d88f8998c82e334c154162c2
-     astro/src/styles/global.css   tokens, font fallbacks, .ps-* classes, view transitions
-     astro/src/components/Image.astro   the matte figure and its "Fig. N" counter
-     astro/src/styles/code-night.css    the night code block and its header strip
-     astro/src/data/shikiNight.mjs      the "pacific night" token colours
-   The blog's Tailwind @theme tokens are plain custom properties on :root here, with the
-   same names. G4 (demo/tests/static_checks.py) checks the token values against a list
-   recorded from the same commit, so a blog theme change shows up as a failing check.
-   The .ps-* classes are not in a cascade layer: with no Tailwind on this page, a layer
-   would let any plain element rule in a later file beat them. */
-
 :root {
   --color-steel-50: #f8fafc;
   --color-steel-100: #f1f5f9;
@@ -31,27 +18,20 @@
   --color-industrial-400: #38bdf8;
   --color-industrial-500: #0ea5e9;
   --color-industrial-600: #0284c7;
-  /* The hero's scrimmed water: the ground of code blocks. */
-  --color-inlet: #0e151d;
-  /* The ship's lamp: the one warm colour. */
-  --color-lamp: #f2ac7e;
+--color-inlet: #0e151d;
+--color-lamp: #f2ac7e;
   --font-sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Inter Variable', 'Inter Fallback', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono Fallback', 'JetBrains Mono Fallback Consolas', 'JetBrains Mono Fallback Courier', ui-monospace, monospace;
-  --ps-hairline: rgb(51 65 85 / 0.7); /* steel-700/70: row dividers */
-  --ps-hairline-soft: rgb(51 65 85 / 0.55); /* steel-700/55: frames */
-
-  /* This page's own names for the figure matte and the code tokens (not blog tokens). */
-  --matte: #f4f1ea;
+  --ps-hairline: rgb(51 65 85 / 0.7);
+  --ps-hairline-soft: rgb(51 65 85 / 0.55);
+--matte: #f4f1ea;
   --tok-keyword: #f8fafc;
   --tok-text: #e2e8f0;
   --tok-value: #cbd5e1;
   --tok-quiet: #94a3b8;
   --tok-string: #f2ac7e;
 }
-
-/* ---- Fonts: @fontsource-variable/inter@5.3.0 and @fontsource-variable/jetbrains-mono@5.3.0,
-   latin subset, self-hosted under fonts/ (OFL-1.1, licences beside them). */
 @font-face {
   font-family: 'Inter Variable';
   font-style: normal;
@@ -68,10 +48,6 @@
   src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2-variations');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
-
-/* Local fallbacks sized to JetBrains Mono (0.6 em advance, ascent 102%, descent 30%), so
-   mono labels, tag chips and code keep their widths and line boxes while the web font
-   loads. (Verbatim from global.css.) */
 @font-face {
   font-family: 'JetBrains Mono Fallback';
   src: local('Menlo-Regular'), local('Menlo'), local('DejaVu Sans Mono'), local('DejaVuSansMono'), local('Bitstream Vera Sans Mono');
@@ -96,9 +72,6 @@
   descent-override: 30.01%;
   line-gap-override: 0%;
 }
-
-/* A local fallback sized to Inter, per weight, so text does not move when the web font
-   swaps in. (Verbatim from global.css.) */
 @font-face {
   font-family: 'Inter Fallback';
   font-weight: 100 449;
@@ -135,10 +108,6 @@
   descent-override: 23.68%;
   line-gap-override: 0%;
 }
-
-/* ---- Pacific Signal page patterns (global.css @layer components, as plain CSS). */
-
-/* The small label above a title or a section. */
 .ps-eyebrow {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -156,7 +125,6 @@
 .ps-eyebrow--lamp {
   color: var(--color-lamp);
 }
-/* The short lamp-coloured bar under an eyebrow. */
 .ps-rule {
   display: block;
   width: 3rem;
@@ -164,7 +132,6 @@
   margin-top: 0.75rem;
   background-color: var(--color-lamp);
 }
-/* Page title (h1). */
 .ps-title {
   font-family: var(--font-heading);
   font-size: clamp(2rem, 1.2rem + 3.4vw, 3.5rem);
@@ -174,7 +141,6 @@
   color: var(--color-steel-50);
   text-wrap: balance;
 }
-/* Section heading (h2). */
 .ps-h2 {
   font-family: var(--font-heading);
   font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
@@ -183,14 +149,12 @@
   letter-spacing: -0.02em;
   color: var(--color-steel-50);
 }
-/* The paragraph under a title. */
 .ps-lede {
   max-width: 42rem;
   font-size: 1.125rem;
   line-height: 1.65;
   color: var(--color-steel-300);
 }
-/* Dates, counts. */
 .ps-meta {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -199,7 +163,6 @@
   text-transform: uppercase;
   color: var(--color-steel-400);
 }
-/* A mono text link with a thin underline. */
 .ps-link {
   display: inline-block;
   padding-block: 0.25rem;
@@ -218,7 +181,6 @@
   color: var(--color-lamp);
   text-decoration-color: var(--color-lamp);
 }
-/* A square outlined button. */
 .ps-btn {
   display: inline-flex;
   align-items: center;
@@ -240,7 +202,6 @@
   border-color: var(--color-lamp);
   color: var(--color-lamp);
 }
-/* Tags and filters: small, square, mono. */
 .ps-chip {
   display: inline-flex;
   align-items: center;
@@ -258,7 +219,6 @@
     color 150ms,
     border-color 150ms;
 }
-/* On a touch screen a chip that can be tapped is at least 40 px tall. */
 @media (pointer: coarse) {
   a.ps-chip,
   button.ps-chip,
@@ -280,11 +240,9 @@ button.ps-chip,
 label.ps-chip {
   cursor: pointer;
 }
-/* A square hairline frame, where a block needs an edge. */
 .ps-frame {
   border: 1px solid var(--ps-hairline-soft);
 }
-/* Keyboard focus in the lamp colour. */
 .ps-link:focus-visible,
 .ps-btn:focus-visible,
 .ps-chip:focus-visible,
@@ -292,15 +250,6 @@ label.ps-chip {
   outline: 2px solid var(--color-lamp);
   outline-offset: 4px;
 }
-
-/* ---- Figure on the paper matte (Image.astro, tone "matte").
-   <figure class="fig">
-     <div class="fig-matte"><img ... width height></div>
-     <figcaption><span class="fig-label">CLAUDE CODE + SKILL</span> Caption text.</figcaption>
-   </figure>
-   The label reads "FIG. N · <its text>"; an empty .fig-label reads "FIG. N". N counts
-   .fig-label elements from the top of the page (the counter is reset on body), so a
-   matte without a label takes no number. .fig-matte also works alone (gallery tiles). */
 body {
   counter-reset: ps-fig;
 }
@@ -350,14 +299,6 @@ body {
   text-decoration-color: var(--color-steel-600);
   text-underline-offset: 3px;
 }
-
-/* ---- Night code block (code-night.css).
-   <div class="code-block">
-     <div class="code-strip"><span class="code-strip-label">python · 42 lines</span> ...buttons</div>
-     <pre><code>...</code></pre>
-   </div>
-   The strip holds a tracked mono label on the left; controls (Copy, Run) go on its right
-   in the same type (.code-strip-btn). */
 .code-block {
   --code-strip: 2.25rem;
   --code-pad-x: 1.25rem;
@@ -442,9 +383,6 @@ body {
   font-family: inherit;
   font-size: inherit;
 }
-
-/* "Pacific night" token colours (shikiNight.mjs), for the editor's tok-* classes.
-   Strings are the only lamp tokens; nothing is italic. */
 .tok-kw { color: var(--tok-keyword); font-style: normal; font-weight: inherit; }
 .tok-call,
 .tok-builtin,
@@ -456,9 +394,6 @@ body {
 .tok-punct { color: var(--tok-quiet); font-style: normal; font-weight: inherit; }
 .tok-string { color: var(--tok-string); font-style: normal; font-weight: inherit; }
 .tok-head { color: var(--tok-keyword); font-style: normal; font-weight: 600; }
-
-/* ---- Page transitions (global.css): a 160 ms cross-document fade between pages that
-   opt in; the header is its own group and holds still. None under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -485,8 +420,6 @@ body {
     navigation: none;
   }
 }
-
-/* Windows contrast themes: a state shown only by colour gets a second cue. */
 @media (forced-colors: active) {
   .ps-chip[aria-pressed='true'],
   .ps-chip[aria-current='true'],
@@ -504,13 +437,6 @@ body {
 }
 
 /* ---- css/base.css ---- */
-/* Page ground, reset, layout, header and footer.
-
-   The reset is the part of Tailwind's preflight that the blog's classes rely on: every
-   box is border-box with no margin, padding or border; headings, links, buttons and form
-   controls inherit font and colour; lists have no markers; images are blocks that never
-   overflow. Section CSS sets the spacing it wants on top of this. */
-
 *,
 ::before,
 ::after {
@@ -596,21 +522,17 @@ button:disabled {
 ::selection {
   background: rgb(242 172 126 / 0.3);
 }
-
-/* ---- Layout */
 main {
   flex: 1 0 auto;
-  min-width: 0; /* a flex item of body: wide content must not widen the page */
+  min-width: 0;
   width: 100%;
 }
-/* The blog's column: 72rem wide, 1rem side padding. */
 .container {
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
-/* A page section: vertical rhythm, and room under the sticky header for #anchors. */
 .section {
   padding-block: clamp(3.5rem, 2.25rem + 4vw, 6rem);
   scroll-margin-top: 4.5rem;
@@ -618,11 +540,9 @@ main {
 main > section[id] {
   scroll-margin-top: 4.5rem;
 }
-/* A hairline between two sections that need one. */
 .section--rule {
   border-top: 1px solid var(--ps-hairline-soft);
 }
-/* Eyebrow, rule, h2, intro: the head of a section. */
 .section-head {
   max-width: 46rem;
   margin-bottom: 2.5rem;
@@ -635,12 +555,9 @@ main > section[id] {
 .section-head > p {
   margin-top: 1rem;
 }
-/* Space between children: .stack, with --stack to change the gap. */
 .stack > * + * {
   margin-top: var(--stack, 1rem);
 }
-
-/* ---- Utilities */
 .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -652,8 +569,6 @@ main > section[id] {
   white-space: nowrap !important;
   border: 0 !important;
 }
-/* Without JavaScript: .js-only is hidden and .no-js-only shows. Works from the
-   scripting media query alone; a "no-js" class on <html>, removed by a script, also works. */
 @media (scripting: none) {
   .js-only {
     display: none !important;
@@ -667,7 +582,6 @@ main > section[id] {
 .no-js .js-only {
   display: none !important;
 }
-
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -678,11 +592,6 @@ main > section[id] {
     scroll-behavior: auto !important;
   }
 }
-
-/* ---- Site header (Header.astro, the solid bar).
-   Sticky, steel-950 at 80% with a small blur, a soft hairline under it. The blur is on a
-   pseudo-element: backdrop-filter on the header itself would make it the containing block
-   of the fixed phone menu panel. */
 .site-header {
   position: sticky;
   top: 0;
@@ -772,7 +681,6 @@ main > section[id] {
 .site-header .site-phone .site-icon {
   padding: 0.625rem;
 }
-/* Where the blog's phone search button sits: kept empty so the icons hold their places. */
 .site-header .site-phone-slot {
   width: 2.5rem;
   height: 2.5rem;
@@ -791,7 +699,6 @@ main > section[id] {
     display: none;
   }
 }
-/* Touch screens at tablet width: 40 px tall targets, padding taken back by margins. */
 @media (pointer: coarse) {
   .site-header .site-name {
     margin-block: -0.375rem;
@@ -807,12 +714,6 @@ main > section[id] {
     padding: 0.625rem;
   }
 }
-
-/* The phone menu (MobileMenu.tsx), as <details> so it opens without JavaScript.
-   Closed: the summary is the 40 px menu button. Open: the summary covers the screen as a
-   transparent layer (a click anywhere outside the panel closes the menu), and the panel
-   slides in from the right, 16rem wide, with the dim drawn by its own shadow. The panel's
-   close icon lets clicks through to the summary underneath, which closes the menu. */
 .nav-menu {
   position: relative;
   width: 2.5rem;
@@ -858,9 +759,6 @@ main > section[id] {
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.5);
   pointer-events: none;
 }
-/* The panel's top row lets clicks through to the summary under the panel, so its close
-   icon (and the row around it) closes the menu, as the blog's close button does. The
-   link list below it (flex: 1, the rest of the panel) takes clicks as usual. */
 .nav-panel-top {
   display: flex;
   justify-content: flex-end;
@@ -918,8 +816,6 @@ main > section[id] {
     display: none;
   }
 }
-
-/* ---- Site footer (Footer.astro). */
 .site-footer {
   margin-top: auto;
   border-top: 1px solid var(--ps-hairline);
@@ -1036,19 +932,12 @@ main > section[id] {
 }
 
 /* ---- css/sections.css ---- */
-/* The page around the playground: the intro (#top) and the install band (#install).
-   Tokens, .ps-*, and .code-* come from theme.css; this file only lays them out.
-   Both share the blog's 72rem column with the header, the playground and the footer. */
-
 #top,
 #install {
   max-width: 72rem;
   margin: 0 auto;
   padding-inline: 1rem;
 }
-
-/* ── #top ─────────────────────────────────────────────────────────────── */
-
 #top {
   padding-top: 2rem;
   padding-bottom: 1.5rem;
@@ -1076,9 +965,6 @@ main > section[id] {
   color: var(--color-lamp);
   text-decoration-color: var(--color-lamp);
 }
-
-/* ── #install ─────────────────────────────────────────────────────────── */
-
 #install {
   padding-top: 4rem;
   padding-bottom: 4rem;
@@ -1103,7 +989,6 @@ main > section[id] {
   gap: 0.25rem 1.75rem;
   font-size: 0.875rem;
 }
-/* A long command scrolls inside its block instead of widening the page. */
 #install .code-block {
   contain: inline-size;
 }
@@ -1117,25 +1002,16 @@ main > section[id] {
   line-height: 1.6;
   color: var(--color-steel-400);
 }
-/* Copy buttons (.code-strip-btn keeps "Copy" and "Copied" in one width) are hidden
-   when the page has no JavaScript: the commands are plain selectable text. */
 .no-js .copy {
   display: none;
 }
 
 /* ---- css/playground.css ---- */
-/* The playground (#playground): a strip of chart thumbnails, then the bench, a night
-   code block beside the chart on the paper matte. Everything here is scoped to
-   #playground (or to the loader it owns), so it cannot restyle other sections.
-   Colours come from the blog tokens in theme.css; the fallbacks after each var() are
-   the same values, for a build without theme.css. One lamp accent per region: the
-   selected thumbnail in the strip, the selected file tab on the bench. */
-
 #playground {
   --pg-ink: var(--color-steel-200, #e2e8f0);
   --pg-strong: var(--color-steel-50, #f8fafc);
   --pg-dim: var(--color-steel-400, #94a3b8);
-  --pg-faint: var(--color-steel-400, #94a3b8); /* steel-500 fails 4.5:1 on the inlet */
+  --pg-faint: var(--color-steel-400, #94a3b8);
   --pg-lamp: var(--color-lamp, #f2ac7e);
   --pg-inlet: var(--color-inlet, #0e151d);
   --pg-hair: var(--ps-hairline, rgb(51 65 85 / 0.7));
@@ -1159,44 +1035,47 @@ main > section[id] {
 #playground button { cursor: pointer; }
 #playground button:disabled { cursor: default; opacity: 0.5; }
 #playground :focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
-
-/* --- picker: the thumbnail strip and a small dataset select ---------------- */
 #playground .pg-picker { display: flex; align-items: center; gap: 0.75rem 1.25rem; margin-bottom: 1.25rem; }
+#playground .strip-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
 #playground .strip {
-  display: flex; gap: 0.5rem; flex: 1 1 auto; min-width: 0;
-  overflow-x: auto; padding: 4px 2.5rem 6px 4px; margin: -4px -4px -6px; scrollbar-width: thin;
-  /* The last tile fades out where the strip overflows; the end padding lets it clear. */
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
-  scrollbar-color: var(--color-steel-700, #334155) transparent;
+  --fade-l: 0rem; --fade-r: 0rem;
+  display: flex; align-items: flex-end; gap: 0.5rem; min-width: 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 6px;
+  padding: 6px; margin: -6px; scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
 }
+#playground .strip::-webkit-scrollbar { display: none; }
+#playground .strip-wrap.can-l .strip { --fade-l: 3rem; }
+#playground .strip-wrap.can-r .strip { --fade-r: 3rem; }
 #playground .thumb {
-  flex: none; width: 5rem; display: flex; flex-direction: column; gap: 0.375rem;
-  padding: 0; border: 0; background: transparent; color: var(--pg-dim);
-  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.75rem; line-height: 1.2; text-align: left;
+  position: relative; flex: none; display: block; padding: 0; border: 0; background: transparent;
+  scroll-snap-align: start;
 }
+html:not(.no-js) #playground[data-shelf="atlas"] .thumb[data-shelf="everyday"],
+html:not(.no-js) #playground[data-shelf="everyday"] .thumb[data-shelf="atlas"] { display: none; }
 #playground .thumb-img {
-  display: block; height: 3.25rem; padding: 3px; background: var(--pg-matte);
-  outline: 1px solid transparent; outline-offset: 2px; opacity: 0.6;
-  transition: opacity 0.15s, outline-color 0.15s;
+  display: block; height: var(--thumb-h, 4rem); outline: 1px solid rgb(148 163 184 / 0.16); outline-offset: 0;
+  opacity: 0.62; transition: opacity 0.15s, outline-color 0.15s;
 }
-#playground .thumb-img img { display: block; width: 100%; height: 100%; object-fit: contain; }
-#playground .thumb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#playground .thumb-img img { display: block; width: auto; height: 100%; max-width: 9.5rem; object-fit: contain; }
+#playground .thumb-label {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 0.125rem 0.3125rem;
+  background: rgb(14 21 29 / 0.88); color: var(--pg-strong);
+  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.6875rem; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  clip-path: inset(50%); pointer-events: none;
+}
+#playground .thumb:hover .thumb-label, #playground .thumb:focus-visible .thumb-label { clip-path: none; }
 #playground .thumb:hover .thumb-img { opacity: 1; }
-#playground .thumb:hover { color: var(--pg-ink); }
-#playground .thumb[aria-pressed="true"] { color: var(--pg-strong); }
-#playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline-color: var(--pg-lamp); }
+#playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
 #playground .thumb:focus-visible { outline: none; }
-#playground .thumb:focus-visible .thumb-img { outline: 2px solid var(--pg-lamp); }
+#playground .thumb:focus-visible .thumb-img { opacity: 1; outline: 2px solid var(--pg-strong); outline-offset: 2px; }
+#playground .thumb[aria-pressed="true"]:focus-visible .thumb-img { outline: 3px solid var(--pg-lamp); }
 #playground .pg-entry {
   flex: none; max-width: 13rem; min-height: 2rem; padding: 0.25rem 0.5rem;
   border: 1px solid var(--pg-hair); border-radius: 0; background: var(--pg-inlet); color: var(--pg-ink);
   font-family: var(--pg-mono); font-size: 0.75rem;
 }
-
-/* --- the bench: code left, chart right ----------------------------------------
-   Row 1 holds the code block and the matte, the same height (the matte's 4:3 sets it);
-   row 2 their footers, each as tall as it needs, so a list of checker issues under the
-   chart never stretches the code. One column below 900 px, in source order. */
 #playground .bench {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
   grid-template-areas: "code fig" "code-foot fig-foot";
@@ -1206,28 +1085,25 @@ main > section[id] {
 #playground .code-foot { grid-area: code-foot; min-width: 0; }
 #playground .pg-fig { grid-area: fig; min-width: 0; }
 #playground .out-foot { grid-area: fig-foot; min-width: 0; }
-
-/* Night code block: inlet ground, hairline frame, a mono strip on top (code-night.css). */
 #playground .pg-code {
   min-width: 0; min-height: 0; display: flex; flex-direction: column;
   background: var(--pg-inlet); border: 1px solid var(--pg-hair);
 }
 #playground .pg-strip {
-  display: flex; flex-wrap: wrap; align-items: stretch; min-height: var(--pg-strip);
+  display: flex; flex-wrap: nowrap; align-items: stretch; min-height: var(--pg-strip);
   gap: 0; padding: 0; border-bottom: 1px solid var(--pg-hair);
   font-family: var(--pg-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase;
 }
-#playground .tabs { display: flex; align-items: stretch; }
+#playground .tabs { display: flex; align-items: stretch; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#playground .tab { flex: none; white-space: nowrap; }
 #playground .tab {
   padding: 0 0.625rem; min-height: var(--pg-strip); border: 0; border-right: 1px solid var(--pg-hair-soft);
   background: transparent; color: var(--pg-faint); font: inherit; letter-spacing: inherit; text-transform: inherit;
 }
 #playground .tab:hover { color: var(--pg-ink); }
 #playground .tab[aria-selected="true"] { box-shadow: inset 0 -2px 0 var(--pg-lamp); color: var(--pg-strong); }
-#playground .strip-actions { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; padding-right: 0.375rem; }
-/* "Edited" is a lamp dot (its word is for screen readers), so the strip never grows
-   or wraps when the code changes and the code never moves under a scrub. */
-#playground .dirty { flex: none; width: 0.375rem; height: 0.375rem; margin: 0 0.5rem; border-radius: 50%; background: var(--pg-lamp); }
+#playground .strip-actions { margin-left: auto; flex: none; display: flex; align-items: center; gap: 0.25rem; padding-right: 0.375rem; }
+#playground .strip-actions .dirty { flex: none; width: 0.375rem; height: 0.375rem; margin: 0 0.5rem; border-radius: 50%; background: var(--pg-lamp); }
 #playground .strip-btn {
   min-width: 0; justify-content: center;
   min-height: 1.75rem; padding: 0 0.625rem; border: 1px solid transparent; background: transparent;
@@ -1240,9 +1116,6 @@ main > section[id] {
   #playground { --pg-strip: 2.75rem; }
   #playground .strip-btn { min-height: 2.5rem; }
 }
-
-/* The editor: a transparent textarea over a highlighted <pre>; identical metrics.
-   On a wide screen it fills the code block, which the grid row sizes to the chart. */
 #playground .editor { display: flex; flex: 1 1 auto; height: 0; min-height: 16rem; overflow: hidden; }
 #playground .gutter, #playground .hl, #playground .code {
   margin: 0; padding: 1rem 1rem 2rem;
@@ -1264,21 +1137,12 @@ main > section[id] {
 }
 #playground .code::selection { background: rgb(242 172 126 / 0.28); color: transparent; }
 #playground .code[readonly] { caret-color: transparent; }
-/* A data text too big to highlight (editor.js PLAIN_OVER): the textarea shows it. */
 #playground .code.raw { color: var(--pg-ink); }
 #playground .code.raw::selection { color: var(--pg-strong); }
 #playground .pg-code:focus-within { border-color: var(--color-steel-500, #64748b); }
 #playground .ln { display: block; min-height: 1.6em; }
 #playground .ln.err { background: rgb(248 113 113 / 0.16); box-shadow: inset 3px 0 0 #f87171; }
 #playground .ln.changed { background: rgb(242 172 126 / 0.14); box-shadow: inset 3px 0 0 var(--pg-lamp); }
-/* Token colours (.tok-*) are the "pacific night" palette in theme.css. */
-
-/* --- scrub handles (scrub.js) ------------------------------------------------
-   The highlight layer's handle spans (.sc) never take events: the textarea above them
-   keeps every click, and scrub.js measures the spans to hit-test. Nothing here changes a
-   glyph's box, so the two layers stay aligned. Numbers and booleans show a faint dotted
-   underline while the pointer is over the code; colours and palettes always carry a
-   thin bar in their own colours. */
 #playground .ed-wrap:hover .hl .sc-num,
 #playground .ed-wrap:hover .hl .sc-bool {
   text-decoration: underline dotted var(--color-steel-600, #475569); text-underline-offset: 3px;
@@ -1291,16 +1155,12 @@ main > section[id] {
 #playground .code.scrubbing { cursor: ew-resize; caret-color: transparent; }
 #playground .code.scrubbing::selection { background: transparent; }
 html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-select: none; }
-
-/* The value while scrubbing: a tiny lamp label above the pointer (position: fixed;
-   scrub.js sets left and top through CSSOM). */
 #playground .scrub-tip {
   position: fixed; z-index: 30; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none;
   padding: 0.0625rem 0.375rem; background: var(--pg-lamp); color: var(--pg-inlet);
   font-family: var(--pg-mono); font-size: 0.75rem; font-weight: 600; line-height: 1.25rem; white-space: nowrap;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
 }
-/* The chip over a colour, palette or boolean: a small button that acts on it. */
 #playground .scrub-chip {
   position: fixed; z-index: 25; display: inline-flex; align-items: center; gap: 0.25rem;
   min-height: 1.125rem; padding: 2px; border: 1px solid var(--color-steel-500, #64748b);
@@ -1312,12 +1172,10 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .scrub-chip.chip-bool { padding: 1px 0.375rem; }
 #playground .chip-sw { display: block; width: 0.875rem; height: 0.875rem; background: var(--sw); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
 #playground .chip-bar { display: block; width: 3.5rem; height: 0.625rem; background: var(--pal); }
-/* The native colour input: never seen, only placed where its picker should open. */
 #playground .scrub-color {
   position: fixed; z-index: -1; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0;
   opacity: 0; pointer-events: none;
 }
-/* The palette popover: one row per palette of the skill, its name and its colours. */
 #playground .pal-pop {
   position: fixed; z-index: 30; display: flex; flex-direction: column; gap: 1px; min-width: 12rem; padding: 0.25rem;
   background: var(--color-steel-900, #0f172a); border: 1px solid var(--color-steel-700, #334155);
@@ -1332,15 +1190,11 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .pal-opt:focus-visible { outline-offset: -2px; }
 #playground .pal-opt[aria-pressed="true"] .pal-name { color: var(--pg-lamp); }
 #playground .pal-bar { display: block; height: 0.75rem; background: var(--pal); }
-
-/* Quiet mono lines: the run state under the editor, the timing under the chart. */
 #playground .run-state, #playground .timing {
   margin: 0.5rem 0 0; min-height: 1.25rem;
   font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.25rem; color: var(--pg-dim);
 }
 #playground .live-chip { color: var(--pg-ok); }
-
-
 #playground .presets {
   display: flex; align-items: center; gap: 0.75rem; margin-top: 0.625rem;
   overflow-x: auto; padding: 2px 2.5rem 2px 2px; scrollbar-width: thin;
@@ -1349,31 +1203,24 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .presets-head { flex: none; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-dim); }
 #playground .preset-list { display: flex; gap: 0.5rem; }
 #playground .preset { flex: none; white-space: nowrap; background: transparent; }
-
-/* --- output: the chart on the paper matte, one row under it ------------------ */
 #playground .pg-fig { margin: 0; position: relative; }
-/* The matte keeps one shape whatever the chart's: the image is placed inside it, out of
-   flow, so a tall chart can never stretch the bench (it is letterboxed instead). */
 #playground .pg-matte {
-  position: relative; aspect-ratio: 4 / 3; max-height: calc(100svh - 21rem); min-height: 16rem;
-  background: var(--pg-matte);
+  --g1: #f4f5f7; --g2: var(--g1);
+  position: relative; height: clamp(20rem, calc(100svh - 25rem), 46rem);
+  background: linear-gradient(var(--g1), var(--g2));
+  outline: 1px solid rgb(148 163 184 / 0.14); outline-offset: 0;
 }
 #playground .pg-matte img {
-  position: absolute; inset: 12px; display: block; width: calc(100% - 24px); height: calc(100% - 24px);
+  position: absolute; inset: var(--inset, 0); display: block;
+  width: calc(100% - 2 * var(--inset, 0px)); height: calc(100% - 2 * var(--inset, 0px));
   object-fit: contain; transition: opacity 0.15s;
 }
-/* The cross-fade: app.js stacks the previous chart on a ghost <img> in the same box and
-   fades it out once the new one has decoded. Absolute at every width, so it never moves
-   the layout. */
-#playground .pg-matte img.ghost {
-  position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px);
-  object-fit: contain; pointer-events: none; opacity: 1; transition: opacity 0.18s ease-out;
-}
+#playground .out[data-kind="pattern"] .pg-matte { --inset: 12px; }
+#playground .pg-matte img.ghost { pointer-events: none; opacity: 1; transition: opacity 0.18s ease-out; }
 #playground .pg-matte img.ghost.fading { opacity: 0; }
 #playground .out.running .pg-matte img { opacity: 0.6; }
 #playground .run-state[data-state="pending"] { color: var(--pg-lamp); letter-spacing: 0.2em; }
 #playground .out.stale .pg-matte img { opacity: 0.35; filter: grayscale(0.6); }
-
 #playground .out-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
 #playground .switch { display: inline-flex; border: 1px solid var(--pg-hair); }
 #playground .sw {
@@ -1383,9 +1230,10 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .sw + .sw { border-left: 1px solid var(--pg-hair); }
 #playground .sw:hover { color: var(--pg-strong); }
 #playground .sw[aria-pressed="true"] { background: var(--color-steel-800, #1c2536); color: var(--pg-strong); }
-#playground .count { font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-ok); }
+#playground .count { flex: none; white-space: nowrap; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-ok); }
 #playground .count.dirty { color: var(--pg-err); }
-#playground .downloads { margin-left: auto; display: flex; gap: 0.75rem; }
+#playground .downloads { flex: none; margin-left: auto; display: flex; gap: 0.75rem; }
+#playground .out-row > .dl { flex: none; }
 #playground .dl {
   padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-steel-300, #cbd5e1);
   font-family: var(--pg-mono); font-size: 0.75rem;
@@ -1394,7 +1242,6 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .dl:not(:disabled):hover { color: var(--pg-strong); text-decoration-color: var(--pg-strong); }
 #playground .dl:disabled { text-decoration: none; color: var(--pg-faint); opacity: 1; }
 @media (pointer: coarse) { #playground .dl, #playground .sw { min-height: 2.5rem; } }
-
 #playground .issues { margin: 0.625rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; color: var(--pg-ink); }
 #playground .issues li { display: flex; gap: 0.625rem; align-items: baseline; margin: 0.25rem 0; }
 #playground .sev {
@@ -1404,46 +1251,36 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .sev-error { color: var(--pg-err); }
 #playground .sev-warn { color: var(--pg-warn); }
 #playground .sev-style { color: var(--color-steel-300, #cbd5e1); }
-
 #playground .run-error { margin: 0.75rem 0 0; padding: 0.625rem 0.875rem; border-left: 2px solid #f87171; color: var(--pg-err); }
 #playground .err-head { margin: 0 0 0.375rem; font-family: var(--pg-mono); font-size: 0.8125rem; font-weight: 600; white-space: pre-wrap; }
 #playground .err-tb { margin: 0; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--color-steel-300, #cbd5e1); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 10rem; overflow: auto; }
 #playground .stdout { margin: 0.75rem 0 0; font-size: 0.8125rem; }
 #playground .stdout summary { cursor: pointer; color: var(--pg-dim); font-family: var(--pg-mono); }
 #playground .stdout pre { margin: 0.5rem 0 0; padding: 0.625rem 0.75rem; background: var(--pg-inlet); font-family: var(--pg-mono); font-size: 0.75rem; overflow: auto; max-height: 12rem; }
-
-/* --- loading and failure --------------------------------------------------- */
-#playground .loader {
-  position: fixed; top: 5.25rem; right: 1rem; z-index: 20; width: 13rem;
-  padding: 0.625rem 0.875rem; background: var(--color-steel-900, #0f172a); border: 1px solid var(--color-steel-700, #334155);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
-  font-family: var(--pg-mono); font-size: 0.75rem;
-}
-#playground .loader-head { margin: 0 0 0.375rem; display: flex; justify-content: space-between; gap: 0.5rem; white-space: nowrap; color: var(--pg-strong); }
-#playground #loader-time { color: var(--pg-dim); }
-#playground .loader progress { display: block; width: 100%; height: 3px; accent-color: var(--pg-lamp); }
 #playground .failed { margin: 1rem 0 0; padding: 0.625rem 0.875rem; border-left: 2px solid #f87171; color: var(--pg-err); font-size: 0.875rem; }
-
-/* --- narrower screens: one column, the chart under the code ---------------- */
 @media (max-width: 899px) {
-  #playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "code-foot" "fig" "fig-foot"; }
-  #playground .code-foot { margin-bottom: 1.5rem; }
+#playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "fig-foot" "code" "code-foot"; }
+  #playground .out-foot { margin-bottom: 1.25rem; }
   #playground .editor { flex: none; height: clamp(18rem, 52vh, 34rem); }
-  #playground .pg-matte { aspect-ratio: auto; max-height: none; min-height: 0; padding: 12px; }
-  #playground .pg-matte img { position: static; width: 100%; height: auto; max-height: 75vh; }
+#playground .pg-matte { height: auto; }
+  #playground .pg-matte img { position: static; width: 100%; height: auto; max-height: 72svh; }
+  #playground .out[data-kind="pattern"] .pg-matte { padding: 12px; }
+  #playground .out[data-kind="pattern"] .pg-matte img { width: 100%; height: auto; }
+  #playground .pg-matte img.ghost { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #playground .out[data-kind="pattern"] .pg-matte img.ghost { inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); }
 }
 @media (max-width: 599px) {
-  #playground .pg-picker { flex-wrap: wrap; }
-  #playground .strip { flex-basis: 100%; }
-  #playground .thumb { width: 4.5rem; }
-  #playground .thumb-img { height: 3rem; }
+#playground .pg-picker { flex-wrap: wrap; }
+  #playground .strip-wrap { flex-basis: 100%; margin-inline: -1rem; }
+  #playground .strip { margin: -6px 0; padding: 6px 1rem; scroll-padding-inline: 1rem; }
+  #playground { --thumb-h: 3.5rem; }
   #playground .pg-entry { max-width: none; width: 100%; min-height: 2.5rem; }
   #playground .pg-strip { letter-spacing: 0.06em; }
-  #playground .tab { padding: 0 0.5rem; }
+  #playground .tab { position: relative; padding: 0 0.5rem; }
+#playground .tab-stem { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #playground .strip-actions { padding-right: 0.25rem; }
   #playground .strip-btn { padding: 0 0.375rem; }
   #playground .downloads { margin-left: 0; }
-  #playground .loader { top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   #playground .pg-matte img, #playground .pg-matte img.ghost, #playground .thumb-img { transition: none; }
@@ -1454,13 +1291,6 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 }
 
 /* ---- css/owndata.css ---- */
-/* Your own data (owndata.js): the page-wide drop overlay, the "+ csv" button in the
-   code strip, the one-row mapper under the code, and the dimmed strip thumbnails.
-   Blog tokens from theme.css (the overlay sits on <body>, outside #playground, so it
-   uses the :root tokens, not --pg-*). Quiet by design: one lamp accent, no new words
-   until a file is in use. */
-
-/* --- the "+ csv" button: a quiet sibling of the file tabs ----------------------- */
 #playground .od-pick {
   display: inline-flex; align-items: center; gap: 0.375rem;
   padding: 0 0.875rem; min-height: var(--pg-strip); border: 0;
@@ -1474,14 +1304,11 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
     linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
 }
 #playground .od-pick:hover { color: var(--pg-ink); }
-/* In use: brighter ink, not the lamp (the mapper's file dot carries the accent). */
 html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 #playground .od-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-
-/* --- the mapper row: file, then a small select per field that has a choice ---------- */
 #playground .od-map {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem;
   padding: 0.625rem 0 0.25rem;
@@ -1507,21 +1334,14 @@ html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 @media (pointer: coarse) {
   #playground .od-sel { min-height: 2.25rem; }
 }
-
-/* --- strip: charts that cannot draw the file fade back ---------------------------- */
 #playground .thumb.od-off .thumb-img { opacity: 0.16; filter: grayscale(1); }
-/* The label keeps the faint ink (4.5:1 on the inlet): the chart stays one click away. */
 #playground .thumb.od-off { color: var(--pg-faint); }
 #playground .thumb.od-off:hover .thumb-img { opacity: 0.3; }
-
-/* --- the chart while your file's first draw is on its way -------------------------- */
 #playground .pg-fig .pg-matte { transition: opacity 0.2s; }
 #playground .pg-fig.od-wait .pg-matte { opacity: 0.45; }
-
-/* --- the drop overlay: the whole window is the target ------------------------------- */
 .od-drop {
   position: fixed; inset: 0; z-index: 60; display: grid; place-items: center;
-  background: rgb(14 21 29 / 0.8); /* --color-inlet */
+  background: rgb(14 21 29 / 0.8);
   backdrop-filter: blur(3px);
   pointer-events: none;
   animation: od-in 0.14s ease-out;
@@ -1547,11 +1367,6 @@ html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 }
 
 /* ---- css/share.css ---- */
-/* Share and keep, feel instant (share.js). Classes only: the elements are made by
-   share.js, and G4 holds every #id in site.css to the page's static markup. */
-
-/* The Run button is the loader: a lamp bar along its bottom edge (share.js sets --p,
-   0 to 1, through CSSOM) and the seconds as its label. The floating card is retired. */
 #playground .loader { display: none !important; }
 #playground .strip-run { position: relative; overflow: hidden; }
 #playground .run-label { display: inline-block; min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; }
@@ -1563,19 +1378,125 @@ html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 }
 #playground .strip-run.loading .run-bar { opacity: 1; transition: transform 0.25s linear, opacity 0.15s; }
 #playground .strip-run.loading { border-color: var(--color-steel-600, #475569); }
-/* Opened from a link and not run yet: Run wears the lamp. */
 #playground .strip-run.nudge { border-color: var(--pg-lamp); }
-
-/* The edited dot, when the edits came from a link: a soft lamp ring. */
-#playground .dirty.linked { box-shadow: 0 0 0 3px rgb(242 172 126 / 0.3); }
-
-/* "link" beside the downloads: the same quiet mono underline. */
+#playground .strip-actions .dirty.linked { box-shadow: 0 0 0 3px rgb(242 172 126 / 0.3); }
 #playground .share-link { flex: none; }
 #playground .share-link.ok { color: var(--pg-ok); text-decoration-color: var(--pg-ok); }
-
 @media (prefers-reduced-motion: reduce) {
   #playground .run-bar, #playground .strip-run.loading .run-bar { transition: none; }
 }
 @media (forced-colors: active) {
   #playground .run-bar { background: Highlight; }
+}
+
+/* ---- css/atlas.css ---- */
+#playground .shelf {
+  flex: none; display: flex; flex-direction: column; gap: 0.125rem; margin: 0; padding: 0; border: 0;
+  min-width: 0;
+}
+#playground .shelf-opt { position: relative; display: block; cursor: pointer; }
+#playground .shelf-opt input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+#playground .shelf-opt span {
+  display: block; padding: 0.3125rem 0.625rem 0.3125rem 0.75rem; border-left: 1px solid var(--pg-hair);
+  color: var(--pg-faint); font-family: var(--pg-mono); font-size: 0.6875rem; line-height: 1.25rem;
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+#playground .shelf-opt:hover span { color: var(--pg-ink); }
+#playground .shelf-opt input:checked + span { color: var(--pg-strong); border-left: 2px solid var(--pg-strong); padding-left: calc(0.75rem - 1px); }
+#playground .shelf-opt input:focus-visible + span { outline: 2px solid var(--pg-lamp); outline-offset: 1px; }
+#playground .shelf-opt.moved span { animation: shelf-moved 1.4s ease-out; }
+@keyframes shelf-moved { 0%, 35% { color: var(--pg-lamp); border-left-color: var(--pg-lamp); } }
+.no-js #playground .shelf, .no-js #playground .full-open { display: none; }
+#playground .strip-nav {
+  position: absolute; top: 50%; z-index: 2; display: none; place-items: center;
+  width: 1.75rem; height: 1.75rem; margin-top: -0.875rem; padding: 0; border: 1px solid var(--pg-hair);
+  background: rgb(14 21 29 / 0.85); color: var(--pg-ink);
+}
+#playground .strip-nav svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.6; }
+#playground .strip-nav:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+#playground .strip-prev { left: -0.25rem; }
+#playground .strip-next { right: -0.25rem; }
+@media (hover: hover) and (pointer: fine) {
+  #playground .strip-wrap.can-l .strip-prev, #playground .strip-wrap.can-r .strip-next { display: grid; }
+}
+#playground .pg-form {
+  color: var(--pg-ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.25rem;
+}
+#playground[data-shelf="atlas"] .od-pick { display: none; }
+#playground .pg-matte img:not(.ghost) { cursor: zoom-in; }
+#playground .pg-matte { scroll-margin-top: 4.5rem; }
+#playground .full-open {
+  flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; padding: 0;
+  border: 1px solid var(--pg-hair); background: transparent; color: var(--pg-ink);
+}
+#playground .full-open svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+#playground .full-open:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+@media (pointer: coarse) { #playground .full-open { width: 2.5rem; height: 2.5rem; } }
+#playground .draw-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 3px; pointer-events: none;
+  background: var(--pg-lamp); transform-origin: left center; transform: scaleX(var(--p, 0));
+  opacity: 0; transition: transform 0.25s linear, opacity 0.3s;
+}
+#playground .out.drawing .draw-bar { opacity: 1; }
+#playground .strip-run .run-est {
+  margin-left: 0.375rem; color: var(--pg-dim); text-transform: none; letter-spacing: 0.02em;
+}
+#playground .strip-run.loading .run-est, #playground .strip-run.drawing .run-est { display: none; }
+#playground .strip-run.drawing .run-label { text-transform: none; letter-spacing: 0.04em; }
+#playground .pg-full {
+  --g1: #f4f5f7; --g2: var(--g1);
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: linear-gradient(var(--g1), var(--g2)); color: var(--pg-ink);
+}
+#playground .pg-full[open] { display: flex; flex-direction: column; }
+#playground .pg-full::backdrop { background: rgb(14 21 29 / 0.9); }
+#playground .full-bar {
+  flex: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: rgb(14 21 29 / 0.92); border-bottom: 1px solid var(--pg-hair);
+}
+#playground .full-text {
+  flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.25rem;
+}
+#playground .full-name { color: var(--pg-strong); font-weight: 500; }
+#playground .full-use { margin-left: 0.5rem; color: var(--pg-dim); }
+#playground .full-btn {
+  flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: 1px solid var(--pg-hair); background: transparent; color: var(--pg-ink);
+}
+#playground .full-btn:hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+#playground .full-btn[aria-pressed="true"] { background: var(--color-steel-800, #1c2536); color: var(--pg-strong); }
+#playground .full-btn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#playground .full-scroll {
+  flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  display: block; cursor: zoom-in;
+}
+#playground .full-scroll:focus-visible { outline: 2px solid var(--pg-lamp); outline-offset: -2px; }
+#playground .full-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+#playground .full-scroll.actual { display: grid; place-items: start; cursor: grab; }
+#playground .full-scroll.actual .full-img { width: var(--nat-w); max-width: none; height: auto; max-height: none; margin: auto; }
+#playground .full-scroll.panning { cursor: grabbing; user-select: none; }
+html.pg-full-open { overflow: hidden; }
+@media (max-width: 599px) {
+#playground .shelf { flex-direction: row; gap: 1.25rem; }
+  #playground .shelf-opt span, #playground .shelf-opt input:checked + span {
+    padding: 0.5rem 0 0.375rem; border-left: 0; border-bottom: 2px solid transparent;
+  }
+  #playground .shelf-opt input:checked + span { border-bottom-color: var(--pg-strong); }
+  #playground .full-use { display: none; }
+#playground .tabs { mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+  #playground .full-bar { padding-left: 0.75rem; }
+}
+#playground .out.missing .pg-matte > img:not(.ghost) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  #playground .shelf-opt span, #playground .full-open, #playground .draw-bar { transition: none; }
+  #playground .shelf-opt.moved span { animation: none; }
+}
+@media (forced-colors: active) {
+  #playground .shelf-opt input:checked + span { border-left-color: Highlight; }
+  #playground .draw-bar { background: Highlight; }
 }

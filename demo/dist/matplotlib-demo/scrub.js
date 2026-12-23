@@ -1,29 +1,4 @@
-// Scrub the code: the editor's literals are handles you can play with, and the chart
-// follows (window.Playground runs are latest-wins, so only one render is in flight; the
-// frames skip the skill's checker, and letting go runs it once on the final value).
-//
-//   numbers   drag left or right (a mouse or pen; touch keeps scrolling). One step per
-//             STEP_PX: 1 for an int, one unit of the last decimal place for a float
-//             (about 1% of the value for a float with more than 3 decimals);
-//             Shift is 10x, Alt is 0.1x. Escape during a drag restores the value.
-//   colours   "#4575b4", "dimgrey": a swatch under the string; its chip opens the
-//             native colour picker.
-//   palettes  the skill's named palettes (manifest.playground.palettes, from
-//             style-reference.md): a gradient under the name; its chip opens a popover.
-//   booleans  True/False: the chip toggles.
-//   keyboard  with the caret on a handle: Alt+Up/Down steps a number (Shift 10x),
-//             toggles a boolean or moves to the next palette; Alt+Enter opens the
-//             colour picker or the palette popover, or toggles a boolean.
-//
-// Hit testing never fights ordinary editing. The textarea gets every pointer event; the
-// highlight layer under it is only measured (DemoEditor.handleAt maps a point to the
-// handle span on that row). A press on a number does nothing until the pointer has moved
-// SLOP_PX: a mostly horizontal move starts a scrub, anything else is left to the browser
-// (a plain click places the caret, a drag selects, a double-click selects the word).
-// While scrubbing, the editor paints the new value as a preview and the textarea keeps
-// the old text; letting go commits it with one undoable edit (execCommand insertText),
-// so Ctrl+Z restores the code from before the drag. Strings, f-strings and comments are
-// tokenized whole, so the numbers inside them are never handles.
+// Commented source: demo/src/js/scrub.js in the matplotlib-skill repository.
 "use strict";
 
 (() => {
@@ -40,9 +15,6 @@
   const STEP_PX = 5;
   const SLOP_PX = 3;
 
-  // ---------------------------------------------------------------- palettes
-  // The palette list is in the manifest; it loads (no Python) when the editor is first
-  // approached, and the palette names get their gradient then.
   let palettes = [];
   let palettesAsked = false;
   function loadPalettes() {
@@ -60,9 +32,6 @@
   P.on("entry", loadPalettes); // the manifest is here anyway
   P.on("live", loadPalettes);
 
-  // ---------------------------------------------------------------- numbers
-  // A long float (data such as 15.463917525773196) steps by about 1% of its size, not by
-  // its last digit, so a drag visibly moves it.
   function numInfo(text) {
     const body = text.replace(/^-/, "");
     const dot = body.indexOf(".");
@@ -78,7 +47,6 @@
     if (/^-0\.?0*$/.test(s)) s = s.slice(1); // no "-0.0"
     return s;
   }
-  // Step and decimals for a literal under the modifier keys.
   function stepFor(info, e) {
     let dec = info.dec;
     let isFloat = info.isFloat;
@@ -93,9 +61,6 @@
   }
   const lineOf = (text, pos) => text.slice(0, pos).split("\n").length;
 
-  // ---------------------------------------------------------------- previews
-  // A scrub or a pick previews: the editor paints the new token, Playground holds the new
-  // text and redraws, the textarea keeps the old text until commit() or cancel().
   let pv = null; // { file, start, end, orig, text, line }
   function beginPreview(h) {
     if (pv) finishPreview();
@@ -110,7 +75,6 @@
     ed.setHot(pv.start, "live");
     P.setText(pv.file, full, { preview: true, run: true, fast: true, reason: "scrub", source: "scrub", mark: [pv.line] });
   }
-  // Commit the previewed token as one undoable edit (or drop it when unchanged).
   function finishPreview() {
     const p = pv;
     pv = null;
@@ -125,8 +89,6 @@
     }
     ed.commit(p.start, p.end, p.text);
     ed.mark([p.line], "changed");
-    // The frames skipped the checker; this run checks the final value (and the commit's
-    // own typing run is then skipped as the same text).
     P.run({ reason: "scrub", keepMarks: true });
   }
   function cancelPreview() {
@@ -138,19 +100,16 @@
     if (P.file() === p.file) P.setText(p.file, p.orig, { run: true, reason: "scrub", source: "scrub" });
   }
 
-  // ---------------------------------------------------------------- drag a number
   let press = null; // { x, y, h, id }
   let drag = null;  // { x0, info, base, mods, scroll }
   ta.addEventListener("pointerdown", (e) => {
     hideChip();
     if (pv && !drag) finishPreview();
     if (e.button !== 0 || e.pointerType === "touch" || ta.readOnly || e.ctrlKey || e.metaKey) return;
-    // Not on the textarea's own scrollbars (long lines scroll sideways over the code).
     const box = ta.getBoundingClientRect();
     if (e.clientX - box.left - ta.clientLeft > ta.clientWidth || e.clientY - box.top - ta.clientTop > ta.clientHeight) return;
     const h = ed.handleAt(e.clientX, e.clientY);
     if (!h || h.kind !== "num") return;
-    // A press inside a selection would start a text drag-and-drop; place the caret instead.
     if (ta.selectionStart !== ta.selectionEnd && ta.selectionStart <= h.end && h.start <= ta.selectionEnd) {
       ta.setSelectionRange(h.start, h.start);
     }
@@ -179,7 +138,6 @@
       if (Math.abs(dx) <= Math.abs(dy)) { release(); return; } // a selection: the browser's
       startDrag(e);
     }
-    // A change of Shift or Alt rebases the drag where the pointer is, so the value never jumps.
     const mods = `${e.shiftKey}${e.altKey}`;
     if (mods !== drag.mods) {
       drag.base = drag.value;
@@ -192,7 +150,6 @@
     const value = drag.base + steps * step;
     drag.value = value;
     const text = formatNum(value, dec, isFloat);
-    // keep the decimals the literal grew to (Alt) for the rest of the drag
     if (isFloat && !drag.info.isFloat) drag.info = { ...drag.info, isFloat: true, dec };
     previewTo(text);
     showTip(e.clientX, text);
@@ -204,7 +161,6 @@
     const cancelled = !!(drag && drag.cancelled);
     const at = press.h.start;
     release();
-    // After the browser has finished its own mouseup, so the caret it places stays ours.
     if (cancelled) setTimeout(() => ta.setSelectionRange(at, at), 0);
     else if (wasDrag) setTimeout(() => finishPreview(), 0);
   }
@@ -225,17 +181,13 @@
     window.removeEventListener("pointercancel", onCancel, true);
   }
   ta.addEventListener("dragstart", (e) => { if (press) e.preventDefault(); });
-  // The textarea must not auto-scroll under a scrub (the browser's selection drag would).
   ta.addEventListener("scroll", () => {
     if (drag) { ta.scrollTop = drag.scroll[0]; ta.scrollLeft = drag.scroll[1]; }
     hideChip();
   });
-  // Escape cancels a drag and restores the value; it also closes the popover.
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (drag && !drag.cancelled) {
-      // The button is still down: keep the drag (its selection stays invisible) but inert
-      // until it is released, then put the caret back on the number.
       e.preventDefault();
       e.stopPropagation();
       drag.cancelled = true;
@@ -244,7 +196,6 @@
     }
   }, true);
 
-  // ---------------------------------------------------------------- tooltip
   function showTip(x, text) {
     const sp = pv && ed.spanOf(ed.handles.find((h) => h.start === pv.start));
     const r = sp ? sp.getBoundingClientRect() : ta.getBoundingClientRect();
@@ -255,7 +206,6 @@
   }
   function hideTip() { tip.hidden = true; }
 
-  // ---------------------------------------------------------------- hover
   ta.addEventListener("pointermove", (e) => {
     if (press || e.buttons) return;
     const h = ta.readOnly ? null : ed.handleAt(e.clientX, e.clientY);
@@ -271,9 +221,6 @@
     if (chipState.via === "hover") hideChipSoon();
   });
 
-  // ---------------------------------------------------------------- the chip
-  // A small button over a colour, palette or boolean: shown while the pointer is on the
-  // token, or while the caret is in it (keyboard and touch). It acts on its handle.
   const chipState = { h: null, via: null, timer: null };
   function chipFor(h) {
     chip.replaceChildren();
@@ -326,7 +273,6 @@
   chip.addEventListener("pointerdown", (e) => e.preventDefault()); // keep the caret where it is
   chip.addEventListener("click", () => { if (chipState.h) act(chipState.h); });
 
-  // The caret: a chip for the handle it is in (keyboard and touch reach the same actions).
   function caretChip() {
     if (document.activeElement !== ta || pv || press) return;
     const a = ta.selectionStart;
@@ -341,8 +287,6 @@
       if (f !== chip && f !== colorInput && !pop.contains(f) && chipState.via === "caret") hideChip();
     }, 0);
   });
-  // A scroll or resize (a phone's keyboard opening does both) moves the caret's chip and
-  // the popover with their token, and hides a hover chip.
   function follow() {
     if (chipState.via === "caret") caretChip(); else hideChip();
     if (!pop.hidden) placePop();
@@ -350,13 +294,11 @@
   window.addEventListener("resize", follow);
   window.addEventListener("scroll", follow, true);
 
-  // ---------------------------------------------------------------- actions
   function act(h) {
     if (h.kind === "bool") toggle(h);
     else if (h.kind === "color") pickColour(h);
     else if (h.kind === "pal") openPop(h);
   }
-  // A one-shot change (keyboard, boolean): commit at once and redraw now.
   function commitNow(h, text) {
     if (pv) finishPreview();
     const line = lineOf(ta.value, h.start);
@@ -368,7 +310,6 @@
   }
   function toggle(h) { commitNow(h, h.text === "True" ? "False" : "True"); }
 
-  // Colours: the native picker, previewing while it moves, committed on "change".
   function hex6(css) {
     if (/^#[0-9a-f]{6}$/i.test(css)) return css.toLowerCase();
     if (/^#[0-9a-f]{3}$/i.test(css)) return `#${css.slice(1).split("").map((c) => c + c).join("")}`.toLowerCase();
@@ -377,32 +318,31 @@
     return v && /^#[0-9a-f]{6}$/i.test(v) ? v : "#000000";
   }
   let picking = false;
+  let alpha = ""; // an 8-digit hex keeps its alpha: the native picker has none
   function pickColour(h) {
     const sp = ed.spanOf(h);
     const r = (sp || chip).getBoundingClientRect();
     colorInput.style.setProperty("left", `${Math.round(r.left)}px`);
     colorInput.style.setProperty("top", `${Math.round(r.bottom)}px`);
     colorInput.value = hex6(h.css);
+    alpha = /^#[0-9a-f]{8}$/i.test(h.text) ? h.text.slice(7) : "";
     beginPreview(h);
     picking = true;
     hideChip();
     try { colorInput.showPicker(); } catch { colorInput.click(); }
   }
-  colorInput.addEventListener("input", () => { if (picking && pv) previewTo(colorInput.value); });
+  colorInput.addEventListener("input", () => { if (picking && pv) previewTo(colorInput.value + alpha); });
   colorInput.addEventListener("change", () => {
     if (!picking) return;
     picking = false;
-    if (pv) previewTo(colorInput.value);
+    if (pv) previewTo(colorInput.value + alpha);
     finishPreview();
   });
-  // A picker closed without "change" leaves a preview: settle it on the next touch of the
-  // editor (or a key in it), before anything else happens there.
   const settle = () => { if (picking) { picking = false; finishPreview(); } };
   ta.addEventListener("pointerdown", settle, true);
   ta.addEventListener("keydown", settle, true);
   ta.addEventListener("focus", settle);
 
-  // Palettes: a popover of the skill's palettes; pointing at one previews it.
   let popFor = null; // the handle the popover edits
   function palettesFor(h) {
     const before = ta.value.slice(Math.max(0, h.start - 40), h.start - 1);
@@ -436,7 +376,6 @@
     const current = pop.querySelector('[aria-pressed="true"]') || pop.querySelector(".pal-opt");
     current.focus({ preventScroll: true });
   }
-  // Under its token (over it when there is no room below), inside the window.
   function placePop() {
     const at = pv ? pv.start : popFor && popFor.start;
     const h = ed.handles.find((x) => x.start === at);
@@ -491,7 +430,6 @@
     if (!pop.hidden && !pop.contains(e.target)) closePop(true);
   }, true);
 
-  // ---------------------------------------------------------------- keyboard
   ta.addEventListener("keydown", (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey || ta.readOnly) return;
     const a = ta.selectionStart;
