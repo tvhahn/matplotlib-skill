@@ -255,6 +255,9 @@
   ghost.className = "ghost"; ghost.alt = ""; ghost.hidden = true;
   ghost.setAttribute("aria-hidden", "true");
   $("out-img").after(ghost);
+  // setImage resolves once #out-img holds the new src (or a newer swap replaced it); the
+  // fade finishes on its own. A run announces its result after that, so whoever hears
+  // of a result ("result", __demo.last) finds the new picture in #out-img.
   let swapSeq = 0;
   async function setImage(src, size, alt) {
     const img = $("out-img");
@@ -272,7 +275,9 @@
     }
     img.src = src;
     img.width = size[0]; img.height = size[1];
-    if (!fade) return;
+    if (fade) fadeIn(img, seq);
+  }
+  async function fadeIn(img, seq) {
     await img.decode().catch(() => {});
     if (seq !== swapSeq) return;
     ghost.classList.add("fading");
@@ -288,16 +293,17 @@
     for (const b of section.querySelectorAll(".sw")) b.setAttribute("aria-pressed", String(b.dataset.file === script));
     const live = state.results[state.entry] && state.results[state.entry][script];
     const img = $("out-img");
+    let swapped = Promise.resolve();
     const prefix = isPlate(rec) ? "" : script === "skill" ? "With the skill: " : "Plain matplotlib: ";
     if (live) {
-      setImage(live.url, live.size_px, prefix + live.alt);
+      swapped = setImage(live.url, live.size_px, prefix + live.alt);
       showChecker(live.counts, live.issues);
       $("timing-ms").textContent = ` · ${live.ms} ms`;
       $("timing").title = live.timing;
     } else if (rec) {
       const v = rec.variants[script];
       const pre = prerender(rec, script);
-      if (pre) setImage(pre.src, pre.size, prefix + (v.alt || ""));
+      if (pre) swapped = setImage(pre.src, pre.size, prefix + (v.alt || ""));
       else img.alt = prefix + (v.alt || "");
       showChecker(v.counts, v.issues);
       $("timing-ms").textContent = "";
@@ -307,6 +313,7 @@
     $("run-error").hidden = true;
     $("dl-png").disabled = !live;
     $("dl-svg").disabled = !state.live;
+    return swapped;
   }
 
   // ------------------------------------------------------------------ entries
@@ -909,8 +916,9 @@
     };
     if (old) setTimeout(() => { if (blobUrls.has(old.url)) { URL.revokeObjectURL(old.url); blobUrls.delete(old.url); } }, 2000);
     if (!opts.quiet || script === state.script) {
-      showOutput(script);
+      const swapped = showOutput(script);
       if (!opts.keepMarks) editor.mark([], "");
+      await swapped; // the new picture is in #out-img before the result is announced
     }
     const out = $("stdout-box");
     out.hidden = !r.stdout;
