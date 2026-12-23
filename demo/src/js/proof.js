@@ -22,6 +22,7 @@
 
   let loading = null;
   btn.addEventListener("click", async () => {
+    if (document.querySelector("#playground .pg-full[open]")) return; // one modal at a time
     loading = loading || new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "proof-sheet.js";

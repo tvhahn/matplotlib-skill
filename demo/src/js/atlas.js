@@ -220,7 +220,8 @@
     scroller.scrollTop += r.top + fy * r.height - ay;
   }
   function openFull() {
-    if (fullDlg.open) return;
+    // One modal at a time: never over the proof sheet.
+    if (fullDlg.open || document.querySelector(".proof-dlg[open]")) return;
     returnTo = document.activeElement && document.activeElement !== document.body ? document.activeElement : openBtn;
     showFull();
     setZoom(false);
