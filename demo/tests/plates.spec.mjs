@@ -4,6 +4,7 @@
 //   cd demo && DEMO_PORT=8846 npx playwright test plates.spec.mjs   (DEMO_OUT=<build dir> for another build)
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,6 +34,10 @@ async function open(browser) {
   await page.waitForFunction(() => !!window.Playground);
   // Every draw, as the page reports it.
   await page.evaluate(() => {
+    // Any CSP refusal (proof-sheet.js adds its rules through the CSSOM, which the CSP's
+    // style-src 'self' allows; an injected <style> or style attribute would land here).
+    window.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} ${e.blockedURI}`));
     window.__ev = [];
     window.Playground.on("result", (r) => window.__ev.push({ entry: r.entry, script: r.script, checked: r.checked, reason: r.reason, counts: r.counts }));
   });
@@ -333,6 +338,10 @@ test("proof: a sheet of the plate on view, its numbers, Escape, focus, download,
   await page.keyboard.press("Escape");
   await expect(dlg).toBeHidden();
   expect(await page.evaluate(() => document.activeElement.id)).toBe("dl-proof");
+  // Its styles arrived through the CSSOM, under the CSP, with no refusal.
+  expect(await page.evaluate(() => window.__csp)).toEqual([]);
+  expect(await page.evaluate(() => [...document.styleSheets].some((sh) => /site\.css/.test(sh.href || "") && [...sh.cssRules].some((r) => /\.proof-dlg/.test(r.selectorText || ""))))).toBe(true);
+  expect(await page.locator("style").count()).toBe(0);
 
   // A pattern's plain.py: the sheet of that script, with its classic-look findings.
   const pat = manifest.entries.find((e) => e.hero);
@@ -390,7 +399,7 @@ test("a long draw stops: another chart restarts Python and draws; Run stops a dr
   await openPlate(page, long.id);
   await page.click("#run");
   await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 60000 });
-  await expect(page.locator("#run")).toHaveAttribute("aria-label", "Stop");
+  await expect(page.locator("#run")).toHaveAccessibleName(/^Stop, ■ \d+ s$/);
   // Leave it: open the first plate from the strip. Python restarts and draws it.
   const responses = [];
   page.on("response", (r) => { if (/cdn\.jsdelivr\.net|\/fonts\/skill\//.test(r.url())) responses.push({ url: r.url(), sw: r.fromServiceWorker() }); });
@@ -419,7 +428,7 @@ test("a long draw stops: another chart restarts Python and draws; Run stops a dr
   await page.click("#run");
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "stopped", { timeout: 120000 });
   await expect(page.locator("#run .run-label")).toHaveText("▶ Run");
-  expect(await page.locator("#run").getAttribute("aria-label")).toBeNull();
+  await expect(page.locator("#run")).toHaveAccessibleName("▶ Run");
   await expect(page.locator("#out-img")).toHaveAttribute("src", rp.variants.skill.prerender);
   await expect(page.locator("#run-error")).toBeHidden();
   expect(await page.evaluate((id) => window.__ev.filter((x) => x.entry === id).length, rp.id)).toBe(0);
@@ -684,3 +693,82 @@ test("reduced motion: no cross-fade, no shelf glow; keyboard alone reaches shelv
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+// ------------------------------------------------------------------------- every state
+// axe-core (no serious or critical violation) and the visible words in <main> (under 75)
+// in each state of the bench, at 1440 and at 390: Atlas, Everyday, the mapper of your
+// CSV, a "run" plate drawing, the full-size view and the proof sheet open.
+// A modal dialog covers the page and makes it inert, so with one open the count is the
+// dialog's own words, without what it quotes from the skill (the proof's list of the
+// figure's numbers and the checker's messages, as the page skips code); the page's words
+// behind it are recorded too ("behind"), not held to the limit.
+const WORDS_SKIP = "textarea, .hl, .gutter, pre, select, .thumb-label, .preset, script, noscript, .visually-hidden, .proof-nums, .proof-issues";
+const wordsIn = (page) => page.evaluate((SKIP) => {
+  const count = (root, skipDialogs) => {
+    let n = 0;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      const el = t.parentElement;
+      if (!el || el.closest(SKIP) || (skipDialogs && el.closest("dialog")) || !el.checkVisibility({ visibilityProperty: true })) continue;
+      for (const w of t.textContent.split(/\s+/)) if (/[A-Za-z]/.test(w)) n++;
+    }
+    return n;
+  };
+  const main = document.querySelector("main");
+  const dlg = main.querySelector("dialog[open]");
+  return dlg ? { words: count(dlg, false), behind: count(main, true) } : { words: count(main, false) };
+}, WORDS_SKIP);
+const axeSerious = async (page) => {
+  const require = createRequire(import.meta.url);
+  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
+  const res = await page.evaluate(async () => await window.axe.run(document, { resultTypes: ["violations"] }));
+  return res.violations.filter((v) => ["serious", "critical"].includes(v.impact))
+    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`);
+};
+for (const [w, opts] of [["1440", DESKTOP], ["390", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+  test(`every state at ${w}: axe and visible words`, async ({ browser }) => {
+    test.setTimeout(600000);
+    const ctx = await browser.newContext(opts);
+    const page = await ctx.newPage();
+    const errors = watch(page);
+    const table = {};
+    const look = async (state) => {
+      const { words, behind } = await wordsIn(page);
+      const axe = await axeSerious(page);
+      table[state] = { words, behind, axe: axe.length };
+      expect(axe, `${w} ${state}`).toEqual([]);
+      expect(words, `${w} ${state}`).toBeLessThan(WORD_LIMIT);
+    };
+    await page.goto(PATH);
+    await look("atlas");
+    await page.locator('.shelf input[value="everyday"]').check({ force: true });
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().kind || "pattern")).toBe("pattern");
+    await look("everyday");
+    await page.evaluate(() => window.OwnData.useText("fruit,kg\napple,3\nbanana,5\ncherry,1.5\n", "tiny.csv"));
+    await expect(page.locator("#od-map")).toBeVisible();
+    await look("mapper");
+    await page.goto(PATH);
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.locator("#run").click();
+    await page.waitForFunction(() => document.documentElement.dataset.live === "1", null, { timeout: LIVE_MS });
+    await settled(page);
+    await page.evaluate((id) => window.Playground.selectEntry(id), "relief-map");
+    await page.locator("#run").click();
+    await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 60000 });
+    await look("run plate drawing");
+    await page.waitForFunction(() => window.__demo.last && window.__demo.last.entry === "relief-map", null, { timeout: 240000 });
+    await settled(page);
+    await page.locator(".full-open").click();
+    await expect(page.locator(".pg-full")).toHaveAttribute("open", "");
+    await look("full size");
+    await page.keyboard.press("Escape");
+    await page.locator("#dl-proof").click();
+    await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
+    await look("proof");
+    await page.keyboard.press("Escape");
+    console.log(`states at ${w}:`, JSON.stringify(table));
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+}
