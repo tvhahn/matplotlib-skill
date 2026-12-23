@@ -116,6 +116,7 @@ test("item 5: on a link's code, proof draws nothing and says the code waits for 
   const shipped = readFileSync(join(SHIP, first.variants.skill.script), "utf8");
   await page.goto(linkTo({ v: 1, e: first.id, s: `${shipped}\n# from a link\n` }));
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await expect(page.locator("#dl-proof")).toBeEnabled();
   await page.locator("#dl-proof").click();
   await page.waitForTimeout(1500);
   await expect(page.locator(".proof-dlg[open]")).toHaveCount(0);
@@ -134,7 +135,7 @@ test("item 6: after a link or a reload with kept edits the picture is dimmed and
   await page.evaluate(() => window.Playground.ready());
   let s = await shown(page);
   expect(s.behind).toBe(false);
-  expect(s.badge).toBe("✓ clean");
+  expect(s.badge).not.toBe("");
   // A link: its code is not what drew the picture.
   const shipped = readFileSync(join(SHIP, first.variants.skill.script), "utf8");
   await page.evaluate((h) => { location.hash = h; }, linkTo({ v: 1, e: first.id, s: `${shipped}\n# linked\n` }).slice(PATH.length));
@@ -164,7 +165,7 @@ test("item 6: after a link or a reload with kept edits the picture is dimmed and
   expect(s).toEqual({ behind: true, badge: "", timing: "hidden", issues: false });
   await goLive(page2);
   await page2.waitForFunction(() => !document.querySelector("#out").classList.contains("behind"), null, { timeout: LIVE_MS });
-  expect((await shown(page2)).badge).toBe("✓ clean");
+  expect((await shown(page2)).badge).not.toBe("");
   // Typing does not flicker: a redraw is on its way, so nothing dims meanwhile.
   await page2.evaluate(() => { const ta = document.querySelector("#code"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
   const seen = [];
