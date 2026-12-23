@@ -370,3 +370,317 @@ test("proof: a chart shown again from an earlier visit is drawn once more, then 
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+// ------------------------------------------------------------------------- a long draw
+// A "run" plate draws for 7 to 35 s and Python in a worker cannot be interrupted: leaving
+// it (opening another chart) or pressing Run, which reads "■ 12 s" while it draws, ends it
+// by a fresh worker (app.js stopDraw). The files come back from the caches.
+test("a long draw stops: another chart restarts Python and draws; Run stops a draw", async ({ browser }) => {
+  test.setTimeout(600000);
+  const { ctx, page, errors } = await open(browser);
+  const first = await page.evaluate(() => window.Playground.entry().id);
+  await goLive(page);
+  await settled(page);
+  // The service worker controls the page once it is active (clients.claim).
+  await expect.poll(() => page.evaluate(async () => {
+    const r = await navigator.serviceWorker.getRegistration();
+    return !!(r && r.active && r.active.state === "activated" && navigator.serviceWorker.controller);
+  }), { timeout: 120000 }).toBe(true);
+  const long = plate("phase-field");
+  await openPlate(page, long.id);
+  await page.click("#run");
+  await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 60000 });
+  await expect(page.locator("#run")).toHaveAttribute("aria-label", "Stop");
+  // Leave it: open the first plate from the strip. Python restarts and draws it.
+  const responses = [];
+  page.on("response", (r) => { if (/cdn\.jsdelivr\.net|\/fonts\/skill\//.test(r.url())) responses.push({ url: r.url(), sw: r.fromServiceWorker() }); });
+  const n = await events(page);
+  const t0 = Date.now();
+  await page.locator(`#pg-pattern [data-group="${first}"]`).click();
+  await page.waitForFunction(([id, n]) => window.__ev.slice(n).some((x) => x.entry === id && x.checked), [first, n], { timeout: 120000 });
+  const restartMs = Date.now() - t0;
+  await settled(page);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", /ready|ok/);
+  await expect(page.locator("#run-error")).toBeHidden();
+  expect(await page.evaluate(() => window.__demo.last.entry)).toBe(first);
+  expect(await page.evaluate(() => window.__ev.slice(-1)[0].counts)).toEqual(plate(first).variants.skill.counts);
+  // The fresh worker's Pyodide files and fonts came from the service worker's caches.
+  expect(responses.length).toBeGreaterThan(5);
+  expect(responses.filter((r) => !r.sw)).toEqual([]);
+  // No result of the stopped draw ever lands.
+  await page.waitForTimeout(2000);
+  expect(await page.evaluate((id) => window.__ev.filter((x) => x.entry === id).length, long.id)).toBe(0);
+
+  // Stop: a "run" plate that needs scipy, Run, then Run (now Stop) again.
+  const rp = plate("relief-map");
+  await openPlate(page, rp.id);
+  await page.click("#run");
+  await expect(page.locator("#run .run-label")).toHaveText(/^■ \d+ s$/, { timeout: 60000 });
+  await page.click("#run");
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "stopped", { timeout: 120000 });
+  await expect(page.locator("#run .run-label")).toHaveText("▶ Run");
+  expect(await page.locator("#run").getAttribute("aria-label")).toBeNull();
+  await expect(page.locator("#out-img")).toHaveAttribute("src", rp.variants.skill.prerender);
+  await expect(page.locator("#run-error")).toBeHidden();
+  expect(await page.evaluate((id) => window.__ev.filter((x) => x.entry === id).length, rp.id)).toBe(0);
+  // Run draws it (scipy again, from the cache); its proof reads the fresh worker's figure.
+  await page.click("#run");
+  await page.waitForFunction((id) => window.__ev.some((x) => x.entry === id && x.checked), rp.id, { timeout: 240000 });
+  expect(await page.evaluate(() => window.__ev.slice(-1)[0].counts)).toEqual(rp.variants.skill.counts);
+  await settled(page);
+  await page.locator("#dl-proof").click();
+  await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
+  await page.keyboard.press("Escape");
+  // The first plate's proof after the restart: drawn by the restart, so no redraw.
+  await openPlate(page, first);
+  await settled(page);
+  const m = await events(page);
+  await page.locator("#dl-proof").click();
+  await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate((m) => window.__ev.slice(m).length, m)).toBeLessThanOrEqual(1);
+  console.log(`restart after leaving a long draw: ${restartMs} ms`);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------------- every chart
+// Every plate and the first entry of every pattern group, drawn live in Chromium: no
+// console error, the checker counts equal the manifest's native ones, and a picture
+// that is not blank (its pixels vary).
+test("every plate and every pattern group draws live, counts as native, not blank", async ({ browser }) => {
+  test.setTimeout(1200000);
+  const { ctx, page, errors } = await open(browser);
+  await goLive(page);
+  await settled(page);
+  const groups = [...new Set(manifest.entries.filter((e) => e.kind !== "plate" && e.playground !== false).map((e) => e.pattern_file))];
+  const firsts = groups.map((g) => manifest.entries.find((e) => e.kind !== "plate" && e.playground !== false && e.pattern_file === g));
+  const rows = [];
+  for (const e of [...PLATES, ...firsts]) {
+    await page.evaluate((id) => window.Playground.selectEntry(id, { autoRun: false }), e.id);
+    const r = await page.evaluate(async () => {
+      const t0 = performance.now();
+      const res = await window.Playground.run({ script: "skill", reason: "run" });
+      const img = document.getElementById("out-img");
+      await img.decode().catch(() => {});
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0, 64, 64);
+      const d = g.getImageData(0, 0, 64, 64).data;
+      let s = 0, s2 = 0;
+      for (let k = 0; k < d.length; k += 4) { const y = 0.3 * d[k] + 0.59 * d[k + 1] + 0.11 * d[k + 2]; s += y; s2 += y * y; }
+      const n = d.length / 4;
+      return { ok: !!res.ok, error: res.error && res.error.message, counts: res.result && res.result.counts,
+        blob: img.src.startsWith("blob:"), sd: Math.sqrt(s2 / n - (s / n) ** 2), ms: Math.round(performance.now() - t0) };
+    });
+    rows.push({ id: e.id, ...r });
+    expect(r.ok, `${e.id}: ${r.error}`).toBe(true);
+    expect(r.counts, e.id).toEqual(e.variants.skill.counts);
+    expect(r.blob, e.id).toBe(true);
+    expect(r.sd, e.id).toBeGreaterThan(4);
+  }
+  console.log(rows.map((r) => `${r.id} ${r.ms} ms sd ${r.sd.toFixed(1)}`).join("\n"));
+  expect(rows.length).toBe(PLATES.length + groups.length);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------------- crossings
+test("proof after a preset, and the proof and full-size dialogs never open together", async ({ browser }) => {
+  test.setTimeout(300000);
+  const { ctx, page, errors } = await open(browser);
+  await goLive(page);
+  await settled(page);
+  const first = plate(await page.evaluate(() => window.Playground.entry().id));
+  const p = first.presets[0];
+  const n = await events(page);
+  await page.locator(`#preset-list [data-preset="${p.id}"]`).click();
+  await page.waitForFunction((n) => window.__ev.length > n && window.__ev.at(-1).checked, n, { timeout: 60000 });
+  await settled(page);
+  const m = await events(page);
+  await page.locator("#dl-proof").click();
+  await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
+  expect(await page.evaluate((m) => window.__ev.length - m, m)).toBe(0); // the preset's own figure, not a redraw
+  // The proof dialog is open: the full-size view does not open over it, even when asked.
+  await page.locator(".full-open").dispatchEvent("click");
+  await page.locator("#out-img").dispatchEvent("click");
+  await expect(page.locator(".pg-full")).not.toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".proof-dlg")).toBeHidden();
+  // And the other way round.
+  await page.locator(".full-open").click();
+  await expect(page.locator(".pg-full")).toHaveAttribute("open", "");
+  await page.locator("#dl-proof").dispatchEvent("click");
+  await page.waitForTimeout(500);
+  expect(await page.locator(".proof-dlg[open]").count()).toBe(0);
+  // The full-size view shows the live PNG at its own pixels when zoomed.
+  const live = await page.evaluate(() => ({ src: document.getElementById("out-img").src, w: window.__demo.last.size_px[0] }));
+  const full = page.locator(".pg-full .full-img");
+  expect(await full.getAttribute("src")).toBe(live.src);
+  await full.evaluate((im) => im.decode());
+  expect(await full.evaluate((im) => im.naturalWidth)).toBe(live.w);
+  await page.locator(".pg-full .full-zoom").click();
+  await expect.poll(() => full.evaluate((im) => Math.round(im.getBoundingClientRect().width))).toBe(live.w);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".pg-full")).not.toHaveAttribute("open", "");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("links to plates: an edited plate with a preset, and a run plate, open on Atlas; Run draws them", async ({ browser }) => {
+  test.setTimeout(480000);
+  const ctx = await browser.newContext(DESKTOP);
+  await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await ctx.route(/cdn\.jsdelivr\.net/, () => {}); // no Python on the copying side
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  const links = {};
+  for (const [id, how] of [["spotlight-stack", "preset"], ["ship-tracks", "edit"]]) {
+    const e = plate(id);
+    await page.locator('.shelf input[value="everyday"]').check({ force: true }); // the link must bring Atlas back
+    await expect.poll(() => page.evaluate(() => window.Playground.entry().kind || "pattern")).toBe("pattern");
+    await openPlate(page, id);
+    const code = await page.evaluate(([id, how, edits]) => {
+      let t = window.Playground.text("skill");
+      if (how === "preset") for (const ed of edits) t = t.replace(ed.old, () => ed.new);
+      t = t.replace(/\n/, "\n# from a link\n");
+      window.Playground.setText("skill", t, { mark: true });
+      return t;
+    }, [id, how, e.presets[0].edits]);
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await page.locator(".share-link").click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/#mpl=1\./);
+    links[id] = { url: await page.evaluate(() => navigator.clipboard.readText()), code, e };
+  }
+  await ctx.close();
+  for (const { url, code, e } of Object.values(links)) {
+    const c2 = await browser.newContext(DESKTOP);
+    const p2 = await c2.newPage();
+    const errs = watch(p2);
+    await p2.goto(url);
+    await expect(p2.locator("html")).toHaveAttribute("data-link", "edited");
+    await expect(p2.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+    await expect(p2.locator(`#pg-pattern [data-group="${e.id}"]`)).toHaveAttribute("aria-pressed", "true");
+    expect(await p2.inputValue("#code")).toBe(code);
+    await expect(p2.locator("#run")).toHaveClass(/nudge/);
+    await p2.locator("#run").click();
+    await p2.waitForFunction((id) => window.__demo.last && window.__demo.last.entry === id, e.id, { timeout: LIVE_MS + 240000 });
+    expect(await p2.evaluate(() => window.Playground.text("skill"))).toBe(code);
+    if (e.id === "spotlight-stack") expect(await p2.evaluate(() => window.__demo.last.counts)).toEqual(e.presets[0].counts);
+    expect(errs).toEqual([]);
+    await c2.close();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("session keep on plates with a 250 KB data tab; your own data dropped on Atlas moves to Everyday", async ({ browser }) => {
+  test.setTimeout(240000);
+  const ctx = await browser.newContext(DESKTOP);
+  await ctx.route(/cdn\.jsdelivr\.net/, () => {});
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  const big = PLATES.filter((e) => e.data_tab === "edit").sort((a, b) => b.data_files[0].bytes - a.data_files[0].bytes)[0];
+  await openPlate(page, big.id);
+  await page.locator("#tab-data").click();
+  await expect.poll(() => page.evaluate(() => (window.Playground.text("data") || "").length)).toBeGreaterThan(100000);
+  const edited = await page.evaluate(() => {
+    const t = window.Playground.text("data") + "\n";
+    window.Playground.setText("data", t, { mark: true });
+    return t;
+  });
+  const code = await page.evaluate(() => {
+    const t = window.Playground.text("skill").replace(/\n/, "\n# kept\n");
+    window.Playground.setText("skill", t, { mark: true });
+    return t;
+  });
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).toBe(big.id);
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+  expect(await page.inputValue("#code")).toBe(code);
+  expect(await page.evaluate(() => window.Playground.text("data"))).toBe(edited);
+  console.log(`kept ${big.id}: ${edited.length} characters of data`);
+  await page.locator("#reset").click();
+  expect(await page.evaluate((id) => sessionStorage.getItem(`mpl-demo:edits:${id}`), big.id)).toBeNull();
+  await page.reload();
+  await openPlate(page, big.id);
+  expect(await page.inputValue("#code")).toBe(readFileSync(join(SHIP, big.variants.skill.script), "utf8"));
+  expect(await page.evaluate(async () => (await window.Playground.originals()).data === null || window.Playground.text("data") === (await window.Playground.originals()).data)).toBe(true);
+
+  // Your own CSV while a plate is open: plates cannot draw it, so the page moves to a
+  // pattern on Everyday and dims the plates.
+  await page.evaluate(() => window.OwnData.useText("fruit,kg\napple,3\nbanana,5\ncherry,1.5\n", "tiny.csv"));
+  await expect(page.locator("html")).toHaveAttribute("data-owndata", /.*/);
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "everyday");
+  expect(await page.evaluate(() => window.Playground.entry().kind)).toBeUndefined();
+  expect(await page.locator(`#pg-pattern [data-group="${big.id}"]`).getAttribute("class")).toContain("od-off");
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+test("reduced motion: no cross-fade, no shelf glow; keyboard alone reaches shelves, strip, editor, Run, proof, full size", async ({ browser }) => {
+  test.setTimeout(300000);
+  const ctx = await browser.newContext({ ...DESKTOP, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  const errors = watch(page);
+  await page.goto(PATH);
+  // Tab, as a keyboard user does; in the editor Tab indents, so Escape first leaves it.
+  const tabTo = async (pred, max = 60) => {
+    for (let k = 0; k < max; k++) {
+      if (await page.evaluate(() => document.activeElement.id === "code")) await page.keyboard.press("Escape");
+      await page.keyboard.press("Tab");
+      if (await page.evaluate(pred)) return true;
+    }
+    throw new Error(`Tab never reached ${pred}`);
+  };
+  // Shelves: a radio group; arrows switch them.
+  await tabTo(() => document.activeElement.name === "shelf");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "everyday");
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("#playground")).toHaveAttribute("data-shelf", "atlas");
+  // The strip: one tab stop; an arrow opens the next plate.
+  await tabTo(() => !!document.activeElement.closest("#pg-pattern"));
+  const before = await page.evaluate(() => window.Playground.entry().id);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => page.evaluate(() => window.Playground.entry().id)).not.toBe(before);
+  // The editor, then Escape and Tab out of it to Run.
+  await tabTo(() => document.activeElement.id === "code");
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("\n# typed\n");
+  await page.keyboard.press("Escape");
+  await tabTo(() => document.activeElement.id === "run");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_MS });
+  await settled(page);
+  expect(await page.locator(".shelf-opt.moved").count()).toBe(0);
+  // A live redraw under reduced motion: a plain swap, the ghost never shows.
+  const ghostShown = page.evaluate(() => new Promise((res) => {
+    const g = document.querySelector("#out .ghost");
+    const mo = new MutationObserver(() => { if (!g.hidden) { mo.disconnect(); res(true); } });
+    mo.observe(g, { attributes: true });
+    setTimeout(() => { mo.disconnect(); res(false); }, 8000);
+  }));
+  await page.locator("#run").focus();
+  await page.keyboard.press("Enter");
+  expect(await ghostShown).toBe(false);
+  await settled(page);
+  // Proof, then the full-size view, by keyboard.
+  await tabTo(() => document.activeElement.id === "dl-proof");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".proof-img")).toBeVisible({ timeout: 120000 });
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => document.activeElement.id)).toBe("dl-proof");
+  await page.keyboard.press("Shift+Tab");
+  for (let k = 0; k < 12 && !(await page.evaluate(() => document.activeElement.classList.contains("full-open"))); k++) await page.keyboard.press("Shift+Tab");
+  expect(await page.evaluate(() => document.activeElement.classList.contains("full-open"))).toBe(true);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".pg-full")).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => document.activeElement.classList.contains("full-open"))).toBe(true);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
