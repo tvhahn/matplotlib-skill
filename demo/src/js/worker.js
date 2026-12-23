@@ -20,7 +20,71 @@
 //          "proof", ok, png, size_px, numbers, saved_mm, smallest_pt, ms } or
 //          { ok: false, error }. Pillow, which proof.py needs, came with matplotlib.
 // Renders and proofs run one after another (a proof waits for the draw before it).
+//
+// Lockdown (before anything else runs here, Pyodide included). The code this worker runs
+// is the visitor's, and it may have come in a link; from Python, `import js` reaches this
+// global and everything on it. A same-origin worker could write the origin's Cache
+// Storage, which the service worker serves, and so plant a script on the page for every
+// later visit. So the global loses every way to persistent storage and to a fresh realm
+// that would still have one: caches, indexedDB, navigator.storage (the origin's private
+// file system), BroadcastChannel, Worker and SharedWorker (a nested blob: worker starts
+// with pristine globals), and the constructors behind them. Each name is redefined as a
+// non-configurable undefined on the global and on every prototype in its chain that holds
+// it, so neither Python nor JavaScript can define it back, and no getter is left to call
+// on another object. importScripts takes only the pinned Pyodide folder named by "init"
+// (parsed, so "../" cannot leave it). The lock is checked once made; if any name still
+// resolves, "init" fails and Python never starts. What stays: fetch (bound by the CSP's
+// connect-src; the service worker stores only what it fetched and verified itself),
+// postMessage to the page (whose handlers put text into the page as text only), and
+// Pyodide's own loading, which needs none of the names above.
 "use strict";
+
+const LOCK = (() => {
+  const nativeImport = self.importScripts.bind(self);
+  let scripts = null; // the pinned Pyodide folder, set once by "init"
+  const own = (o, n) => Object.prototype.hasOwnProperty.call(o, n);
+  const seal = (o, n, value) => Object.defineProperty(o, n, { value, writable: false, configurable: false, enumerable: false });
+  const chain = (o) => { const out = []; for (let x = o; x; x = Object.getPrototypeOf(x)) out.push(x); return out; };
+  function deny(o, n) {
+    for (const x of chain(o)) if (own(x, n)) seal(x, n, undefined);
+    if (!own(o, n)) seal(o, n, undefined);
+  }
+  const GLOBAL = ["caches", "indexedDB", "BroadcastChannel", "Worker", "SharedWorker", "CacheStorage", "Cache",
+    "IDBFactory", "IDBDatabase", "IDBObjectStore", "IDBTransaction", "IDBRequest", "IDBOpenDBRequest", "IDBIndex",
+    "IDBCursor", "IDBCursorWithValue", "IDBKeyRange", "StorageManager", "FileSystemHandle", "FileSystemDirectoryHandle",
+    "FileSystemFileHandle", "FileSystemSyncAccessHandle", "FileSystemWritableFileStream", "ServiceWorkerContainer",
+    "ServiceWorkerRegistration", "ServiceWorker", "cookieStore", "CookieStore"];
+  const NAV = ["storage", "serviceWorker"];
+  let ok = true;
+  try {
+    for (const n of GLOBAL) deny(self, n);
+    for (const n of NAV) deny(self.navigator, n);
+    function importScripts(...urls) {
+      const hrefs = urls.map((u) => {
+        const url = new URL(String(u), self.location.href);
+        if (!scripts || url.origin !== scripts.origin || !url.pathname.startsWith(scripts.pathname)) {
+          throw new TypeError("importScripts: only Pyodide's own folder");
+        }
+        return url.href;
+      });
+      return nativeImport(...hrefs);
+    }
+    for (const x of chain(self)) if (own(x, "importScripts")) seal(x, "importScripts", importScripts);
+  } catch { ok = false; }
+  const locked = () => ok
+    && GLOBAL.every((n) => self[n] === undefined && globalThis[n] === undefined)
+    && NAV.every((n) => self.navigator[n] === undefined)
+    && typeof self.caches === "undefined" && typeof self.indexedDB === "undefined";
+  return Object.freeze({
+    check() { if (!locked()) throw new Error("the worker could not be locked down"); },
+    allowScripts(base) {
+      if (scripts) return; // once: a second "init" cannot widen it
+      const u = new URL(String(base));
+      if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error("bad Pyodide folder");
+      scripts = { origin: u.origin, pathname: u.pathname.endsWith("/") ? u.pathname : `${u.pathname}/` };
+    },
+  });
+})();
 
 const REPO = "/repo";
 let pyodide = null;
@@ -62,8 +126,11 @@ async function cachedBytes(url) {
 }
 
 async function init(msg) {
+  if (base) throw new Error("init: already started");
+  LOCK.check();
   base = msg.base;
   const cdn = msg.pyodide_cdn;
+  LOCK.allowScripts(cdn);
   const t0 = now();
   // The fonts download while Pyodide loads; they are written once Python is up.
   const fonts = Promise.all((msg.fonts || []).map(async (f) => [f.repo_path, await cachedBytes(f.url)]));

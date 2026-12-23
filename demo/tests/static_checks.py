@@ -406,7 +406,14 @@ def main():
           pin == manifest["seaborn_bundle"]["wheel_sha256"] == bundle["wheel_sha256"], pin)
     check("hub is outside the shipped folder", (DIST / "index.html").is_file()
           and "Preview hub" not in page and not (SHIP / "review").exists())
-    sums = {r: hashlib.sha256((SHIP / r).read_bytes()).hexdigest() for r in manifest["files"]}
+    # index.html carries the manifest's own digest (sw.js trust), so its hash in the
+    # manifest is of its blank form: that meta's content emptied.
+    def file_hash(r):
+        data = (SHIP / r).read_bytes()
+        if r == "index.html":
+            data = re.sub(rb'(<meta name="files-digest" content=")[0-9a-f]{64}(">)', rb"\1\2", data, count=1)
+        return hashlib.sha256(data).hexdigest()
+    sums = {r: file_hash(r) for r in manifest["files"]}
     check("manifest sha256 matches every shipped file", sums == manifest["files"]
           and set(manifest["files"]) == set(rel.values()) - {"manifest.json"})
 

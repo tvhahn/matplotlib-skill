@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 
 const DEMO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO_DIR = join(DEMO, "..");
@@ -342,12 +343,22 @@ const errOut = errRes.toJs({ dict_converter: Object.fromEntries, create_proxies:
 errRes.destroy();
 const errorOk = errOut.ok === false && errOut.error.line === 2 && errOut.error.type === "NameError";
 if (!errorOk) failed = true;
+// The service worker's pins (catalog pyodide_files, carried in the manifest): each is the
+// sha256 of the same file in the npm package this gate runs, the bytes jsDelivr serves.
+const pyodideDir = dirname(createRequire(import.meta.url).resolve("pyodide/pyodide.js"));
+const pins = Object.entries(manifest.pyodide_files || {}).map(([f, want]) => {
+  const got = createHash("sha256").update(readFileSync(join(pyodideDir, f))).digest("hex");
+  return { file: f, ok: got === want };
+});
+const pinsOk = pins.length === 5 && pins.every((p) => p.ok);
+if (!pinsOk) failed = true;
+console.error(`pyodide pins: ${pinsOk ? "ok" : "FAIL"} ${pins.filter((p) => p.ok).length}/${pins.length}`);
 const summary = {
   pyodide: pyodide.version, versions, thresholds: { mean_abs_diff: MAX_MEAN_ABS_DIFF, pixels_differing: MAX_PIXELS_DIFFERING,
     static: { off: STATIC_OFF, mean_abs_diff: STATIC_MAX_MEAN, pixels_off: STATIC_MAX_OFF } },
   timings_ms: { runtime: Math.round(tRuntime), packages: Math.round(tPackages), warmup: Math.round(tWarm),
     fonts_to_fs: Math.round(tFonts), load_packages: tScipy },
-  results, plates, static_control: staticControl, presets, proof: proofCheck, error_case: { ok: errorOk, error: errOut.error }, pass: !failed,
+  results, plates, static_control: staticControl, presets, proof: proofCheck, error_case: { ok: errorOk, error: errOut.error }, pyodide_pins: pins, pass: !failed,
 };
 writeFileSync(join(DEMO, ".cache", ONLY || process.env.G3_DIST ? "g3-partial.json" : "g3.json"), JSON.stringify(summary, null, 1));
 console.log(JSON.stringify(summary, null, 1));

@@ -447,3 +447,27 @@ def test_palettes_are_the_named_maps_of_the_colour_section():
 
     assert [p["name"] for p in MANIFEST["playground"]["palettes"]] == ["Blues_d", "rocket", "RdBu_r", "inferno"]
     assert palettes() == MANIFEST["playground"]["palettes"]
+
+
+# The service worker's root of trust (sw.js header): index.html carries the sha256 of
+# manifest.json's bytes; sw.js believes a manifest only when it hashes to that digest, and
+# a page only when it carries it and its blank form (the digest emptied) is the manifest's
+# files["index.html"]. The pins are the catalog's.
+def test_files_digest_in_the_page_vouches_for_the_manifest():
+    import hashlib
+    import re
+
+    page = (SHIP / "index.html").read_text()
+    metas = re.findall(r'<meta name="files-digest" content="([0-9a-f]*)">', page)
+    assert len(metas) == 1 and len(metas[0]) == 64, metas
+    digest = metas[0]
+    assert hashlib.sha256((SHIP / "manifest.json").read_bytes()).hexdigest() == digest
+    assert MANIFEST["pyodide_files"] == CATALOG["pyodide_files"]
+    blank = build.blank_page(page, digest)
+    assert blank.count('<meta name="files-digest" content="">') == 1
+    assert hashlib.sha256(blank.encode()).hexdigest() == MANIFEST["files"]["index.html"]
+    # Every shipped file is in the table, with its own hash (index.html: its blank form).
+    shipped = {p.relative_to(SHIP).as_posix() for p in SHIP.rglob("*") if p.is_file()} - {"manifest.json"}
+    assert shipped == set(MANIFEST["files"])
+    for rel in shipped - {"index.html"}:
+        assert hashlib.sha256((SHIP / rel).read_bytes()).hexdigest() == MANIFEST["files"][rel], rel

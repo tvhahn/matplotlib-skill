@@ -422,10 +422,13 @@
   // The build id and the Pyodide version come from the page itself (no manifest fetch).
   function registerSW() {
     const meta = document.querySelector('meta[name="build-id"]');
+    // The digest the service worker checks the manifest against before it trusts any
+    // hash in it (sw.js header): fixed in the worker's URL, which no page script rewrites.
+    const digest = document.querySelector('meta[name="files-digest"]');
     const cdn = String(config.pyodide_cdn || "");
     const py = (/\/v([^/]+)\/full\/$/.exec(cdn) || [])[1];
-    if (!("serviceWorker" in navigator) || !window.isSecureContext || !meta || !py) return;
-    const q = new URLSearchParams({ b: meta.content, py, cdn });
+    if (!("serviceWorker" in navigator) || !window.isSecureContext || !meta || !digest || !py) return;
+    const q = new URLSearchParams({ b: meta.content, py, cdn, h: digest.content });
     navigator.serviceWorker.register(`sw.js?${q}`, { scope: "./" }).catch(() => {});
   }
   const later = (fn) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 5000 }) : fn()), 3000);

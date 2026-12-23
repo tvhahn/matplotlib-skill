@@ -213,6 +213,18 @@ def og_image_meta(ctx):
 
 # --------------------------------------------------------------------------- build
 
+DIGEST_META = '<meta name="files-digest" content="{}">'
+
+
+def blank_page(page, digest):
+    """index.html with its files-digest emptied: what manifest files["index.html"] hashes
+    (the page carries the manifest's digest, so its own hash cannot include it)."""
+    meta = DIGEST_META.format(digest)
+    if page.count(meta) != 1:
+        raise BuildError("index.html must carry the files-digest meta exactly once")
+    return page.replace(meta, DIGEST_META.format(""))
+
+
 def mark_first(ctx):
     """catalog first_entry (any entry id) is the page's first chart: featured, and the
     only featured one. Without it, the pattern hero is (as before plates)."""
@@ -307,8 +319,15 @@ def build(out, native_dir=None):
             src_digest.update(p.relative_to(ship).as_posix().encode() + b"\0" + p.read_bytes())
     build_id = f"{skill_commit[:7]}-{src_digest.hexdigest()[:10]}"
 
+    # The service worker's root of trust (sw.js header): the sha256 of manifest.json, which
+    # holds the hash of every shipped file and the Pyodide pins. index.html carries it, so
+    # the manifest holds the hash of index.html with that digest emptied (blank_page):
+    # the page is written blank first, hashed, then written again with the digest.
+    pins = dict(catalog["pyodide_files"])
+
     vers = runtime().versions()
     values = {
+        "FILES_DIGEST": "",
         "CSP": CSP, "BUILD_ID": build_id, "PYODIDE": catalog["pyodide"],
         "PYODIDE_CDN": PYODIDE_CDN.format(v=catalog["pyodide"]),
         "SKILL_COMMIT": skill_commit, "SKILL_COMMIT_SHORT": skill_commit[:7],
@@ -337,9 +356,16 @@ def build(out, native_dir=None):
                            "wheel_sha256": wheel["sha256"]},
         "entries": entries,
         **{k: v for k, v in module_manifest.items() if k != "entries"},
+        "pyodide_files": pins,
+        # every shipped file's sha256; index.html's is of its blank form (blank_page)
         "files": files,
     }
-    (ship / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    manifest_bytes = (json.dumps(manifest, indent=1, ensure_ascii=False) + "\n").encode()
+    (ship / "manifest.json").write_bytes(manifest_bytes)
+    digest = sha256(manifest_bytes)
+    (ship / "index.html").write_text(fill(page, {**values, "FILES_DIGEST": digest}))
+    if sha256(blank_page((ship / "index.html").read_text(), digest).encode()) != files["index.html"]:
+        raise BuildError("index.html differs from its blank form by more than the digest")
 
     hub_values = dict(values, SHIPPED_FILES=len(files) + 1,
                       SHIPPED_BYTES=f"{sum((ship / f).stat().st_size for f in files) / 1024:.0f}")

@@ -41,6 +41,15 @@
 # one unless it is listed under uncovered: with a reason, and every entry's skill script
 # must render with zero checker ERRORs. Adding a pattern to the page is one entry here.
 pyodide: "314.0.8"
+# sha256 of Pyodide's core files in the pinned CDN folder (the same bytes as the npm
+# package demo/node_modules/pyodide, which G3 checks). The service worker serves a cached
+# CDN file only when it matches its pin, or for a wheel the sha256 in the pinned lock.
+pyodide_files:
+  pyodide.js: d4e1e0f06c29162eadf0c3f323c746884242b257d1faa94760442a4ac929e9a1
+  pyodide.asm.mjs: 22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972
+  pyodide.asm.wasm: e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329
+  python_stdlib.zip: 2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28
+  pyodide-lock.json: 5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010
 seaborn_wheel:
   file: seaborn-0.13.2-py3-none-any.whl
   url: https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl
