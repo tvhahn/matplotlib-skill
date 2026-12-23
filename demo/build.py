@@ -41,6 +41,7 @@ import filecmp  # noqa: E402
 import hashlib  # noqa: E402
 import importlib  # noqa: E402
 import json  # noqa: E402
+import re  # noqa: E402
 import shutil  # noqa: E402
 import tempfile  # noqa: E402
 import urllib.request  # noqa: E402
@@ -137,10 +138,37 @@ def site_css():
         p = css_dir / name
         if not p.is_file():
             raise BuildError(f"src/css/{name} is in CSS_ORDER but missing")
-        text = p.read_text()
+        text = strip_css_comments(p.read_text(), name)
         if text.strip():
             parts.append(f"/* ---- css/{name} ---- */\n" + text.rstrip("\n") + "\n")
     return "\n".join(parts)
+
+
+# The first view (G4, 600 KB) counts site.css and the tagged scripts as shipped, and a
+# third of their bytes were comments: the contracts and the reasons, which stay in src/.
+# site.css loses its comments; a tagged script loses its whole-line // comments and
+# opens with one line naming its commented source. Nothing else changes: no renaming,
+# no trailing comments (a // in a string or URL stays), no whitespace games.
+JS_SOURCE_NOTE = "// Commented source: demo/src/js/{name} in the matplotlib-skill repository.\n"
+
+
+def strip_css_comments(text, name):
+    if re.search(r"""["'][^"'\n]*/\*""", text):
+        raise BuildError(f"src/css/{name}: a string holds '/*'; comments cannot be stripped safely")
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"\n[ \t]*(?:\n[ \t]*)+", "\n", re.sub(r"[ \t]+\n", "\n", text)).lstrip("\n")
+
+
+def strip_js_comments(text, name):
+    """Drop whole-line // comments. Safe only while no template literal or string spans
+    lines (a line inside one could start with //): every line must hold an even number
+    of backticks, and no line may end in a backslash, or the build fails."""
+    lines = text.split("\n")
+    for n, line in enumerate(lines, 1):
+        if line.count("`") % 2 or line.rstrip().endswith("\\"):
+            raise BuildError(f"src/js/{name}:{n}: a literal spans lines; comments cannot be stripped safely")
+    kept = [ln for ln in lines if not re.match(r"[ \t]*//", ln)]
+    return JS_SOURCE_NOTE.format(name=name) + "\n".join(kept)
 
 
 def js_files():
@@ -257,7 +285,10 @@ def build(out, native_dir=None):
     ctx.ship(bundle_name, seaborn_bundle(wheel))
     js_names, js_tagged = js_files()
     for f in js_names:
-        ctx.ship(f, (SRC / "js" / f).read_bytes())
+        if f in js_tagged:
+            ctx.ship(f, strip_js_comments((SRC / "js" / f).read_text(), f))
+        else:
+            ctx.ship(f, (SRC / "js" / f).read_bytes())
     # The service worker (share.js registers it) must sit at the folder root: its scope.
     ctx.ship("sw.js", (SRC / "sw.js").read_bytes())
     ctx.ship("site.css", site_css())
