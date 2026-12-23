@@ -111,9 +111,11 @@
     for (const f of FILES) {
       if (typeof kept[f] === "string" && (!rec || fileApplies(rec, f)) && (!orig || kept[f] !== orig[f])) changed[f] = kept[f];
     }
-    // link: the texts came from a link and have not been run yet (app.js distrust): a
-    // reload brings them back held, as the link opened them.
-    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed, ...(P.untrusted(entry) ? { link: true } : {}) });
+    // held: the files whose kept text is not cleared (app.js put: a link's text not run
+    // yet): a reload brings those back held, as the link opened them; the others come back
+    // as the visitor's.
+    const held = Object.keys(changed).filter((f) => !P.cleared(f, changed[f]));
+    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 2, files: changed, ...(held.length ? { held } : {}) });
     else store.del(`edits:${entry}`);
   }
   async function flush() {
@@ -152,10 +154,17 @@
     }
     if (typeof value === "string") queueSave(entry, file, value);
   });
+  // Which kept files are not cleared: "held" lists them ("link: true", from an older
+  // build, holds them all).
+  const heldIn = (rec) => (f) => !!rec && (rec.link === true || (Array.isArray(rec.held) && rec.held.includes(f)));
   // Run pressed on a link's code: the kept copy is the visitor's now.
   P.on("trust", ({ entry }) => {
     const kept = store.get(`edits:${entry}`);
-    if (kept && kept.link) { delete kept.link; store.set(`edits:${entry}`, kept); }
+    if (!kept || !kept.files || !(kept.link || kept.held)) return;
+    const held = Object.keys(kept.files).filter((f) => !P.cleared(f, kept.files[f]));
+    delete kept.link;
+    if (held.length) kept.held = held; else delete kept.held;
+    store.set(`edits:${entry}`, kept);
   });
   P.on("entry", ({ id, rec }) => {
     if (id === config.hero) store.del("open"); else store.set("open", id);
@@ -169,12 +178,13 @@
     const files = FILES.filter((f) => kept.files[f] !== undefined && fileApplies(rec, f));
     // All or nothing: code written for a file never comes back without that file.
     if (files.some((f) => typeof kept.files[f] !== "string" || kept.files[f].length > MAX_KEEP)) { store.del(`edits:${id}`); return; }
-    if (kept.link) P.distrust(id); // still the link's code, never run: held as it was
+    // A file still holding a link's text, never run, comes back held as it was.
+    const isHeld = heldIn(kept);
     for (const f of files) {
       const v = kept.files[f];
       const now = P.text(f);
       // A plate's data text may not be loaded yet (null): the kept text is set all the same.
-      if (now !== v) P.setText(f, v, { mark: now == null ? [] : changedLines(now, v), source: "session" });
+      if (now !== v) P.setText(f, v, { mark: now == null ? [] : changedLines(now, v), source: "session", origin: isHeld(f) ? "none" : "visitor" });
     }
   });
 
@@ -251,11 +261,13 @@
     dirty.classList.toggle("linked", !!id);
     dirty.title = id ? "Edited: opened from a link" : "Edited";
     if (dirtyText) dirtyText.textContent = id ? "edited, opened from a link" : "edited";
-    run.classList.toggle("nudge", !!id && (!P.isLive() || P.untrusted(id)));
+    run.classList.toggle("nudge", !!id && (!P.isLive() || P.held(id)));
   }
   // A link opened over edits of the same chart keeps them recoverable: they move to
-  // "mpl-demo:prior:<id>" and a button in the run line ("your edits") brings them back
-  // (held again if they were a link's code that was never run).
+  // "mpl-demo:prior:<id>" (with "held": the files whose text was not cleared) and a button
+  // in the run line ("your edits") brings the whole bench back as it was: every file, the
+  // ones the visitor had not changed as shipped, so nothing of the link stays behind;
+  // a file that held a link's code never run comes back held.
   const priorBtn = document.createElement("button");
   priorBtn.type = "button";
   priorBtn.className = "link-prior";
@@ -264,16 +276,23 @@
   priorBtn.hidden = true;
   $("run-state").after(priorBtn);
   const showPrior = () => { const id = P.entry().id; priorBtn.hidden = !store.get(`prior:${id}`); };
-  priorBtn.addEventListener("click", () => {
+  priorBtn.addEventListener("click", async () => {
     const id = P.entry().id;
     const prior = store.get(`prior:${id}`);
+    const rec = playableRec(id);
+    if (!prior || !prior.files || !rec) return;
+    let orig;
+    try { orig = await originals(rec); } catch { return; }
+    if (P.entry().id !== id) return;
     store.del(`prior:${id}`);
     priorBtn.hidden = true;
-    if (!prior || !prior.files) return;
-    if (prior.link) P.distrust(id); else P.trust(id);
+    const isHeld = heldIn(prior);
     for (const f of FILES) {
-      const v = prior.files[f];
-      if (typeof v === "string" && P.text(f) !== v) P.setText(f, v, { mark: changedLines(P.text(f), v), source: "prior" });
+      if (!fileApplies(rec, f)) continue;
+      const mine = typeof prior.files[f] === "string";
+      const v = mine ? prior.files[f] : orig[f];
+      if (typeof v !== "string") continue;
+      if (P.text(f) !== v) P.setText(f, v, { mark: changedLines(P.text(f), v), source: "prior", origin: !mine ? "shipped" : isHeld(f) ? "none" : "visitor" });
     }
     showLinked(null);
     document.documentElement.dataset.link = "prior";
@@ -286,13 +305,9 @@
     const rec = playableRec(st.e);
     if (!rec) { dropHash(); return false; }
     linkTarget = rec.id;
-    const edits = FILES.some((f) => fileApplies(rec, f) && typeof st.files[f] === "string");
-    // Whether what is here now is itself a link's code not yet run (a link opened over
-    // another, before the kept copy was written): its "your edits" stay held too.
-    const wasHeld = P.untrusted(rec.id);
     try {
-      // Held before any of its text is set: nothing draws a link's code until Run.
-      if (edits) P.distrust(rec.id);
+      // A link's texts are set with origin "link": not cleared, so nothing draws them
+      // until Run (app.js checks every text it posts).
       if (P.entry().id !== rec.id && !(await P.selectEntry(rec.id))) return false;
       const orig = await originals(rec);
       // What the visitor had here (typed this visit, or kept from before a reload).
@@ -305,15 +320,18 @@
         if (typeof v === "string" && v !== orig[f]) had[f] = v;
       }
       const differs = Object.keys(had).some((f) => had[f] !== (st.files[f] ?? orig[f]));
-      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(wasHeld || (kept && kept.link) ? { link: true } : {}) });
+      // Which of them were not cleared: a link's code not yet run (a link opened over
+      // another), or a kept copy that came back held.
+      const keptHeld = heldIn(kept);
+      const held = Object.keys(had).filter((f) => !P.cleared(f, had[f]) || (typeof P.text(f) !== "string" && keptHeld(f)));
+      if (differs) store.set(`prior:${rec.id}`, { v: 2, files: had, ...(held.length ? { held } : {}) });
       for (const f of FILES) {
         if (!fileApplies(rec, f)) continue;
         const want = st.files[f] ?? orig[f];
-        if (typeof want === "string" && P.text(f) !== want) P.setText(f, want, { mark: changedLines(P.text(f), want), source: "link" });
+        if (typeof want === "string" && P.text(f) !== want) P.setText(f, want, { mark: changedLines(P.text(f), want), source: "link", origin: st.files[f] === undefined ? "shipped" : "none" });
       }
       restored.add(rec.id);
       const edited = FILES.some((f) => fileApplies(rec, f) && P.text(f) !== orig[f]);
-      if (!edited) P.trust(rec.id);
       showLinked(edited ? rec.id : null);
       document.documentElement.dataset.link = edited ? "edited" : "entry";
       showPrior();

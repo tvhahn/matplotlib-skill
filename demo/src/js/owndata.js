@@ -904,11 +904,15 @@
     if (!own.touched.has(rec.id)) own.touched.set(rec.id, { skill: P.text("skill"), data: P.text("data") });
     own.applied.set(rec.id, sig);
     const { code, marks } = build(pl, own.table, rec, template, own.name);
+    // The visitor's own file (dropped, picked, or pasted onto cleared text) and the code
+    // written for it are theirs (app.js put, origin "visitor"); a file that came in a link
+    // is not until Run has drawn it.
+    const origin = own.mine || P.cleared("data", own.table.text) ? "visitor" : "none";
     own.applying = true;
     try {
-      P.setText("data", own.table.text, { source: "owndata" });
+      P.setText("data", own.table.text, { source: "owndata", origin });
       own.lastHeader = headerLine(own.table.text);
-      const done = P.setText("skill", code, { mark: marks, run, source: "owndata", reason: "api" });
+      const done = P.setText("skill", code, { mark: marks, run, source: "owndata", reason: "api", origin });
       if (run) $("out").classList.add("od-wait");
       if (P.file() === "skill" && marks.length) P.editor.reveal(1);
       return done;
@@ -922,9 +926,11 @@
     own.applied.delete(id);
     own.applying = true;
     try {
-      P.setText("data", saved.data, { source: "owndata" });
+      // What was on the bench before the file, put back as it was: cleared only if it
+      // already was (a link's code under the file still waits for Run).
+      P.setText("data", saved.data, { source: "owndata", origin: "none" });
       own.lastHeader = headerLine(saved.data);
-      P.setText("skill", saved.skill, { source: "owndata", run: !!run, reason: "api" });
+      P.setText("skill", saved.skill, { source: "owndata", run: !!run, reason: "api", origin: "none" });
     } finally { own.applying = false; }
   }
   // Under your data, plain.py (sample-only), the switch and the "Try" presets do not apply.
@@ -938,7 +944,9 @@
   }
 
   // --- reading a file ------------------------------------------------------------------
-  async function useText(text, name) {
+  // mine: the text is the visitor's own (a dropped or picked file; a paste onto text that
+  // was itself cleared).
+  async function useText(text, name, mine = true) {
     let table;
     try { table = parse(text); } catch { table = { error: "unreadable" }; } // never silently
     if (table.error) {
@@ -951,6 +959,7 @@
     try { await prefetch(); } catch (err) { say(`Could not load the templates: ${err.message}`); return false; }
     own.table = table;
     own.name = name || "pasted.csv";
+    own.mine = !!mine;
     own.prefs = {};
     own.version++;
     planAll();
@@ -1093,6 +1102,8 @@
         if (!same()) {
           own.table = table;
           own.name = "your file";
+          // From a link: not the visitor's until Run draws it; a kept copy: as it was kept.
+          own.mine = P.cleared("data", value);
           own.prefs = prefsFromCode(skillText);
           own.version++;
           own.lastHeader = headerLine(value);
@@ -1146,7 +1157,7 @@
     setTimeout(() => {
       const text = P.text("data");
       if (headerLine(text) === before && own.table) return;
-      if (headerLine(text) !== before) useText(text, "pasted.csv");
+      if (headerLine(text) !== before) useText(text, "pasted.csv", P.cleared("data", text));
     }, 0);
   });
 

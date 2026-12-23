@@ -4,7 +4,9 @@
 // its way, and each test here proves one of them with the other two left as they are:
 //   (a) app.js and share.js: a link's code (and a kept copy of it) is never drawn before a
 //       press of Run: not on intent, typing, a chip, a scrub, the svg download, a reopen,
-//       a reload. Proved by watching every message the page posts to its Python worker.
+//       a reload, "your edits", your own data and its x. The rule is about the text (app.js
+//       put and callRender), so texts swapped under one chart's id cannot slip through.
+//       Proved by watching every message the page posts to its Python worker.
 //   (b) worker.js: user Python, pressed Run on, finds no storage and no fresh realm on the
 //       worker's global, by any of the routes in the probe below.
 //   (c) sw.js: a cache written from the page's own realm (as if (b) had a hole) is never
@@ -42,12 +44,12 @@ async function spyOnWorker(ctx) {
     window.__posted = [];
     const post = Worker.prototype.postMessage;
     Worker.prototype.postMessage = function (msg, ...rest) {
-      if (msg && (msg.type === "render" || msg.type === "proof")) window.__posted.push({ type: msg.type, entry: msg.entry, code: String(msg.code || "") });
+      if (msg && (msg.type === "render" || msg.type === "proof")) window.__posted.push({ type: msg.type, entry: msg.entry, variant: msg.variant, code: String(msg.code || ""), data: String(msg.data_text || "") });
       return post.call(this, msg, ...rest);
     };
   });
 }
-const postedWith = (page, mark) => page.evaluate((m) => window.__posted.filter((p) => p.code.includes(m)).length, mark);
+const postedWith = (page, mark) => page.evaluate((m) => window.__posted.filter((p) => p.code.includes(m) || p.data.includes(m)).length, mark);
 const live = (page) => expect(page.locator("html")).toHaveAttribute("data-live", "1", { timeout: LIVE_MS });
 const settled = (page) => page.waitForFunction(() => /^(ok|error|held|ready|restarted)$/.test(document.querySelector("#run-state").dataset.state || ""), null, { timeout: LIVE_MS });
 
@@ -76,8 +78,12 @@ test("(a) a link's code never runs before Run: intent, typing, chips, scrub, svg
   await expect(page.locator("#run")).toHaveClass(/nudge/);
   expect(await page.$eval("#out-img", (i) => i.getAttribute("src"))).toBe(first.variants.skill.prerender);
 
-  // A chip, typing, a scrub from the keyboard and the svg download: all held.
-  if (await page.locator(".preset").count()) { await page.locator(".preset").first().click(); await page.waitForTimeout(2000); }
+  // A chip, typing, a scrub from the keyboard and the svg download: all held. (The opening
+  // plate has chips and the svg download; the test holds it to that.)
+  expect(await page.locator(".preset").count()).toBeGreaterThan(0);
+  await page.locator(".preset").first().click();
+  await page.waitForTimeout(2000);
+  await expect(page.locator(".preset").first()).toHaveAttribute("aria-pressed", "true");
   await page.evaluate(() => { const ta = document.querySelector("#code"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
   await page.keyboard.type("# typed\n");
   await page.waitForTimeout(2000);
@@ -92,8 +98,16 @@ test("(a) a link's code never runs before Run: intent, typing, chips, scrub, svg
   await page.keyboard.press("Alt+ArrowUp");
   await page.waitForTimeout(2000);
   expect(await page.inputValue("#code")).toContain(MARK);
-  if (await page.locator("#dl-svg").isVisible() && await page.locator("#dl-svg").isEnabled()) { await page.locator("#dl-svg").click(); await page.waitForTimeout(1500); }
+  await expect(page.locator("#dl-svg")).toBeVisible();
+  await expect(page.locator("#dl-svg")).toBeEnabled();
+  await page.locator("#dl-svg").click();
+  await page.waitForTimeout(1500);
   expect(await postedWith(page, MARK)).toBe(0);
+  // And the proof: a press would draw first, as Run would; held, it draws nothing.
+  await page.locator("#dl-proof").click();
+  await page.waitForTimeout(1500);
+  expect(await postedWith(page, MARK)).toBe(0);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
   await expect(page.locator("#run")).toHaveClass(/nudge/);
 
   // Another chart draws as usual; back on the link's chart, still held.
@@ -154,6 +168,101 @@ test("(a) a link opened over another link: \"your edits\" brings back the first 
   await ctx.close();
 });
 
+// The second review's two gaps, both on an Everyday chart (trust had been kept per chart
+// id, and texts were swapped under a trusted id).
+const EVERYDAY = manifest.entries.find((e) => e.id === "P1-femto");
+const typeAtEnd = async (page, text) => {
+  await page.evaluate(() => { const ta = document.querySelector("#code"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); });
+  await page.keyboard.type(text);
+};
+
+test("(a) \"your edits\" after a link brings back the whole bench: no file of the link is left to draw", async ({ browser }) => {
+  const ctx = await browser.newContext(DESKTOP);
+  await spyOnWorker(ctx);
+  const page = await ctx.newPage();
+  await page.goto(PATH);
+  await page.evaluate(async (id) => { await window.Playground.ready(); await window.Playground.selectEntry(id); }, EVERYDAY.id);
+  // The visitor's own edit, typed (Python is not started: phones and desktop alike).
+  await typeAtEnd(page, "# MINE-3b1f\n");
+  const mine = await page.evaluate(() => window.Playground.text("skill"));
+  await page.waitForTimeout(600); // the session write
+  const [skill, before] = await page.evaluate(() => [window.Playground.text("skill"), window.Playground.text("before")]);
+  const S = "LINK-S-7c20", B = "LINK-B-90de";
+  await page.evaluate((h) => { location.hash = h; }, linkTo({ v: 1, e: EVERYDAY.id, s: `${skill}# ${S}\n`, b: `${before}\n# ${B}\n` }).slice(PATH.length));
+  await expect.poll(() => page.evaluate(() => window.Playground.text("before"))).toContain(B);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.locator(".link-prior").click();
+  await expect.poll(() => page.evaluate(() => window.Playground.text("skill"))).toBe(mine);
+  // Every file is the visitor's again: plain.py as shipped, not the link's.
+  expect(await page.evaluate(() => window.Playground.text("before"))).not.toContain(B);
+  expect(await page.evaluate(() => window.Playground.held())).toBe(false);
+  // Python goes live on intent and draws the visitor's code; nothing of the link's, even
+  // with plain.py on view.
+  await page.hover("#code");
+  await live(page);
+  await page.waitForFunction(() => window.__posted.some((p) => p.code.includes("MINE-3b1f")), null, { timeout: LIVE_MS });
+  await page.locator("#show-before").click();
+  await page.waitForTimeout(2500);
+  expect(await postedWith(page, S)).toBe(0);
+  expect(await postedWith(page, B)).toBe(0);
+  await ctx.close();
+});
+
+test("(a) your own data over a link: Run draws your file, and x brings the link's code back held", async ({ browser }) => {
+  test.setTimeout(LIVE_MS * 2);
+  const ctx = await browser.newContext(DESKTOP);
+  await spyOnWorker(ctx);
+  const page = await ctx.newPage();
+  const shipped = readFileSync(join(SHIP, EVERYDAY.variants.skill.script), "utf8");
+  const S = "LINK-S-e41a";
+  await page.goto(linkTo({ v: 1, e: EVERYDAY.id, s: `${shipped}\n# ${S}\n` }));
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  // A file dropped on the held chart: it can draw it, so it stays there.
+  const csv = "city,visitors,rating\nVancouver,1200,4.5\nVictoria,800,4.1\nKelowna,450,3.9\nNanaimo,300,3.7\nPrince George,220,3.2\n";
+  const dt = await page.evaluateHandle((t) => { const d = new DataTransfer(); d.items.add(new File([t], "my.csv", { type: "text/csv" })); return d; }, csv);
+  await page.dispatchEvent("#out", "drop", { dataTransfer: dt });
+  await expect(page.locator("html")).toHaveAttribute("data-owndata", "1");
+  expect(await page.evaluate(() => window.Playground.entry().id)).toBe(EVERYDAY.id);
+  await live(page);
+  await page.locator("#run").click();
+  await page.waitForFunction(() => window.__posted.some((p) => p.data.includes("Vancouver")), null, { timeout: LIVE_MS });
+  await settled(page);
+  expect(await postedWith(page, S)).toBe(0);
+  // x: the sample texts back, which here are the link's code: held, not drawn.
+  await page.locator(".od-stop").click();
+  await expect.poll(() => page.evaluate(() => window.Playground.text("skill"))).toContain(S);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.waitForTimeout(2500);
+  expect(await postedWith(page, S)).toBe(0);
+  // Run is still the consent.
+  await page.locator("#run").click();
+  await page.waitForFunction((m) => window.__posted.some((p) => p.code.includes(m)), S, { timeout: LIVE_MS });
+  await ctx.close();
+});
+
+test("(a) a link's data, adopted as a file, draws on no other chart before Run", async ({ browser }) => {
+  test.setTimeout(LIVE_MS * 2);
+  const ctx = await browser.newContext(DESKTOP);
+  await spyOnWorker(ctx);
+  const page = await ctx.newPage();
+  const D = "Linkdatatown";
+  const csv = `city,visitors,rating\n${D},1200,4.5\nVictoria,800,4.1\nKelowna,450,3.9\nNanaimo,300,3.7\nPrince George,220,3.2\n`;
+  await page.goto(linkTo({ v: 1, e: EVERYDAY.id, d: csv }));
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.hover("#code");
+  await live(page);
+  // Another chart that can draw the file: owndata writes the file and its code there.
+  const groups = await page.$$eval('#pg-pattern .thumb[data-shelf="everyday"]:not(.od-off)', (ts) => ts.filter((t) => t.getAttribute("aria-pressed") !== "true").map((t) => t.dataset.group));
+  expect(groups.length).toBeGreaterThan(0);
+  await page.locator(`#pg-pattern [data-group="${groups[0]}"]`).click();
+  await page.waitForTimeout(3000);
+  expect(await postedWith(page, D)).toBe(0);
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.locator("#run").click();
+  await page.waitForFunction((m) => window.__posted.some((p) => p.data.includes(m)), D, { timeout: LIVE_MS });
+  await ctx.close();
+});
+
 // What user Python can reach from the worker's global. "blocked" is an exception or an
 // undefined value; anything else is "reached". Run by a press of Run (consent), so layer
 // (a) plays no part.
@@ -199,9 +308,60 @@ t("importScripts blob:", lambda: js.importScripts(js.URL.createObjectURL(js.Blob
 import pyodide_js
 t("pyodide_js globalThis caches", lambda: getattr(pyodide_js, "caches", None))
 t("the exploit", lambda: js.caches.open("${PAGE_CACHE}"))
-print(json.dumps(out))
+# The second review's names: storage the first lock missed, and other contexts.
+t("webkitRequestFileSystem", lambda: js.webkitRequestFileSystem)
+t("webkitRequestFileSystemSync", lambda: js.webkitRequestFileSystemSync)
+t("webkitResolveLocalFileSystemURL", lambda: js.webkitResolveLocalFileSystemURL)
+t("webkitResolveLocalFileSystemSyncURL", lambda: js.webkitResolveLocalFileSystemSyncURL)
+t("navigator.storageBuckets", lambda: js.navigator.storageBuckets)
+t("WorkerNavigator.prototype storageBuckets", lambda: getter(js.Object.getPrototypeOf(js.navigator), "storageBuckets"))
+t("StorageBucketManager", lambda: js.StorageBucketManager)
+t("FileSystemObserver", lambda: js.FileSystemObserver)
+t("navigator.locks", lambda: js.navigator.locks)
+t("WorkerNavigator.prototype locks", lambda: getter(js.Object.getPrototypeOf(js.navigator), "locks"))
+t("Notification", lambda: js.Notification)
+t("PushManager", lambda: js.PushManager)
+t("navigator.usb", lambda: js.navigator.usb)
+# Every name on the global's and navigator's chains that still resolves, for the test to
+# hold against its keep-list (a name added by a newer Chromium fails it until judged).
+from pyodide.ffi import jsnull
+def present(o):
+    seen, x = set(), o
+    while x is not None and x is not jsnull:
+        for n in js.Object.getOwnPropertyNames(x):
+            seen.add(str(n))
+        x = js.Object.getPrototypeOf(x)
+    keep = []
+    for n in sorted(seen):
+        try:
+            v = js.Reflect.get(o, n)
+        except Exception:
+            continue
+        if v is not None and v is not jsnull:
+            keep.append(n)
+    return keep
+print(json.dumps({"routes": out, "global": present(js.self), "nav": present(js.navigator)}))
 plt.plot([1, 2]); plt.title("probe")
 `;
+
+// What may stay on the locked worker's global and navigator (worker.js header says why);
+// every other name that still resolves fails test (b). ECMAScript's own globals first.
+const KEEP_GLOBAL = [
+  [/^(Object|Function|Array|Number|parseFloat|parseInt|Infinity|NaN|undefined|Boolean|String|Symbol|Date|Promise|RegExp|Error|AggregateError|EvalError|RangeError|ReferenceError|SyntaxError|TypeError|URIError|SuppressedError|globalThis|JSON|Math|Intl|ArrayBuffer|Atomics|Uint8Array|Int8Array|Uint16Array|Int16Array|Uint32Array|Int32Array|Float16Array|Float32Array|Float64Array|Uint8ClampedArray|BigUint64Array|BigInt64Array|DataView|Map|BigInt|Set|WeakMap|WeakSet|Proxy|Reflect|FinalizationRegistry|WeakRef|decodeURI|decodeURIComponent|encodeURI|encodeURIComponent|escape|unescape|eval|isFinite|isNaN|console|Iterator|SharedArrayBuffer|WebAssembly|DisposableStack|AsyncDisposableStack|Temporal|constructor|__proto__|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf|__defineGetter__|__defineSetter__|__lookupGetter__|__lookupSetter__)$/, "the language"],
+  [/^(self|name|location|origin|isSecureContext|crossOriginIsolated|navigator|performance|crypto|fonts|scheduler|trustedTypes|close|postMessage|importScripts|addEventListener|removeEventListener|dispatchEvent|on[a-z]+|atob|btoa|setTimeout|clearTimeout|setInterval|clearInterval|queueMicrotask|structuredClone|reportError|requestAnimationFrame|cancelAnimationFrame|createImageBitmap|fetch|when)$/, "the worker's own scope: timers, postMessage to the page, fetch (CSP connect-src), importScripts (Pyodide's folder only)"],
+  [/^(PERSISTENT|TEMPORARY|DedicatedWorkerGlobalScope|WorkerGlobalScope|EventTarget|WorkerLocation|WorkerNavigator|NavigatorUAData|NetworkInformation|MediaCapabilities|Permissions|PermissionStatus|UserActivation|Origin)$/, "the scope's own interfaces and read-only facts (PERSISTENT and TEMPORARY are the numbers 1 and 0, non-configurable constants)"],
+  [/^(XMLHttpRequest|XMLHttpRequestEventTarget|XMLHttpRequestUpload|WebSocket|WebSocketError|WebSocketStream|EventSource|WebTransport\w*|Request|Response|Headers|FormData|CloseEvent|RTCDataChannel)$/, "network, bound by the CSP's connect-src"],
+  [/^(MessageChannel|MessagePort|MessageEvent)$/, "ports reach only whoever holds the other end; the page takes none"],
+  [/^(Abort\w+|Blob|File|FileList|FileReader|FileReaderSync|URL|URLSearchParams|URLPattern|TextEncoder|TextDecoder|TextEncoderStream|TextDecoderStream|CompressionStream|DecompressionStream|Readable\w*|Writable\w*|Transform\w*|ByteLengthQueuingStrategy|CountQueuingStrategy|Crypto|CryptoKey|SubtleCrypto|DOMException|DOMStringList|Event|CustomEvent|ErrorEvent|ProgressEvent|PromiseRejectionEvent|SecurityPolicyViolationEvent|Observable|Subscriber|Scheduler|Task\w+|Performance\w*|ReportBody|ReportingObserver|PressureObserver|PressureRecord|QuotaExceededError)$/, "data, streams, events and timing, in this worker only"],
+  [/^(CSS\w+|DOM(Matrix|Point|Quad|Rect)\w*|Path2D|ImageData|ImageBitmap|ImageBitmapRenderingContext|OffscreenCanvas\w*|Canvas\w+|TextMetrics|FontFace|FontFaceSet|WebGL\w*|GPU\w*|WGSLLanguageFeatures|ElementImage|CropTarget|RestrictionTarget|CreateMonitor)$/, "drawing and compute, in this worker only"],
+  [/^(Audio\w+|Video\w+|Encoded\w+|Image(Decoder|Track|TrackList)|MediaSource|MediaSourceHandle|SourceBuffer|SourceBufferList|RTCEncoded\w+|RTCRtpScriptTransformer|RTCTransformEvent)$/, "codecs, in this worker only"],
+  [/^(Trusted\w+)$/, "Trusted Types"],
+  [/^(cachedBytes|fetchOk|finish|init|load|loadPyodide|proof|render|renderPlate|repoPath|stage|writeFile)$/, "worker.js's own functions and Pyodide's loader, which act only through the names kept above"],
+];
+const KEEP_NAV = /^(appCodeName|appName|appVersion|connection|deviceMemory|gpu|hardwareConcurrency|language|languages|mediaCapabilities|onLine|permissions|platform|product|userAgent|userAgentData|constructor|__proto__|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf|__defineGetter__|__defineSetter__|__lookupGetter__|__lookupSetter__)$/;
+// Removed by the lock (worker.js GLOBAL and NAV): each must be gone.
+const DENIED_GLOBAL = ["caches", "indexedDB", "BroadcastChannel", "Worker", "SharedWorker", "CacheStorage", "Cache", "IDBFactory", "StorageManager", "StorageBucket", "StorageBucketManager", "FileSystemHandle", "FileSystemObserver", "webkitRequestFileSystem", "webkitRequestFileSystemSync", "webkitResolveLocalFileSystemURL", "webkitResolveLocalFileSystemSyncURL", "ServiceWorkerRegistration", "NavigationPreloadManager", "PushManager", "SyncManager", "PeriodicSyncManager", "BackgroundFetchManager", "LockManager", "Lock", "Notification", "IdleDetector", "USB", "HID", "Serial", "cookieStore"];
+const DENIED_NAV = ["storage", "storageBuckets", "serviceWorker", "locks", "usb", "hid", "serial"];
 
 test("(b) the worker is locked down: user Python, run by Run, reaches no storage and no fresh realm", async ({ browser }) => {
   const ctx = await browser.newContext(DESKTOP);
@@ -214,10 +374,17 @@ test("(b) the worker is locked down: user Python, run by Run, reaches no storage
   await page.locator("#run").click();
   await page.waitForFunction(() => /^(ok|error)$/.test(document.querySelector("#run-state").dataset.state), null, { timeout: LIVE_MS });
   const printed = await page.locator("#stdout").textContent();
-  const res = JSON.parse(printed.trim().split("\n").pop());
+  const all = JSON.parse(printed.trim().split("\n").pop());
+  const res = all.routes;
   const reached = Object.entries(res).filter(([, v]) => !v.startsWith("blocked"));
   expect(reached, JSON.stringify(res, null, 1)).toEqual([]);
-  expect(Object.keys(res).length).toBeGreaterThan(25);
+  expect(Object.keys(res).length).toBeGreaterThan(38);
+  // Every name that still resolves is on the keep-list; every denied name is gone.
+  expect(all.global.length).toBeGreaterThan(150); // the enumeration itself ran
+  expect(all.global.filter((n) => !KEEP_GLOBAL.some(([re]) => re.test(n)))).toEqual([]);
+  expect(all.nav.filter((n) => !KEEP_NAV.test(n))).toEqual([]);
+  expect(all.global.filter((n) => DENIED_GLOBAL.includes(n))).toEqual([]);
+  expect(all.nav.filter((n) => DENIED_NAV.includes(n))).toEqual([]);
   // Proof sheets, a package loaded on demand and a restart still work under the lock.
   const restartMs = await page.evaluate(() => window.__demo.restartProbe());
   expect(restartMs).toBeGreaterThan(0);
@@ -314,18 +481,44 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   expect(await page.evaluate(async (n) => { const r = await (await caches.open(n)).match(location.origin + "/matplotlib-demo/app.js"); return r ? (await r.text()).includes("POISONED") : false; }, PAGE_CACHE)).toBe(false);
   await ctx.close();
 
-  // Offline, a planted manifest that vouches for the planted app.js: not believed either.
-  // (The page may still load from the HTTP cache, with the real app.js; what matters is
-  // that nothing planted runs.)
+  // The service worker's own account of a visit: its counters, and whether its cache
+  // still holds a key. Read inside the worker (Playwright's handle on it), so a page that
+  // did not load cannot make these cases pass: the worker must have run, met the plants,
+  // and refused them.
+  const swOf = async (c) => c.serviceWorkers()[0] || await c.waitForEvent("serviceworker", { timeout: 15000 });
+  const swState = (sw) => sw.evaluate(async ({ n }) => {
+    const c = await caches.open(n);
+    const has = async (k) => !!(await c.match(SCOPE + k));
+    return { ...stats, manifest: await has("manifest.json"), page: await has(""), app: await has("app.js") };
+  }, { n: PAGE_CACHE });
+  // Back online after a refusal, the same profile serves the real page again.
+  const recovers = async () => {
+    ({ ctx, page } = await open());
+    await page.goto(PATH);
+    await expect(page).toHaveTitle("A playground for matplotlib");
+    expect(await page.evaluate(() => typeof window.Playground)).toBe("object");
+    await ctx.close();
+  };
+
+  // Offline, a planted manifest that vouches for the planted app.js: not believed. With no
+  // manifest it believes, the worker vouches for nothing, so the page does not load at
+  // all (fail closed): the navigation fails, the worker evicted the planted manifest and
+  // the cached page it could no longer vouch for, and served nothing from its cache.
   ({ ctx, page } = await open());
   await page.goto(PATH);
   await plant(page, JSON.stringify(fake));
   await ctx.close();
   ({ ctx, page } = await open(true));
-  await page.goto(PATH).catch(() => {});
-  await page.waitForTimeout(1500);
+  const loaded3 = await page.goto(PATH).then(() => true, () => false);
+  expect(loaded3).toBe(false);
+  let st = await swState(await swOf(ctx));
+  expect(st.evicted).toBeGreaterThanOrEqual(2);
+  expect(st.fail).toBeGreaterThanOrEqual(1);
+  expect(st.hit).toBe(0);
+  expect([st.manifest, st.page]).toEqual([false, false]);
   expect(await page.title()).not.toContain("POISONED");
   await ctx.close();
+  await recovers();
 
   // Offline, a planted page under the page's own key, carrying this build's digest, and a
   // manifest that vouches only for that page (its index.html hash changed, nothing else):
@@ -347,10 +540,16 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   }, { PAGE_CACHE, EVIL_PAGE, m: JSON.stringify(fake2) });
   await ctx.close();
   ({ ctx, page } = await open(true));
-  await page.goto(PATH).catch(() => {});
-  await page.waitForTimeout(1500);
+  const loaded4 = await page.goto(PATH).then(() => true, () => false);
+  expect(loaded4).toBe(false);
+  st = await swState(await swOf(ctx));
+  expect(st.evicted).toBeGreaterThanOrEqual(2);
+  expect(st.fail).toBeGreaterThanOrEqual(1);
+  expect(st.hit).toBe(0);
+  expect([st.manifest, st.page]).toEqual([false, false]);
   expect(await page.title()).not.toContain("POISONED");
   expect(await page.evaluate(() => document.body ? document.body.innerText : "").catch(() => "")).not.toContain("planted");
   await ctx.close();
+  await recovers();
   rmSync(dir, { recursive: true, force: true });
 });
