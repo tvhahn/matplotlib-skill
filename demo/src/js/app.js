@@ -218,14 +218,17 @@
   const editor = window.DemoEditor.create({
     textarea: $("code"), hl: $("hl"), gutter: $("gutter"),
     onRun: () => { approveBench(); run({ reason: "run" }); },
-    onChange: () => {
+    onChange: (e) => {
       const t = texts();
       // Typing while a newly opened entry's texts load edits the old entry's code, which
       // is about to be replaced: it is not the new entry's text (nor kept under its name).
       if (!t && bootDone) return;
       if (!t) typedBeforeBoot = true;
-      // A keystroke (or a paste) makes a text from the one on the bench: cleared when that was.
-      if (t && !$("code").readOnly) put(state.file, editor.value, "derived");
+      // A keystroke (or a paste) makes a text from the one on the bench: cleared when that
+      // was. An undo or redo brings back a text from the browser's history, which may hold a
+      // link's text from before a Reset: cleared only if it already was.
+      const history = !!e && /^history(Undo|Redo)$/.test(e.inputType || "");
+      if (t && !$("code").readOnly) put(state.file, editor.value, history ? "none" : "derived");
       updateDirty();
       syncHold();
       emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });

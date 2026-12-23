@@ -263,6 +263,31 @@ test("(a) a link's data, adopted as a file, draws on no other chart before Run",
   await ctx.close();
 });
 
+test("(a) undo and redo after Reset bring nothing of a link's back to draw", async ({ browser }) => {
+  const ctx = await browser.newContext(DESKTOP);
+  await spyOnWorker(ctx);
+  const page = await ctx.newPage();
+  const shipped = readFileSync(join(SHIP, first.variants.skill.script), "utf8");
+  const M = "LINK-UNDO-5e21", O = "LINK-OTHER-c3d8";
+  await page.goto(linkTo({ v: 1, e: first.id, s: `# ${O}\n${shipped}\n# ${M}\n` }));
+  await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await page.hover("#code");
+  await live(page);
+  // Type on the link's code (held: it stays the link's), then Reset, then walk the
+  // browser's history back and forth.
+  await typeAtEnd(page, "# typed on the link\n");
+  await page.locator("#reset").click();
+  await expect.poll(() => page.inputValue("#code")).toBe(shipped);
+  await page.locator("#code").focus();
+  for (const k of ["Control+z", "Control+z", "Control+z", "Control+Shift+z", "Control+y"]) { await page.keyboard.press(k); await page.waitForTimeout(300); }
+  await page.waitForTimeout(2500);
+  expect(await postedWith(page, M)).toBe(0);
+  expect(await postedWith(page, O)).toBe(0);
+  const now = await page.inputValue("#code");
+  if (now.includes(M) || now.includes(O)) await expect(page.locator("#run-state")).toHaveAttribute("data-state", "held");
+  await ctx.close();
+});
+
 // What user Python can reach from the worker's global. "blocked" is an exception or an
 // undefined value; anything else is "reached". Run by a press of Run (consent), so layer
 // (a) plays no part.
