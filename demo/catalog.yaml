@@ -455,15 +455,15 @@ plates:
           - old: THRESHOLD = 0.2
             new: THRESHOLD = 0.3
             count: 1
-      - id: cutoff-01
-        label: Cut-off at 0.1
-        hint: A looser cut-off lets about three networks in four pass on IMS, and on PRONOSTIA Weibull only now leads for RMSE and RMSLE, so the panel title no longer holds.
+      - id: cutoff-015
+        label: Cut-off at 0.15
+        hint: A looser R² cut-off moves the dashed line in f and g to 0.15 and lets about two networks in three pass on IMS with Standard and Standard plus Weibull; both titles in d and e still hold.
         edits:
           - old: THRESHOLD = 0.2
-            new: THRESHOLD = 0.1
+            new: THRESHOLD = 0.15
             count: 1
           - old: ax.set(xlim=(0, 70), xlabel="Networks that pass (%)"
-            new: ax.set(xlim=(0, 90), xlabel="Networks that pass (%)"
+            new: ax.set(xlim=(0, 80), xlabel="Networks that pass (%)"
             count: 1
       - id: linear-colour
         label: Linear colour scale
@@ -576,10 +576,16 @@ plates:
     presets:
       - id: no-orange
         label: Without the orange
-        hint: With one colour ramp on both sheets you have to find the change by comparing them, and the buried valley is easy to miss.
+        hint: With one colour ramp on both sheets nothing marks how far the ground moved; the debris that buried the valley looks like the land around it, and you find it only by comparing the two sheets.
         edits:
           - old: page = paint(z[when], moved * i)
             new: page = paint(z[when], moved * 0)
+            count: 1
+          - old: 's="Orange: ", color="#F39455"'
+            new: 's="One ramp: ", color="#B9CACB"'
+            count: 1
+          - old: 's=f"ground that dropped or rose by more than {MOVED} m."'
+            new: 's="both sheets in the colours of the land."'
             count: 1
       - id: moved-5
         label: Changes over 5 m
@@ -714,13 +720,19 @@ plates:
     presets:
       - id: window-2015
         label: Spotlight from 2015
-        hint: Start the window three years later and the hero number drops far below the title's 39%, and the Coal label no longer fits inside its thinner layer; where the window starts is part of the claim.
+        hint: Start the window three years later and the claim changes with it; coal was 22% of electricity in 2015, so the title must say 22% and nine years, and the thinner Coal layer needs a smaller label. Where the window starts is part of the claim.
         edits:
           - old: WINDOW = (2012, 2024)
             new: WINDOW = (2015, 2024)
             count: 1
           - old: (start, f"in {start}, a high year:\n{start - 1} was {share[start - 1]:.0f}%"),
-            new: (start, f"in {start};\n{start - 1} was {share[start - 1]:.0f}%"),
+            new: (start, f"in {start}, down from\n{share[start - 1]:.0f}% in {start - 1}"),
+            count: 1
+          - old: '"UK coal fell from 39% of electricity to under 1% in twelve years",'
+            new: '"UK coal fell from 22% of electricity to under 1% in nine years",'
+            count: 1
+          - old: 'ax.text(start + 0.35, 30, "Coal", color="white", fontsize=21, weight="bold")'
+            new: 'ax.text(start + 0.2, 8, "Coal", color="white", fontsize=12, weight="bold")'
             count: 1
       - id: no-spotlight
         label: Without the spotlight
@@ -736,7 +748,7 @@ plates:
     presets:
       - id: fossil-colour
         label: Fossil fuels in colour
-        hint: Give coal, oil and gas hues of their own and the one boundary between burning and not burning no longer reads from across the room.
+        hint: Give coal, oil and gas hues of their own and the key has to name each one, and the one boundary between burning and not burning no longer reads from across the room.
         edits:
           - old: '"coal": ("Coal", "#1d1c1c"),'
             new: '"coal": ("Coal", "#8c3b12"),'
@@ -746,6 +758,9 @@ plates:
             count: 1
           - old: '"gas": ("Gas", "#b5aea7"),'
             new: '"gas": ("Gas", "#d84a4a"),'
+            count: 1
+          - old: 'Greys are fossil fuels. The words above name the\nlargest source in {last}, '
+            new: 'Coal is brown, oil orange, gas red. The words above\nname the largest source in {last}, '
             count: 1
       - id: coal-on-top
         label: Coal on top
