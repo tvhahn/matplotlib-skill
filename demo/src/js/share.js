@@ -287,6 +287,9 @@
     if (!rec) { dropHash(); return false; }
     linkTarget = rec.id;
     const edits = FILES.some((f) => fileApplies(rec, f) && typeof st.files[f] === "string");
+    // Whether what is here now is itself a link's code not yet run (a link opened over
+    // another, before the kept copy was written): its "your edits" stay held too.
+    const wasHeld = P.untrusted(rec.id);
     try {
       // Held before any of its text is set: nothing draws a link's code until Run.
       if (edits) P.distrust(rec.id);
@@ -302,7 +305,7 @@
         if (typeof v === "string" && v !== orig[f]) had[f] = v;
       }
       const differs = Object.keys(had).some((f) => had[f] !== (st.files[f] ?? orig[f]));
-      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(kept && kept.link ? { link: true } : {}) });
+      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(wasHeld || (kept && kept.link) ? { link: true } : {}) });
       for (const f of FILES) {
         if (!fileApplies(rec, f)) continue;
         const want = st.files[f] ?? orig[f];

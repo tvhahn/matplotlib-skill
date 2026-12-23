@@ -351,12 +351,12 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
   /* One column, the chart first and large, then its row, then the code. */
   /* The chips (and the run line, under them) come before the code: the first screen
      shows that the figure is code to play with. */
-  /* The row under the chart's own lines (its use, the row) come first, then the chips
-     and the run line, the code, and last what the checker and Python said at length
-     (the run line and the panel already name an error in one line). */
+  /* The chart's own lines (its use, the row, the checker's list under its badge) come
+     first, then the chips and the run line, the code, and last what Python said at
+     length (the run line and the panel already name an error in one line). */
   #playground .bench {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "fig" "use" "row" "code-foot" "code" "issues" "timing" "err" "stdout";
+    grid-template-areas: "fig" "use" "row" "issues" "code-foot" "code" "timing" "err" "stdout";
   }
   #playground .out-foot { display: contents; }
   #playground .pg-use { grid-area: use; }

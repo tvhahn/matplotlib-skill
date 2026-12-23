@@ -1234,7 +1234,7 @@
   // Run to live on the first plate: 23.2 MB from jsDelivr (Pyodide, numpy, pandas,
   // matplotlib, Pillow, fonttools) plus 5.0 MB of the page's own (the skill's fonts
   // 3.4 MB, seaborn 1.1 MB), uncompressed by the local server; a plate that needs scipy
-  // adds about 13 MB. On desktop the pointer resting on the code (or focus in it) loads
+  // adds more (the review measured 37 MB with scipy; not measured apart here). On desktop the pointer resting on the code (or focus in it) loads
   // Python too (share.js intent), so the line says so there.
   const PY_MB = 28;
   function restLine() {
