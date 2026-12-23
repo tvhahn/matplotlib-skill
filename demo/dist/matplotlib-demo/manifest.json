@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-3bca6c3ca1",
+ "build_id": "24d5cf8-74e42830c6",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -96,7 +96,7 @@
     {
      "id": "from-dark",
      "label": "Start in the dark",
-     "hint": "Each ribbon now starts almost in the colour of the sea, so the classes on the left sink into the ground and only the outcome is lit.",
+     "hint": "Each ribbon now starts almost in the sea's colour, so the classes on the left sink into the ground and only the outcome is lit.",
      "edits": [
       {
        "old": "    start = 0.5 * np.array(to_rgb(end)) + 0.5 * np.array(to_rgb(SEA))",
@@ -125,7 +125,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "arc-histogram",
@@ -206,7 +207,7 @@
     {
      "id": "wedges",
      "label": "Wedges instead of bars",
-     "hint": "Bars that widen with radius, as in a polar bar chart: the tall night bars gain area as well as length and crowd into a solid fan.",
+     "hint": "Bars that widen with radius, as in a polar bar chart: the tall night bars gain area, not just length, and fuse into a fan.",
      "edits": [
       {
        "old": "from matplotlib.patches import Arc, Circle, PathPatch, Rectangle",
@@ -226,7 +227,7 @@
     {
      "id": "inset-noon",
      "label": "Inset cut at noon",
-     "hint": "The small straight version now runs noon to noon and keeps the night in one piece too; the circle's case is that it needs no cut at all.",
+     "hint": "The small straight version now runs noon to noon, so it keeps the night whole too; the circle's case is that it needs no cut.",
      "edits": [
       {
        "old": "for k, (h, c) in enumerate(zip(hours, counts)):",
@@ -247,7 +248,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "beeswarm",
@@ -264,7 +266,7 @@
    "adapt": "DOT (inches) until the swarm fills the height, then the NAMED list. Pack in log units if the axis is log, as here.",
    "adapt_line": 47,
    "hero": false,
-   "featured": false,
+   "featured": true,
    "playground": true,
    "gallery": false,
    "new": false,
@@ -357,7 +359,45 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {
+    "W": [
+     12.0,
+     13.0
+    ],
+    "H": [
+     8.8,
+     10.0
+    ],
+    "X0": [
+     0.25,
+     1.0
+    ],
+    "X1": [
+     10.85,
+     11.6
+    ],
+    "R0": [
+     0.22,
+     0.29
+    ],
+    "R1": [
+     28.5,
+     36.0
+    ],
+    "MID": [
+     4.8,
+     5.25
+    ],
+    "DOT": [
+     0.035,
+     0.055
+    ],
+    "RAIL": [
+     0.9,
+     1.35
+    ]
+   }
   },
   {
    "id": "birth-wheel",
@@ -459,7 +499,7 @@
     {
      "id": "by-date",
      "label": "Average by date",
-     "hint": "Moving holidays measured by calendar date instead of on the day itself: Thanksgiving's dip shrinks from 40% to 9% and Labor Day turns into a gain.",
+     "hint": "Moving holidays measured by calendar date, not on the day itself: Thanksgiving's dip shrinks from 40% to 9% and Labor Day turns into a gain.",
      "edits": [
       {
        "old": "    share = on_the_day.get(name, ratio[span].mean())",
@@ -476,7 +516,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "bump",
@@ -591,7 +632,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "calendar-tiles",
@@ -710,7 +752,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "climate-poster",
@@ -824,7 +867,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "connected-path",
@@ -906,7 +950,7 @@
     {
      "id": "linear",
      "label": "Linear spending axis",
-     "hint": "On a linear axis the 1970s and 1980s crowd into the left edge and the recent years take most of the width, so the 2019 label moves above its dot to clear the pandemic tail.",
+     "hint": "On a linear axis the 1970s and 1980s crowd the left edge while recent years take most of the width; the 2019 label moves up.",
      "edits": [
       {
        "old": "            yr, us.loc[yr], (7, -14), textcoords=\"offset points\", fontsize=12,",
@@ -979,7 +1023,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "cycle-plot",
@@ -996,7 +1041,7 @@
    "adapt": "the period (months, weekdays, hours) and the marker. A sober version drops the sky, the glow and the planes, and keeps the twelve runs, their averages and the scale. To ask whether the seasons themselves changed, use a log axis: equal growth is then an equal climb, and July's lead shrinks to a small one.",
    "adapt_line": 32,
    "hero": false,
-   "featured": true,
+   "featured": false,
    "playground": true,
    "gallery": false,
    "new": false,
@@ -1066,7 +1111,7 @@
     {
      "id": "log",
      "label": "Log scale",
-     "hint": "On a log axis equal growth is an equal climb: every month rises by about the same amount and July's lead shrinks to a small one.",
+     "hint": "On a log axis equal growth is an equal climb: every month rises by about as much, and July's lead shrinks to a small one.",
      "edits": [
       {
        "old": "Y0, Y1 = -8, 850",
@@ -1107,7 +1152,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "daylight-carpet",
@@ -1213,7 +1259,7 @@
     {
      "id": "prince-george",
      "label": "Move to Prince George",
-     "hint": "Five degrees further north on the same clock: sunrise stays after 9 am from late November to the end of January, and May to July has no full night.",
+     "hint": "Five degrees further north: sunrise comes after 9 am from late November to the end of January, and May to July has no full night.",
      "edits": [
       {
        "old": "LAT, LON = 49.28, -123.12",
@@ -1234,7 +1280,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "elegant-scatter",
@@ -1357,7 +1404,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "forest",
@@ -1452,7 +1500,7 @@
     {
      "id": "by-year",
      "label": "Order by year",
-     "hint": "Ordered by year instead of latitude, the leaders from the latitude scale cross and the expected band zigzags, so the pattern disappears (the checker also notes that neighbouring rows now share near-identical colours).",
+     "hint": "Ordered by year instead of latitude, the leaders from the latitude scale cross and the expected band zigzags, so the pattern disappears.",
      "edits": [
       {
        "old": "d = d.sort_values([\"abs_latitude\", \"year\"], ascending=[False, True])",
@@ -1472,7 +1520,7 @@
     {
      "id": "fixed-effect",
      "label": "Fixed effect model",
-     "hint": "With the spread between trials set to zero, TPT Madras takes most of the weight, the pooled risk ratio moves from 0.49 to 0.65, and the diamond and the band both shrink to a false precision.",
+     "hint": "No spread between trials: TPT Madras dominates, the pooled risk ratio moves from 0.49 to 0.65, and the diamond and band shrink to false precision.",
      "edits": [
       {
        "old": "tau2 = max(tau2 + step, 0)",
@@ -1493,7 +1541,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "horizon",
@@ -1616,7 +1665,7 @@
     {
      "id": "cold-floor",
      "label": "Cold from the floor",
-     "hint": "Cold bands now rise from the floor like warm ones, in the key too, so in greyscale a cold week and a warm week look the same.",
+     "hint": "Cold bands now rise from the floor like warm ones, in the key too, so in greyscale a cold and a warm week look alike.",
      "edits": [
       {
        "old": "ax.fill_between(x, floor + high - down, floor + high, color=cold, **kw)",
@@ -1633,7 +1682,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "marimekko",
@@ -1716,7 +1766,7 @@
     {
      "id": "india",
      "label": "Compare with India",
-     "hint": "The title, the note and the enlarged label now compare the United States with India; the average American emits as much as 6 Indians, and India has 65% of the US total.",
+     "hint": "Title and notes set the United States against India: the average American emits as much as 6 Indians, and India's total is 65% of America's.",
      "edits": [
       {
        "old": "STARS = {\"United States\", \"Africa\"}",
@@ -1748,7 +1798,7 @@
     {
      "id": "one-colour",
      "label": "Without the fuel split",
-     "hint": "Each block is one grey, and the fuel names inside China go with the colours; the areas read more plainly as totals, but you can no longer see that China burns mostly coal.",
+     "hint": "One grey per block, without the fuel names: areas read more plainly as totals, but you can no longer see that China burns mostly coal.",
      "edits": [
       {
        "old": "b.people, h, fc=colour, ec=\"none\"))",
@@ -1765,7 +1815,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "paper-composite",
@@ -1866,7 +1917,7 @@
     {
      "id": "cutoff-03",
      "label": "Cut-off at 0.3",
-     "hint": "A stricter R² cut-off moves the dashed line in f and g and pulls every dot in d and e to the left; Standard plus Weibull still leads for MSE on PRONOSTIA, and on IMS it now gains a little, so the title of e says so.",
+     "hint": "A stricter R² cut-off pulls every dot in d and e left; on IMS, Standard plus Weibull gains a little, and e's title says so.",
      "edits": [
       {
        "old": "THRESHOLD = 0.2",
@@ -1886,7 +1937,7 @@
     {
      "id": "cutoff-015",
      "label": "Cut-off at 0.15",
-     "hint": "A looser R² cut-off moves the dashed line in f and g to 0.15 and lets about two networks in three pass on IMS with Standard and Standard plus Weibull; both titles in d and e still hold.",
+     "hint": "A looser R² cut-off, 0.15: about two in three IMS networks pass with Standard and Standard plus Weibull; the titles of d and e hold.",
      "edits": [
       {
        "old": "THRESHOLD = 0.2",
@@ -1920,6 +1971,7 @@
      }
     }
    ],
+   "clamp": {},
    "npz_listing": [
     {
      "name": "spectrum",
@@ -2050,7 +2102,7 @@
     {
      "id": "no-steps",
      "label": "Without the steps",
-     "hint": "With no shading by the fractional part of log2|f|, the colours still find the zeros but the rings that show the size of the function round them are gone.",
+     "hint": "Without shading by the fractional part of log2|f|, the colours still find the zeros, but the rings that show the function's size are gone.",
      "edits": [
       {
        "old": "def paint(f, shade=0.2):",
@@ -2070,7 +2122,7 @@
     {
      "id": "tenfold-steps",
      "label": "Steps every tenfold",
-     "hint": "Each step in the shading now marks a tenfold rise in |ζ| instead of a doubling, so about a third as many rings cross the plane and the size reads more coarsely.",
+     "hint": "Each shading step now marks a tenfold rise in |ζ|, not a doubling, so about a third as many rings cross the plane.",
      "edits": [
       {
        "old": "np.log2(np.abs(f)) + 0.5",
@@ -2087,7 +2139,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "pulsar-ridges",
@@ -2214,7 +2267,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "quake-globe",
@@ -2344,7 +2398,7 @@
     {
      "id": "orthographic",
      "label": "Orthographic view",
-     "hint": "A globe as seen from space squeezes the rim, so the Tonga trench on the right edge piles into a dark smear and density near the edge can no longer be judged by eye.",
+     "hint": "Seen from space, the globe squeezes its rim: the Tonga trench piles into a dark smear on the right, and density there cannot be judged.",
      "edits": [
       {
        "old": "k = np.sqrt(2 / np.maximum(1 + cos_c, 1e-9))",
@@ -2364,7 +2418,7 @@
     {
      "id": "centre-130",
      "label": "Centre on 130° E",
-     "hint": "Turned 14 degrees east, the Tonga trench moves in from the rim, but Central America and the Tehuantepec quake slide onto the seam at the left edge.",
+     "hint": "Turned 14 degrees east, the Tonga trench moves in from the rim, but Central America and the Tehuantepec quake slide onto the left seam.",
      "edits": [
       {
        "old": "CENTRE = (116, 16)",
@@ -2393,7 +2447,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "raincloud",
@@ -2491,7 +2546,7 @@
     {
      "id": "bw-wide",
      "label": "Bandwidth 300 g",
-     "hint": "A wide kernel melts the clouds into smooth hills that overlap more than the dots do; the share of random pairs on the right stays the same.",
+     "hint": "A wide kernel melts the clouds into smooth hills that overlap more than the dots do; the random-pair share on the right is unchanged.",
      "edits": [
       {
        "old": "BANDWIDTH = 0.12  # kg",
@@ -2504,7 +2559,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "relief-before-after",
@@ -2591,7 +2647,7 @@
     {
      "id": "no-orange",
      "label": "Without the orange",
-     "hint": "With one colour ramp on both sheets nothing marks how far the ground moved; the debris that buried the valley looks like the land around it, and you find it only by comparing the two sheets.",
+     "hint": "One colour ramp on both sheets: nothing marks how far the ground moved, and the debris in the valley looks like the land around it.",
      "edits": [
       {
        "old": "page = paint(z[when], moved * i)",
@@ -2629,6 +2685,7 @@
      }
     }
    ],
+   "clamp": {},
    "npz_listing": [
     {
      "name": "before_m",
@@ -2813,6 +2870,7 @@
      }
     }
    ],
+   "clamp": {},
    "npz_listing": [
     {
      "name": "elevation_m",
@@ -2939,7 +2997,7 @@
     {
      "id": "bw-wide",
      "label": "Bandwidth 5 years",
-     "hint": "A wider kernel partly fills the gap of 1952 and turns the ridges of the 1960s into one broad hill, so the two worlds look closer than they were.",
+     "hint": "A wider kernel partly fills the 1952 gap and turns the 1960s ridges into one hill, so the two worlds look closer than they were.",
      "edits": [
       {
        "old": "BANDWIDTH = 3.5  # years",
@@ -2955,7 +3013,7 @@
     {
      "id": "unweighted",
      "label": "Every country equal",
-     "hint": "Without population weights China and India count once each, and the many small African countries keep a second low hump alive in 2007, so the title can no longer call it nearly one world.",
+     "hint": "Without population weights, China and India count once each and many small African countries keep a second hump in 2007, so the title changes.",
      "edits": [
       {
        "old": "density(g[\"lifeExp\"].to_numpy(), g[\"pop\"].to_numpy())",
@@ -2988,7 +3046,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "ship-tracks",
@@ -3111,6 +3170,7 @@
      }
     }
    ],
+   "clamp": {},
    "npz_listing": [
     {
      "name": "lat_step",
@@ -3278,7 +3338,7 @@
     {
      "id": "crisis-2",
      "label": "Falls of 2 years",
-     "hint": "A lower threshold marks smaller dips in life expectancy, so the pandemic year 2021 gets a red circle in the United States, Poland, Mexico, India and others, and the note below has to name it.",
+     "hint": "A lower threshold marks smaller dips in life expectancy: the pandemic year 2021 gets red circles in the United States, Poland, Mexico, India and others.",
      "edits": [
       {
        "old": "CRISIS = 5",
@@ -3303,7 +3363,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "spotlight-stack",
@@ -3385,7 +3446,7 @@
     {
      "id": "window-2015",
      "label": "Spotlight from 2015",
-     "hint": "Start the window three years later and the claim changes with it; coal was 22% of electricity in 2015, so the title must say 22% and nine years and the thinner Coal layer needs a smaller label: where the window starts is part of the claim.",
+     "hint": "Start the window in 2015 and the claim changes: coal was 22% of electricity then, so the title says 22% and nine years.",
      "edits": [
       {
        "old": "WINDOW = (2012, 2024)",
@@ -3426,7 +3487,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "state-tiles",
@@ -3508,7 +3570,7 @@
     {
      "id": "fossil-colour",
      "label": "Fossil fuels in colour",
-     "hint": "Give coal, oil and gas hues of their own and the key has to name each one, and the one boundary between burning and not burning no longer reads from across the room.",
+     "hint": "A hue each for coal, oil and gas: the key names each, and burning versus not burning no longer reads from across the room.",
      "edits": [
       {
        "old": "\"coal\": (\"Coal\", \"#1d1c1c\"),",
@@ -3536,7 +3598,7 @@
     {
      "id": "coal-on-top",
      "label": "Coal on top",
-     "hint": "Stacked last, coal hangs from the top of each tile and its fall reads as everything else rising; on the baseline it had a shape of its own.",
+     "hint": "Stacked last, coal hangs from each tile's top and its fall reads as everything else rising; on the baseline it had its own shape.",
      "edits": [
       {
        "old": "    \"coal\": (\"Coal\", \"#1d1c1c\"),\n",
@@ -3553,7 +3615,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "streamgraph",
@@ -3636,7 +3699,7 @@
     {
      "id": "flat-baseline",
      "label": "Flat baseline",
-     "hint": "Stacked on a flat floor, every stream above the first inherits the bumps of those below it, and the late names tilt down the right-hand slope.",
+     "hint": "On a flat floor, every stream above the first inherits the bumps of those below it, and the late names tilt down the right-hand slope.",
      "edits": [
       {
        "old": "base = -((len(ORDER) - 0.5 - k) * thick).sum(axis=0) / len(ORDER)",
@@ -3677,7 +3740,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "unit-chart",
@@ -3759,7 +3823,7 @@
     {
      "id": "boys-under-15",
      "label": "Boys under 15",
-     "hint": "Widen the boys' bracket by one age band and the title can still say \"most\", but only just, at 21 of 39, so how far \"most\" reaches depends on where the bracket ends.",
+     "hint": "Widen the boys' bracket by one age band and the title can still say \"most\", but only just: 21 of 39.",
      "edits": [
       {
        "old": "male[male[\"age\"] < 10]",
@@ -3783,7 +3847,7 @@
     {
      "id": "women-at-line",
      "label": "Women at the waterline",
-     "hint": "Seat women and girls next to the line and red fills the rows the eye reads first, while the men the title is about move to the far ends of each column.",
+     "hint": "Women and girls next to the line: red fills the rows the eye reads first, and the title's men move to the far ends.",
      "edits": [
       {
        "old": "df = df.sort_values([\"sex\", \"age\"], ascending=[False, True], kind=\"stable\")",
@@ -3796,7 +3860,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "winter-sky",
@@ -3919,6 +3984,10 @@
       {
        "old": "magnitude 6.5, tinted by",
        "new": "magnitude 4, tinted by"
+      },
+      {
+       "old": "for i, m in enumerate(range(-1, 6)):",
+       "new": "for i, m in enumerate(range(-1, 4)):"
       }
      ],
      "counts": {
@@ -3927,7 +3996,8 @@
       "STYLE": 0
      }
     }
-   ]
+   ],
+   "clamp": {}
   },
   {
    "id": "P1-femto",
@@ -8682,8 +8752,8 @@
   "pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
  },
  "files": {
-  "app.js": "17e2e5e13608c852ba7383e001fc02ae936647ad8adf7459fd1ac1c0c12b5871",
-  "atlas.js": "ab8a583791cf1451bdd6caa6dd139fb697c7e08c7b3e8ff2651b4e8b8e2bae7e",
+  "app.js": "173c0de046a931b82637ee7ec95e630da596ccc87dd7435914d72ad6bc42c59f",
+  "atlas.js": "5ea3ac73841f2bec61aad600b0ef3ce3066bcf4a5c2f73ef800d628339c10efc",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -8746,7 +8816,7 @@
   "data/raw/weibull/femto_results_filtered.csv": "b9302a1fbc7fa5c6d3b29b22a7c6cfd74fb4644f4551c8c0ae1ddc1641bcb26e",
   "data/raw/weibull/femto_results_summary_all.csv.gz": "85c145fa990bbf3ce52259d4091f947ce7e977a2400087688d352d37ef6b020c",
   "data/raw/weibull/ims_results_summary_all.csv.gz": "d43f0a3d0c7b3f96a955c3d3d76afa21f6518421e6f348271eabb77339a0b4e0",
-  "editor.js": "ec9f71323aa26ca0faebf6be9091a2ec533791ed40b89023e8d127aa9d024fc1",
+  "editor.js": "2f2205f8e08edfb9fd0f2e9ede49cd6f88a2cb1bba368ebe8573ca9a3544992b",
   "fonts/inter-OFL.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
   "fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
   "fonts/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
@@ -8764,7 +8834,7 @@
   "fonts/skill/SourceSerif4Display-It.ttf": "7f0a515865cf4caae88931e12264dfa2180ac58be5a1997a5633049e84010e21",
   "fonts/skill/SourceSerif4Display-Regular.ttf": "a1788d674713c99e61d4541c85e5cfbc3145c4e746b0185c674a0b15f7313295",
   "fonts/skill/SourceSerif4Display-Semibold.ttf": "ba711c7443224e9c95bc5fcd24a98f3d921e50b3873c27667884351067927a03",
-  "img/og.png": "f74d4957d9f057563d3293cc15dde0a91e5ab748e5b34daba3fbf3b6bfd6734c",
+  "img/og.png": "2dec27431578df06d66681294e2a83a353926793dc0fe728aa6ba6d2678022f6",
   "img/prerender/P1-crashes-skill.svg": "d4fdd255f5d410382910e9f73076b84b18c0d3438e2c27805193351341e5b0c3",
   "img/prerender/P1-femto-before.svg": "a1c2961dcff8333928876291e0d0cde38a0c0e31611451c43cfbf42532f96255",
   "img/prerender/P1-femto-skill.svg": "e97c9099732e5d3095c37fb664e93c90f9d357b70586deacae8d8ce5afc9e5e0",
@@ -8893,11 +8963,11 @@
   "img/thumbs/streamgraph.webp": "e3bbe05b8a27c21d78036c28cc1025265f240358b7dde522f4a41b56d59466b2",
   "img/thumbs/unit-chart.webp": "449e0e466c9fcccd3c337e76e60bafa442c3e0833b3f097ec28c61dac419b680",
   "img/thumbs/winter-sky.webp": "4756917ac64bc4b433ab8d7948d045c6ca02d74aafaaca812378738d4f6339ce",
-  "index.html": "116cebc6e3ccb5268ec3208658262cf07bfe173bcd3633e511cee8361b47dbc3",
-  "owndata.js": "9014c82a34c7eff97a924c08b2c15c48cfc1d6aa905e83c973392cf7ce45d94d",
+  "index.html": "889f4fdc5b9033a0ab955823a08cb487eff8ccd492bc0ef7c694a4d3cd88b687",
+  "owndata.js": "3441859063136a32b9090b853700821bdc90d50300c89b5413ee40c9fefa9b8a",
   "page.js": "688fc36cd80b9d12809f2d514baf362887ad79f66cb768e8d359536e1bc6da46",
-  "proof-sheet.js": "f2d37d60e38f8997a43e3fe25d359bcf192ff0367d4debf5290f631f3dc08374",
-  "proof.js": "3a66890b73ba1aa1571df1bf220940ae04e2e04dd5373a3ed157943a3f5545d1",
+  "proof-sheet.js": "d64af9c40c9e782c14a988c7cdbd096994195a596e533d0b778befd06a1c0538",
+  "proof.js": "09aa6d1ff114babb0519cd838517d8d34033903e2aca508c313cecea3142e59f",
   "py/atlas/alluvial.py": "99cfabc9ff06020d433635ed82ce26429fce8c6ccd0a6d78328c6e92b16649ce",
   "py/atlas/arc-histogram.py": "e16265aac62b3bba65f2b72e3cab3b228305c79e7d75a92f9b35f8550f40622b",
   "py/atlas/beeswarm.py": "ed086806c05ed2f9efe0df60f1b67387221c7d6cce49e921d4e4e8c46e48bd03",
@@ -9006,11 +9076,11 @@
   "py/own/other-charts-5.py": "b3be459679ad1ef59a1aefc656b54b3d1b6f99334ccf6198724aa888b8d92e3e",
   "py/proof.py": "d7143cf205ebd2d88c9b8804a1014221a5e9cca7c6dc3b51f3ff416769c5ac87",
   "py/runtime.py": "d15ce133274c14bf7ea39fbe4a948960ed8e44b1ec4f06f9af44c4743e8b1390",
-  "scrub.js": "04f9bc883a65ca9aa827ee294b79ac3476b31112c050b05660bc232c88eda689",
-  "share.js": "b2e55b4dd7d96eae780bc64931952e1098c2374164996f6f2afe8ae68f3628c5",
-  "site.css": "ad8c36ef23836446309ef1051ac14f227d30a957968e919d5097a2b5acebc53a",
+  "scrub.js": "9753cc2964fb26e06b525ffea3c0953d7fd8cbfdec6953c8c03a3dbc0e377622",
+  "share.js": "bfeea8a261fb84c1dc9341ae4f464918f615fd9ec46cee260c4dc324bf50a8fc",
+  "site.css": "fc20f35056bf1ae4e81d0ac49bd2d9051aea371061bf813915ddafb361c36df4",
   "sw.js": "26a0e05cb57d9202808b05e09a0c89f4f998c2ae121aa31328076ecd64405d73",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "78e219ac86e2b6d4a6a581ec00ef7bb83ca56ac528807ec8131466e13da46b3d"
+  "worker.js": "d027e8962469b04a543ec33805b0d5ccbb5e278eb59f847263c36a0930462155"
  }
 }

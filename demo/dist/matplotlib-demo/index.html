@@ -8,8 +8,8 @@
 <meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="24d5cf8-3bca6c3ca1">
-<meta name="files-digest" content="32ee072c0da21c43c492aea3495bc1ec1534db7be11baa599f40e03902d030c0">
+<meta name="build-id" content="24d5cf8-74e42830c6">
+<meta name="files-digest" content="03626c36e9b7c3c13211793c408f31c224c7a62944fb8019030ab73e0c00fdff">
 <meta property="og:title" content="A playground for matplotlib">
 <meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
@@ -82,13 +82,13 @@
       <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
 <button type="button" class="thumb" data-group="alluvial" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/alluvial.webp" width="143" height="112" alt="" decoding="async"></span><span class="thumb-label">Alluvial</span></button>
 <button type="button" class="thumb" data-group="arc-histogram" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/arc-histogram.webp" width="101" height="112" alt="" decoding="async"></span><span class="thumb-label">Arc histogram</span></button>
-<button type="button" class="thumb" data-group="beeswarm" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/beeswarm.webp" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
+<button type="button" class="thumb" data-group="beeswarm" aria-pressed="true" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/beeswarm.webp" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
 <button type="button" class="thumb" data-group="birth-wheel" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/birth-wheel.webp" width="103" height="112" alt="" decoding="async"></span><span class="thumb-label">Polar year wheel</span></button>
 <button type="button" class="thumb" data-group="bump" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/bump.webp" width="107" height="112" alt="" decoding="async"></span><span class="thumb-label">Bump chart</span></button>
 <button type="button" class="thumb" data-group="calendar-tiles" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/calendar-tiles.webp" width="121" height="112" alt="" decoding="async"></span><span class="thumb-label">Calendar</span></button>
 <button type="button" class="thumb" data-group="climate-poster" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/climate-poster.webp" width="84" height="112" alt="" decoding="async"></span><span class="thumb-label">Rising stripes</span></button>
 <button type="button" class="thumb" data-group="connected-path" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/connected-path.webp" width="134" height="112" alt="" decoding="async"></span><span class="thumb-label">Connected path</span></button>
-<button type="button" class="thumb" data-group="cycle-plot" aria-pressed="true" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/cycle-plot.webp" width="160" height="112" alt="" decoding="async"></span><span class="thumb-label">Cycle plot</span></button>
+<button type="button" class="thumb" data-group="cycle-plot" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/cycle-plot.webp" width="160" height="112" alt="" decoding="async"></span><span class="thumb-label">Cycle plot</span></button>
 <button type="button" class="thumb" data-group="daylight-carpet" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/daylight-carpet.webp" width="156" height="112" alt="" decoding="async"></span><span class="thumb-label">Carpet plot</span></button>
 <button type="button" class="thumb" data-group="elegant-scatter" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/elegant-scatter.webp" width="100" height="112" alt="" decoding="async"></span><span class="thumb-label">Scatter</span></button>
 <button type="button" class="thumb" data-group="forest" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/forest.webp" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Forest plot</span></button>
@@ -128,7 +128,7 @@
       <button type="button" class="strip-nav strip-next" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
     </div>
     <select id="pg-entry" class="pg-entry" aria-label="Dataset" hidden>
-<option value="cycle-plot" selected>Cycle plot</option>
+<option value="beeswarm" selected>Beeswarm</option>
     </select>
   </div>
 
@@ -137,9 +137,9 @@
     <div class="code-block pg-code">
       <div class="code-strip pg-strip">
         <div class="tabs" role="tablist" aria-label="Files">
-          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">cycle-plot.py</button>
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">beeswarm.py</button>
           <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1" hidden>plain.py</button>
-          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="flights.csv"><span class="tab-stem">flights</span>.csv</button>
+          <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="beeswarm.csv" aria-label="beeswarm.csv"><span class="tab-stem">beeswarm</span><span class="tab-ext">.csv</span></button>
         </div>
         <span class="strip-actions">
           <span id="dirty" class="dirty" title="Edited" hidden><span class="visually-hidden">edited</span></span>
@@ -151,23 +151,22 @@
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
         <div class="ed-wrap">
           <pre class="hl" id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" data-first-line="32" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor."># /// script
+          <textarea id="code" class="code" data-first-line="47" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor."># /// script
 # requires-python = &quot;&gt;=3.11&quot;
 # dependencies = [&quot;matplotlib&quot;, &quot;numpy&quot;, &quot;pandas&quot;]
 # ///
-&quot;&quot;&quot;Cycle plot: every month&#x27;s traffic grew, and July&#x27;s grew the most.
+&quot;&quot;&quot;Beeswarm: most planets we have measured are a size our solar system does not have
 
-Use when: a seasonal series over several years, and the question is whether the
-    seasons themselves are changing (does July grow faster than November?).
-Avoid when: the order of events across the year matters, or there are fewer than
-    about six cycles; then draw the plain series.
-Technique: trails whose colour is blended with the sky by hand, because translucent
-    segments show a seam at every joint; a hand-drawn marker turned to the heading of
-    its own line in display space.
-Adapt: the period (months, weekdays, hours) and the marker. A sober version drops the
-    sky, the glow and the planes, and keeps the twelve runs, their averages and the
-    scale. To ask whether the seasons themselves changed, use a log axis: equal growth
-    is then an equal climb, and July&#x27;s lead shrinks to a small one.
+Use when: 100 to 5,000 individuals on one value axis, where each one is a real thing
+    a reader might look for, and the shape of the crowd is the finding.
+Avoid when: there are tens of thousands of points (use a histogram or density), or
+    many ties on a coarse scale (the swarm turns into columns; use a dot plot).
+Technique: exact circle packing in plain numpy, worked out in inches so that dots
+    just touch on any axis scale; the points to be named are packed last, which
+    leaves them on the rim of the swarm where a label can reach them; a second,
+    small set on the same axis as the comparison.
+Adapt: DOT (inches) until the swarm fills the height, then the NAMED list. Pack in
+    log units if the axis is log, as here.
 &quot;&quot;&quot;
 
 from pathlib import Path
@@ -176,157 +175,211 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib import font_manager
-from matplotlib.collections import LineCollection
-from matplotlib.colors import LinearSegmentedColormap, to_rgb
-from matplotlib.markers import MarkerStyle
-from matplotlib.path import Path as Outline
+from matplotlib.collections import EllipseCollection
 
 ROOT = Path(__file__).resolve().parents[3]
-SKY = LinearSegmentedColormap.from_list(&quot;sky&quot;, [&quot;#5d9ac3&quot;, &quot;#2f6da3&quot;, &quot;#123a66&quot;])
-WHITE, HAZE, SUN = &quot;#ffffff&quot;, &quot;#cfe1ee&quot;, &quot;#ffd45e&quot;
-SPAN = (-0.5, 12.3)  # twelve months, with room for the scale on the left
-Y0, Y1 = -8, 850  # thousands of passengers; the empty sky on top holds the title
+for ttf in (ROOT / &quot;skills/matplotlib/fonts&quot;).glob(&quot;*.ttf&quot;):
+    font_manager.fontManager.addfont(ttf)
+plt.rcParams.update(
+    {&quot;font.family&quot;: [&quot;Source Sans 3&quot;, &quot;DejaVu Sans&quot;], &quot;pdf.fonttype&quot;: 42}
+)
 
-# Right half of an airliner seen from above, nose up; the left half is its mirror.
-HALF = [(0, 1), (0.07, 0.9), (0.1, 0.72), (0.1, 0.36), (0.98, -0.2), (0.98, -0.36)]
-HALF += [(0.1, -0.1), (0.075, -0.62), (0.38, -0.84), (0.38, -0.97), (0, -0.86)]
-PLANE = Outline(HALF + [(-x, y) for x, y in HALF[::-1]], closed=True)
+GROUND, INK, QUIET = &quot;#eef2f5&quot;, &quot;#14212e&quot;, &quot;#5a6874&quot;
+ROCK, GAS = &quot;#9a9189&quot;, &quot;#b9a78c&quot;  # smaller than Earth, larger than Neptune
+BETWEEN = &quot;#1f6391&quot;  # one colour: the axis already gives the size
+OURS = {  # equatorial radius over Earth&#x27;s 6,378.1 km (NASA planetary fact sheets)
+    &quot;Mercury&quot;: 0.383,
+    &quot;Mars&quot;: 0.532,
+    &quot;Venus&quot;: 0.949,
+    &quot;Earth&quot;: 1.0,
+    &quot;Neptune&quot;: 3.883,
+    &quot;Uranus&quot;: 4.007,
+    &quot;Saturn&quot;: 9.449,
+    &quot;Jupiter&quot;: 11.209,
+}
+NAMED = [
+    &quot;Kepler-37 b&quot;, &quot;TRAPPIST-1 e&quot;, &quot;55 Cnc e&quot;, &quot;K2-18 b&quot;, &quot;HD 209458 b&quot;, &quot;HAT-P-67 b&quot;,
+]  # fmt: skip
 
-
-def trail(ax, x, y):
-    &quot;&quot;&quot;A condensation trail: broad and faint when old, narrow and bright at the end.&quot;&quot;&quot;
-    t = np.linspace(0, 1, 160)
-    xs, ys = (np.interp(t, np.linspace(0, 1, len(v)), v) for v in (x, y))
-    pts = np.c_[xs, ys]
-    segments = np.stack([pts[:-1], pts[1:]], axis=1)
-    t, sky = t[1:, None], SKY((ys[1:] - Y0) / (Y1 - Y0))[:, :3]
-    # (width when old, width when new, white when old, white when new)
-    for old, new, a, b in ((26, 7, 0, 0.24), (14, 4, 0, 0.55), (1.8, 1.8, 0.8, 1)):
-        white = a + (b - a) * t**1.5
-        colours = sky * (1 - white) + np.array(to_rgb(WHITE)) * white
-        widths = (old + (new - old) * t[:, 0]).round(2)
-        ax.add_collection(
-            LineCollection(
-                segments, colors=colours, linewidths=widths, capstyle=&quot;round&quot;
-            )
-        )
-
-
-def plane(ax, x, y, size=25):
-    &quot;&quot;&quot;An airliner at the last point, flying along the last segment.&quot;&quot;&quot;
-    # The heading has to be measured in display space, not in data units.
-    (xa, ya), (xb, yb) = ax.transData.transform(np.c_[x, y][-2:])
-    heading = np.degrees(np.arctan2(yb - ya, xb - xa)) - 90
-    marker = MarkerStyle(PLANE).rotated(deg=heading)
-    ax.plot(x[-1], y[-1], marker=marker, ms=size, mfc=WHITE, mec=&quot;none&quot;)
+W, H = 12.0, 9.0  # page, inches
+X0, X1 = 0.55, 11.45  # inches, ends of the value axis
+R0, R1 = 0.28, 31.0  # Earth radii at those ends
+MID, DOT = 4.98, 0.053  # height of the swarm&#x27;s spine; dot diameter
+RAIL = 1.20  # height of the row that holds our own planets
 
 
-def main():
-    &quot;&quot;&quot;Draw twelve trails. Saves figures/cycle-plot.png and .pdf.&quot;&quot;&quot;
-    # --- Style Setup ---
-    for f in (ROOT / &quot;skills/matplotlib/fonts&quot;).glob(&quot;*.ttf&quot;):
-        font_manager.fontManager.addfont(f)
-    plt.rcParams[&quot;font.family&quot;] = [&quot;Source Sans 3&quot;, &quot;DejaVu Sans&quot;]
+def to_inch(radius):
+    &quot;&quot;&quot;Position on the log axis, in inches from the left edge of the page.&quot;&quot;&quot;
+    return X0 + (X1 - X0) * np.log(np.asarray(radius) / R0) / np.log(R1 / R0)
 
-    # --- Data ---
-    df = pd.read_csv(ROOT / &quot;data/raw/public/flights.csv&quot;)
-    months = list(df[&quot;month&quot;].unique())  # the file is in calendar order
-    runs = df.pivot(index=&quot;year&quot;, columns=&quot;month&quot;, values=&quot;passengers&quot;)[months]
-    first, last = runs.index[0], runs.index[-1]
-    ratio = runs[&quot;Jul&quot;] / runs[&quot;Nov&quot;]
-    grown = runs.loc[last] - runs.loc[first]
-    mean = runs.mean()
-    assert grown.min() &gt; 0 and grown.idxmax() == &quot;Jul&quot;, &quot;the title is no longer true&quot;
-    assert round(mean[&quot;Jul&quot;]) == round(mean[&quot;Aug&quot;])
 
-    # --- Plot ---
-    fig = plt.figure(figsize=(12, 8.4), dpi=150)
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(*SPAN)
-    ax.set_ylim(Y0, Y1)
-    ax.set_axis_off()
-    ax.imshow(
-        np.linspace(0, 1, 512)[:, None],
-        extent=(*SPAN, Y0, Y1),
-        origin=&quot;lower&quot;,
-        cmap=SKY,
-        aspect=&quot;auto&quot;,
+def swarm(xs, d):
+    &quot;&quot;&quot;Offset each circle of diameter d as little as possible without overlap.&quot;&quot;&quot;
+    ys = np.zeros(len(xs))
+    for i in range(1, len(xs)):
+        near = np.abs(xs[:i] - xs[i]) &lt; d
+        if not near.any():
+            continue
+        yn = ys[:i][near]
+        reach = np.sqrt(d**2 - (xs[:i][near] - xs[i]) ** 2)
+        options = np.concatenate([[0.0], yn + reach, yn - reach])
+        free = (np.abs(options[:, None] - yn) &gt;= reach - 1e-9).all(axis=1)
+        options = options[free]
+        ys[i] = options[np.abs(options).argmin()]
+    return ys
+
+
+df = pd.read_csv(ROOT / &quot;data/raw/atlas/beeswarm.csv&quot;)
+df[&quot;named&quot;] = df[&quot;pl_name&quot;].isin(NAMED)
+# A shuffled order packs into an even crowd (sorted order leaves slanted rows). The
+# stable sort then moves the named planets to the end of the queue.
+df = df.sample(frac=1, random_state=1919).sort_values(
+    &quot;named&quot;, kind=&quot;stable&quot;, ignore_index=True
+)
+df[&quot;x&quot;] = to_inch(df[&quot;pl_rade&quot;])
+df[&quot;y&quot;] = MID + swarm(df[&quot;x&quot;].to_numpy(), DOT * 1.04)
+lo, hi = OURS[&quot;Earth&quot;], OURS[&quot;Neptune&quot;]
+inside = df[&quot;pl_rade&quot;].between(lo, hi, inclusive=&quot;neither&quot;)
+print(
+    f&quot;{len(df)} planets, {inside.sum()} between ({inside.mean():.1%}), &quot;
+    f&quot;y {df[&#x27;y&#x27;].min():.2f} to {df[&#x27;y&#x27;].max():.2f}&quot;
+)
+
+fig = plt.figure(figsize=(W, H), facecolor=GROUND)
+ax = fig.add_axes([0, 0, 1, 1], facecolor=&quot;none&quot;)
+ax.set(xlim=(0, W), ylim=(0, H))
+ax.axis(&quot;off&quot;)
+
+face = np.select([inside, df[&quot;pl_rade&quot;] &lt;= lo], [BETWEEN, ROCK], GAS)
+ax.add_collection(
+    EllipseCollection(
+        DOT, DOT, 0, units=&quot;xy&quot;, offsets=df[[&quot;x&quot;, &quot;y&quot;]], offset_transform=ax.transData,
+        facecolors=face, lw=0, zorder=2,
     )
+)  # fmt: skip
 
-    for v in (200, 400, 600):
-        # The top rule stops short of the key.
-        ax.plot([0, 12 if v &lt; 600 else 8.8], [v, v], color=WHITE, lw=0.7, alpha=0.28)
-        ax.text(-0.04, v, v, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=10.5, color=HAZE)
-
-    for i, m in enumerate(months):
-        x = i + np.linspace(0.14, 0.80, len(runs))
-        y = runs[m].to_numpy()
-        trail(ax, x, y)
-        ax.plot([i + 0.08, i + 0.92], [y.mean()] * 2, color=SUN, lw=1.6)
-
-        plane(ax, x, y)
-        loud = m in (&quot;Jul&quot;, &quot;Nov&quot;)
-        ax.annotate(
-            y[-1], (x[-1], y[-1]), (0, 15), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
-            fontsize=14 if loud else 11.5, color=WHITE if loud else HAZE,
-            fontweight=&quot;bold&quot; if loud else &quot;normal&quot;,
-        )  # fmt: skip
-        if loud:
-            ax.annotate(
-                y[0], (x[0], y[0]), (0, -7), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
-                va=&quot;top&quot;, fontsize=14, color=WHITE, fontweight=&quot;bold&quot;,
-            )  # fmt: skip
-        name = pd.to_datetime(m, format=&quot;%b&quot;).strftime(&quot;%B&quot;)
-        ax.text(
-            i + 0.5, Y0 + 47, name, ha=&quot;center&quot;, fontsize=12.5, color=WHITE,
-            fontweight=&quot;bold&quot; if loud else &quot;normal&quot;,
-        )  # fmt: skip
-
-    # --- How to read: January again, small, with its parts named ---
+# --- our own planets on a rail under the swarm, same axis
+for r in (lo, hi):
+    ax.plot([to_inch(r)] * 2, [RAIL, H - 0.45], color=INK, lw=0.7, zorder=1)
+ax.plot([X0, X1], [RAIL, RAIL], color=&quot;#aab6c0&quot;, lw=0.8, zorder=1)
+for name, r in OURS.items():
+    edge = name in (&quot;Earth&quot;, &quot;Neptune&quot;)
+    # Ticks, not dots: Neptune and Uranus are closer than a dot is wide.
+    ax.plot([to_inch(r)] * 2, [RAIL - 0.09, RAIL + 0.09], color=INK, lw=2.6, zorder=3)
+    side = {
+        &quot;Venus&quot;: &quot;right&quot;, &quot;Earth&quot;: &quot;left&quot;, &quot;Neptune&quot;: &quot;right&quot;, &quot;Uranus&quot;: &quot;left&quot;,
+        &quot;Saturn&quot;: &quot;right&quot;, &quot;Jupiter&quot;: &quot;left&quot;,
+    }  # fmt: skip
+    ha = side.get(name, &quot;center&quot;)
     ax.text(
-        11.55, 785, &quot;How to read&quot;, ha=&quot;right&quot;, fontsize=11.5, color=HAZE, style=&quot;italic&quot;
-    )
-    y = runs[&quot;Jan&quot;].to_numpy()
-    x, y = 11.2 + np.linspace(0, 0.3, len(y)), 605 + 0.42 * (y - y[0])
-    trail(ax, x, y)
-    ax.plot([11.02, 11.48], [y.mean()] * 2, color=SUN, lw=1.6)
-    plane(ax, x, y, size=17)
-    for words, at in (
-        (str(last), y[-1]),
-        (f&quot;{len(y)}-year average&quot;, y.mean()),
-        (str(first), y[0]),
-    ):
-        colour = SUN if &quot;average&quot; in words else WHITE
-        ax.text(10.92, at, words, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11.5, color=colour)
-
-    # --- Title ---
-    fig.text(
-        0.038, 0.905, &quot;Every month grew, and July grew the most&quot;,
-        fontsize=35, fontweight=&quot;bold&quot;, color=WHITE,
+        to_inch(r) + (name != &quot;Venus&quot;) * {&quot;right&quot;: -0.07, &quot;left&quot;: 0.07}.get(ha, 0),
+        RAIL + 0.17, name, fontsize=11.5, color=INK, ha=ha,
+        weight=&quot;bold&quot; if edge else &quot;normal&quot;,
     )  # fmt: skip
-    fig.text(
-        0.038, 0.812,
-        f&quot;International airline passengers, thousands a month, {first} to {last}. &quot;
-        f&quot;July carried {ratio[first]:.1f} times\nNovember’s passengers in {first} and &quot;
-        f&quot;{ratio[last]:.1f} times in {last}. On average July and August tie, at &quot;
-        f&quot;{mean[&#x27;Jul&#x27;]:.0f} thousand.&quot;,
-        fontsize=14.5, color=HAZE, linespacing=1.15,
+for r in (0.5, 1, 2, 4, 10, 20):
+    ax.text(
+        to_inch(r), RAIL - 0.18, f&quot;{r:g}&quot;, fontsize=10.5, color=QUIET, ha=&quot;center&quot;,
+        va=&quot;top&quot;,
     )  # fmt: skip
-    fig.text(
-        0.038, 0.018,
-        &quot;Source: airline passenger series in Box and Jenkins, Time Series Analysis, &quot;
-        &quot;via seaborn.&quot;,
-        fontsize=9.5, color=WHITE,
-    )  # fmt: skip
+ax.text(
+    X0, RAIL - 0.18, &quot;Radius, Earth = 1\n(log scale)&quot;, fontsize=10.5, color=QUIET,
+    va=&quot;top&quot;, linespacing=1.0,
+)  # fmt: skip
+ax.text(
+    to_inch(np.sqrt(lo * hi)), RAIL + 0.17, &quot;none of ours here&quot;, fontsize=11.5,
+    color=BETWEEN, ha=&quot;center&quot;, weight=&quot;bold&quot;,
+)  # fmt: skip
 
-    # --- Save ---
-    (ROOT / &quot;figures&quot;).mkdir(exist_ok=True)
-    for ext in (&quot;png&quot;, &quot;pdf&quot;):
-        fig.savefig(ROOT / f&quot;figures/cycle-plot.{ext}&quot;, dpi=150)
+# --- named planets: a ring on the dot, a hairline, and a reason to care
+ratio = df.set_index(&quot;pl_name&quot;)[&quot;pl_rade&quot;][&quot;HAT-P-67 b&quot;] / OURS[&quot;Jupiter&quot;]
+hours = df.set_index(&quot;pl_name&quot;)[&quot;pl_orbper&quot;][&quot;55 Cnc e&quot;] * 24
+WHY = {  # name: (label x and y in inches, alignment, words)
+    &quot;Kepler-37 b&quot;: (X0, 5.42, &quot;left&quot;, &quot;smaller than Mercury&quot;),
+    &quot;TRAPPIST-1 e&quot;: (3.18, 5.93, &quot;right&quot;, &quot;in its star\u2019s temperate zone&quot;),
+    &quot;55 Cnc e&quot;: (4.55, 2.05, &quot;right&quot;, f&quot;an {hours:.0f}-hour year&quot;),
+    &quot;K2-18 b&quot;: (5.05, 8.42, &quot;right&quot;, &quot;methane in its air&quot;),
+    &quot;HD 209458 b&quot;: (9.92, 6.60, &quot;left&quot;, &quot;first planet seen in transit&quot;),
+    &quot;HAT-P-67 b&quot;: (X1, 5.52, &quot;right&quot;, f&quot;{ratio:.1f} Jupiters wide&quot;),
+}
+for _, p in df[df[&quot;named&quot;]].iterrows():
+    tx, ty, ha, why = WHY[p[&quot;pl_name&quot;]]
+    ax.scatter(p[&quot;x&quot;], p[&quot;y&quot;], s=40, fc=&quot;none&quot;, ec=INK, lw=1.2, zorder=4)
+    ax.text(tx, ty + 0.20, p[&quot;pl_name&quot;], fontsize=11.5, weight=&quot;bold&quot;, color=INK, ha=ha)
+    ax.text(tx, ty, why, fontsize=10.5, color=QUIET, ha=ha)
+    print(p[&quot;pl_name&quot;], p[&quot;pl_rade&quot;], round(p[&quot;x&quot;], 2), round(p[&quot;y&quot;], 2))
+hair = dict(color=INK, lw=0.7, zorder=3)
+at = df.set_index(&quot;pl_name&quot;)[[&quot;x&quot;, &quot;y&quot;]].loc[NAMED]
+for name in (&quot;Kepler-37 b&quot;, &quot;TRAPPIST-1 e&quot;, &quot;HD 209458 b&quot;, &quot;HAT-P-67 b&quot;):
+    ax.plot([at.x[name]] * 2, [at.y[name] + 0.06, WHY[name][1] - 0.07], **hair)
+ax.plot(
+    [at.x[&quot;55 Cnc e&quot;], at.x[&quot;55 Cnc e&quot;], 4.61],
+    [at.y[&quot;55 Cnc e&quot;] - 0.06, 2.25, 2.25],
+    **hair,
+)
+ax.plot(
+    [at.x[&quot;K2-18 b&quot;], at.x[&quot;K2-18 b&quot;], 5.11],
+    [at.y[&quot;K2-18 b&quot;] + 0.06, 8.62, 8.62],
+    **hair,
+)
 
 
-if __name__ == &quot;__main__&quot;:
-    main()
+# --- words, in the space the swarm leaves free
+def stack(x, y, step, lines, **kw):
+    &quot;&quot;&quot;Lines at an exact step: from 3.11 on, matplotlib&#x27;s leading varies by letter.&quot;&quot;&quot;
+    for k, line in enumerate(lines):
+        ax.text(x, y - step * k, line, linespacing=0.7, **kw)
+
+
+stack(
+    X0, 8.36, 0.43,
+    [&quot;Most planets&quot;, &quot;we\u2019ve measured&quot;, &quot;are a size&quot;, &quot;we don\u2019t have&quot;],
+    fontsize=27, color=INK, weight=&quot;bold&quot;,
+)  # fmt: skip
+ax.text(X0, 6.72, &quot;Each dot is one planet.&quot;, fontsize=13, color=QUIET)
+ax.text(7.0, 8.33, f&quot;{inside.sum():,}&quot;, fontsize=32, color=BETWEEN, weight=&quot;bold&quot;)
+# The notch between the two lobes is real, not noise: Fulton et al. 2017 found it.
+valley = to_inch(1.8)
+stack(
+    valley - 0.10, 8.00, 0.21, [&quot;The radius valley:&quot;, &quot;fewer planets&quot;, &quot;near 1.8&quot;],
+    fontsize=10.5, color=INK, ha=&quot;right&quot;,
+)  # fmt: skip
+rim = df.loc[df[&quot;pl_rade&quot;].between(1.76, 1.84), &quot;y&quot;].max()
+ax.plot([valley] * 2, [rim + 0.09, 8.11], **hair)
+stack(
+    7.0,
+    7.95,
+    0.255,
+    [
+        f&quot;of {len(df):,} measured planets are&quot;,
+        &quot;wider than Earth and narrower&quot;,
+        &quot;than Neptune&quot;,
+    ],
+    fontsize=13,
+    color=INK,
+)
+stack(
+    7.0,
+    2.50,
+    0.23,
+    [
+        &quot;Large planets on short orbits are the easiest to catch, so this&quot;,
+        &quot;is the crowd we have managed to see, not a fair sample.&quot;,
+    ],
+    fontsize=11.5,
+    color=QUIET,
+)
+ax.text(
+    X0,
+    0.28,
+    &quot;Data: NASA Exoplanet Archive, composite table, 21 December 2026. Transiting &quot;
+    &quot;planets with a measured radius; radii estimated from mass are left out.&quot;,
+    fontsize=8.5,
+    color=QUIET,
+)
+
+(ROOT / &quot;figures&quot;).mkdir(exist_ok=True)
+for ext in (&quot;png&quot;, &quot;pdf&quot;):
+    fig.savefig(ROOT / f&quot;figures/beeswarm.{ext}&quot;, dpi=150, facecolor=GROUND)
 </textarea>
         </div>
       </div>
@@ -340,38 +393,40 @@ if __name__ == &quot;__main__&quot;:
       <div class="presets">
         <span class="presets-head">Try</span>
         <div id="preset-list" class="preset-list">
-<button type="button" class="ps-chip preset" data-preset="log" aria-pressed="false" title="On a log axis equal growth is an equal climb: every month rises by about the same amount and July&#x27;s lead shrinks to a small one.">Log scale</button>
-<button type="button" class="ps-chip preset" data-preset="translucent" aria-pressed="false" title="White with transparency instead of colours mixed by hand: the overlapping joints build up into bright knots at every bend of the trails.">Translucent trails</button>
+<button type="button" class="ps-chip preset" data-preset="sorted" aria-pressed="false" title="Packed smallest first instead of shuffled, the dots line up in slanted columns, and the named planets land on the far rim from their labels.">Pack in sorted order</button>
+<button type="button" class="ps-chip preset" data-preset="named-first" aria-pressed="false" title="The six named planets are packed first, so they sit on the spine deep inside the crowd and their hairlines have to cross it.">Named packed first</button>
         </div>
       </div>
+      <p class="chip-note" aria-hidden="true" hidden></p>
     </div>
 
-    <figure class="pg-fig out" id="out" data-ground="#123a66 #5d9ac3">
+    <figure class="pg-fig out" id="out" data-ground="#eef2f5 #eef2f5">
       <div class="pg-matte">
-        <img id="out-img" src="img/prerender/cycle-plot.webp" width="1100" height="770" alt="Cycle plot: every month&#x27;s traffic grew, and July&#x27;s grew the most." fetchpriority="high">
+        <img id="out-img" src="img/prerender/beeswarm.webp" width="1100" height="825" alt="Beeswarm: most planets we have measured are a size our solar system does not have" fetchpriority="high">
         <span class="draw-bar" aria-hidden="true"></span>
         <p id="out-msg" class="out-msg" aria-hidden="true" hidden></p>
+        <p class="out-gone" aria-hidden="true" hidden></p>
       </div>
-      <figcaption class="visually-hidden">Output of <span id="out-label">cycle-plot.py</span></figcaption>
+      <figcaption class="visually-hidden">Output of <span id="out-label">beeswarm.py</span></figcaption>
     </figure>
     <div class="out-foot">
-      <p class="pg-use" tabindex="0" title="Use when a seasonal series over several years, and the question is whether the seasons themselves are changing (does July grow faster than November?).">Use when a seasonal series over several years, and the question is whether the seasons themselves are changing (does July grow faster than November?).</p>
+      <p class="pg-use" tabindex="0" title="Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.">Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</p>
       <div class="out-row">
         <button type="button" class="full-open" aria-haspopup="dialog" aria-label="Full size" title="Full size"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
-        <span class="pg-form" title="Cycle plot">Cycle plot</span>
+        <span class="pg-form" title="Beeswarm">Beeswarm</span>
         <div id="switch" class="switch" role="group" aria-label="Show" hidden>
           <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
           <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
         </div>
-        <span id="check-count" class="count warned" tabindex="0" aria-describedby="issues" title="Result of the skill's check_figure.py">1 warn</span>
+        <span id="check-count" class="count clean" aria-describedby="issues" title="Result of the skill's check_figure.py">✓ clean</span>
         <span class="downloads" role="group" aria-label="Download">
           <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
           <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled>svg</button>
           <button type="button" id="dl-py" class="dl" title="Download the script">py</button>
-          <button type="button" id="dl-data" class="dl" title="Download the data">flights.csv</button>
+          <button type="button" id="dl-data" class="dl" title="Download the data">beeswarm.csv</button>
         </span>
       </div>
-      <ul class="issues on-ask" id="issues"><li><span class="sev sev-warn">WARN</span> panel 0: lines or markers in [&#x27;#ffd45e&#x27;] have contrast under 1.6:1 on their ground — use a stronger colour (#fee090 is for filled areas only)</li></ul>
+      <ul class="issues" id="issues" hidden></ul>
       <p id="timing" class="timing"><span id="live-chip" class="live-chip" hidden>live</span><span id="timing-ms"></span></p>
       <div id="run-error" class="run-error" role="alert" hidden>
         <p class="err-head visually-hidden" id="err-head"></p>
@@ -393,17 +448,17 @@ if __name__ == &quot;__main__&quot;:
 
   <dialog class="pg-full" aria-labelledby="full-name">
     <div class="full-bar">
-      <p class="full-text"><span class="full-name" id="full-name">Cycle plot</span> <span class="full-use">Use when a seasonal series over several years, and the question is whether the seasons themselves are changing (does July grow faster than November?).</span></p>
+      <p class="full-text"><span class="full-name" id="full-name">Beeswarm</span> <span class="full-use">Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</span></p>
       <button type="button" class="full-btn full-zoom" aria-pressed="false" aria-label="Actual size" title="Actual size"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg></button>
       <button type="button" class="full-btn full-close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <div class="full-scroll" tabindex="0" role="region" aria-label="Figure at full size">
-      <img class="full-img" alt="" width="1100" height="770" decoding="async">
+      <img class="full-img" alt="" width="1100" height="825" decoding="async">
     </div>
   </dialog>
 
   <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
-  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"cycle-plot"}</script>
+  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"beeswarm"}</script>
 </section>
 <section id="install" class="install" aria-labelledby="install-h">
   <div class="install-row">
@@ -420,7 +475,7 @@ mkdir -p ~/.agents/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplot
 # Claude Code
 mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib</code></pre>
   </div>
-  <p class="install-meta">Nothing you type leaves your browser. Skill 24d5cf8, build 24d5cf8-3bca6c3ca1.</p>
+  <p class="install-meta">Nothing you type leaves your browser. Skill 24d5cf8, build 24d5cf8-74e42830c6.</p>
 </section>
 </main>
 <footer class="site-footer">

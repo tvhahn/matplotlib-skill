@@ -23,17 +23,35 @@
     live: false,
   };
   const blobUrls = new Set();
-  const untrusted = new Set();
-  const isUntrusted = (id = state.entry) => untrusted.has(id);
-  function trust(id = state.entry) {
-    if (!untrusted.delete(id)) return;
-    if (id === state.entry && $("run-state").dataset.state === "held") restLine();
-    emit("trust", { entry: id });
+  const cleared = { skill: new Set(), before: new Set(), data: new Set() };
+  const isCleared = (file, text) => text == null || cleared[file].has(text);
+  const clear = (file, text) => { if (typeof text === "string") cleared[file].add(text); };
+  const benchFiles = (rec) => ["skill", ...(hasBefore(rec) ? ["before"] : []), "data"];
+  function benchHeld(id = state.entry) {
+    const t = state.texts[id], rec = entryRec(id);
+    if (!t || !rec) return false;
+    return benchFiles(rec).some((f) => !isCleared(f, t[f]));
   }
-  function distrust(id) {
-    if (typeof id !== "string" || !id) return;
-    untrusted.add(id);
-    if (id === state.entry && bootDone) holdForRun();
+  const isUntrusted = (id = state.entry) => benchHeld(id);
+  function approveBench() {
+    const t = texts(), rec = entryRec();
+    if (!t || !rec) return;
+    const was = benchHeld();
+    for (const f of benchFiles(rec)) clear(f, t[f]);
+    if (was) emit("trust", { entry: state.entry });
+    syncHold();
+  }
+  function syncHold() {
+    if (!bootDone) return;
+    if (benchHeld()) holdForRun();
+    else if ($("run-state").dataset.state === "held") { restLine(); if (state.live) $("run").classList.remove("nudge"); }
+  }
+  function put(file, value, how = "none", from) {
+    const t = texts();
+    const prev = t ? t[file] : (file === "skill" ? editor.value : null);
+    if (how === "shipped" || how === "visitor") clear(file, value);
+    else if (how === "derived" && isCleared(file, from === undefined ? prev : from)) clear(file, value);
+    if (t) t[file] = value;
   }
   let booted = null;      // boot(): the manifest and the first entry's code, loaded once
   let bootDone = false;   // boot() has resolved true
@@ -71,18 +89,24 @@
 
   const editor = window.DemoEditor.create({
     textarea: $("code"), hl: $("hl"), gutter: $("gutter"),
-    onRun: () => { trust(); run({ reason: "run" }); },
-    onChange: () => {
+    onRun: () => { approveBench(); run({ reason: "run" }); },
+    onChange: (e) => {
       const t = texts();
       if (!t && bootDone) return;
-      if (t && !$("code").readOnly) t[state.file] = editor.value;
+      if (!t) typedBeforeBoot = true;
+      const history = !!e && /^history(Undo|Redo)$/.test(e.inputType || "");
+      if (t && !$("code").readOnly) put(state.file, editor.value, history ? "none" : "derived");
       updateDirty();
+      syncHold();
       emit("text", { entry: state.entry, file: state.file, value: editor.value, source: "edit" });
       edited();
       if (state.live) scheduleLive();
       else if (onDemandEdit && !livePromise) ensureLive("edit"); // typing is asking for Python
+      syncStale();
     },
   });
+  const startedShipped = $("code").value === $("code").defaultValue;
+  let typedBeforeBoot = false;
   editor.set($("code").value, "python");
   if (Number($("code").dataset.firstLine) > 1) editor.top(Number($("code").dataset.firstLine));
   if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("run").title = "Run (⌘ + Enter)";
@@ -149,7 +173,9 @@
     if (c.WARN) parts.push(`${c.WARN} warn`);
     return parts.join(" · ");
   }
+  let shownCheck = null; // the counts and issues of the picture on view
   function showChecker(counts, issues) {
+    shownCheck = { counts, issues };
     const el = $("check-count");
     el.textContent = countsText(counts);
     const clean = counts.ERROR === 0 && counts.STYLE === 0 && counts.WARN === 0;
@@ -231,11 +257,40 @@
       $("timing").title = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}`;
     }
     $("out").classList.remove("stale");
+    errorOn = false;
     $("out-msg").hidden = true;
     $("run-error").hidden = true;
     $("dl-png").disabled = !live;
     $("dl-svg").disabled = !state.live;
+    syncStale();
     return swapped;
+  }
+
+  let errorOn = false;
+  const textsKey = (x, script) => `${x[script]}\u0000${x.data}`;
+  function pictureKey() {
+    const e = state.entry, s = state.script;
+    if (state.results[e] && state.results[e][s]) return lastDrawn[`${e}/${s}`];
+    const o = state.originals[e];
+    return o ? textsKey(o, s) : null;
+  }
+  function syncStale() {
+    const t = texts();
+    if (!t || !bootDone) return;
+    const e = state.entry;
+    const coming = !!liveTimer || !!pendingError || (sched.inflight && sched.inflight.entry === e)
+      || sched.queue.some((q) => q.entry === e);
+    const behind = !errorOn && !coming && textsKey(t, state.script) !== pictureKey();
+    const was = $("out").classList.contains("behind");
+    $("out").classList.toggle("behind", behind);
+    $("timing").classList.toggle("behind", behind);
+    const badge = $("check-count");
+    if (behind) {
+      badge.textContent = "";
+      badge.classList.remove("clean", "dirty", "warned");
+      badge.removeAttribute("tabindex");
+      $("issues").hidden = true;
+    } else if (was && !errorOn && shownCheck) showChecker(shownCheck.counts, shownCheck.issues);
   }
 
   function npzListing(rec) {
@@ -271,6 +326,7 @@
     if (isNpz(rec)) state.listings[rec.id] = npzListing(rec);
     state.originals[rec.id] = { skill, before, data };
     state.texts[rec.id] = { skill, before, data };
+    clear("skill", skill); clear("before", before); clear("data", data);
   }
   const dataLoads = new Map();
   function ensureData(rec) {
@@ -280,6 +336,7 @@
     if (!dataLoads.has(rec.id)) {
       dataLoads.set(rec.id, fetchText(rec.data).then((text) => {
         state.originals[rec.id].data = text;
+        clear("data", text);
         const t = state.texts[rec.id];
         if (t.data == null) t.data = text;
         updateDirty();
@@ -324,7 +381,11 @@
     const stem = document.createElement("span");
     stem.className = "tab-stem";
     stem.textContent = dot > 0 ? dn.slice(0, dot) : dn;
-    $("tab-data").replaceChildren(stem, dot > 0 ? dn.slice(dot) : "");
+    const ext = document.createElement("span");
+    ext.className = "tab-ext";
+    ext.textContent = dot > 0 ? dn.slice(dot) : "";
+    $("tab-data").replaceChildren(stem, ext);
+    $("tab-data").setAttribute("aria-label", dn);
     $("tab-data").title = dn;
     $("tab-data").hidden = isPlate(rec) && rec.data_tab === "none";
     $("dl-data").textContent = dataName(rec);
@@ -402,10 +463,11 @@
     const t = texts(), o = state.originals[rec.id];
     const lit = litChip(rec);
     const c = chipState[rec.id];
-    if (lit && c && c.id === lit && t.skill === c.after) return c.before;
-    if (lit) return o.skill;
-    if (c) return unapplyEdits(t.skill, (presetOf(rec, c.id) || { edits: [] }).edits) ?? t.skill;
-    return t.skill;
+    if (lit && c && c.id === lit && t.skill === c.after) return { code: c.before, ok: isCleared("skill", c.before) };
+    if (lit) return { code: o.skill, ok: true };
+    const ok = isCleared("skill", t.skill); // taking a chip's edit out keeps the text's standing
+    if (c) return { code: unapplyEdits(t.skill, (presetOf(rec, c.id) || { edits: [] }).edits) ?? t.skill, ok };
+    return { code: t.skill, ok };
   }
   function applyPreset(presetId) {
     const rec = entryRec();
@@ -413,7 +475,7 @@
     if (!p) return null;
     const t = texts(), o = state.originals[state.entry];
     const undo = litChip(rec) === p.id;
-    const base = chipBase(rec);
+    const { code: base, ok: baseOk } = chipBase(rec);
     let code, from = "";
     if (undo) code = base;
     else {
@@ -421,7 +483,7 @@
       if (code === null) { code = applyEdits(o.skill, p.edits) ?? o.skill; from = "From the original code: "; }
     }
     const changed = diffLines(t.skill, code);
-    t.skill = code;
+    put("skill", code, from || baseOk ? "visitor" : "none");
     if (undo) delete chipState[state.entry];
     else chipState[state.entry] = { id: p.id, before: from ? o.skill : base, after: code };
     chipHint = undo ? "" : `${from}${p.hint || p.label}`;
@@ -431,6 +493,8 @@
     updateDirty();
     emit("text", { entry: state.entry, file: "skill", value: code, source: "preset" });
     if (!state.live) restLine();
+    syncHold();
+    syncStale();
     return run({ script: "skill", keepMarks: true, reason: "preset" });
   }
   $("preset-list").addEventListener("click", needs((e) => {
@@ -442,12 +506,16 @@
     const o = state.originals[state.entry];
     if (!o) return;
     state.texts[state.entry] = { ...o };
-    trust(); // the shipped texts again
+    for (const f of FILES) put(f, o[f], "shipped");
     chipHint = "";
     delete chipState[state.entry];
     if (!state.live) restLine();
     showFile(state.file);
+    const rec = entryRec();
+    if (state.file === "skill" && rec && rec.adapt_line > 1) editor.top(rec.adapt_line);
     updateDirty();
+    syncHold();
+    syncStale();
     for (const f of ["skill", "before", "data"]) emit("text", { entry: state.entry, file: f, value: o[f], source: "reset" });
     if (state.live) run({ script: currentScript(), reason: "reset" });
   }));
@@ -478,7 +546,8 @@
     const t = texts();
     const before = getText(file);
     const marks = opts.mark === true ? diffLines(before, value) : Array.isArray(opts.mark) ? opts.mark : null;
-    if (t) t[file] = value;
+    const how = opts.origin || (opts.source === "edit" || opts.source === "scrub" ? "derived" : "none");
+    put(file, value, how, opts.from);
     if (file === state.file || (!t && file === "skill")) {
       if (opts.preview) editor.preview(value, marks || []);
       else {
@@ -489,6 +558,8 @@
     if (t) updateDirty();
     edited();
     emit("text", { entry: state.entry, file, value, source: opts.source || "api" });
+    syncHold();
+    syncStale();
     if (opts.run) {
       const script = file === "data" ? state.script : file;
       return run({ script, reason: opts.reason || opts.source || "api", keepMarks: true, fast: !!opts.fast });
@@ -668,15 +739,19 @@
   }
   async function callRender(script, formats, check = true) {
     const rec = entryRec();
-    const gate = () => { if (isUntrusted(rec.id)) { const err = new Error("held: code from a link waits for Run"); err.held = true; throw err; } };
-    gate();
+    const held = () => { const err = new Error("held: code from a link waits for Run"); err.held = true; return err; };
+    const post = (msg, ms) => {
+      if (!isCleared(msg.variant === "before" ? "before" : "skill", msg.code) || !isCleared("data", msg.data_text)) throw held();
+      const key = `${msg.code}\u0000${state.texts[rec.id].data}`;
+      return call(msg, ms).then((r) => Object.assign(r, { key }));
+    };
+    if (isUntrusted(rec.id)) throw held();
     if (!state.texts[rec.id]) await loadTexts(rec);
     const t = state.texts[rec.id];
     if (isPlate(rec)) {
       await ensureNeeds(rec);
       if (dataIsText(rec) && t.data == null) await ensureData(rec);
-      gate();
-      return call({
+      return post({
         type: "render", kind: "plate", entry: rec.id, variant: "skill", code: t.skill,
         run_path: rec.run_path, files: rec.data_files,
         data_as: rec.data_as, data_text: dataIsText(rec) ? t.data : null,
@@ -684,8 +759,7 @@
       }, watchdog(rec));
     }
     const data = isNpz(rec) ? { data: rec.data } : { data_text: t.data };
-    gate();
-    return call({
+    return post({
       type: "render", entry: rec.id, variant: script, code: t[script], ...data,
       data_as: rec.data_as, formats: formats || ["png"], check,
     }, watchdog(rec));
@@ -711,7 +785,7 @@
     const p = policy(entryRec());
     if (p === "run") { $("run").classList.add("nudge"); return; }
     const pause = p === "pause";
-    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true, fast: pause }); }, pause ? LIVE_PAUSE_MS : LIVE_DELAY_MS);
+    liveTimer = setTimeout(() => { liveTimer = null; run({ reason: "type", keepMarks: true, fast: pause }); syncStale(); }, pause ? LIVE_PAUSE_MS : LIVE_DELAY_MS);
   }
   const runKey = (script) => {
     const t = texts();
@@ -793,6 +867,7 @@
     sched.inflight = null;
     item.resolve(res || { dropped: true });
     pump();
+    if (!sched.inflight) syncStale();
   }
   const newerQueued = (entry, script) => sched.queue.some((q) => q.entry === entry && q.opts.script === script);
 
@@ -853,7 +928,7 @@
       return { ok: false, error: r.error };
     }
     if (pendingError && pendingError.script === script) clearPendingError();
-    lastDrawn[`${entry}/${script}`] = drawnKey;
+    lastDrawn[`${entry}/${script}`] = r.key || drawnKey;
     const blob = new Blob([r.files.png], { type: "image/png" });
     const url = URL.createObjectURL(blob);
     blobUrls.add(url);
@@ -895,6 +970,9 @@
   }
   function showError(script, err, stdout) {
     showOutput(script);
+    errorOn = true;
+    $("out").classList.remove("behind");
+    $("timing").classList.remove("behind");
     $("out").classList.add("stale");
     const line = errorLine(script, err);
     const claim = /^The plate checks its claims: (.*?)( \(line \d+\))?\.$/.exec(line);
@@ -979,10 +1057,7 @@
       runAsked = null;
       if (asked) { await run({ reason: "run" }); return; }
       if (why === "stop" && entry === item.entry) {
-        const o = state.originals[entry], t = texts();
-        const pictured = lastDrawn[`${entry}/${item.opts.script}`]
-          ?? (o && t && t.skill === o.skill && t.before === o.before && t.data === o.data ? runKey(item.opts.script) : null);
-        if (runKey(item.opts.script) !== pictured) $("out").classList.add("stale");
+        syncStale();
         runState("Stopped.", "stopped"); setStatus("Stopped."); return;
       }
       if (policy(rec) !== "run") await drawEntry(entry);
@@ -996,7 +1071,7 @@
       if (performance.now() - sched.inflight.t0 >= STOP_GRACE_MS) stopDraw("stop");
       return;
     }
-    trust();
+    approveBench();
     run({ reason: "run" });
   });
 
@@ -1077,17 +1152,41 @@
     const rec = entryRec();
     entryChrome(rec);
     fillPicker(rec.id);
-    if ($("code").value !== state.texts[rec.id].skill) state.texts[rec.id].skill = $("code").value;
+    if ($("code").value !== state.texts[rec.id].skill) put("skill", $("code").value, startedShipped && typedBeforeBoot ? "visitor" : "none");
     updateDirty();
     bootDone = true;
+    syncHold();
     emit("entry", { id: rec.id, rec });
     return true;
   }
 
+  const drawnNow = () => {
+    const e = state.entry, s = state.script, t = texts();
+    return !!(state.live && t && state.results[e] && state.results[e][s] && !errorOn
+      && lastDrawn[`${e}/${s}`] === textsKey(t, s));
+  };
+  async function prepareProof() {
+    const entry = state.entry, script = state.script;
+    if (drawnNow()) return { ok: true };
+    if (bootDone && benchHeld()) { holdForRun(); return { ok: false, held: true } };
+    if (!state.live) {
+      runAsked = entry;
+      await ensureLive("proof");
+      if (!state.live) return { ok: false, error: { message: "Python could not start." } };
+    }
+    if (state.entry !== entry || state.script !== script) return { ok: false, error: { message: "Another chart is open." } };
+    if (drawnNow()) return { ok: true };
+    const r = await run({ script, reason: "run" });
+    if (r.held) return { ok: false, held: true };
+    return drawnNow() ? { ok: true } : { ok: false, error: r.error || { message: "The chart was not drawn." } };
+  }
   async function proofSheet() {
     const entry = state.entry, script = state.script, rec = entryRec();
     const shown = () => state.live && state.results[entry] && state.results[entry][script];
-    if (!shown()) return { ok: false, error: { message: "Run the chart first: the proof sheet is made from a live draw." } };
+    if (!drawnNow()) {
+      const r = await prepareProof();
+      if (!r.ok) return { ok: false, error: r.error || { message: LINK_HELD } };
+    }
     const ask = () => call({ type: "proof", key: `${entry}/${isPlate(rec) ? "skill" : script}` }, watchdog(rec) + 60000);
     let res = await ask();
     if (!res.ok && res.error && res.error.type === "NoFigure") {
@@ -1113,11 +1212,13 @@
     run: (opts = {}) => run(opts),
     ensureLive: (reason) => ensureLive(reason || "api"),
     proof: () => proofSheet(),
+    prepareProof: () => boot().then((ok) => (ok ? prepareProof() : { ok: false, error: { message: "The page data did not load." } })),
+    drawn: () => drawnNow(),
     stop: () => stopDraw("stop"),
     stoppable: () => stoppable(),
-    distrust: (id) => distrust(id),
-    trust: (id) => trust(id || state.entry),
+    held: (id) => isUntrusted(id || state.entry),
     untrusted: (id) => isUntrusted(id || state.entry),
+    cleared: (file, text) => FILES.includes(file) && isCleared(file, text),
     isLive: () => state.live,
     on(event, fn) {
       if (!listeners[event]) throw new Error(`Playground.on: unknown event ${event}`);

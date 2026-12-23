@@ -12,15 +12,31 @@
   btn.textContent = "proof";
   btn.title = "Proof sheet: phone width, greyscale, colour-blind, the busiest regions at full size, and every number printed";
   btn.setAttribute("aria-haspopup", "dialog");
-  const follow = () => { btn.disabled = png.disabled; };
-  follow();
   const badge = document.getElementById("check-count");
   (badge || png.closest(".downloads") || png).after(btn);
-  new MutationObserver(follow).observe(png, { attributes: true, attributeFilter: ["disabled"] });
 
   let loading = null;
+  let busy = false;
+  function counting(on) {
+    busy = on;
+    clearInterval(counting.timer);
+    if (!on) { btn.textContent = "proof"; btn.removeAttribute("aria-busy"); btn.classList.remove("busy"); return; }
+    const t0 = performance.now();
+    btn.setAttribute("aria-busy", "true");
+    btn.classList.add("busy");
+    const tick = () => { btn.textContent = `proof ${Math.floor((performance.now() - t0) / 1000)} s`; };
+    tick();
+    counting.timer = setInterval(tick, 250);
+  }
   btn.addEventListener("click", async () => {
-    if (document.querySelector("#playground .pg-full[open]")) return; // one modal at a time
+    if (busy || document.querySelector("#playground .pg-full[open]")) return; // one modal at a time
+    if (!P.drawn()) {
+      counting(true);
+      let r;
+      try { r = await P.prepareProof(); } catch (err) { r = { ok: false, error: { message: String(err && err.message || err) } }; }
+      counting(false);
+      if (!r.ok) return; // the run line says why (held, a failed draw or start)
+    }
     loading = loading || new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "proof-sheet.js";

@@ -25,18 +25,37 @@
 // is the visitor's, and it may have come in a link; from Python, `import js` reaches this
 // global and everything on it. A same-origin worker could write the origin's Cache
 // Storage, which the service worker serves, and so plant a script on the page for every
-// later visit. So the global loses every way to persistent storage and to a fresh realm
-// that would still have one: caches, indexedDB, navigator.storage (the origin's private
-// file system), BroadcastChannel, Worker and SharedWorker (a nested blob: worker starts
-// with pristine globals), and the constructors behind them. Each name is redefined as a
-// non-configurable undefined on the global and on every prototype in its chain that holds
-// it, so neither Python nor JavaScript can define it back, and no getter is left to call
-// on another object. importScripts takes only the pinned Pyodide folder named by "init"
-// (parsed, so "../" cannot leave it). The lock is checked once made; if any name still
-// resolves, "init" fails and Python never starts. What stays: fetch (bound by the CSP's
-// connect-src; the service worker stores only what it fetched and verified itself),
-// postMessage to the page (whose handlers put text into the page as text only), and
-// Pyodide's own loading, which needs none of the names above.
+// later visit. So the lock removes, from the global (GLOBAL) and from navigator (NAV),
+// every name in Chromium's dedicated-worker scope (secure context, Chromium 160,
+// enumerated in security.spec) that persists data or reaches another context:
+//   storage    caches, CacheStorage, Cache; indexedDB and the IDB* interfaces;
+//              navigator.storage, StorageManager (the origin's private file system),
+//              navigator.storageBuckets, StorageBucket(Manager); the FileSystem* handles,
+//              FileSystemObserver; webkitRequestFileSystem(Sync),
+//              webkitResolveLocalFileSystem(Sync)URL;
+//              cookieStore, CookieStore
+//   contexts   BroadcastChannel; Worker and SharedWorker (a nested blob: worker starts
+//              with pristine globals); navigator.locks, LockManager, Lock (shared with
+//              every context of the origin); navigator.serviceWorker and the
+//              registration's managers (ServiceWorker*, NavigationPreloadManager,
+//              PushManager, PushSubscription*, SyncManager, PeriodicSyncManager,
+//              BackgroundFetch*); Notification; IdleDetector
+//   devices    navigator.usb, hid, serial and their interfaces
+// Each name is redefined as a non-configurable undefined on the global (or navigator) and
+// on every prototype in its chain that holds it, so neither Python nor JavaScript can
+// define it back, and no getter is left to call on another object. importScripts takes
+// only the pinned Pyodide folder named by "init" (parsed, so "../" cannot leave it). The
+// lock is checked once made; if any name still resolves, "init" fails and Python never
+// starts. What stays, and why (security.spec holds every other name of the scope to this
+// list): the network (fetch, XMLHttpRequest, WebSocket(Stream), EventSource,
+// WebTransport), bound by the CSP's connect-src, and the service worker stores only what
+// it fetched and verified itself; postMessage to the page, whose handlers put text into
+// the page as text only and take no ports (so MessageChannel reaches nothing); the
+// language and data types, streams, encoders, crypto, timers, canvas, WebGL/WebGPU and
+// codecs, which compute in this worker only; PERSISTENT and TEMPORARY, two
+// non-configurable number constants (they cannot be redefined, and name nothing once the
+// webkit file system is gone); read-only facts (navigator's userAgent,
+// languages, connection, permissions.query, mediaCapabilities, gpu); close().
 "use strict";
 
 const LOCK = (() => {
@@ -51,10 +70,19 @@ const LOCK = (() => {
   }
   const GLOBAL = ["caches", "indexedDB", "BroadcastChannel", "Worker", "SharedWorker", "CacheStorage", "Cache",
     "IDBFactory", "IDBDatabase", "IDBObjectStore", "IDBTransaction", "IDBRequest", "IDBOpenDBRequest", "IDBIndex",
-    "IDBCursor", "IDBCursorWithValue", "IDBKeyRange", "StorageManager", "FileSystemHandle", "FileSystemDirectoryHandle",
-    "FileSystemFileHandle", "FileSystemSyncAccessHandle", "FileSystemWritableFileStream", "ServiceWorkerContainer",
-    "ServiceWorkerRegistration", "ServiceWorker", "cookieStore", "CookieStore"];
-  const NAV = ["storage", "serviceWorker"];
+    "IDBCursor", "IDBCursorWithValue", "IDBKeyRange", "IDBRecord", "IDBVersionChangeEvent", "StorageManager",
+    "StorageBucket", "StorageBucketManager", "FileSystemHandle", "FileSystemDirectoryHandle",
+    "FileSystemFileHandle", "FileSystemSyncAccessHandle", "FileSystemWritableFileStream", "FileSystemObserver",
+    "webkitRequestFileSystem", "webkitRequestFileSystemSync", "webkitResolveLocalFileSystemURL",
+    "webkitResolveLocalFileSystemSyncURL", "ServiceWorkerContainer",
+    "ServiceWorkerRegistration", "ServiceWorker", "NavigationPreloadManager", "PushManager", "PushSubscription",
+    "PushSubscriptionOptions", "SyncManager", "PeriodicSyncManager", "BackgroundFetchManager",
+    "BackgroundFetchRecord", "BackgroundFetchRegistration", "cookieStore", "CookieStore", "LockManager", "Lock",
+    "Notification", "IdleDetector", "USB", "USBAlternateInterface", "USBConfiguration", "USBConnectionEvent",
+    "USBDevice", "USBEndpoint", "USBInTransferResult", "USBInterface", "USBIsochronousInTransferPacket",
+    "USBIsochronousInTransferResult", "USBIsochronousOutTransferPacket", "USBIsochronousOutTransferResult",
+    "USBOutTransferResult", "HID", "HIDConnectionEvent", "HIDDevice", "HIDInputReportEvent", "Serial", "SerialPort"];
+  const NAV = ["storage", "storageBuckets", "serviceWorker", "locks", "usb", "hid", "serial"];
   let ok = true;
   try {
     for (const n of GLOBAL) deny(self, n);

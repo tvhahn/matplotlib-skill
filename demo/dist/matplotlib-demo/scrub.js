@@ -61,6 +61,30 @@
   }
   const lineOf = (text, pos) => text.slice(0, pos).split("\n").length;
 
+  const NUM = String.raw`-?(?:\d+(?:\.\d*)?|\.\d+)`;
+  const CLAMP_LINE = new RegExp(String.raw`^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=\s*\(?\s*(${NUM}(?:\s*,\s*${NUM})*)\s*,?\s*\)?\s*(?:#.*)?$`);
+  function constantOf(text, h) {
+    const ls = text.lastIndexOf("\n", h.start - 1) + 1;
+    let le = text.indexOf("\n", h.start);
+    if (le < 0) le = text.length;
+    const line = text.slice(ls, le);
+    const m = CLAMP_LINE.exec(line);
+    if (!m) return null;
+    const names = m[1].split(",").map((s) => s.trim());
+    const at = line.indexOf(m[2], line.indexOf("=", m[1].length)); // the literals, not the comment
+    const starts = [];
+    const re = new RegExp(NUM, "g");
+    for (let n; (n = re.exec(m[2])); ) starts.push(at + n.index);
+    const k = starts.indexOf(h.start - ls);
+    return starts.length === names.length && k >= 0 ? names[k] : null;
+  }
+  function boundsOf(name, v0) {
+    const c = name && P.file() === "skill" && P.entry().clamp;
+    const b = c && c[name];
+    return b ? [Math.min(b[0], v0), Math.max(b[1], v0)] : null;
+  }
+  const clampTo = (v, b) => (b ? Math.min(Math.max(v, b[0]), b[1]) : v);
+
   let pv = null; // { file, start, end, orig, text, line }
   function beginPreview(h) {
     if (pv) finishPreview();
@@ -122,7 +146,8 @@
     const h = press.h;
     beginPreview(h);
     const info = numInfo(h.text);
-    drag = { x0: press.x, info, base: info.value, mods: `${e.shiftKey}${e.altKey}`, scroll: [ta.scrollTop, ta.scrollLeft], value: info.value };
+    drag = { x0: press.x, info, base: info.value, mods: `${e.shiftKey}${e.altKey}`, scroll: [ta.scrollTop, ta.scrollLeft], value: info.value,
+      name: constantOf(pv.orig, h), v0: info.value };
     ta.classList.add("scrubbing");
     root.classList.add("pg-scrubbing");
     hideChip();
@@ -147,7 +172,9 @@
     }
     const { step, dec, isFloat } = stepFor(drag.info, e);
     const steps = Math.round((e.clientX - drag.x0) / STEP_PX);
-    const value = drag.base + steps * step;
+    const free = drag.base + steps * step;
+    const value = clampTo(free, boundsOf(drag.name, drag.v0));
+    if (value !== free) { drag.base = value; drag.x0 = e.clientX; } // at a bound: the way back starts here
     drag.value = value;
     const text = formatNum(value, dec, isFloat);
     if (isFloat && !drag.info.isFloat) drag.info = { ...drag.info, isFloat: true, dec };
@@ -441,7 +468,9 @@
       if (h.kind === "num") {
         const info = numInfo(h.text);
         const step = (info.isFloat && info.dec > 0 ? 10 ** -info.dec : 1) * (e.shiftKey ? 10 : 1);
-        commitNow(h, formatNum(info.value + dir * step, info.dec, info.isFloat));
+        const b = boundsOf(constantOf(ta.value, h), info.value);
+        const text = formatNum(clampTo(info.value + dir * step, b), info.dec, info.isFloat);
+        if (text !== h.text) commitNow(h, text); // at a bound: nothing to change
       } else if (h.kind === "bool") toggle(h);
       else if (h.kind === "pal") {
         const list = palettesFor(h);

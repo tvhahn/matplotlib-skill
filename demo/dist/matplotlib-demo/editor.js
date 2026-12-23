@@ -196,7 +196,7 @@ window.DemoEditor = (() => {
       gutter.scrollTop = textarea.scrollTop;
     }
 
-    textarea.addEventListener("input", () => { marks = {}; previewText = null; render(); if (onChange) onChange(); });
+    textarea.addEventListener("input", (e) => { marks = {}; previewText = null; render(); if (onChange) onChange(e); });
     textarea.addEventListener("scroll", sync);
     textarea.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); onRun(); return; }

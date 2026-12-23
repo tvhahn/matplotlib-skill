@@ -143,7 +143,7 @@
           if (!Number.isInteger(x)) integer = false;
         }
         Object.assign(p, { min, max, integer });
-        p.year = integer && min >= 1000 && max <= 2200;
+        p.year = integer && min >= 1000 && max <= 2200 && (/year|yr|season/i.test(c.name) || max - min + 1 <= 10 * p.levels);
         p.binary = integer && min >= 0 && max <= 1 && p.levels <= 2;
         p.unit = min >= 0 && max <= 1;
         let steps = 0;
@@ -165,10 +165,11 @@
     });
   }
 
+  const distinct = (p) => p.levels >= p.rows - p.missing;
   function typeOk(word, p) {
     switch (word) {
       case "number": return p.type === "number" && !p.id;
-      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id);
+      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id && !distinct(p));
       case "year": return p.type === "number" && p.year;
       case "step": return p.type === "number" && p.integer && !p.id && p.levels >= 3 && p.levels <= 0.5 * (p.rows - p.missing);
       case "date": return p.type === "date";
@@ -202,7 +203,7 @@
       if (p.year) s -= 60;                             // a year is rarely the value
       if (p.binary) s -= 30;
       if (p.levels <= 2) s -= 20;
-      else if (p.integer && p.levels <= 12) s -= 25;   // a code (cylinders, class), not a measure
+      else if (p.integer && p.levels <= 12 && !distinct(p)) s -= 25;   // a code (cylinders, class), not a measure
     }
     s -= p.missing / Math.max(1, p.rows) * 10;
     return s;
@@ -341,6 +342,35 @@
     if (a.ok || !roles.alt) return a;
     const b = planOne({ ...roles.alt, script: roles.script }, table, prefs);
     return b.ok ? b : a;
+  }
+
+  const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
+  function best(entries, fits, table) {
+    const prof = (c) => table.profile.find((p) => p.name === c);
+    const names = new Set(table.profile.filter((p) => p.type === "text" && distinct(p)).map((p) => p.name));
+    const byName = names.size > 0 && !table.profile.some((p) => typeOk("label", p) && !distinct(p));
+    let top = null, topScore = -1;
+    entries.forEach((e, k) => {
+      const pl = fits.get(e.id);
+      if (!pl || !pl.ok) return;
+      let used = 0, named = false;
+      for (const x of Object.values(pl.fields)) {
+        if (x.many) { used += x.col.length; continue; }
+        if (x.col == null || x.col === "count") continue;
+        const p = prof(x.col);
+        if (x.spec.optional && String(x.spec.type).split("|").includes("label") && p && distinct(p)) continue;
+        if (names.has(x.col)) named = true;
+        used++;
+      }
+      const s = (byName && named ? 100000 : 0) + used * 100 - k;
+      if (s > topScore) { topScore = s; top = e; }
+    });
+    return top;
+  }
+  function land(entries, fits, table, rec) {
+    const here = rec && fits.get(rec.id);
+    if (here && here.ok) return rec;
+    return (rec && entries.find((e) => groupOf(e) === groupOf(rec) && fits.get(e.id) && fits.get(e.id).ok)) || best(entries, fits, table);
   }
 
   const py = (s) => JSON.stringify(String(s));
@@ -526,7 +556,7 @@
     }
     return prefs;
   }
-  const core = { MAX_BYTES, parse, profile, plan, build, prefsFromCode, titled, sentence };
+  const core = { MAX_BYTES, parse, profile, plan, best, land, build, prefsFromCode, titled, sentence };
   if (typeof window === "undefined") { if (typeof module !== "undefined") module.exports = core; return; }
   window.OwnData = core;
 
@@ -611,7 +641,6 @@
   if (formName) formName.after(sampleTag);
 
   const entries = () => (P.manifest() ? P.manifest().entries.filter((e) => e.playground !== false) : []);
-  const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
   const headerLine = (text) => String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
   const isPlate = (rec) => !!rec && rec.kind === "plate";
   function say(text) {
@@ -688,17 +717,6 @@
     if (!own.table) sel.hidden = !many;
     else sel.hidden = shown < 2;
   }
-  function bestEntry() {
-    let best = null, bestScore = -1;
-    entries().forEach((e, k) => {
-      const pl = fits.get(e.id);
-      if (!pl || !pl.ok) return;
-      const used = Object.values(pl.fields).reduce((n, x) => n + (x.many ? x.col.length : x.col && x.col !== "count" ? 1 : 0), 0);
-      const s = used * 100 - k;
-      if (s > bestScore) { bestScore = s; best = e; }
-    });
-    return best;
-  }
 
   function prefsWith(f, c) {
     const next = { ...own.prefs, [f]: c };
@@ -763,11 +781,12 @@
     if (!own.touched.has(rec.id)) own.touched.set(rec.id, { skill: P.text("skill"), data: P.text("data") });
     own.applied.set(rec.id, sig);
     const { code, marks } = build(pl, own.table, rec, template, own.name);
+    const origin = own.mine || P.cleared("data", own.table.text) ? "visitor" : "none";
     own.applying = true;
     try {
-      P.setText("data", own.table.text, { source: "owndata" });
+      P.setText("data", own.table.text, { source: "owndata", origin });
       own.lastHeader = headerLine(own.table.text);
-      const done = P.setText("skill", code, { mark: marks, run, source: "owndata", reason: "api" });
+      const done = P.setText("skill", code, { mark: marks, run, source: "owndata", reason: "api", origin });
       if (run) $("out").classList.add("od-wait");
       if (P.file() === "skill" && marks.length) P.editor.reveal(1);
       return done;
@@ -780,9 +799,9 @@
     own.applied.delete(id);
     own.applying = true;
     try {
-      P.setText("data", saved.data, { source: "owndata" });
+      P.setText("data", saved.data, { source: "owndata", origin: "none" });
       own.lastHeader = headerLine(saved.data);
-      P.setText("skill", saved.skill, { source: "owndata", run: !!run, reason: "api" });
+      P.setText("skill", saved.skill, { source: "owndata", run: !!run, reason: "api", origin: "none" });
     } finally { own.applying = false; }
   }
   function hideSampleChrome(hide) {
@@ -794,7 +813,7 @@
     if (hide && P.file() === "before") P.showFile("skill");
   }
 
-  async function useText(text, name) {
+  async function useText(text, name, mine = true) {
     let table;
     try { table = parse(text); } catch { table = { error: "unreadable" }; } // never silently
     if (table.error) {
@@ -807,6 +826,7 @@
     try { await prefetch(); } catch (err) { say(`Could not load the templates: ${err.message}`); return false; }
     own.table = table;
     own.name = name || "pasted.csv";
+    own.mine = !!mine;
     own.prefs = {};
     own.version++;
     planAll();
@@ -815,11 +835,10 @@
     if (!P.isLive()) $("out").classList.add("od-wait");
     P.ensureLive("owndata").then(() => { if (!P.isLive()) $("out").classList.remove("od-wait"); });
     const rec = P.entry();
-    const here = fits.get(rec.id);
-    if (here && here.ok) { applyTo(rec, { run: true }); return true; }
-    const best = groupFits(groupOf(rec))[0] || bestEntry();
-    if (best) await moveTo(best.id); // the "entry" listener applies and draws it
-    else { showMapper(here, rec); say("No chart here can draw this file."); }
+    const to = land(entries(), fits, own.table, rec);
+    if (to && to.id === rec.id) { applyTo(rec, { run: true }); return true; }
+    if (to) await moveTo(to.id); // the "entry" listener applies and draws it
+    else { showMapper(fits.get(rec.id), rec); say("No chart here can draw this file."); }
     return true;
   }
   async function useFile(file) {
@@ -917,6 +936,7 @@
         if (!same()) {
           own.table = table;
           own.name = "your file";
+          own.mine = P.cleared("data", value);
           own.prefs = prefsFromCode(skillText);
           own.version++;
           own.lastHeader = headerLine(value);
@@ -966,7 +986,7 @@
     setTimeout(() => {
       const text = P.text("data");
       if (headerLine(text) === before && own.table) return;
-      if (headerLine(text) !== before) useText(text, "pasted.csv");
+      if (headerLine(text) !== before) useText(text, "pasted.csv", P.cleared("data", text));
     }, 0);
   });
 
