@@ -21,8 +21,13 @@
 // does: the open chart gets its sample texts back now, every other chart when next opened.
 //
 // Where a file opens is land() in the core: the open chart, else a chart of its group, else
-// best() (most columns used, strip order on ties), the same before Python starts and after.
-// A whole-number column with a different value in every row is a measure, never a category.
+// best() (a chart of the names first when the only categories are names, then one that
+// draws a date column, then most columns used, strip order on ties), the same before Python
+// starts and after. A line chart's optional series is left out when the dates alone tell
+// every row apart (one row per date), and its rows go in date order.
+// A whole-number column with a different value in every row, or in most rows (more values
+// than half its rows), is a measure, never a category or a series. A file of one number
+// column draws a histogram; one of one text column says no chart can draw it.
 //
 // window.OwnData exposes the pure core (parse, profile, plan, best, land, build) for tests; under Node
 // the same object is module.exports when the file is evaluated as a CommonJS script.
@@ -126,11 +131,12 @@
       if (comma > 0 && point === 0) decimal = ",";
     }
     const table = { text, sep, decimal, names, cols, rows: body.length };
-    // A "CSV" whose header is one long line of prose, or that has a single column of
-    // free text, is not something any chart can draw: profile() decides.
+    // A file with no values is junk. A single column of free text (names, prose) has a
+    // header and rows, but no chart can draw it: said as such, not as junk. (A single
+    // column of numbers is a histogram.)
     table.profile = profile(table);
     if (!table.profile.some((p) => p.type !== "empty")) return { error: "junk" };
-    if (width === 1 && table.profile[0].type === "text" && table.profile[0].levels > 0.9 * body.length) return { error: "junk" };
+    if (width === 1 && table.profile[0].type === "text" && table.profile[0].levels > 0.9 * body.length) return { error: "nochart" };
     return table;
   }
 
@@ -193,8 +199,10 @@
         p.binary = integer && min >= 0 && max <= 1 && p.levels <= 2;
         p.unit = min >= 0 && max <= 1;
         // An id: integers counting up by one, row after row, or a column called id/index.
+        // The count needs another column for the id to name: a file of one column is its
+        // own data (a histogram of 1..n draws; nothing else would).
         let steps = 0;
-        if (integer && p.levels === n && n > 5) {
+        if (integer && p.levels === n && n > 5 && table.cols.length > 1) {
           for (let k = 1; k < n; k++) if (toNum(vals[k].trim(), table.decimal) - toNum(vals[k - 1].trim(), table.decimal) === 1) steps++;
         }
         p.id = steps >= 0.95 * (n - 1) && n > 5 || /^(id|index|unnamed: \d+|row|#)$/i.test(c.name);
@@ -214,14 +222,19 @@
 
   // Every present value differs from the others: one row per value.
   const distinct = (p) => p.levels >= p.rows - p.missing;
+  // A whole-number code (cylinders, a class, 0/1): its values repeat, at most one value
+  // per two rows (two values always pass), and its name has no unit. Mostly distinct, or
+  // named with a unit (rain_mm, price_usd), it is a measure that happens to be whole.
+  const isCode = (p) => p.type === "number" && p.integer && !p.id && !UNIT.test(p.name) &&
+    p.levels <= Math.max(2, 0.5 * (p.rows - p.missing));
   // Does column profile p satisfy one type word of a field?
   function typeOk(word, p) {
     switch (word) {
       case "number": return p.type === "number" && !p.id;
-      // A whole-number column is a category only when its values repeat (cylinders, a
-      // class): all distinct, it is a measure (visitors), not a name. (Year fields take
+      // A whole-number column is a category only when it is a code (above): all or
+      // mostly distinct, it is a measure, not a name or a series. (Year fields take
       // years by their own word.)
-      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id && !distinct(p));
+      case "label": return p.type === "text" || p.type === "bool" || isCode(p);
       case "year": return p.type === "number" && p.year;
       // step: an integer axis the rows share (days, sizes, ranks): values repeat.
       case "step": return p.type === "number" && p.integer && !p.id && p.levels >= 3 && p.levels <= 0.5 * (p.rows - p.missing);
@@ -312,6 +325,16 @@
     const held = (x) => Object.prototype.hasOwnProperty.call(prefs, x.f) && x.cands &&
       [...x.cands, ...extraOf(x.spec)].includes(prefs[x.f]);
     const used = new Set(all.filter((x) => held(x) && prefs[x.f] != null && prefs[x.f] !== "count").map((x) => prefs[x.f]));
+    // An optional grouping (a line per series) where the other keys of the groupby, picked
+    // already, tell every row apart (one row per date) splits nothing: it is left out
+    // unless chosen in the mapper.
+    const splits = (f, spec) => {
+      if (!spec.optional || !roles.agg || !roles.agg.by.includes(f)) return true;
+      const others = roles.agg.by.filter((g) => g !== f && fields[g] && fields[g].col != null && fields[g].col !== "count");
+      if (!others.length) return true;
+      const rows = mappedRows(table, Object.fromEntries(others.map((g) => [g, fields[g].col])));
+      return new Set(rows.map((o) => keyOf(o, others))).size < rows.length;
+    };
     for (const { f, spec, cands } of all) {
       if (spec.many) {
         const cols = prof.filter((p) => score(spec, p) >= 0 && !p.year).map((p) => p.name);
@@ -323,7 +346,7 @@
       let col;
       if (held({ f, spec, cands })) col = prefs[f];
       else {
-        col = cands.find((c) => !used.has(c)) ?? null;
+        col = splits(f, spec) ? cands.find((c) => !used.has(c)) ?? null : null;
         if (col == null && spec.optional) col = spec.optional === "count" ? "count" : null;
         if (col != null && col !== "count") used.add(col);
       }
@@ -422,7 +445,9 @@
   // name column and numbers make ranked bars, not one colour per point. And when the
   // file's only categories are names (text, one row per value: cities, models), a chart
   // that draws the names comes first: they are what the reader will look for, and a
-  // correlation heatmap of the numbers would drop them.
+  // correlation heatmap of the numbers would drop them. Then a chart that draws a date
+  // column along its axis: a file with dates is read over time (a band of temperature
+  // against whole millimetres of rain would drop them).
   function best(entries, fits, table) {
     const prof = (c) => table.profile.find((p) => p.name === c);
     const names = new Set(table.profile.filter((p) => p.type === "text" && distinct(p)).map((p) => p.name));
@@ -431,16 +456,17 @@
     entries.forEach((e, k) => {
       const pl = fits.get(e.id);
       if (!pl || !pl.ok) return;
-      let used = 0, named = false;
+      let used = 0, named = false, dated = false;
       for (const x of Object.values(pl.fields)) {
         if (x.many) { used += x.col.length; continue; }
         if (x.col == null || x.col === "count") continue;
         const p = prof(x.col);
         if (x.spec.optional && String(x.spec.type).split("|").includes("label") && p && distinct(p)) continue;
         if (names.has(x.col)) named = true;
+        if (p && p.type === "date") dated = true;
         used++;
       }
-      const s = (byName && named ? 100000 : 0) + used * 100 - k;
+      const s = (byName && named ? 100000 : 0) + (dated ? 50000 : 0) + used * 100 - k;
       if (s > topScore) { topScore = s; top = e; }
     });
     return top;
@@ -567,6 +593,7 @@
       L.push(`p0, p1 = periods[0], periods[-1]`);
       L.push(`df = df[df[${py(f)}].isin([p0, p1])]  # the first and last ${f}`);
     }
+    let grouped = false;
     if (r.agg) {
       const by = r.agg.by.filter((f) => pl.pick[f] != null || pl.fields[f]);
       const outs = Object.entries(r.agg).filter(([k]) => !["by", "always", "where"].includes(k));
@@ -581,8 +608,13 @@
           ? `# Several rows per ${what}: the ${outs.map(([, v]) => fn(v)).join(", ").replace(/, ([^,]*)$/, " and $1")} of each.`
           : `# Several rows per ${what}: the ${fn(outs[0][1])} of each (or ${ALT[fn(outs[0][1])] || '"mean"'}).`);
         L.push(`df = df.groupby(${by.length > 1 ? `[${by.map(py).join(", ")}]` : py(by[0])}, as_index=False).agg(${named})`);
+        grouped = true;
       }
     }
+    // A line joins its rows in file order: rows the groupby did not sort (one per time, as
+    // taxi rides are) go in date order.
+    const dated = Object.entries(pl.fields).find(([, x]) => !x.many && x.col != null && x.col !== "count" && String(x.spec.type).split("|")[0] === "date");
+    if (dated && !grouped) L.push(`df = df.sort_values(${py(dated[0])})  # in date order: a line joins its rows as they come`);
     if (r.wide) {
       const item = Object.keys(pl.fields).find((f) => f !== r.ends && f !== "value");
       L.push(`df = df.pivot(index=${py(item)}, columns=${py(r.ends)}, values="value").dropna().reset_index()`);
@@ -768,6 +800,7 @@
   const ERRORS = {
     large: "Over 2 MB: try a smaller file.",
     junk: "No header and rows found.",
+    nochart: "No chart here can draw this file.",   // the words land() failing says
     ragged: "Some rows have more cells than the header.",
     unreadable: "Could not read that file.",
   };

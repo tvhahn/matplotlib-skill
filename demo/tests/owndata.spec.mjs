@@ -48,10 +48,22 @@ const FILES = {
   // review's file): ranked bars of visitors by city, never visitors as a category.
   "my.csv": 'city,visitors,rating\nVancouver,1200,4.5\nVictoria,800,4.1\nKelowna,450,3.9\nNanaimo,300,3.7\n"Prince <b>George</b>",220,3.2\n',
 };
+// The third review's edge cases. One column of whole numbers counting up (an id when a
+// file has other columns; here the only data, so a histogram); a date and one value per
+// week; 60 days of weather whose rain is whole millimetres (never the lines' series).
+const dates = (n, step) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i * step)).toISOString().slice(0, 10));
+FILES["count.csv"] = "n\n" + Array.from({ length: 24 }, (_, i) => i + 1).join("\n") + "\n";
+FILES["weekly.csv"] = "date,sales\n" + dates(40, 7).map((d, i) => `${d},${100 + 3 * i + ((i * 37) % 23) - 11}`).join("\n") + "\n";
+FILES["daily.csv"] = "date,temp_c,rain_mm\n" + dates(60, 1).map((d, i) => `${d},${(4 + i / 10 + ((i * 53) % 17) / 4 - 2).toFixed(1)},${(i * 29) % 7 < 3 ? 0 : (i * 31) % 13}`).join("\n") + "\n";
+// The review's six-row file (ts.csv): rain in whole mm, five values in six rows.
+const SIX = "date,temp_c,rain_mm\n2026-01-01,3.1,2\n2026-01-02,4.0,0\n2026-01-03,2.2,11\n2026-01-04,5.5,0\n2026-01-05,6.1,3\n2026-01-06,1.0,8\n";
 for (const f of ["tips.csv", "penguins.csv", "mpg.csv", "gapminder.csv", "stocks.csv", "iowa_electricity.csv", "titanic.csv"]) FILES[f] = pub(f);
 // Shapes no public table has: predictions (confusion matrix, calibration), named
 // min/max/avg columns (the lollipop), long labels (kept off charts with labels along x).
 for (const f of ["global_temp.csv", "fmri.csv"]) FILES[f] = pub(f);
+// Dated rows, one per time: the line chart takes no series and sorts them (taxi rides come
+// in no order); both land there from the Atlas.
+for (const f of ["seattle_weather.csv", "taxis.csv"]) FILES[f] = pub(f);
 const pre = (rel) => readFileSync(join(REPO, "data", "raw", "precomputed", rel), "utf8");
 FILES["penguins_predictions.csv"] = pre("p13/penguins_predictions.csv");
 FILES["breast_cancer_predictions.csv"] = pre("p13/breast_cancer_predictions.csv");
@@ -424,7 +436,7 @@ for (const [name, text] of Object.entries(FILES)) {
     }
     console.log(`${name}: ${out.map((o) => `${o.id} ${o.ok ? `E${o.counts.ERROR}` : `FAIL ${o.error}`}`).join(", ")}`);
     expect(out.length).toBeGreaterThan(0);
-    const must = { "penguins_predictions.csv": "P13-penguins", "breast_cancer_predictions.csv": "P13-cancer", "glue.csv": "P5-classifiers", "global_temp.csv": "P3-temp", "fmri.csv": "P12-fmri" }[name];
+    const must = { "penguins_predictions.csv": "P13-penguins", "breast_cancer_predictions.csv": "P13-cancer", "glue.csv": "P5-classifiers", "global_temp.csv": "P3-temp", "fmri.csv": "P12-fmri", "count.csv": "other-diamonds", "weekly.csv": "other-stocks", "daily.csv": "other-stocks" }[name];
     if (must) expect(out.map((o) => o.id)).toContain(must);
     for (const o of out) {
       expect(o.ok, `${name} on ${o.id}: ${o.error}`).toBe(true);
@@ -1023,6 +1035,117 @@ test("core: a name column and numbers land on ranked bars; an all-distinct whole
       expect(f2.get(to.id).pick).toEqual({ category: "city", value: "visitors" });
     }
   }
+});
+
+// The third review's edge cases. One column of numbers is a histogram (1..n too: a count
+// is an id only beside other columns). One column of text has a header and rows: refused
+// as "no chart", not as junk. A file with dates lands on the line chart from anywhere, and
+// a whole-number measure (rain_mm, mostly distinct or named with a unit) is never its
+// series, nor any chart's category; with one row per date there is no series at all.
+test("core: one number column is a histogram, one text column no chart; dates land on lines, no number as the series", () => {
+  const C = core();
+  const plate = PLAYABLE.find((e) => e.kind === "plate");
+  const lines = PLAYABLE.find((e) => e.id === "other-stocks");
+  const fitsOf = (text) => {
+    const t = C.parse(text);
+    expect(t.error, text.slice(0, 40)).toBeUndefined();
+    return { t, fits: new Map(PLAYABLE.map((e) => [e.id, C.plan(e, t, {})])) };
+  };
+  for (const text of [FILES["count.csv"], "height_cm\n170\n182\n165\n170\n199\n158\n175\n", "value\n3.2\n4.1\n5.0\n2.2\n"]) {
+    const { t, fits } = fitsOf(text);
+    expect(t.profile[0]).toMatchObject({ type: "number", id: false });
+    for (const from of [HERO, plate, lines]) expect(C.land(PLAYABLE, fits, t, from)?.id, `${t.names[0]} from ${from.id}`).toBe("other-diamonds");
+    expect(fits.get("other-diamonds").pick).toEqual({ value: t.names[0] });
+  }
+  // A column called id stays an id: no chart draws it (the page says so).
+  const ids = fitsOf("id\n1\n2\n3\n4\n5\n6\n7\n");
+  expect(C.land(PLAYABLE, ids.fits, ids.t, HERO)).toBe(null);
+  expect(C.parse("name\nA\nB\n").error).toBe("nochart");
+  expect(C.parse(JUNK).error).toBe("junk");
+  // The six-row file, the same with rain 0, 0, 2, 0, 2, 8 (three values: rain_mm names a
+  // unit), 60 days, 40 weeks: the line chart from anywhere, one line of the first measure.
+  const SIX3 = "date,temp_c,rain_mm\n2026-01-01,3.1,0\n2026-01-02,4.0,0\n2026-01-03,2.2,2\n2026-01-04,5.5,0\n2026-01-05,6.1,2\n2026-01-06,1.0,8\n";
+  for (const [text, value] of [[SIX, "temp_c"], [SIX3, "temp_c"], [FILES["daily.csv"], "temp_c"], [FILES["weekly.csv"], "sales"]]) {
+    const { t, fits } = fitsOf(text);
+    for (const from of [HERO, plate, lines]) {
+      const to = C.land(PLAYABLE, fits, t, from);
+      expect(to && to.id, `${t.names.join(",")} (${t.rows} rows) from ${from.id}`).toBe("other-stocks");
+      expect(fits.get(to.id).pick).toEqual({ date: "date", series: null, value });
+    }
+    for (const [id, pl] of fits) {
+      if (!pl.fields) continue;
+      for (const [f, x] of Object.entries(pl.fields)) {
+        if (String(x.spec.type).split("|").includes("label")) expect(x.col, `${id} ${f}`).not.toBe("rain_mm");
+      }
+    }
+  }
+  // Dates that repeat across a column keep it as the series (the stocks, by symbol).
+  const st = fitsOf(FILES["stocks.csv"]);
+  expect(st.fits.get("other-stocks").pick).toEqual({ date: "date", series: "symbol", value: "price" });
+  // The line chart's code shortens its date labels, so days and weeks do not collide.
+  const { t, fits } = fitsOf(FILES["daily.csv"]);
+  const template = readFileSync(join(OUT, "matplotlib-demo", lines.roles.script), "utf8");
+  const { code } = C.build(fits.get("other-stocks"), t, lines, template, "daily.csv");
+  expect(code).toContain("ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))  # your data: short date labels");
+  expect(code).not.toContain('"series": src[');
+  // Rows one per time, in no order (taxi rides): from the Atlas, the line chart, no
+  // series, the rows sorted by date before the template joins them.
+  for (const [name, date] of [["taxis.csv", "pickup"], ["seattle_weather.csv", "date"]]) {
+    const f = fitsOf(FILES[name]);
+    const to = C.land(PLAYABLE, f.fits, f.t, plate);
+    expect(to && to.id, name).toBe("other-stocks");
+    expect(f.fits.get("other-stocks").pick).toMatchObject({ date, series: null });
+    const built = C.build(f.fits.get("other-stocks"), f.t, lines, template, name).code;
+    expect(built).toContain('df = df.sort_values("date")  # in date order');
+  }
+  // Repeated dates are averaged by the groupby, which sorts them: no second sort.
+  const rep = fitsOf("date,value\n2026-01-02,1\n2026-01-01,3\n2026-01-02,2\n");
+  const repCode = C.build(rep.fits.get("other-stocks"), rep.t, lines, template, "rep.csv").code;
+  expect(repCode).toContain('df = df.groupby(["series", "date"], as_index=False)');
+  expect(repCode).not.toContain('df = df.sort_values("date")');
+});
+
+// The same, live: dates dropped on the hero draw the line chart (one line, short date
+// labels), a second dated file stays on it, one column of numbers moves to the histogram,
+// and one column of text is refused in the words the page already has.
+test("desktop: dates draw the line chart with short date labels; one number column draws a histogram", async ({ browser }) => {
+  test.setTimeout(LIVE_MS + 180000);
+  const { ctx, page, errors } = await open(browser, DESKTOP);
+  await page.evaluate(() => window.Playground.ensureLive("test"));
+  await page.waitForFunction(() => document.documentElement.dataset.live === "1", null, { timeout: LIVE_MS });
+  for (const name of ["weekly.csv", "daily.csv"]) {
+    await nextDraw(page, "other-stocks");
+    await drag(page, name, FILES[name]);
+    await release(page);
+    const d = await drawn(page);
+    expect(d.ok, `${name}: ${d.error}`).toBe(true);
+    expect(d.entry).toBe("other-stocks");
+    expect(d.counts.ERROR).toBe(0);
+    const code = await page.evaluate(() => window.Playground.text("skill"));
+    expect(code).toContain('"date": pd.to_datetime(src["date"], errors="coerce")');
+    expect(code).toContain("# no series column chosen: one");
+    expect(code).toContain("mdates.ConciseDateFormatter(");
+    await expect(page.locator("#od-map .od-msg")).toBeHidden();
+    await shot(page, `dates-${name.replace(".csv", "")}`);
+  }
+  await nextDraw(page, "other-diamonds");
+  await drag(page, "count.csv", FILES["count.csv"]);
+  await release(page);
+  const h = await drawn(page);
+  expect(h.ok, h.error).toBe(true);
+  expect(h.entry).toBe("other-diamonds");
+  expect(h.counts.ERROR).toBe(0);
+  expect(h.counts.WARN).toBe(0); // the median label clear of a bin that reaches the top
+  const code = await page.evaluate(() => window.Playground.text("skill"));
+  expect(code).toContain('df = pd.DataFrame({"value": src["n"]}).dropna()');
+  expect(code).toContain('"Distribution of N"');
+  await expect(page.locator("#od-map .od-file")).toHaveText("count.csv · 24 rows");
+  await shot(page, "one-number-column");
+  await page.evaluate(() => window.OwnData.useText("name\nA\nB\n", "names.csv"));
+  await expect(page.locator("#od-map .od-msg")).toHaveText("No chart here can draw this file.");
+  expect(await page.evaluate(() => window.Playground.entry().id)).toBe("other-diamonds");
+  expect(errors).toEqual([]);
+  await ctx.close();
 });
 
 // The same file dropped on the Atlas before Python starts and after: the same chart, the

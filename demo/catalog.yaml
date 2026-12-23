@@ -1978,6 +1978,8 @@ entries:
       replace:
         - {old: '"Chart Title"', new: '"<Mean><Value> over Time"', count: 1, note: title from your columns}
         - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        # Days or weeks would print a full date per tick, side by side: short labels instead.
+        - {old: 'ax.grid(axis="x", visible=False)', new: "ax.grid(axis=\"x\", visible=False)\nimport matplotlib.dates as mdates\nax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))", count: 1, note: short date labels that fit any span of your dates}
     substitutions:
       - old: 'pd.read_csv("data.csv", parse_dates=["date"])'
         new: 'pd.read_csv("data.csv").rename(columns={"symbol": "series", "price": "value"}).assign(date=lambda d: pd.to_datetime(d["date"], format="%b %d %Y"))'
@@ -2060,6 +2062,8 @@ entries:
       replace:
         - {old: '"Chart Title"', new: '"Distribution of <Value>"', count: 1, note: title from your columns}
         - {old: '"Value (units)"', new: '"<value>"', count: 1, note: axis label from your columns}
+        # A few dozen values fill a bin to the top of the axes, where the median label sits.
+        - {old: 'med = values.median()', new: "ax.set_ylim(top=ax.get_ylim()[1] * 1.15)\nmed = values.median()", count: 1, note: headroom so the median label sits clear of the bars}
     substitutions:
       - old: 'pd.read_csv("data.csv")["value"]'
         new: 'pd.read_csv("data.csv")["price"]'
