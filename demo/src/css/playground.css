@@ -71,7 +71,12 @@ html:not(.no-js) #playground[data-shelf="everyday"] .thumb[data-shelf="atlas"] {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
   clip-path: inset(50%); pointer-events: none;
 }
-#playground .thumb:hover .thumb-label, #playground .thumb:focus-visible .thumb-label { clip-path: none; }
+/* On hover or focus the label shows whole: as wide as its words, over its neighbours
+   (a portrait thumbnail is 3rem wide, too narrow for "Connected path"). */
+#playground .thumb:hover .thumb-label, #playground .thumb:focus-visible .thumb-label {
+  clip-path: none; right: auto; z-index: 2; min-width: 100%; width: max-content; max-width: 14rem;
+  overflow: visible; text-overflow: clip;
+}
 #playground .thumb:hover .thumb-img { opacity: 1; }
 #playground .thumb[aria-pressed="true"] .thumb-img { opacity: 1; outline: 2px solid var(--pg-lamp); outline-offset: 2px; }
 #playground .thumb:focus-visible { outline: none; }
@@ -231,15 +236,20 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
   font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.25rem; color: var(--pg-dim);
 }
 #playground .live-chip { color: var(--pg-ok); }
-
-
-#playground .presets {
-  display: flex; align-items: center; gap: 0.75rem; margin-top: 0.625rem;
-  overflow-x: auto; padding: 2px 2.5rem 2px 2px; scrollbar-width: thin;
-  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+/* A pressed chip's hint (app.js applyPreset) reads as a sentence, not a status. */
+#playground .run-state.hint { color: var(--pg-ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.8125rem; }
+/* "your edits": bring back what a link replaced (share.js); shown only then. */
+#playground .link-prior {
+  margin: 0.25rem 0 0; padding: 0.125rem 0.5rem; border: 1px solid var(--pg-hair); background: transparent;
+  color: var(--pg-ink); font-family: var(--pg-mono); font-size: 0.75rem;
 }
-#playground .presets-head { flex: none; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-dim); }
-#playground .preset-list { display: flex; gap: 0.5rem; }
+#playground .link-prior:hover { color: var(--pg-strong); border-color: var(--pg-lamp); }
+
+
+/* The chips wrap: a third one goes to a second line rather than under a fade. */
+#playground .presets { display: flex; align-items: flex-start; gap: 0.75rem; margin-top: 0.625rem; padding: 2px; }
+#playground .presets-head { flex: none; font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.75rem; color: var(--pg-dim); }
+#playground .preset-list { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
 #playground .preset { flex: none; white-space: nowrap; background: transparent; }
 
 /* --- output: the chart panel, one row under it ------------------------------ */
@@ -271,11 +281,25 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .out.running .pg-matte img { opacity: 0.6; }
 #playground .run-state[data-state="pending"] { color: var(--pg-lamp); letter-spacing: 0.2em; }
 #playground .out.stale .pg-matte img { opacity: 0.35; filter: grayscale(0.6); }
+/* A failed draw names itself on the panel, over the dimmed last good chart (app.js
+   showError); the traceback stays under the row. */
+#playground .out-msg {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.625rem 0.875rem;
+  background: rgb(14 21 29 / 0.88); color: var(--pg-err);
+  font-family: var(--pg-mono); font-size: 0.8125rem; line-height: 1.4;
+}
+#playground .run-state[data-state="error"] { color: var(--pg-err); }
 
-#playground .out-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
+/* At 1440 the row holds the switch, the badge, proof and the downloads on one line
+   (measured: 585 of 593 px on an Everyday chart with the switch); it wraps only on
+   narrower screens. */
+#playground .out-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.625rem; margin-top: 0.75rem; }
+/* Wide, the row never wraps: a long form name gives way instead (flex items shrink only
+   within a line, so a wrapping row would break before the name could shrink). */
+@media (min-width: 1280px) { #playground .out-row { flex-wrap: nowrap; } }
 #playground .switch { display: inline-flex; border: 1px solid var(--pg-hair); }
 #playground .sw {
-  padding: 0.3125rem 0.625rem; border: 0; background: transparent; color: var(--pg-dim);
+  padding: 0.3125rem 0.5rem; border: 0; background: transparent; color: var(--pg-dim);
   font-family: var(--pg-mono); font-size: 0.75rem; line-height: 1.25rem;
 }
 #playground .sw + .sw { border-left: 1px solid var(--pg-hair); }
@@ -285,7 +309,13 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
    word to a line; the row wraps instead. */
 #playground .count { flex: none; white-space: nowrap; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-ok); }
 #playground .count.dirty { color: var(--pg-err); }
-#playground .downloads { flex: none; margin-left: auto; display: flex; gap: 0.75rem; }
+#playground .count.warned { color: var(--pg-warn); }
+/* Warnings alone show their lines while the badge is pointed at or focused. */
+#playground .issues.on-ask { display: none; }
+#playground:has(#check-count:hover, #check-count:focus) .issues.on-ask { display: block; }
+#playground .count[tabindex] { cursor: help; }
+#playground .count[tabindex]:focus-visible { outline: 1px solid var(--pg-warn); outline-offset: 3px; }
+#playground .downloads { flex: none; margin-left: auto; display: flex; gap: 0.5rem; }
 #playground .out-row > .dl { flex: none; }
 #playground .dl {
   padding: 0.25rem 0; border: 0; background: transparent; color: var(--color-steel-300, #cbd5e1);
@@ -319,8 +349,24 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 /* --- narrower screens: one column, the chart above the code ---------------- */
 @media (max-width: 899px) {
   /* One column, the chart first and large, then its row, then the code. */
-  #playground .bench { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "fig-foot" "code" "code-foot"; }
-  #playground .out-foot { margin-bottom: 1.25rem; }
+  /* The chips (and the run line, under them) come before the code: the first screen
+     shows that the figure is code to play with. */
+  /* The row under the chart's own lines (its use, the row) come first, then the chips
+     and the run line, the code, and last what the checker and Python said at length
+     (the run line and the panel already name an error in one line). */
+  #playground .bench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "fig" "use" "row" "code-foot" "code" "issues" "timing" "err" "stdout";
+  }
+  #playground .out-foot { display: contents; }
+  #playground .pg-use { grid-area: use; }
+  #playground .out-row { grid-area: row; margin-bottom: 0.75rem; }
+  #playground .issues { grid-area: issues; }
+  #playground .timing { grid-area: timing; }
+  #playground .run-error { grid-area: err; }
+  #playground .stdout { grid-area: stdout; }
+  #playground .code-foot { display: flex; flex-direction: column; margin-bottom: 0.75rem; }
+  #playground .code-foot .presets { order: -1; margin-top: 0; }
   #playground .editor { flex: none; height: clamp(18rem, 52vh, 34rem); }
   /* The panel hugs the picture (its width and height attributes give the shape before it
      loads); a very tall page stops at 72% of the screen and sits on its ground. */

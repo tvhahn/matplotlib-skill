@@ -233,7 +233,7 @@ async function cdnFile(req) {
 }
 
 async function ownFile(req) {
-  if (navBuild && navBuild !== BUILD) return network(req); // another build's page
+  if (navBuild && navBuild !== BUILD) return network(ownRequest(req)); // another build's page: revalidated
   const path = ownPath(req.url);
   const t = path ? await trusted() : null;
   const want = t && t.files.get(path);

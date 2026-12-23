@@ -114,8 +114,9 @@ def adapt_line(code):
     backticks, names that a module-level statement assigns (`FIRST`, `TOP`), this is the
     line of the earliest such assignment (any of them, not the first one named); a bare
     word in capitals that a module-level statement assigns (WINDOW) counts too. Otherwise
-    it is the first module-level statement after the docstring that is not an import
-    (for most plates that is `ROOT = Path(__file__)...`). A def or class does not count
+    it is the first module-level statement after the docstring that is not an import nor
+    the one that finds the repo from `__file__` (`ROOT = Path(__file__)...`), an
+    assignment when there is one (not the loop that registers the fonts). A def or class does not count
     as an assignment; a statement over several lines counts from its first line.
     """
     tree = ast.parse(code)
@@ -130,7 +131,12 @@ def adapt_line(code):
     if named:
         return min(named)
     body = tree.body[1:] if ast.get_docstring(tree) is not None else tree.body
-    rest = [n for n in body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+    # Not an import, and not the line that finds the repo from __file__ (its number is a
+    # scrub handle that only breaks the plate: parents[3]).
+    rest = [n for n in body if not isinstance(n, (ast.Import, ast.ImportFrom))
+            and "__file__" not in ast.unparse(n)]
+    # A constant first (an assignment), before a loop that registers the fonts.
+    rest = [n for n in rest if isinstance(n, (ast.Assign, ast.AnnAssign))] or rest
     if not rest:
         raise BuildError("a plate with nothing but imports after its docstring")
     return rest[0].lineno

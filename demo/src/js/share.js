@@ -111,7 +111,9 @@
     for (const f of FILES) {
       if (typeof kept[f] === "string" && (!rec || fileApplies(rec, f)) && (!orig || kept[f] !== orig[f])) changed[f] = kept[f];
     }
-    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed });
+    // link: the texts came from a link and have not been run yet (app.js distrust): a
+    // reload brings them back held, as the link opened them.
+    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed, ...(P.untrusted(entry) ? { link: true } : {}) });
     else store.del(`edits:${entry}`);
   }
   async function flush() {
@@ -138,18 +140,28 @@
   let linkTarget = null;        // an entry a link is opening: its kept edits are not applied
   P.on("text", ({ entry, file, value, source }) => {
     if (source === "session") return;
+    // The address bar's link (no clipboard) is out of date once the code changes again.
+    if (source !== "link" && location.hash.startsWith(HASH) && store.get("own-hash") === location.hash) { dropHash(); store.del("own-hash"); }
     if (source === "reset") {
       if (pending.has(entry)) delete pending.get(entry)[file];
       store.del(`edits:${entry}`);
+      store.del(`prior:${entry}`);
+      if (entry === P.entry().id) priorBtn.hidden = true;
       if (linked === entry) showLinked(null);
       return;
     }
     if (typeof value === "string") queueSave(entry, file, value);
   });
+  // Run pressed on a link's code: the kept copy is the visitor's now.
+  P.on("trust", ({ entry }) => {
+    const kept = store.get(`edits:${entry}`);
+    if (kept && kept.link) { delete kept.link; store.set(`edits:${entry}`, kept); }
+  });
   P.on("entry", ({ id, rec }) => {
     if (id === config.hero) store.del("open"); else store.set("open", id);
     strip.sync(true);
     if (linked && linked !== id) showLinked(null);
+    showPrior();
     if (restored.has(id) || linkTarget === id) return;
     restored.add(id);
     const kept = store.get(`edits:${id}`);
@@ -157,6 +169,7 @@
     const files = FILES.filter((f) => kept.files[f] !== undefined && fileApplies(rec, f));
     // All or nothing: code written for a file never comes back without that file.
     if (files.some((f) => typeof kept.files[f] !== "string" || kept.files[f].length > MAX_KEEP)) { store.del(`edits:${id}`); return; }
+    if (kept.link) P.distrust(id); // still the link's code, never run: held as it was
     for (const f of files) {
       const v = kept.files[f];
       const now = P.text(f);
@@ -238,8 +251,34 @@
     dirty.classList.toggle("linked", !!id);
     dirty.title = id ? "Edited: opened from a link" : "Edited";
     if (dirtyText) dirtyText.textContent = id ? "edited, opened from a link" : "edited";
-    run.classList.toggle("nudge", !!id && !P.isLive());
+    run.classList.toggle("nudge", !!id && (!P.isLive() || P.untrusted(id)));
   }
+  // A link opened over edits of the same chart keeps them recoverable: they move to
+  // "mpl-demo:prior:<id>" and a button in the run line ("your edits") brings them back
+  // (held again if they were a link's code that was never run).
+  const priorBtn = document.createElement("button");
+  priorBtn.type = "button";
+  priorBtn.className = "link-prior";
+  priorBtn.textContent = "your edits";
+  priorBtn.title = "Bring back your edits of this chart, from before the link";
+  priorBtn.hidden = true;
+  $("run-state").after(priorBtn);
+  const showPrior = () => { const id = P.entry().id; priorBtn.hidden = !store.get(`prior:${id}`); };
+  priorBtn.addEventListener("click", () => {
+    const id = P.entry().id;
+    const prior = store.get(`prior:${id}`);
+    store.del(`prior:${id}`);
+    priorBtn.hidden = true;
+    if (!prior || !prior.files) return;
+    if (prior.link) P.distrust(id); else P.trust(id);
+    for (const f of FILES) {
+      const v = prior.files[f];
+      if (typeof v === "string" && P.text(f) !== v) P.setText(f, v, { mark: changedLines(P.text(f), v), source: "prior" });
+    }
+    showLinked(null);
+    document.documentElement.dataset.link = "prior";
+  });
+
   async function openLink() {
     const st = await decodeHash(location.hash);
     if (!st) { if (location.hash.startsWith(HASH)) dropHash(); return false; }
@@ -247,9 +286,23 @@
     const rec = playableRec(st.e);
     if (!rec) { dropHash(); return false; }
     linkTarget = rec.id;
+    const edits = FILES.some((f) => fileApplies(rec, f) && typeof st.files[f] === "string");
     try {
+      // Held before any of its text is set: nothing draws a link's code until Run.
+      if (edits) P.distrust(rec.id);
       if (P.entry().id !== rec.id && !(await P.selectEntry(rec.id))) return false;
       const orig = await originals(rec);
+      // What the visitor had here (typed this visit, or kept from before a reload).
+      const kept = store.get(`edits:${rec.id}`);
+      const had = {};
+      for (const f of FILES) {
+        if (!fileApplies(rec, f)) continue;
+        const now = P.text(f);
+        const v = typeof now === "string" ? now : kept && kept.files && kept.files[f];
+        if (typeof v === "string" && v !== orig[f]) had[f] = v;
+      }
+      const differs = Object.keys(had).some((f) => had[f] !== (st.files[f] ?? orig[f]));
+      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(kept && kept.link ? { link: true } : {}) });
       for (const f of FILES) {
         if (!fileApplies(rec, f)) continue;
         const want = st.files[f] ?? orig[f];
@@ -257,8 +310,10 @@
       }
       restored.add(rec.id);
       const edited = FILES.some((f) => fileApplies(rec, f) && P.text(f) !== orig[f]);
+      if (!edited) P.trust(rec.id);
       showLinked(edited ? rec.id : null);
       document.documentElement.dataset.link = edited ? "edited" : "entry";
+      showPrior();
       dropHash();
       return true;
     } catch { return false; } finally { linkTarget = null; }
@@ -325,12 +380,19 @@
       await navigator.clipboard.writeText(res.url);
       flash(["copied", carried(res)].filter(Boolean).join(", "), true);
     } catch {
-      history.replaceState(history.state, "", res.url); // the address bar holds it
+      // No clipboard (plain http): the address bar holds it. The tab notes that this hash
+      // is its own, so a reload restores the kept edits, not the link's older copy.
+      history.replaceState(history.state, "", res.url);
+      store.set("own-hash", location.hash);
       flash(["in address bar", carried(res)].filter(Boolean).join(", "));
     }
   });
 
   // ---------------------------------------------------------------- start: link, else session
+  // A hash this tab put in its own address bar (no clipboard) is not a link to open.
+  const ownHash = location.hash.startsWith(HASH) && store.get("own-hash") === location.hash;
+  if (ownHash) dropHash();
+  store.del("own-hash");
   if (location.hash.startsWith(HASH)) openLink();
   else if (store.any()) {
     const open = store.get("open"); // read now: the first "entry" event rewrites it
@@ -407,7 +469,7 @@
     paint();
     if (state === "done" && step >= steps) endLoad(true);
   });
-  P.on("live", () => { endLoad(true); run.classList.remove("nudge"); });
+  P.on("live", () => { endLoad(true); if (!P.untrusted()) run.classList.remove("nudge"); });
   // ensureLive() sets html[data-py-start] before the manifest and worker are fetched:
   // the bar starts at once. A failed start ends in #run-state[data-state="failed"].
   new MutationObserver(() => { if (document.documentElement.dataset.pyStart && !P.isLive()) startLoad(); })

@@ -188,7 +188,11 @@ main > section[id] {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: rgb(17 24 39 / 0.8);
+  /* 0.94, not the blog's 0.8: the blur did not render in Chromium 160 on marlin, headed
+     or headless (Dec 23, 2026: text behind the bar stayed sharp even at 0.5), and at 0.8 a
+     pale figure and the code's tab labels read through behind the site name. Nearly
+     opaque, the bar looks the same where the blur works and stays readable where not. */
+  background-color: rgb(17 24 39 / 0.94);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }

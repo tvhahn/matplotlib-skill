@@ -38,7 +38,7 @@
         <pre class="gutter" id="gutter" aria-hidden="true"></pre>
         <div class="ed-wrap">
           <pre class="hl" id="hl" aria-hidden="true"></pre>
-          <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
+          <textarea id="code" class="code" data-first-line="{{HERO_ADAPT_LINE}}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Chart code. Ctrl or Command plus Enter runs it. Alt plus Up or Down changes the number, palette or True or False at the cursor; Alt plus Enter picks a colour or palette. Escape, then Tab, leaves the editor.">{{SKILL_CODE}}</textarea>
         </div>
       </div>
       <div id="scrub-tip" class="scrub-tip" aria-hidden="true" hidden></div>
@@ -60,18 +60,20 @@
       <div class="pg-matte">
         <img id="out-img" src="{{SKILL_SRC}}" width="{{SKILL_W}}" height="{{SKILL_H}}" alt="{{SKILL_ALT}}" fetchpriority="high">
         <span class="draw-bar" aria-hidden="true"></span>
+        <p id="out-msg" class="out-msg" aria-hidden="true" hidden></p>
       </div>
       <figcaption class="visually-hidden">Output of <span id="out-label">{{SKILL_TAB}}</span></figcaption>
     </figure>
     <div class="out-foot">
+      <p class="pg-use" tabindex="0" title="{{HERO_USE}}"{{HERO_FORM_HIDDEN}}>{{HERO_USE}}</p>
       <div class="out-row">
         <button type="button" class="full-open" aria-haspopup="dialog" aria-label="Full size" title="Full size"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
-        <span class="pg-form"{{HERO_FORM_HIDDEN}}>{{HERO_FORM}}</span>
+        <span class="pg-form" title="{{HERO_FORM}}"{{HERO_FORM_HIDDEN}}>{{HERO_FORM}}</span>
         <div id="switch" class="switch" role="group" aria-label="Show"{{BEFORE_HIDDEN}}>
           <button type="button" id="show-skill" class="sw" data-file="skill" aria-pressed="true">With the skill</button>
           <button type="button" id="show-before" class="sw" data-file="before" aria-pressed="false">Plain matplotlib</button>
         </div>
-        <span id="check-count" class="count" title="Result of the skill's check_figure.py">{{SKILL_BADGE}}</span>
+        <span id="check-count" class="count{{BADGE_CLASS}}"{{BADGE_TABINDEX}} aria-describedby="issues" title="Result of the skill's check_figure.py">{{SKILL_BADGE}}</span>
         <span class="downloads" role="group" aria-label="Download">
           <button type="button" id="dl-png" class="dl" title="Download the chart as PNG" disabled>png</button>
           <button type="button" id="dl-svg" class="dl" title="Download the chart as SVG" disabled{{SVG_HIDDEN}}>svg</button>
@@ -79,10 +81,10 @@
           <button type="button" id="dl-data" class="dl" title="Download the data"{{DL_DATA_HIDDEN}}>{{DATA_NAME}}</button>
         </span>
       </div>
-      <ul class="issues" id="issues"{{ISSUES_HIDDEN}}>{{SKILL_ISSUES}}</ul>
+      <ul class="issues{{ISSUES_CLASS}}" id="issues"{{ISSUES_HIDDEN}}>{{SKILL_ISSUES}}</ul>
       <p id="timing" class="timing"><span id="live-chip" class="live-chip" hidden>live</span><span id="timing-ms"></span></p>
       <div id="run-error" class="run-error" role="alert" hidden>
-        <p class="err-head" id="err-head"></p>
+        <p class="err-head visually-hidden" id="err-head"></p>
         <pre id="err-tb" class="err-tb"></pre>
       </div>
       <details id="stdout-box" class="stdout" hidden>

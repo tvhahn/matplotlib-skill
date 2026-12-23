@@ -1,4 +1,4 @@
-// The proof control: the word "proof", after the downloads. Like png it needs a live
+// The proof control: the word "proof", a small button beside the checker's badge. Like png it needs a live
 // draw, so it follows #dl-png's disabled state. Its first press loads proof-sheet.js
 // (the dialog and its styles, kept out of the first view), then every press opens it:
 // the skill's proof sheet of the chart on view, built by the skill's own proof.py.
@@ -11,13 +11,15 @@
   const btn = document.createElement("button");
   btn.type = "button";
   btn.id = "dl-proof";
-  btn.className = "dl";
+  btn.className = "proof-btn";
   btn.textContent = "proof";
   btn.title = "Proof sheet: phone width, greyscale, colour-blind, the busiest regions at full size, and every number printed";
   btn.setAttribute("aria-haspopup", "dialog");
   const follow = () => { btn.disabled = png.disabled; };
   follow();
-  (png.closest(".downloads") || png).after(btn);
+  // Beside the checker's badge: the proof is the rest of the check.
+  const badge = document.getElementById("check-count");
+  (badge || png.closest(".downloads") || png).after(btn);
   new MutationObserver(follow).observe(png, { attributes: true, attributeFilter: ["disabled"] });
 
   let loading = null;

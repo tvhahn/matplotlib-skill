@@ -954,7 +954,7 @@ real_outputs:
     caption: Precision-recall and ROC curves for breast cancer classification, five folds.
 
 # The page's first chart (any entry id; default: the hero pattern entry below).
-first_entry: climate-poster
+first_entry: cycle-plot
 
 entries:
   # ------------------------------------------------------------------ P1 horizontal bar

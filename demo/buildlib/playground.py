@@ -60,6 +60,13 @@ def image(e, variant):
     return v["prerender"], w, h
 
 
+def badge_class(c):
+    """The badge's colour class, as app.js showChecker sets it."""
+    if c["ERROR"] or c["STYLE"]:
+        return " dirty"
+    return " warned" if c["WARN"] else " clean"
+
+
 def data_name(e):
     return PurePosixPath(e["data_as"]).name
 
@@ -243,8 +250,12 @@ def build(ctx):
         "ENTRY_HIDDEN": "" if len(members) > 1 else " hidden",
         "SKILL_ALT": esc(("" if plate else "With the skill: ") + skill.get("alt", "")),
         "SKILL_BADGE": badge_text(skill["counts"]),
+        "BADGE_CLASS": badge_class(skill["counts"]),
         "SKILL_ISSUES": issues_html(skill["issues"]) if skill["issues"] else "",
         "ISSUES_HIDDEN": "" if skill["issues"] else " hidden",
+        # Warnings alone wait behind the badge (app.js showChecker).
+        "ISSUES_CLASS": " on-ask" if skill["issues"] and all(i["severity"] == "WARN" for i in skill["issues"]) else "",
+        "BADGE_TABINDEX": ' tabindex="0"' if skill["issues"] and all(i["severity"] == "WARN" for i in skill["issues"]) else "",
         "SKILL_CODE": esc((ctx.ship_dir / skill["script"]).read_text()),
         "DATA_NAME": esc(data_name(hero) if hero.get("data_as") else "data"),
         # The data tab's name in two parts: on a phone only the extension shows (the
@@ -257,7 +268,7 @@ def build(ctx):
         "PG_STRIP": strip_html(ctx, groups, hero),
         "PG_ENTRY_OPTIONS": options,
         "PRESET_BUTTONS": "\n".join(
-            f'<button type="button" class="ps-chip preset" data-preset="{esc(p["id"])}" '
+            f'<button type="button" class="ps-chip preset" data-preset="{esc(p["id"])}" aria-pressed="false" '
             f'title="{esc(p["hint"])}">{esc(p["label"])}</button>'
             for p in hero.get("presets", [])),
         "PRESETS_HIDDEN": "" if hero.get("presets") else " hidden",

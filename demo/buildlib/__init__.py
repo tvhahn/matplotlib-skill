@@ -273,13 +273,14 @@ def fill(template, values):
 
 
 def badge_text(c):
-    """The checker badge: "✓ clean" (plus any warnings), else the non-zero counts."""
-    warn = [f"{c['WARN']} warn"] if c["WARN"] else []
-    if c["ERROR"] == 0 and c["STYLE"] == 0:
-        return " · ".join(["✓ clean", *warn])
+    """The checker badge: "✓ clean" only when there is nothing at all; else the non-zero
+    counts ("2 warn", "1 error · 2 style · 1 warn"), with no tick beside a warning."""
+    if c["ERROR"] == 0 and c["STYLE"] == 0 and c["WARN"] == 0:
+        return "✓ clean"
     parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}"] if c["ERROR"] else []
     parts += [f"{c['STYLE']} style"] if c["STYLE"] else []
-    return " · ".join(parts + warn)
+    parts += [f"{c['WARN']} warn"] if c["WARN"] else []
+    return " · ".join(parts)
 
 
 def issues_html(issues):

@@ -332,6 +332,14 @@ window.DemoEditor = (() => {
         render();
       },
       get palettes() { return palettes; },
+      // Scroll so that a line (1-based) is the first one in view (no focus, no selection).
+      top(line) {
+        const cs = getComputedStyle(textarea);
+        const lh = parseFloat(cs.lineHeight) || 20;
+        // The line's top edge at the top of the box: no half line above it.
+        textarea.scrollTop = Math.max(0, (line - 1) * lh + (parseFloat(cs.paddingTop) || 0));
+        sync();
+      },
       reveal(line) {
         const lh = parseFloat(getComputedStyle(textarea).lineHeight) || 20;
         const top = (line - 1) * lh;

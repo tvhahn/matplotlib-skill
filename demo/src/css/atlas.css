@@ -43,7 +43,33 @@
 /* --- under the panel: the plate's name ---------------------------------------- */
 #playground .pg-form {
   color: var(--pg-ink); font-family: var(--font-sans, system-ui, sans-serif); font-size: 0.875rem; line-height: 1.25rem;
+  /* A long name gives way (ellipsis; the whole name is its title and in the full view)
+     so the row stays one line. */
+  flex: 0 1 auto; min-width: 3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* Edited beyond the plate's own code and chips, the code is no longer that form's. */
+#playground.code-own .pg-form { display: none; }
+/* The plate's "Use when", one line under the panel (all of it on hover, on focus and in
+   the full view); two lines on a phone. */
+#playground .pg-use {
+  margin: 0.625rem 0 0; color: var(--pg-dim); font-size: 0.8125rem; line-height: 1.25rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#playground .pg-use:focus-visible { white-space: normal; overflow: visible; }
+#playground .pg-use[hidden] { display: none; } /* a pattern has none; the phone's -webkit-box would show it */
+#playground .pg-use:focus-visible { outline: 1px solid var(--pg-hair); outline-offset: 2px; }
+@media (max-width: 899px) {
+  #playground .pg-use { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  #playground .pg-use:focus-visible { -webkit-line-clamp: unset; }
+}
+/* proof: a small button beside the badge, the weight of the full-size button. */
+#playground .proof-btn {
+  flex: none; height: 1.75rem; padding: 0 0.5rem; border: 1px solid var(--pg-hair); background: transparent;
+  color: var(--pg-ink); font-family: var(--pg-mono); font-size: 0.75rem;
+}
+#playground .proof-btn:not(:disabled):hover { color: var(--pg-strong); border-color: var(--color-steel-500, #64748b); }
+#playground .proof-btn:disabled { color: var(--pg-faint); }
+@media (pointer: coarse) { #playground .proof-btn { height: 2.5rem; } }
 /* The "+ csv" button belongs to the everyday charts (a plate takes no CSV; a file dropped
    on the atlas opens the everyday chart that draws it). */
 #playground[data-shelf="atlas"] .od-pick { display: none; }
