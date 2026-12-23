@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-fb9dd5f3f5",
+ "build_id": "24d5cf8-c177b34e48",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -8562,7 +8562,7 @@
   ]
  },
  "files": {
-  "app.js": "f6e46331b0c9bc64715adcfa63f248f150c40be7567e7b99e37294cc5a6bb6f7",
+  "app.js": "4a70be9f2d23fda07763fcf669b97a9490b34228a79b7e6d97f86ededf292b05",
   "atlas.js": "b362b90276f2e6ca57cef07d611cdf9bfda927537c4c5ef0ebecb03c555c5dda",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
@@ -8773,7 +8773,7 @@
   "img/thumbs/streamgraph.jpg": "978bcaf4981922bcbf05e388c6d023f910cfa33923e9ba1a4718aae5e3802ef1",
   "img/thumbs/unit-chart.jpg": "feae89dc595b4c68514713badec64c95b2c4357a834ba86af37b76e84dd9cdef",
   "img/thumbs/winter-sky.jpg": "364fde1fc44c2e677dd1e3483e89e7283119c164d9c44b8f65fa96d0e6949e6f",
-  "index.html": "01c55fcb77f8868cad9ac8b300bc58de385c77c82eb1984570fb2c3f291fe0f3",
+  "index.html": "343cdcedee9ac58617697ce53a4281c5fab5ea7523cd7f2374cfefff1e980632",
   "owndata.js": "8be6a47fb8b066580a1d0304ac7632b9cadea60bdac80537e580684046606581",
   "page.js": "688fc36cd80b9d12809f2d514baf362887ad79f66cb768e8d359536e1bc6da46",
   "proof-sheet.js": "f2d37d60e38f8997a43e3fe25d359bcf192ff0367d4debf5290f631f3dc08374",

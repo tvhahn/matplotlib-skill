@@ -696,6 +696,7 @@
     if (!item) return;
     if (item.entry !== state.entry || !state.live) { item.resolve({ dropped: true }); pump(); return; }
     sched.inflight = item;
+    item.t0 = performance.now();
     let res;
     try { res = await runOnce(item.opts); } catch (err) { res = { ok: false, error: { message: String(err && err.message || err) } }; }
     sched.inflight = null;
@@ -817,8 +818,12 @@
     });
     return true;
   }
+  const STOP_GRACE_MS = 600;
   $("run").addEventListener("click", () => {
-    if (stoppable() && sched.inflight.entry === state.entry) { stopDraw("stop"); return; }
+    if (stoppable() && sched.inflight.entry === state.entry) {
+      if (performance.now() - sched.inflight.t0 >= STOP_GRACE_MS) stopDraw("stop");
+      return;
+    }
     run({ reason: "run" });
   });
 
