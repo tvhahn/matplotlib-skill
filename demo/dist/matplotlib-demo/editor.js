@@ -303,6 +303,12 @@ window.DemoEditor = (() => {
         render();
       },
       get palettes() { return palettes; },
+      top(line) {
+        const cs = getComputedStyle(textarea);
+        const lh = parseFloat(cs.lineHeight) || 20;
+        textarea.scrollTop = Math.max(0, (line - 1) * lh + (parseFloat(cs.paddingTop) || 0));
+        sync();
+      },
       reveal(line) {
         const lh = parseFloat(getComputedStyle(textarea).lineHeight) || 20;
         const top = (line - 1) * lh;

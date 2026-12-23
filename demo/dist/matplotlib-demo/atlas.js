@@ -121,6 +121,7 @@
 
   const fullName = section.querySelector(".full-name");
   const fullUse = section.querySelector(".full-use");
+  const use = section.querySelector(".pg-use");
   let runBtn = null, estEl = null;
   function applyEntry(rec) {
     const plate = isPlate(rec);
@@ -129,9 +130,13 @@
     setGround(g[0], g[1]);
     if (outImg.getAttribute("src")) sample(outImg.getAttribute("src")); // a kept live draw's own
     form.textContent = plate ? rec.form || rec.label || "" : "";
+    form.title = form.textContent;
     form.hidden = !plate;
     fullName.textContent = plate ? rec.form || rec.label || "" : rec.label || "";
     fullUse.textContent = plate && rec.use_when ? `Use when ${rec.use_when}` : "";
+    use.textContent = fullUse.textContent;
+    use.title = fullUse.textContent;
+    use.hidden = !use.textContent;
     runBtn = runBtn || $("run");
     if (plate && rec.live === "run" && rec.draw_ms) {
       if (!estEl) { estEl = document.createElement("span"); estEl.className = "run-est"; }
@@ -236,17 +241,12 @@
   const runState = $("run-state");
   const loadedNeeds = new Set();
   const SCIPY_MS = 8000; // the first draw of a plate that needs scipy loads it first
-  const draw = { on: false, t0: 0, est: 0, ticker: null, label: null, labelText: "", counts: false };
+  const draw = { on: false, t0: 0, est: 0, ticker: null };
   const paint = (p) => bar.style.setProperty("--p", p.toFixed(4));
   const share = (t, est) => (t <= est ? 1 - Math.exp(-1.6 * t / est) : 1 - (1 - Math.exp(-1.6)) * est / t);
   function tick() {
     const t = performance.now() - draw.t0;
     paint(share(t, draw.est));
-    if (draw.counts && draw.label && !runBtn.classList.contains("loading")) {
-      draw.label.textContent = `■ ${Math.floor(t / 1000)} s`;
-      const sr = runBtn.querySelector(".run-sr");
-      if (sr && sr.textContent !== "Stop, ") sr.textContent = "Stop, ";
-    }
   }
   function startDraw() {
     const rec = P.entry();
@@ -254,9 +254,6 @@
     runBtn = runBtn || $("run");
     const needs = (rec.needs || []).filter((n) => !loadedNeeds.has(n));
     Object.assign(draw, { on: true, t0: performance.now(), est: rec.draw_ms + (needs.length ? SCIPY_MS : 0), entry: rec.id });
-    draw.counts = rec.live === "run" && out.classList.contains("running");
-    draw.label = runBtn.querySelector(".run-label");
-    if (draw.counts && draw.label) { draw.labelText = draw.label.textContent; runBtn.classList.add("drawing"); }
     out.classList.add("drawing");
     paint(0);
     tick();
@@ -269,12 +266,6 @@
     clearInterval(draw.ticker);
     paint(1);
     out.classList.remove("drawing");
-    runBtn.classList.remove("drawing");
-    if (draw.counts && draw.label && /^■ \d+ s$/.test(draw.label.textContent)) {
-      draw.label.textContent = draw.labelText;
-      const sr = runBtn.querySelector(".run-sr");
-      if (sr && !runBtn.classList.contains("loading")) sr.textContent = "";
-    }
     setTimeout(() => { if (!draw.on) paint(0); }, 400);
   }
   new MutationObserver(() => {
@@ -282,12 +273,6 @@
     if (running && !draw.on) startDraw();
     else if (!running && draw.on) endDraw();
   }).observe(runState, { attributes: true, attributeFilter: ["data-state"] });
-  new MutationObserver(() => {
-    if (draw.on && !draw.counts && out.classList.contains("running")) {
-      const rec = P.entry();
-      if (rec && rec.live === "run" && draw.label) { draw.counts = true; draw.labelText = draw.label.textContent; runBtn.classList.add("drawing"); }
-    }
-  }).observe(out, { attributes: true, attributeFilter: ["class"] });
   P.on("result", ({ entry }) => {
     const m = P.manifest();
     const rec = m && m.entries.find((e) => e.id === entry);
@@ -295,10 +280,12 @@
   });
 
   const oneColumn = window.matchMedia("(max-width: 899px)");
-  $("run").addEventListener("click", () => {
-    if (!oneColumn.matches || !P.isLive()) return;
-    if (matte.getBoundingClientRect().bottom < 80) matte.scrollIntoView({ block: "start", behavior: smooth() });
-  });
+  new MutationObserver(() => {
+    if (!oneColumn.matches || !out.classList.contains("running")) return;
+    const r = matte.getBoundingClientRect();
+    const top = parseFloat(getComputedStyle(matte).scrollMarginTop) || 0;
+    if (r.top < top - 1 || r.bottom > window.innerHeight + 1) matte.scrollIntoView({ block: "start", behavior: smooth() });
+  }).observe(out, { attributes: true, attributeFilter: ["class"] });
 
   ends();
   window.addEventListener("load", () => { revealOpen(); }, { once: true });

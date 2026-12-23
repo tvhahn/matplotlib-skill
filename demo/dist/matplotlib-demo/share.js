@@ -66,7 +66,7 @@
     for (const f of FILES) {
       if (typeof kept[f] === "string" && (!rec || fileApplies(rec, f)) && (!orig || kept[f] !== orig[f])) changed[f] = kept[f];
     }
-    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed });
+    if (Object.keys(changed).length) store.set(`edits:${entry}`, { v: 1, files: changed, ...(P.untrusted(entry) ? { link: true } : {}) });
     else store.del(`edits:${entry}`);
   }
   async function flush() {
@@ -92,24 +92,33 @@
   let linkTarget = null;        // an entry a link is opening: its kept edits are not applied
   P.on("text", ({ entry, file, value, source }) => {
     if (source === "session") return;
+    if (source !== "link" && location.hash.startsWith(HASH) && store.get("own-hash") === location.hash) { dropHash(); store.del("own-hash"); }
     if (source === "reset") {
       if (pending.has(entry)) delete pending.get(entry)[file];
       store.del(`edits:${entry}`);
+      store.del(`prior:${entry}`);
+      if (entry === P.entry().id) priorBtn.hidden = true;
       if (linked === entry) showLinked(null);
       return;
     }
     if (typeof value === "string") queueSave(entry, file, value);
   });
+  P.on("trust", ({ entry }) => {
+    const kept = store.get(`edits:${entry}`);
+    if (kept && kept.link) { delete kept.link; store.set(`edits:${entry}`, kept); }
+  });
   P.on("entry", ({ id, rec }) => {
     if (id === config.hero) store.del("open"); else store.set("open", id);
     strip.sync(true);
     if (linked && linked !== id) showLinked(null);
+    showPrior();
     if (restored.has(id) || linkTarget === id) return;
     restored.add(id);
     const kept = store.get(`edits:${id}`);
     if (!kept || !kept.files) return;
     const files = FILES.filter((f) => kept.files[f] !== undefined && fileApplies(rec, f));
     if (files.some((f) => typeof kept.files[f] !== "string" || kept.files[f].length > MAX_KEEP)) { store.del(`edits:${id}`); return; }
+    if (kept.link) P.distrust(id); // still the link's code, never run: held as it was
     for (const f of files) {
       const v = kept.files[f];
       const now = P.text(f);
@@ -187,8 +196,31 @@
     dirty.classList.toggle("linked", !!id);
     dirty.title = id ? "Edited: opened from a link" : "Edited";
     if (dirtyText) dirtyText.textContent = id ? "edited, opened from a link" : "edited";
-    run.classList.toggle("nudge", !!id && !P.isLive());
+    run.classList.toggle("nudge", !!id && (!P.isLive() || P.untrusted(id)));
   }
+  const priorBtn = document.createElement("button");
+  priorBtn.type = "button";
+  priorBtn.className = "link-prior";
+  priorBtn.textContent = "your edits";
+  priorBtn.title = "Bring back your edits of this chart, from before the link";
+  priorBtn.hidden = true;
+  $("run-state").after(priorBtn);
+  const showPrior = () => { const id = P.entry().id; priorBtn.hidden = !store.get(`prior:${id}`); };
+  priorBtn.addEventListener("click", () => {
+    const id = P.entry().id;
+    const prior = store.get(`prior:${id}`);
+    store.del(`prior:${id}`);
+    priorBtn.hidden = true;
+    if (!prior || !prior.files) return;
+    if (prior.link) P.distrust(id); else P.trust(id);
+    for (const f of FILES) {
+      const v = prior.files[f];
+      if (typeof v === "string" && P.text(f) !== v) P.setText(f, v, { mark: changedLines(P.text(f), v), source: "prior" });
+    }
+    showLinked(null);
+    document.documentElement.dataset.link = "prior";
+  });
+
   async function openLink() {
     const st = await decodeHash(location.hash);
     if (!st) { if (location.hash.startsWith(HASH)) dropHash(); return false; }
@@ -196,9 +228,21 @@
     const rec = playableRec(st.e);
     if (!rec) { dropHash(); return false; }
     linkTarget = rec.id;
+    const edits = FILES.some((f) => fileApplies(rec, f) && typeof st.files[f] === "string");
     try {
+      if (edits) P.distrust(rec.id);
       if (P.entry().id !== rec.id && !(await P.selectEntry(rec.id))) return false;
       const orig = await originals(rec);
+      const kept = store.get(`edits:${rec.id}`);
+      const had = {};
+      for (const f of FILES) {
+        if (!fileApplies(rec, f)) continue;
+        const now = P.text(f);
+        const v = typeof now === "string" ? now : kept && kept.files && kept.files[f];
+        if (typeof v === "string" && v !== orig[f]) had[f] = v;
+      }
+      const differs = Object.keys(had).some((f) => had[f] !== (st.files[f] ?? orig[f]));
+      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(kept && kept.link ? { link: true } : {}) });
       for (const f of FILES) {
         if (!fileApplies(rec, f)) continue;
         const want = st.files[f] ?? orig[f];
@@ -206,8 +250,10 @@
       }
       restored.add(rec.id);
       const edited = FILES.some((f) => fileApplies(rec, f) && P.text(f) !== orig[f]);
+      if (!edited) P.trust(rec.id);
       showLinked(edited ? rec.id : null);
       document.documentElement.dataset.link = edited ? "edited" : "entry";
+      showPrior();
       dropHash();
       return true;
     } catch { return false; } finally { linkTarget = null; }
@@ -269,11 +315,15 @@
       await navigator.clipboard.writeText(res.url);
       flash(["copied", carried(res)].filter(Boolean).join(", "), true);
     } catch {
-      history.replaceState(history.state, "", res.url); // the address bar holds it
+      history.replaceState(history.state, "", res.url);
+      store.set("own-hash", location.hash);
       flash(["in address bar", carried(res)].filter(Boolean).join(", "));
     }
   });
 
+  const ownHash = location.hash.startsWith(HASH) && store.get("own-hash") === location.hash;
+  if (ownHash) dropHash();
+  store.del("own-hash");
   if (location.hash.startsWith(HASH)) openLink();
   else if (store.any()) {
     const open = store.get("open"); // read now: the first "entry" event rewrites it
@@ -345,7 +395,7 @@
     paint();
     if (state === "done" && step >= steps) endLoad(true);
   });
-  P.on("live", () => { endLoad(true); run.classList.remove("nudge"); });
+  P.on("live", () => { endLoad(true); if (!P.untrusted()) run.classList.remove("nudge"); });
   new MutationObserver(() => { if (document.documentElement.dataset.pyStart && !P.isLive()) startLoad(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-py-start"] });
   new MutationObserver(() => { if ($("run-state").dataset.state === "failed") endLoad(false); })
@@ -353,10 +403,11 @@
 
   function registerSW() {
     const meta = document.querySelector('meta[name="build-id"]');
+    const digest = document.querySelector('meta[name="files-digest"]');
     const cdn = String(config.pyodide_cdn || "");
     const py = (/\/v([^/]+)\/full\/$/.exec(cdn) || [])[1];
-    if (!("serviceWorker" in navigator) || !window.isSecureContext || !meta || !py) return;
-    const q = new URLSearchParams({ b: meta.content, py, cdn });
+    if (!("serviceWorker" in navigator) || !window.isSecureContext || !meta || !digest || !py) return;
+    const q = new URLSearchParams({ b: meta.content, py, cdn, h: digest.content });
     navigator.serviceWorker.register(`sw.js?${q}`, { scope: "./" }).catch(() => {});
   }
   const later = (fn) => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 5000 }) : fn()), 3000);

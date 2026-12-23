@@ -117,7 +117,8 @@
       if (!vals.length) return p;
       const distinct = new Set(vals);
       p.levels = distinct.size;
-      p.chars = Math.max(...[...distinct].map((v) => v.trim().length));
+      p.chars = 0;
+      for (const v of distinct) { const k = v.trim().length; if (k > p.chars) p.chars = k; }
       const numRe = table.decimal === "," ? NUM_COMMA : NUM;
       let nums = 0, dates = 0, bools = 0, spaced = 0;
       for (const v of vals) {
@@ -359,7 +360,7 @@
   };
   const titled = (name) => words(unitOf(name)[0]).split(" ").map((w, k) =>
     (k && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : /^[a-z]/.test(w) ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
-  const lit = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ").replace(/\$/g, "\\\\$");
+  const lit = (s) => String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\x00-\x1f\x7f\x85\u2028\u2029]/g, " ").replace(/\$/g, "\\\\$");
   const fmtFor = (p) => (!p || p.type !== "number" ? ".1f" : p.unit && !p.binary ? ".0%" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 10 ? ".2f" : Math.max(Math.abs(p.min), Math.abs(p.max)) < 100 ? ".1f" : ",.0f");
   const PCT = /(%|pct|percent|share|rate)/i;
 
@@ -389,7 +390,7 @@
     const opts = [];
     if (table.sep !== ",") opts.push(`sep=${table.sep === "\t" ? '"\\t"' : py(table.sep)}`);
     if (table.decimal !== ".") opts.push(`decimal=${py(table.decimal)}`);
-    L.push(`# --- your data: ${(fileName || "pasted").replace(/[\r\n]/g, " ")}, ${table.rows.toLocaleString("en-US")} rows; read in this tab, never uploaded ---`);
+    L.push(`# --- your data: ${(fileName || "pasted").replace(/[\x00-\x1f\x7f\x85\u2028\u2029]/g, " ")}, ${table.rows.toLocaleString("en-US")} rows; read in this tab, never uploaded ---`);
     L.push(`src = pd.read_csv(${py(dataAs)}${opts.length ? ", " + opts.join(", ") : ""})`);
     const prof = (c) => table.profile.find((p) => p.name === c);
     const colExpr = (f, c, spec) => {
@@ -589,22 +590,41 @@
   row.hidden = true;
   const chip = document.createElement("span");
   chip.className = "od-file";
+  const stop = document.createElement("button");
+  stop.type = "button";
+  stop.className = "od-stop";
+  stop.textContent = "×";
+  stop.hidden = true;
   const roleBox = document.createElement("span");
   roleBox.className = "od-roles";
   const msg = document.createElement("span");
   msg.className = "od-msg";
   msg.setAttribute("role", "status");
-  row.append(chip, roleBox, msg);
+  row.append(chip, stop, roleBox, msg);
   const foot = section.querySelector(".code-foot");
   if (foot) foot.prepend(row);
+  const sampleTag = document.createElement("span");
+  sampleTag.className = "od-sample";
+  sampleTag.textContent = "sample data";
+  sampleTag.hidden = true;
+  const formName = section.querySelector(".pg-form");
+  if (formName) formName.after(sampleTag);
 
   const entries = () => (P.manifest() ? P.manifest().entries.filter((e) => e.playground !== false) : []);
   const groupOf = (rec) => rec.group || String(rec.pattern_file || "").replace(/\.md$/, "");
   const headerLine = (text) => String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0];
+  const isPlate = (rec) => !!rec && rec.kind === "plate";
   function say(text) {
     msg.textContent = text || "";
     msg.hidden = !text;
     row.hidden = !own.table && !text;
+    stop.hidden = !own.table;
+    if (own.table) {
+      stop.setAttribute("aria-label", `Stop using ${own.name}`);
+      stop.title = `Stop using ${own.name}: every chart goes back to its sample data`;
+    }
+    sampleTag.hidden = !own.table || !isPlate(P.entry());
+    sampleTag.title = own.table ? `This chart draws its own data, not ${own.name}` : "";
   }
   const ERRORS = {
     large: "Over 2 MB: try a smaller file.",
@@ -632,6 +652,7 @@
   const groupFits = (g) => entries().filter((e) => groupOf(e) === g && fits.get(e.id).ok);
   function dimStrip() {
     for (const b of section.querySelectorAll("#pg-pattern .thumb[data-group]")) {
+      if (b.dataset.shelf === "atlas") continue;
       const on = !own.table || groupFits(b.dataset.group).length > 0;
       b.classList.toggle("od-off", !on);
       if (!on) {
@@ -712,6 +733,8 @@
         roleBox.append(lab);
       }
       say("");
+    } else if (isPlate(rec)) {
+      say(""); // the sample tag beside the plate's name says it all
     } else if (pl) {
       say(`This chart ${pl.reason}.`);
     }
@@ -772,7 +795,8 @@
   }
 
   async function useText(text, name) {
-    const table = parse(text);
+    let table;
+    try { table = parse(text); } catch { table = { error: "unreadable" }; } // never silently
     if (table.error) {
       if (!own.table) { chip.textContent = name || ""; roleBox.replaceChildren(); }
       say(ERRORS[table.error] || ERRORS.unreadable);
@@ -800,7 +824,10 @@
   }
   async function useFile(file) {
     if (!file) return;
-    if (file.size > MAX_BYTES) { chip.textContent = file.name; roleBox.replaceChildren(); say(ERRORS.large); row.hidden = false; return; }
+    if (file.size > MAX_BYTES) {
+      if (!own.table) { chip.textContent = file.name; roleBox.replaceChildren(); } // the file in use stays named
+      say(ERRORS.large); row.hidden = false; return;
+    }
     let text;
     try { text = await file.text(); } catch { say(ERRORS.unreadable); row.hidden = false; return; }
     await useText(text, file.name);
@@ -820,6 +847,15 @@
     hideSampleChrome(false);
     $("out").classList.remove("od-wait");
   }
+
+  stop.addEventListener("click", () => {
+    if (!own.table) return;
+    restore(P.entry().id, { run: P.isLive() });
+    clearOwn();
+    const pickShown = pick.isConnected && pick.getClientRects().length > 0;
+    const thumb = [...section.querySelectorAll('#pg-pattern .thumb[aria-pressed="true"]')].find((t) => t.getClientRects().length > 0);
+    (pickShown ? pick : thumb || $("code")).focus();
+  });
 
   function moveTo(id) {
     own.moving = id;

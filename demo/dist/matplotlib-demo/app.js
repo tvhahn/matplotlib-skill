@@ -23,10 +23,22 @@
     live: false,
   };
   const blobUrls = new Set();
+  const untrusted = new Set();
+  const isUntrusted = (id = state.entry) => untrusted.has(id);
+  function trust(id = state.entry) {
+    if (!untrusted.delete(id)) return;
+    if (id === state.entry && $("run-state").dataset.state === "held") restLine();
+    emit("trust", { entry: id });
+  }
+  function distrust(id) {
+    if (typeof id !== "string" || !id) return;
+    untrusted.add(id);
+    if (id === state.entry && bootDone) holdForRun();
+  }
   let booted = null;      // boot(): the manifest and the first entry's code, loaded once
   let bootDone = false;   // boot() has resolved true
 
-  const listeners = { result: new Set(), error: new Set(), entry: new Set(), live: new Set(), text: new Set(), progress: new Set() };
+  const listeners = { result: new Set(), error: new Set(), entry: new Set(), live: new Set(), text: new Set(), progress: new Set(), trust: new Set() };
   function emit(event, detail) {
     for (const fn of listeners[event]) {
       try { fn(detail); } catch (err) { console.error(`Playground "${event}" listener:`, err); }
@@ -38,7 +50,9 @@
   const setStatus = (text) => { status.textContent = text; };
   const runState = (t, st) => {
     const el = $("run-state");
-    el.textContent = t;
+    const quietState = st === "ok" || st === "ready" || st === "idle" || (!st && !t);
+    el.textContent = chipHint && quietState ? chipHint : t;
+    el.classList.toggle("hint", !!chipHint && quietState);
     if (st) el.dataset.state = st;
   };
   const entryRec = (id = state.entry) => manifest && manifest.entries.find((e) => e.id === id);
@@ -57,7 +71,7 @@
 
   const editor = window.DemoEditor.create({
     textarea: $("code"), hl: $("hl"), gutter: $("gutter"),
-    onRun: () => run({ reason: "run" }),
+    onRun: () => { trust(); run({ reason: "run" }); },
     onChange: () => {
       const t = texts();
       if (!t && bootDone) return;
@@ -70,6 +84,7 @@
     },
   });
   editor.set($("code").value, "python");
+  if (Number($("code").dataset.firstLine) > 1) editor.top(Number($("code").dataset.firstLine));
   if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $("run").title = "Run (⌘ + Enter)";
 
   const texts = () => state.texts[state.entry];
@@ -77,6 +92,11 @@
     const t = texts(), o = state.originals[state.entry];
     const dirty = !!(t && o && (t.skill !== o.skill || t.before !== o.before || t.data !== o.data));
     $("dirty").hidden = !dirty;
+    const rec = entryRec();
+    const lit = litChip(rec);
+    for (const b of section.querySelectorAll("#preset-list .preset")) b.setAttribute("aria-pressed", String(b.dataset.preset === lit));
+    const own = !!(t && o && rec && t.skill !== o.skill && !(rec.presets || []).some((p) => t.skill === applyEdits(o.skill, p.edits)));
+    section.classList.toggle("code-own", own);
   }
 
   function showFile(file) {
@@ -122,22 +142,26 @@
   }
 
   function countsText(c) {
-    const warn = c.WARN ? [`${c.WARN} warn`] : [];
-    if (c.ERROR === 0 && c.STYLE === 0) return ["✓ clean", ...warn].join(" · ");
+    if (c.ERROR === 0 && c.STYLE === 0 && c.WARN === 0) return "✓ clean";
     const parts = [];
     if (c.ERROR) parts.push(`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`);
     if (c.STYLE) parts.push(`${c.STYLE} style`);
-    return [...parts, ...warn].join(" · ");
+    if (c.WARN) parts.push(`${c.WARN} warn`);
+    return parts.join(" · ");
   }
   function showChecker(counts, issues) {
     const el = $("check-count");
     el.textContent = countsText(counts);
-    const clean = counts.ERROR === 0 && counts.STYLE === 0;
+    const clean = counts.ERROR === 0 && counts.STYLE === 0 && counts.WARN === 0;
     el.classList.toggle("clean", clean);
-    el.classList.toggle("dirty", !clean);
+    el.classList.toggle("dirty", counts.ERROR > 0 || counts.STYLE > 0);
+    el.classList.toggle("warned", !clean && !(counts.ERROR > 0 || counts.STYLE > 0));
     const ul = $("issues");
     ul.replaceChildren();
     ul.hidden = !issues.length;
+    const onAsk = issues.length > 0 && issues.every((i) => i.severity === "WARN");
+    ul.classList.toggle("on-ask", onAsk);
+    if (onAsk) el.tabIndex = 0; else el.removeAttribute("tabindex");
     for (const i of issues) {
       const li = document.createElement("li");
       const s = document.createElement("span");
@@ -207,6 +231,7 @@
       $("timing").title = `Pre-rendered at build time by matplotlib ${manifest.native_versions.matplotlib}`;
     }
     $("out").classList.remove("stale");
+    $("out-msg").hidden = true;
     $("run-error").hidden = true;
     $("dl-png").disabled = !live;
     $("dl-svg").disabled = !state.live;
@@ -269,6 +294,7 @@
     for (const p of rec.presets || []) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "ps-chip preset"; b.dataset.preset = p.id; b.textContent = p.label;
+      b.setAttribute("aria-pressed", "false");
       if (p.hint) b.title = p.hint;
       list.append(b);
     }
@@ -312,16 +338,19 @@
     if (!rec) return false;
     fillPicker(id);
     clearPendingError();
+    chipHint = "";
     clearTimeout(liveTimer); liveTimer = null;
-    if ($("run-state").dataset.state === "pending") runState("", "ready");
+    if (/^(pending|held)$/.test($("run-state").dataset.state || "")) restLine();
     if (sched.inflight && sched.inflight.entry !== id) stopDraw("leave");
     state.entry = id;
     try { await loadTexts(rec); } catch (err) { runState(`Could not load the code: ${err.message}`); return false; }
     if (state.entry !== id) return false;
     entryChrome(rec);
     renderPresets(rec);
+    if (isUntrusted(id)) holdForRun();
     const res = state.results[id] || {};
     showFile("skill");
+    if (rec.adapt_line > 1) editor.top(rec.adapt_line);
     updateDirty();
     emit("entry", { id, rec });
     await null;
@@ -342,26 +371,66 @@
   }));
   $("pg-entry").addEventListener("change", needs((e) => selectEntry(e.target.value)));
 
+  const chipState = {}; // entryId -> { id, before, after } of the chip pressed last
+  let chipHint = "";
+  const presetOf = (rec, id) => (rec && (rec.presets || []).find((x) => x.id === id)) || null;
+  function applyEdits(code, edits) {
+    for (const ed of edits) {
+      const at = code.indexOf(ed.old);
+      if (at < 0) return null;
+      code = code.slice(0, at) + ed.new + code.slice(at + ed.old.length);
+    }
+    return code;
+  }
+  function unapplyEdits(code, edits) {
+    for (const ed of [...edits].reverse()) {
+      const at = ed.new ? code.indexOf(ed.new) : -1;
+      if (at < 0 || code.indexOf(ed.new, at + 1) >= 0) return null;
+      code = code.slice(0, at) + ed.old + code.slice(at + ed.new.length);
+    }
+    return code;
+  }
+  function litChip(rec = entryRec()) {
+    const t = texts(), o = rec && state.originals[rec.id];
+    if (!t || !o || !(rec.presets || []).length) return null;
+    const c = chipState[rec.id];
+    if (c && t.skill === c.after) return c.id;
+    for (const p of rec.presets || []) if (t.skill === applyEdits(o.skill, p.edits)) return p.id;
+    return null;
+  }
+  function chipBase(rec) {
+    const t = texts(), o = state.originals[rec.id];
+    const lit = litChip(rec);
+    const c = chipState[rec.id];
+    if (lit && c && c.id === lit && t.skill === c.after) return c.before;
+    if (lit) return o.skill;
+    if (c) return unapplyEdits(t.skill, (presetOf(rec, c.id) || { edits: [] }).edits) ?? t.skill;
+    return t.skill;
+  }
   function applyPreset(presetId) {
     const rec = entryRec();
-    const p = rec && (rec.presets || []).find((x) => x.id === presetId);
+    const p = presetOf(rec, presetId);
     if (!p) return null;
-    const t = texts();
-    let code = t.skill;
-    if (!p.edits.every((ed) => code.includes(ed.old))) code = state.originals[state.entry].skill;
-    const changed = [];
-    for (const ed of p.edits) {
-      const at = code.indexOf(ed.old);
-      if (at < 0) continue;
-      code = code.slice(0, at) + ed.new + code.slice(at + ed.old.length);
-      changed.push(code.slice(0, at).split("\n").length);
+    const t = texts(), o = state.originals[state.entry];
+    const undo = litChip(rec) === p.id;
+    const base = chipBase(rec);
+    let code, from = "";
+    if (undo) code = base;
+    else {
+      code = applyEdits(base, p.edits);
+      if (code === null) { code = applyEdits(o.skill, p.edits) ?? o.skill; from = "From the original code: "; }
     }
+    const changed = diffLines(t.skill, code);
     t.skill = code;
+    if (undo) delete chipState[state.entry];
+    else chipState[state.entry] = { id: p.id, before: from ? o.skill : base, after: code };
+    chipHint = undo ? "" : `${from}${p.hint || p.label}`;
     showFile("skill");
-    editor.mark(changed, "changed");
+    editor.mark(undo ? [] : changed, "changed");
     if (changed.length) editor.reveal(changed[0]);
     updateDirty();
     emit("text", { entry: state.entry, file: "skill", value: code, source: "preset" });
+    if (!state.live) restLine();
     return run({ script: "skill", keepMarks: true, reason: "preset" });
   }
   $("preset-list").addEventListener("click", needs((e) => {
@@ -373,6 +442,10 @@
     const o = state.originals[state.entry];
     if (!o) return;
     state.texts[state.entry] = { ...o };
+    trust(); // the shipped texts again
+    chipHint = "";
+    delete chipState[state.entry];
+    if (!state.live) restLine();
     showFile(state.file);
     updateDirty();
     for (const f of ["skill", "before", "data"]) emit("text", { entry: state.entry, file: f, value: o[f], source: "reset" });
@@ -441,7 +514,7 @@
       const r = await callRender(state.script, ["svg"]);
       if (r.ok) download(`${stem()}.svg`, new Blob([r.files.svg], { type: "image/svg+xml" }));
       else runState(`SVG export failed: ${r.error.message}`);
-    } catch (err) { runState(`SVG export failed: ${err.message}`); }
+    } catch (err) { if (err.held) holdForRun(); else runState(`SVG export failed: ${err.message}`); }
     $("dl-svg").disabled = !state.live;
   });
   $("dl-py").addEventListener("click", needs(() => {
@@ -494,7 +567,7 @@
     hideLoader();
     const p = $("failed");
     p.hidden = false;
-    p.textContent = `Python could not start here (${reason}). The chart is pre-rendered.`;
+    p.textContent = `Python could not start here (${reason}). The chart is pre-rendered; Run tries again.`;
     setStatus("Pre-rendered (live unavailable)");
     runState("", "failed");
   }
@@ -562,7 +635,12 @@
     });
   }
 
-  async function restartPython(cancelled = false) {
+  let restartRun = null;
+  function restartPython(cancelled = false) {
+    if (!restartRun) restartRun = restartOnce(cancelled).finally(() => { restartRun = null; });
+    return restartRun;
+  }
+  async function restartOnce(cancelled) {
     if (worker) worker.terminate();
     worker = null;
     loaded.clear();
@@ -572,7 +650,7 @@
     state.live = false;
     setStatus("Restarting Python…");
     showLoader("Restarting Python");
-    try { info = await startWorker(); } catch (err) { fail(err.message); return false; }
+    try { info = await startWorker(); } catch (err) { fail(err.message); livePromise = null; return false; }
     hideLoader();
     state.live = true;
     setStatus("Live ✓");
@@ -583,17 +661,21 @@
   async function ensureNeeds(rec) {
     const want = (rec.needs || []).filter((p) => !loaded.has(p));
     if (!want.length) return;
-    runState(`Loading ${want.join(", ")}…`);
+    drawPhase(`Loading ${want.join(", ")}`, true);
     await call({ type: "load", packages: want }, LOAD_TIMEOUT_MS);
     for (const p of want) loaded.add(p);
+    drawPhase(`Running ${skillName(rec)}`, true);
   }
   async function callRender(script, formats, check = true) {
     const rec = entryRec();
+    const gate = () => { if (isUntrusted(rec.id)) { const err = new Error("held: code from a link waits for Run"); err.held = true; throw err; } };
+    gate();
     if (!state.texts[rec.id]) await loadTexts(rec);
     const t = state.texts[rec.id];
     if (isPlate(rec)) {
       await ensureNeeds(rec);
       if (dataIsText(rec) && t.data == null) await ensureData(rec);
+      gate();
       return call({
         type: "render", kind: "plate", entry: rec.id, variant: "skill", code: t.skill,
         run_path: rec.run_path, files: rec.data_files,
@@ -602,6 +684,7 @@
       }, watchdog(rec));
     }
     const data = isNpz(rec) ? { data: rec.data } : { data_text: t.data };
+    gate();
     return call({
       type: "render", entry: rec.id, variant: script, code: t[script], ...data,
       data_as: rec.data_as, formats: formats || ["png"], check,
@@ -616,9 +699,11 @@
   let lastEditAt = 0;
   let pendingError = null; // { timer, script, error, stdout }
   const lastRunKey = {};   // "entry/script" -> the texts the last run started with
+  const lastDrawn = {};    // "entry/script" -> the texts of the chart on view (a finished draw)
   function edited() {
     lastEditAt = performance.now();
     armPendingError();
+    if (chipHint) { chipHint = ""; const st = $("run-state").dataset.state; if (/^(ok|ready|idle)$/.test(st)) restLine(); }
   }
   function scheduleLive() {
     clearTimeout(liveTimer);
@@ -660,6 +745,11 @@
   const LOUD = new Set(["run", "api", "preset", "reset", "entry", "live", "run-start"]);
   const DRAWS_RUN_PLATE = new Set(["run", "preset", "run-start"]);
   let runAsked = null; // the entry a Run or preset asked to draw while Python loaded
+  function holdForRun() {
+    $("run").classList.add("nudge");
+    if (!sched.inflight) runState(LINK_HELD, "held");
+  }
+  const LINK_HELD = "Code from a link: Run draws it.";
   function run(opts = {}) {
     const reason = opts.reason || "run";
     if (!state.live) {
@@ -667,6 +757,7 @@
       ensureLive(reason);
       return Promise.resolve({ notLive: true });
     }
+    if (isUntrusted()) { holdForRun(); return Promise.resolve({ held: true }); }
     if (policy(entryRec()) === "run" && !DRAWS_RUN_PLATE.has(reason)) {
       $("run").classList.add("nudge");
       return Promise.resolve({ held: true });
@@ -712,30 +803,41 @@
     const quiet = QUIET.has(opts.reason);
     const fast = !!opts.fast;
     if (!fast) lastRunKey[`${entry}/${script}`] = runKey(script);
+    const drawnKey = runKey(script);
     $("out").classList.toggle("running", loud);
     const offView = !!opts.quiet && script !== state.script;
     if (loud) runState(`Running ${fileName(script)}…`, "running");
     else if (!pendingError && !offView) runState("", "running");
+    const item = sched.inflight;
+    if (!offView) watchDraw(item, `Running ${fileName(script)}`);
     let r;
     try {
       r = await callRender(script, null, !fast);
     } catch (err) {
+      unwatchDraw(item);
       $("out").classList.remove("running");
       if (err.cancelled) return { ok: false, cancelled: true }; // stopDraw: no error to show
+      if (err.held) { holdForRun(); return { held: true }; }
       const error = err.timeout
-        ? { message: `Stopped: ${fileName(script)} ran for more than ${Math.round(watchdog(entryRec()) / 1000)} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
+        ? { message: `Stopped: ${fileName(script)} ran for more than ${Math.round(watchdog(entryRec(entry)) / 1000)} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
         : !navigator.onLine
           ? { message: "Offline: this chart's files are not on this device yet. Open it once while online.", traceback: "", line: null }
           : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
-      showError(script, error);
-      emit("error", { entry, script, reason: opts.reason, quiet: false, error });
+      const onView = entry === state.entry;
+      if (onView) showError(script, error);
+      emit("error", { entry, script, reason: opts.reason, quiet: !onView, error });
       if (err.timeout) {
         for (const q of sched.queue.splice(0)) q.resolve({ dropped: true });
         clearTimeout(liveTimer); liveTimer = null;
-        if (await restartPython()) runState("Python restarted.", "restarted");
+        if (await restartPython()) {
+          if (state.entry === entry) runState("Python restarted.", "restarted");
+          else if (policy(entryRec()) !== "run") drawEntry(state.entry); // draw the chart now open
+          else restLine();
+        }
       }
       return { ok: false, error };
     }
+    unwatchDraw(item);
     $("out").classList.remove("running");
     if (entry !== state.entry) { // another entry owns the view
       if (!sched.queue.length && $("run-state").dataset.state === "running") runState("", "ready");
@@ -751,6 +853,7 @@
       return { ok: false, error: r.error };
     }
     if (pendingError && pendingError.script === script) clearPendingError();
+    lastDrawn[`${entry}/${script}`] = drawnKey;
     const blob = new Blob([r.files.png], { type: "image/png" });
     const url = URL.createObjectURL(blob);
     blobUrls.add(url);
@@ -782,23 +885,86 @@
     return { ok: true, result };
   }
 
+  function errorLine(script, err) {
+    const at = err.line ? ` (line ${err.line})` : "";
+    if (isPlate(entryRec()) && err.type === "AssertionError") {
+      const what = String(err.message || "").replace(/^AssertionError:?\s*/, "") || "a claim no longer holds";
+      return `The plate checks its claims: ${what}${at}.`;
+    }
+    return `${err.message}${at}`;
+  }
   function showError(script, err, stdout) {
     showOutput(script);
     $("out").classList.add("stale");
+    const line = errorLine(script, err);
+    const claim = /^The plate checks its claims: (.*?)( \(line \d+\))?\.$/.exec(line);
+    $("out-msg").textContent = claim ? `Claim check: ${claim[1]}.` : line.replace(/ \(line \d+\)(\.?)$/, "$1");
+    $("out-msg").hidden = false;
+    const badge = $("check-count");
+    badge.textContent = "";
+    badge.classList.remove("clean", "dirty", "warned");
+    $("issues").hidden = true;
     $("run-error").hidden = false;
     $("err-head").textContent = err.line ? `${err.message} (line ${err.line} of ${fileName(script)})` : err.message;
     $("err-tb").textContent = err.traceback || "";
     $("err-tb").hidden = !err.traceback;
     if (stdout) { $("stdout-box").hidden = false; $("stdout").textContent = stdout; }
-    runState(`Error in ${fileName(script)}.`, "error");
+    runState(line, "error");
     setStatus(`Error in ${fileName(script)}: ${err.message}`);
     if (err.line && state.file === script) { editor.mark([err.line], "err"); editor.reveal(err.line); }
     window.__demo.lastError = { script, ...err };
   }
 
+  const DRAW_SLOW_MS = 2000;
+  const watch = { item: null, ticker: null, label: "", t0: 0, phaseT0: 0, shown: false, saved: null };
+  function drawPhase(label, reset) {
+    if (!watch.item) return;
+    watch.label = label;
+    if (reset) watch.phaseT0 = performance.now();
+    tickDraw();
+  }
+  function watchDraw(item, label) {
+    unwatchDraw(watch.item);
+    if (!item) return;
+    Object.assign(watch, { item, label, t0: performance.now(), phaseT0: performance.now(), shown: false });
+    watch.ticker = setInterval(tickDraw, 250);
+    tickDraw();
+  }
+  function tickDraw() {
+    const item = watch.item;
+    if (!item || sched.inflight !== item) { unwatchDraw(item); return; }
+    const now = performance.now();
+    const slow = longDraw(item) || now - watch.t0 >= DRAW_SLOW_MS;
+    if (!slow) return;
+    const btn = $("run"), label = btn.querySelector(".run-label"), sr = btn.querySelector(".run-sr");
+    if (!watch.shown) {
+      watch.shown = true;
+      section.classList.add("stoppable");
+      btn.classList.add("drawing"); // atlas.css: the label in sentence case, no time estimate
+      if (label) watch.saved = label.textContent;
+    }
+    if (item.entry === state.entry && !pendingError) runState(`${watch.label}… ${Math.floor((now - watch.phaseT0) / 1000)} s`, "running");
+    if (btn.classList.contains("loading")) return; // Python itself is loading: share.js counts
+    if (label) label.textContent = `■ ${Math.floor((now - watch.t0) / 1000)} s`;
+    if (sr && sr.textContent !== "Stop, ") sr.textContent = "Stop, ";
+  }
+  function unwatchDraw(item) {
+    if (!watch.item || (item && watch.item !== item)) return;
+    clearInterval(watch.ticker);
+    const btn = $("run"), label = btn.querySelector(".run-label"), sr = btn.querySelector(".run-sr");
+    if (watch.shown && !btn.classList.contains("loading")) {
+      if (label && /^■ \d+ s$/.test(label.textContent)) label.textContent = watch.saved || "▶ Run";
+      if (sr && sr.textContent === "Stop, ") sr.textContent = "";
+    }
+    section.classList.remove("stoppable");
+    btn.classList.remove("drawing");
+    Object.assign(watch, { item: null, ticker: null, shown: false, saved: null });
+  }
+
   let restarting = null;
   const longDraw = (item) => !!item && policy(entryRec(item.entry)) === "run";
-  const stoppable = () => !restarting && longDraw(sched.inflight);
+  const stoppable = () => !restarting && !!sched.inflight
+    && (longDraw(sched.inflight) || performance.now() - sched.inflight.t0 >= DRAW_SLOW_MS);
   function stopDraw(why) {
     const item = sched.inflight;
     if (!stoppable()) return false;
@@ -812,7 +978,13 @@
       const asked = runAsked === entry;
       runAsked = null;
       if (asked) { await run({ reason: "run" }); return; }
-      if (why === "stop" && entry === item.entry) { runState("Stopped.", "stopped"); setStatus("Stopped."); return; }
+      if (why === "stop" && entry === item.entry) {
+        const o = state.originals[entry], t = texts();
+        const pictured = lastDrawn[`${entry}/${item.opts.script}`]
+          ?? (o && t && t.skill === o.skill && t.before === o.before && t.data === o.data ? runKey(item.opts.script) : null);
+        if (runKey(item.opts.script) !== pictured) $("out").classList.add("stale");
+        runState("Stopped.", "stopped"); setStatus("Stopped."); return;
+      }
       if (policy(rec) !== "run") await drawEntry(entry);
       else runState("", "ready");
     });
@@ -824,8 +996,15 @@
       if (performance.now() - sched.inflight.t0 >= STOP_GRACE_MS) stopDraw("stop");
       return;
     }
+    trust();
     run({ reason: "run" });
   });
+
+  const PY_MB = 28;
+  function restLine() {
+    if (state.live) runState("", "ready");
+    else runState(onDemandEdit ? `Pointing at the code loads Python · ${PY_MB} MB` : `Run loads Python · ${PY_MB} MB`, "idle");
+  }
 
   window.__demo = { results: {} };
   let livePromise = null;
@@ -834,14 +1013,23 @@
   function ensureLive(reason) {
     if (!livePromise) {
       document.documentElement.dataset.pyStart = reason || "unknown";
-      livePromise = boot().then((ok) => (ok ? goLive() : undefined));
+      livePromise = boot().then((ok) => {
+        if (ok) return goLive();
+        livePromise = null; booted = null; // a failed load of the page data: try again next time
+        return undefined;
+      });
     }
     return livePromise;
   }
 
   async function goLive() {
     showLoader();
-    try { info = await startWorker(); } catch (err) { fail(String(err.message || err)); return; }
+    $("failed").hidden = true;
+    try { info = await startWorker(); } catch (err) {
+      fail(String(err.message || err));
+      livePromise = null; // the next Run (or edit) tries again
+      return;
+    }
     hideLoader();
     state.live = true;
     setStatus("Live ✓");
@@ -854,7 +1042,7 @@
     runAsked = null;
     await run({ script: "skill", quiet: keep !== "skill", keepMarks: true, reason: asked && policy(entryRec()) === "run" ? "run-start" : "live" });
     if (state.entry === entry && beforeShown(entry)) await run({ script: "before", quiet: true, reason: "live" });
-    if (!/^(error|pending|restarted)$/.test($("run-state").dataset.state || "")) runState("", "ready");
+    if (!/^(error|pending|restarted|held)$/.test($("run-state").dataset.state || "")) runState("", "ready");
     setStatus("Live ✓"); // after the first draws, which announce their own results
     const res = state.results[entry] || {}; // the entry the live start drew
     window.__demo = Object.assign(window.__demo, {
@@ -927,6 +1115,9 @@
     proof: () => proofSheet(),
     stop: () => stopDraw("stop"),
     stoppable: () => stoppable(),
+    distrust: (id) => distrust(id),
+    trust: (id) => trust(id || state.entry),
+    untrusted: (id) => isUntrusted(id || state.entry),
     isLive: () => state.live,
     on(event, fn) {
       if (!listeners[event]) throw new Error(`Playground.on: unknown event ${event}`);
@@ -938,10 +1129,10 @@
 
   {
     $("run").disabled = false;
-    runState("Run loads Python · 30 MB", "idle");
     const saveData = navigator.connection && navigator.connection.saveData;
     const reducedData = window.matchMedia("(prefers-reduced-data: reduce)").matches;
     const handheld = window.matchMedia("(max-width: 599px), (hover: none) and (pointer: coarse)").matches;
     onDemandEdit = !(saveData || reducedData || handheld);
+    restLine();
   }
 })();
