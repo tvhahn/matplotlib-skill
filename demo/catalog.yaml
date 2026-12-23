@@ -78,41 +78,754 @@ strip_labels:
 #   draw_ms      the measured draw time in Chromium (Playwright), for the record
 #   strip        the label under the strip thumbnail (default: the form name, shortened)
 #   note         why, when a setting is not obvious
+#   presets      the "Try" chips: {id, label (2 to 4 words), hint, edits: [{old, new,
+#                count: 1}]}. Each old must match exactly once when its turn comes (the
+#                page replaces the first match), and the edited plate must run natively
+#                in the build with no exception and no checker ERROR (plates.py). A
+#                "run" plate's preset applies the edit and draws, as Run does.
 # A plate not listed gets live "pause" and a 30 s watchdog, or "run" and 120 s when it
 # imports scipy. Measured Dec 22, 2026 with demo/tests/plate_times.mjs (headless Chromium,
 # warm, with the checker): "type" up to 1 s, "pause" above that, "run" when a draw
 # without the checker takes over 5 s. Watchdogs: 20 s, 30 s, and for "run" three times
 # the first draw (scipy loading has its own timeout) plus a minute, for a slow laptop.
 plates:
-  alluvial: {live: pause, watchdog_ms: 30000, draw_ms: 1877}
-  arc-histogram: {live: type, watchdog_ms: 20000, draw_ms: 419}
-  beeswarm: {live: type, watchdog_ms: 20000, draw_ms: 689}
-  birth-wheel: {live: type, watchdog_ms: 20000, draw_ms: 668}
-  bump: {live: type, watchdog_ms: 20000, draw_ms: 357}
-  calendar-tiles: {live: type, watchdog_ms: 20000, draw_ms: 409, strip: Calendar}
-  climate-poster: {live: type, watchdog_ms: 20000, draw_ms: 671}
-  connected-path: {live: type, watchdog_ms: 20000, draw_ms: 686}
-  cycle-plot: {live: type, watchdog_ms: 20000, draw_ms: 773}
-  daylight-carpet: {live: pause, watchdog_ms: 30000, draw_ms: 2206}
-  elegant-scatter: {live: type, watchdog_ms: 20000, draw_ms: 417}
-  forest: {live: type, watchdog_ms: 20000, draw_ms: 937}
-  horizon: {live: pause, watchdog_ms: 30000, draw_ms: 1907}
-  marimekko: {live: type, watchdog_ms: 20000, draw_ms: 662}
-  paper-composite: {live: pause, watchdog_ms: 30000, draw_ms: 1123, strip: Journal figure}
-  phase-field: {live: run, watchdog_ms: 180000, draw_ms: 31881}
-  pulsar-ridges: {live: type, watchdog_ms: 20000, draw_ms: 838}
-  quake-globe: {live: pause, watchdog_ms: 30000, draw_ms: 1888}
-  raincloud: {live: type, watchdog_ms: 20000, draw_ms: 434}
-  relief-before-after: {live: run, watchdog_ms: 120000, draw_ms: 15931, strip: Before and after}
-  relief-map: {live: run, watchdog_ms: 120000, draw_ms: 14975}
-  ridgeline: {live: type, watchdog_ms: 20000, draw_ms: 673}
-  ship-tracks: {live: run, watchdog_ms: 90000, draw_ms: 7145}
-  spark-table: {live: pause, watchdog_ms: 30000, draw_ms: 1661, strip: Small charts}
-  spotlight-stack: {live: type, watchdog_ms: 20000, draw_ms: 394}
-  state-tiles: {live: pause, watchdog_ms: 30000, draw_ms: 2014}
-  streamgraph: {live: pause, watchdog_ms: 30000, draw_ms: 1076}
-  unit-chart: {live: type, watchdog_ms: 20000, draw_ms: 660}
-  winter-sky: {live: pause, watchdog_ms: 30000, draw_ms: 5703}
+  alluvial:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1877
+    presets:
+      - id: from-dark
+        label: Start in the dark
+        hint: Each ribbon now starts almost in the colour of the sea, so the classes on the left sink into the ground and only the outcome is lit.
+        edits:
+          - old: '    start = 0.5 * np.array(to_rgb(end)) + 0.5 * np.array(to_rgb(SEA))'
+            new: '    start = 0.1 * np.array(to_rgb(end)) + 0.9 * np.array(to_rgb(SEA))'
+            count: 1
+      - id: flat
+        label: Flat colour
+        hint: Without the gradient every ribbon is already gold or blue at the class stage, as if the outcome were decided before the voyage.
+        edits:
+          - old: '    start = 0.5 * np.array(to_rgb(end)) + 0.5 * np.array(to_rgb(SEA))'
+            new: '    start = to_rgb(end)'
+            count: 1
+  arc-histogram:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 419
+    presets:
+      - id: wedges
+        label: Wedges instead of bars
+        hint: 'Bars that widen with radius, as in a polar bar chart: the tall night bars gain area as well as length and crowd into a solid fan.'
+        edits:
+          - old: from matplotlib.patches import Arc, Circle, PathPatch, Rectangle
+            new: from matplotlib.patches import Arc, Circle, PathPatch, Polygon, Rectangle
+            count: 1
+          - old: "        Rectangle(\n            (-width / 2, INNER),\n            width,\n            c * unit,"
+            new: "        Polygon(\n            [(-width / 2, INNER), (width / 2, INNER),\n             (width / 2 * (1 + c * unit / INNER), INNER + c * unit),\n             (-width / 2 * (1 + c * unit / INNER), INNER + c * unit)],"
+            count: 1
+      - id: inset-noon
+        label: Inset cut at noon
+        hint: The small straight version now runs noon to noon and keeps the night in one piece too; the circle's case is that it needs no cut at all.
+        edits:
+          - old: 'for k, (h, c) in enumerate(zip(hours, counts)):'
+            new: "half = len(counts) // 2\nfor k, (h, c) in enumerate(zip(np.roll(hours, half), np.roll(counts, half))):"
+            count: 1
+          - old: "    (left, \"midnight\", \"left\"),\n    (0, \"noon\", \"center\"),\n    (right, \"midnight\", \"right\"),"
+            new: "    (left, \"noon\", \"left\"),\n    (0, \"midnight\", \"center\"),\n    (right, \"noon\", \"right\"),"
+            count: 1
+          - old: '"A straight axis cuts\nthe same night in two"'
+            new: '"Cut at noon, a straight\naxis keeps the night whole"'
+            count: 1
+  beeswarm:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 689
+    presets:
+      - id: sorted
+        label: Pack in sorted order
+        hint: Packed smallest first instead of shuffled, the dots line up in slanted columns, and the named planets land on the far rim from their labels.
+        edits:
+          - old: df = df.sample(frac=1, random_state=1919).sort_values(
+            new: df = df.sort_values("pl_rade").sort_values(
+            count: 1
+      - id: named-first
+        label: Named packed first
+        hint: The six named planets are packed first, so they sit on the spine deep inside the crowd and their hairlines have to cross it.
+        edits:
+          - old: '    "named", kind="stable", ignore_index=True'
+            new: '    "named", ascending=False, kind="stable", ignore_index=True'
+            count: 1
+  birth-wheel:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 668
+    presets:
+      - id: baseline-50
+        label: Baseline at 50%
+        hint: 'Spokes start at 50% instead of zero: every holiday notch looks twice as deep, which is why the plate keeps a true zero.'
+        edits:
+          - old: '    return R0 + (R100 - R0) * np.asarray(share)'
+            new: '    return R0 + (R100 - R0) * (np.asarray(share) - 0.5) / 0.5'
+            count: 1
+      - id: by-date
+        label: Average by date
+        hint: 'Moving holidays measured by calendar date instead of on the day itself: Thanksgiving''s dip shrinks from 40% to 9% and Labor Day turns into a gain.'
+        edits:
+          - old: '    share = on_the_day.get(name, ratio[span].mean())'
+            new: '    share = ratio[span].mean()'
+            count: 1
+  bump:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 357
+    presets:
+      - id: no-casing
+        label: Without the casing
+        hint: Without the white casing under each ribbon, crossings merge into knots and you can no longer tell which ribbon passes over.
+        edits:
+          - old: '        ax.plot(x, y, color=GROUND, lw=lw + 4,'
+            new: '        0 and ax.plot(x, y, color=GROUND, lw=lw + 4,'
+            count: 1
+      - id: no-easing
+        label: Without easing
+        hint: With almost no blur a swap becomes a vertical jump, and two countries trading places no longer read as a crossing.
+        edits:
+          - old: 'def ease(rank, per_year=12, width=0.75):'
+            new: 'def ease(rank, per_year=12, width=0.04):'
+            count: 1
+  calendar-tiles:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 409
+    strip: Calendar
+    presets:
+      - id: equal-bins
+        label: Equal bins
+        hint: 'Bins 12 mm wide instead of the skewed edges: nearly every wet day falls in the palest blue and the wet winters lose their texture.'
+        edits:
+          - old: EDGES = [0, 2, 5, 10, 25, np.inf]
+            new: EDGES = [0, 12, 24, 36, 48, np.inf]
+            count: 1
+          - old: '    names = ["dry", "under 2", "2 to 5", "5 to 10", "10 to 25", "25+ mm"]'
+            new: '    names = ["dry", "under 12", "12 to 24", "24 to 36", "36 to 48", "48+ mm"]'
+            count: 1
+      - id: no-zero-class
+        label: No class for zero
+        hint: Dry days take the same pale blue as a drizzle, so the dry Julys and the 48-day spell vanish into the rest of the year.
+        edits:
+          - old: '    colour = np.array([DRY, *WET])[level]'
+            new: '    colour = np.array([WET[0], *WET])[level]'
+            count: 1
+          - old: enumerate(zip([DRY, *WET], names))
+            new: enumerate(zip([WET[0], *WET], names))
+            count: 1
+  climate-poster:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 671
+    presets:
+      - id: start-2014
+        label: Start in 2014
+        hint: 'The claim still holds from 2014, but only just: the line sits about 0.02 °C above 2010, the warmest earlier year.'
+        edits:
+          - old: 'FIRST = 2015  #'
+            new: 'FIRST = 2014  #'
+            count: 1
+      - id: no-ticks
+        label: Without the warm months
+        hint: The short ticks above each stripe are the months warmer than their year; without them the stripes lose the weather.
+        edits:
+          - old: '    ax.add_collection(LineCollection('
+            new: '    0 and ax.add_collection(LineCollection('
+            count: 1
+  connected-path:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 686
+    presets:
+      - id: linear
+        label: Linear spending axis
+        hint: On a linear axis the 1970s and 1980s crowd into the left edge, the recent years take most of the width, and the pandemic tail now runs into the 2019 label.
+        edits:
+          - old: '    ax.set_xscale("log")'
+            new: '    ax.set_xscale("linear")'
+            count: 1
+          - old: '    dollars = [125, 250, 500, 1000, 2000, 4000, 8000, 16000]'
+            new: '    dollars = [2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000]'
+            count: 1
+          - old: a year (log scale)
+            new: a year
+            count: 1
+          - old: 'ax.text(112, 85.15, '
+            new: 'ax.text(112, 84.4, '
+            count: 1
+      - id: mark-2005
+        label: Compare in 2005
+        hint: The dots, the Japan bracket and the subtitle move to 2005; every path is dashed after it, so the comparison stays within one year.
+        edits:
+          - old: 'MARK = 2019  # compare within this year: the last one before the pandemic'
+            new: 'MARK = 2005  # compare within this year'
+            count: 1
+      - id: even-width
+        label: Even line width
+        hint: 'With one width from start to end the paths lose their direction: nothing tells 1970 from 2019 without the year labels.'
+        edits:
+          - old: path(ax, d, PEER, 1.2, 3.8, zorder=2 + i)
+            new: path(ax, d, PEER, 2.5, 2.5, zorder=2 + i)
+            count: 1
+          - old: path(ax, df[df["Country"] == "USA"], US, 2.0, 7.0, zorder=14)
+            new: path(ax, df[df["Country"] == "USA"], US, 4.5, 4.5, zorder=14)
+            count: 1
+  cycle-plot:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 773
+    presets:
+      - id: log
+        label: Log scale
+        hint: 'On a log axis equal growth is an equal climb: every month rises by about the same amount and July''s lead shrinks to a small one.'
+        edits:
+          - old: Y0, Y1 = -8, 850
+            new: Y0, Y1 = 50, 2000
+            count: 1
+          - old: '    ax.set_ylim(Y0, Y1)'
+            new: "    ax.set_yscale(\"log\")\n    ax.set_ylim(Y0, Y1)"
+            count: 1
+          - old: i + 0.5, Y0 + 47, name
+            new: i + 0.5, Y0 * 1.22, name
+            count: 1
+      - id: translucent
+        label: Translucent trails
+        hint: 'White with transparency instead of colours mixed by hand: the overlapping joints build up into bright knots at every bend of the trails.'
+        edits:
+          - old: '        colours = sky * (1 - white) + np.array(to_rgb(WHITE)) * white'
+            new: '        colours = np.c_[np.ones((len(white), 3)), white]'
+            count: 1
+  daylight-carpet:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 2206
+    presets:
+      - id: graded
+        label: Graded twilight
+        hint: 'Twilight graded smoothly into night instead of three flat bands: the edges of dawn and dusk blur and no longer read as lines.'
+        edits:
+          - old: DAY = [(-0.833, "#F4A872"),
+            new: DAY = [(-18, NIGHT), (-6, "#7F7C9E"), (-0.833, "#F4A872"),
+            count: 1
+          - old: '    rgb[(altitude >= low) & (altitude < high)] = to_rgb(colour)'
+            new: '    pass  # no flat bands'
+            count: 1
+      - id: prince-george
+        label: Move to Prince George
+        hint: 'Five degrees further north on the same clock: sunrise stays after 9 am from late November to the end of January, and May to July has no full night.'
+        edits:
+          - old: LAT, LON = 49.28, -123.12
+            new: 'LAT, LON = 53.92, -122.75  # Prince George'
+            count: 1
+          - old: The year Vancouver’s clocks
+            new: The year Prince George’s clocks
+            count: 1
+          - old: 49.28° N, 123.12° W.
+            new: 53.92° N, 122.75° W.
+            count: 1
+  elegant-scatter:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 417
+    presets:
+      - id: no-white-layer
+        label: Without the white layer
+        hint: The white discs hide every outline inside the crowd; without them each athlete's ring shows through and the dense middle turns to tangle.
+        edits:
+          - old: ax.scatter(df.x, df.y, s=DISC, fc="white", ec="none", zorder=-10)
+            new: 0 and ax.scatter(df.x, df.y, s=DISC, fc="white", ec="none", zorder=-10)
+            count: 1
+      - id: no-outline
+        label: Without the outline
+        hint: With no outline layer the pale crowd loses its edge, and lone athletes at the margins fade into the page.
+        edits:
+          - old: ax.scatter(df.x, df.y, s=DISC, fc="none", ec=OUTLINE, lw=1.4, zorder=-20)
+            new: 0 and ax.scatter(df.x, df.y, s=DISC, fc="none", ec=OUTLINE, lw=1.4, zorder=-20)
+            count: 1
+  forest:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 937
+    presets:
+      - id: by-year
+        label: Order by year
+        hint: Ordered by year instead of latitude, the leaders from the latitude scale cross and the expected band zigzags, so the pattern disappears (the checker also notes that neighbouring rows now share near-identical colours).
+        edits:
+          - old: d = d.sort_values(["abs_latitude", "year"], ascending=[False, True])
+            new: d = d.sort_values(["year", "abs_latitude"], ascending=[True, False])
+            count: 1
+          - old: ordered by distance from the "
+            new: ordered by year, not by distance from the "
+            count: 1
+      - id: fixed-effect
+        label: Fixed effect model
+        hint: With the spread between trials set to zero, TPT Madras takes most of the weight, the pooled risk ratio moves from 0.49 to 0.65, and the diamond and the band both shrink to a false precision.
+        edits:
+          - old: tau2 = max(tau2 + step, 0)
+            new: 'tau2 = 0  # edited: fixed effect'
+            count: 1
+          - old: '"All trials, random effects"'
+            new: '"All trials, fixed effect"'
+            count: 1
+          - old: (random-effects meta-regression, REML)
+            new: (fixed-effect meta-regression)
+            count: 1
+  horizon:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1907
+    presets:
+      - id: band-2
+        label: Bands of 2 °C
+        hint: Narrower bands fold more often, so the northern rows fill with dark red and dark blue and the quiet tropical rows show more texture.
+        edits:
+          - old: 'BAND = 3.0  # degrees C'
+            new: 'BAND = 2.0  # degrees C'
+            count: 1
+          - old: w, gap, unit = 0.27, 0.055, 0.0185
+            new: w, gap, unit = 0.27, 0.055, 0.0123
+            count: 1
+      - id: band-6
+        label: Bands of 6 °C
+        hint: Wide bands rarely fold; the rows go pale and the cold and warm spells that make the pattern are hard to see.
+        edits:
+          - old: 'BAND = 3.0  # degrees C'
+            new: 'BAND = 6.0  # degrees C'
+            count: 1
+      - id: cold-floor
+        label: Cold from the floor
+        hint: Cold bands now rise from the floor like warm ones, in the key too, so in greyscale a cold week and a warm week look the same.
+        edits:
+          - old: ax.fill_between(x, floor + high - down, floor + high, color=cold, **kw)
+            new: ax.fill_between(x, floor, floor + down, color=cold, **kw)
+            count: 1
+          - old: '"laid in one row, cold from the top"'
+            new: '"laid in one row, cold from the floor"'
+            count: 1
+  marimekko:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 662
+    presets:
+      - id: india
+        label: Compare with India
+        hint: The title, the note and the enlarged label now compare the United States with India; the average American emits as much as 6 Indians, and India has 65% of the US total.
+        edits:
+          - old: STARS = {"United States", "Africa"}
+            new: STARS = {"United States", "India"}
+            count: 1
+          - old: blocks.loc["United States"], blocks.loc["Africa"]
+            new: blocks.loc["United States"], blocks.loc["India"]
+            count: 1
+          - old: f"Africa has {
+            new: f"India has {
+            count: 1
+          - old: '{ratio:.0f} people in Africa"'
+            new: '{ratio:.0f} people in India"'
+            count: 1
+          - old: '    africa["x"],'
+            new: '    max(africa["x"], 5.75),'
+            count: 1
+      - id: one-colour
+        label: Without the fuel split
+        hint: Each block is one grey, and the fuel names inside China go with the colours; the areas read more plainly as totals, but you can no longer see that China burns mostly coal.
+        edits:
+          - old: b.people, h, fc=colour, ec="none"))
+            new: b.people, h, fc="#5d6367", ec="none"))
+            count: 1
+          - old: '        word,'
+            new: '        "",'
+            count: 1
+  paper-composite:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1123
+    strip: Journal figure
+    presets:
+      - id: cutoff-03
+        label: Cut-off at 0.3
+        hint: A stricter R² cut-off moves the dashed line in f and g and pulls every dot in d and e to the left; Standard plus Weibull still leads for MSE on PRONOSTIA.
+        edits:
+          - old: THRESHOLD = 0.2
+            new: THRESHOLD = 0.3
+            count: 1
+      - id: cutoff-01
+        label: Cut-off at 0.1
+        hint: A looser cut-off lets about three networks in four pass on IMS, and on PRONOSTIA Weibull only now leads for RMSE and RMSLE, so the panel title no longer holds.
+        edits:
+          - old: THRESHOLD = 0.2
+            new: THRESHOLD = 0.1
+            count: 1
+          - old: ax.set(xlim=(0, 70), xlabel="Networks that pass (%)"
+            new: ax.set(xlim=(0, 90), xlabel="Networks that pass (%)"
+            count: 1
+      - id: linear-colour
+        label: Linear colour scale
+        hint: Without the square-root colour scale panel a goes nearly black; only the loudest bins near the end of the record still show.
+        edits:
+          - old: norm=PowerNorm(0.5, 0, 0.26)
+            new: norm=PowerNorm(1, 0, 0.26)
+            count: 1
+  phase-field:
+    live: run
+    watchdog_ms: 180000
+    draw_ms: 31881
+    presets:
+      - id: no-steps
+        label: Without the steps
+        hint: With no shading by the fractional part of log2|f|, the colours still find the zeros but the rings that show the size of the function round them are gone.
+        edits:
+          - old: 'def paint(f, shade=0.2):'
+            new: 'def paint(f, shade=0):'
+            count: 1
+      - id: tenfold-steps
+        label: Steps every tenfold
+        hint: Each step in the shading now marks a tenfold rise in |ζ| instead of a doubling, so about a third as many rings cross the plane and the size reads more coarsely.
+        edits:
+          - old: np.log2(np.abs(f)) + 0.5
+            new: np.log10(np.abs(f)) + 0.5
+            count: 1
+          - old: '"doubling of |ζ|.'
+            new: '"tenfold rise in |ζ|.'
+            count: 1
+  pulsar-ridges:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 838
+    presets:
+      - id: no-fill
+        label: Without the fill
+        hint: Each trace is no longer a polygon in the ground colour, so far lines show through near ones and the stack turns to a net.
+        edits:
+          - old: '    stack.add_patch('
+            new: '    0 and stack.add_patch('
+            count: 1
+      - id: lift-high
+        label: Lift 0.33
+        hint: Taller traces cross many more neighbours and hide them, and the single pulses start to blur into one mountain range.
+        edits:
+          - old: LIFT = 0.20
+            new: LIFT = 0.33
+            count: 1
+      - id: lift-low
+        label: Lift 0.06
+        hint: Short traces never cross; the stack reads as a ledger of nearly flat lines.
+        edits:
+          - old: LIFT = 0.20
+            new: LIFT = 0.06
+            count: 1
+  quake-globe:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1888
+    presets:
+      - id: orthographic
+        label: Orthographic view
+        hint: A globe as seen from space squeezes the rim, so the Tonga trench on the right edge piles into a dark smear and density near the edge can no longer be judged by eye.
+        edits:
+          - old: k = np.sqrt(2 / np.maximum(1 + cos_c, 1e-9))
+            new: k = np.sqrt(2) / np.where(cos_c >= 0, 1, np.maximum(np.sqrt(1 - cos_c**2), 1e-9))
+            count: 1
+          - old: Natural Earth.\nLambert azimuthal "
+            new: Natural Earth.\nOrthographic, not "
+            count: 1
+      - id: centre-130
+        label: Centre on 130° E
+        hint: Turned 14 degrees east, the Tonga trench moves in from the rim, but Central America and the Tehuantepec quake slide onto the seam at the left edge.
+        edits:
+          - old: CENTRE = (116, 16)
+            new: CENTRE = (130, 16)
+            count: 1
+      - id: same-size
+        label: One dot size
+        hint: With every dot the same size the plate edges look sharper, but the great quakes no longer stand out from the thousands of small ones.
+        edits:
+          - old: return 3.4 * 3.8 ** (np.asarray(mag) - 5)
+            new: return 3.4 + 0 * np.asarray(mag)
+            count: 1
+  raincloud:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 434
+    presets:
+      - id: bw-narrow
+        label: Bandwidth 40 g
+        hint: A narrow kernel breaks each cloud into humps; the share of random pairs on the right does not change, because it needs no smoothing.
+        edits:
+          - old: 'BANDWIDTH = 0.12  # kg'
+            new: 'BANDWIDTH = 0.04  # kg'
+            count: 1
+      - id: bw-wide
+        label: Bandwidth 300 g
+        hint: A wide kernel melts the clouds into smooth hills that overlap more than the dots do; the share of random pairs on the right stays the same.
+        edits:
+          - old: 'BANDWIDTH = 0.12  # kg'
+            new: 'BANDWIDTH = 0.30  # kg'
+            count: 1
+  relief-before-after:
+    live: run
+    watchdog_ms: 120000
+    draw_ms: 15931
+    strip: Before and after
+    presets:
+      - id: no-orange
+        label: Without the orange
+        hint: With one colour ramp on both sheets you have to find the change by comparing them, and the buried valley is easy to miss.
+        edits:
+          - old: page = paint(z[when], moved * i)
+            new: page = paint(z[when], moved * 0)
+            count: 1
+      - id: moved-5
+        label: Changes over 5 m
+        hint: A threshold below the 7 m error between the two maps paints orange across ground that did not move.
+        edits:
+          - old: 'MOVED = 20  # metres'
+            new: 'MOVED = 5  # metres'
+            count: 1
+  relief-map:
+    live: run
+    watchdog_ms: 120000
+    draw_ms: 14975
+    presets:
+      - id: no-shadows
+        label: Without the shadows
+        hint: The same sheets with no drop shadows flatten into a plain contour map; the shadows are what lift each sheet off the one below.
+        edits:
+          - old: 'for (dy, dx), blur, dark in [((4, 4), 3, 0.34), ((15, 15), 13, 0.36)]:'
+            new: 'for (dy, dx), blur, dark in []:'
+            count: 1
+      - id: light-from-below
+        label: Light from below
+        hint: 'Light from the lower right instead of the upper left: the shadows fall on the top edges of the sheets.'
+        edits:
+          - old: 'for (dy, dx), blur, dark in [((4, 4), 3, 0.34), ((15, 15), 13, 0.36)]:'
+            new: 'for (dy, dx), blur, dark in [((-4, -4), 3, 0.34), ((-15, -15), 13, 0.36)]:'
+            count: 1
+          - old: lit = np.clip(m - shift(m, (2.2, 2.2), order=1, mode="nearest"), 0, 1)
+            new: lit = np.clip(m - shift(m, (-2.2, -2.2), order=1, mode="nearest"), 0, 1)
+            count: 1
+      - id: step-400
+        label: Sheets of 400 m
+        hint: Eight sheets instead of fifteen; the cone keeps its shape but the ridges around it merge into a few broad terraces.
+        edits:
+          - old: 'STEP = 200  # metres'
+            new: 'STEP = 400  # metres'
+            count: 1
+          - old: Rectangle((left + i * 0.0112 * w, 0.924 * h - tall), 0.0112 * w, tall,
+            new: Rectangle((left + i * 0.0224 * w, 0.924 * h - tall), 0.0224 * w, tall,
+            count: 1
+          - old: (len(sheets) * 0.0112 * w, "over 3,200 m", "right")
+            new: (len(sheets) * 0.0224 * w, "over 3,200 m", "right")
+            count: 1
+  ridgeline:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 673
+    presets:
+      - id: bw-narrow
+        label: Bandwidth 1 year
+        hint: A narrow kernel turns the biggest countries into spikes; China and India stand out as towers in every year.
+        edits:
+          - old: 'BANDWIDTH = 3.5  # years'
+            new: 'BANDWIDTH = 1.0  # years'
+            count: 1
+      - id: bw-wide
+        label: Bandwidth 5 years
+        hint: A wider kernel partly fills the gap of 1952 and turns the ridges of the 1960s into one broad hill, so the two worlds look closer than they were.
+        edits:
+          - old: 'BANDWIDTH = 3.5  # years'
+            new: 'BANDWIDTH = 5.0  # years'
+            count: 1
+      - id: unweighted
+        label: Every country equal
+        hint: Without population weights China and India count once each, and the many small African countries keep a second low hump alive in 2007.
+        edits:
+          - old: density(g["lifeExp"].to_numpy(), g["pop"].to_numpy())
+            new: density(g["lifeExp"].to_numpy(), np.ones(len(g)))
+            count: 1
+          - old: with every country counted by its "
+            new: with every country counted once"
+            count: 1
+          - old: f"population.\nIndia trailed
+            new: f".\nIndia trailed
+            count: 1
+  ship-tracks:
+    live: run
+    watchdog_ms: 90000
+    draw_ms: 7145
+    presets:
+      - id: linear-light
+        label: Linear brightness
+        hint: Brightness straight from the count instead of its logarithm; only the busiest lanes survive and the coastlines go dark.
+        edits:
+          - old: glow = np.clip(np.log1p(total * 1.2) / np.log1p(full * 1.2), 0, 1)[..., None] ** 1.15
+            new: glow = np.clip(total / full, 0, 1)[..., None] ** 1.15
+            count: 1
+      - id: positions-only
+        label: Positions only
+        hint: One grain per logged position instead of sixty along each day's sail; the lanes break into dust and the coastlines lose their edge.
+        edits:
+          - old: 'def light(pick, steps=60):'
+            new: 'def light(pick, steps=1):'
+            count: 1
+  spark-table:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1661
+    strip: Small charts
+    presets:
+      - id: carbon-one-scale
+        label: Carbon on one scale
+        hint: Drawn on one shared height, the low emitters flatten to lines along the floor and you can no longer see when they turned.
+        edits:
+          - old: yy = scale(s, 0, s.max(), y - 0.02, y + 0.26)
+            new: yy = scale(s, 0, df.co2_per_person.max(), y - 0.02, y + 0.26)
+            count: 1
+      - id: income-linear
+        label: Linear income scale
+        hint: Without the log scale the poorer countries crowd against the left edge and their growth since 1990 nearly vanishes.
+        edits:
+          - old: return scale(np.log10(v), 3, 5, *COL["money"])
+            new: return scale(v, 0, 1e5, *COL["money"])
+            count: 1
+          - old: (money(1e3), r"\$1,000"),
+            new: (money(5e4), r"\$50,000"),
+            count: 1
+          - old: '"1990 to 2025, log"'
+            new: '"1990 to 2025, linear"'
+            count: 1
+      - id: crisis-2
+        label: Falls of 2 years
+        hint: A lower threshold marks smaller dips in life expectancy, so the pandemic year 2021 gets a red circle in the United States, Poland, Mexico, India and others.
+        edits:
+          - old: CRISIS = 5
+            new: CRISIS = 2
+            count: 1
+  spotlight-stack:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 394
+    presets:
+      - id: window-2015
+        label: Spotlight from 2015
+        hint: Start the window three years later and the hero number drops far below the title's 39%, and the Coal label no longer fits inside its thinner layer; where the window starts is part of the claim.
+        edits:
+          - old: WINDOW = (2012, 2024)
+            new: WINDOW = (2015, 2024)
+            count: 1
+          - old: (start, f"in {start}, a high year:\n{start - 1} was {share[start - 1]:.0f}%"),
+            new: (start, f"in {start};\n{start - 1} was {share[start - 1]:.0f}%"),
+            count: 1
+      - id: no-spotlight
+        label: Without the spotlight
+        hint: The same stack all in slate; the twelve years the title is about no longer stand out from the thirty before them.
+        edits:
+          - old: inside = df.index.to_series().between(start, end)
+            new: inside = df.index.to_series().between(end + 1, end + 1)
+            count: 1
+  state-tiles:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 2014
+    presets:
+      - id: fossil-colour
+        label: Fossil fuels in colour
+        hint: Give coal, oil and gas hues of their own and the one boundary between burning and not burning no longer reads from across the room.
+        edits:
+          - old: '"coal": ("Coal", "#1d1c1c"),'
+            new: '"coal": ("Coal", "#8c3b12"),'
+            count: 1
+          - old: '"oil": ("Oil", "#6d6763"),'
+            new: '"oil": ("Oil", "#e0822b"),'
+            count: 1
+          - old: '"gas": ("Gas", "#b5aea7"),'
+            new: '"gas": ("Gas", "#d84a4a"),'
+            count: 1
+      - id: coal-on-top
+        label: Coal on top
+        hint: Stacked last, coal hangs from the top of each tile and its fall reads as everything else rising; on the baseline it had a shape of its own.
+        edits:
+          - old: "    \"coal\": (\"Coal\", \"#1d1c1c\"),\n"
+            new: ''
+            count: 1
+          - old: "    \"other\": (\"Other\", \"#7d9b52\"),\n"
+            new: "    \"other\": (\"Other\", \"#7d9b52\"),\n    \"coal\": (\"Coal\", \"#1d1c1c\"),\n"
+            count: 1
+  streamgraph:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 1076
+    presets:
+      - id: flat-baseline
+        label: Flat baseline
+        hint: Stacked on a flat floor, every stream above the first inherits the bumps of those below it, and the late names tilt down the right-hand slope.
+        edits:
+          - old: base = -((len(ORDER) - 0.5 - k) * thick).sum(axis=0) / len(ORDER)
+            new: base = 0 * thick[0]
+            count: 1
+          - old: '[(1897, "left", y0, 40), (2024, "right", y1, 43)]'
+            new: '[(1897, "left", y0, 88), (2024, "right", y1, 75)]'
+            count: 1
+          - old: ax.plot([1916, 1916], [-60, -40]
+            new: ax.plot([1930, 1930], [64, 84]
+            count: 1
+          - old: "    1917.2,\n    -50,"
+            new: "    1931.2,\n    74,"
+            count: 1
+      - id: raw-letters
+        label: Letters on raw streams
+        hint: The names now follow the stream year by year instead of a smoothed copy of it, and JENNIFER and ASHLEY crumple where their streams pinch.
+        edits:
+          - old: calm, axis = calmed(thick[i]), calmed(middle)
+            new: calm, axis = thick[i], middle
+            count: 1
+  unit-chart:
+    live: type
+    watchdog_ms: 20000
+    draw_ms: 660
+    presets:
+      - id: boys-under-15
+        label: Boys under 15
+        hint: Widen the boys' bracket by one age band and the wider group only just clears half, so how far "most" reaches depends on where the bracket ends.
+        edits:
+          - old: male[male["age"] < 10]
+            new: male[male["age"] < 15]
+            count: 1
+          - old: '"of boys under 10 lived"'
+            new: '"of boys under 15 lived"'
+            count: 1
+      - id: women-at-line
+        label: Women at the waterline
+        hint: Seat women and girls next to the line and red fills the rows the eye reads first, while the men the title is about move to the far ends of each column.
+        edits:
+          - old: df = df.sort_values(["sex", "age"], ascending=[False, True], kind="stable")
+            new: df = df.sort_values(["sex", "age"], ascending=[True, True], kind="stable")
+            count: 1
+  winter-sky:
+    live: pause
+    watchdog_ms: 30000
+    draw_ms: 5703
+    presets:
+      - id: no-milky-way
+        label: Without the Milky Way
+        hint: The haze is an image warped through the inverse projection; without it the band that runs from Cygnus past Capella to Sirius is gone.
+        edits:
+          - old: rgba[..., 3] = np.clip(glow * 0.15, 0, 0.55)
+            new: rgba[..., 3] = np.clip(glow * 0, 0, 0.55)
+            count: 1
+      - id: city-sky
+        label: City sky
+        hint: Only stars brighter than magnitude 4, about what a city or this Moon leaves you; the hexagon is still easy to find.
+        edits:
+          - old: up = stars[stars["alt"] > 0]
+            new: up = stars[(stars["alt"] > 0) & (stars["mag"] < 4)]
+            count: 1
 
 uncovered:
   - pattern_file: P7-heatmap.md

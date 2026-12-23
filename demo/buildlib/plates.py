@@ -20,7 +20,10 @@ What the build does per plate (contract in demo/README.md, "Plate entries"):
     data/raw/... (or the path an identical file already ships under), the skill's
     atlas/<slug>.jpg as the static picture and a small thumbnail made from it;
   * records the native checker result (free look, as proof.py), the script's own PNG
-    size and the fonts the figure is drawn with.
+    size and the fonts the figure is drawn with;
+  * checks and renders its "Try" chips (catalog plates.<slug>.presets, plate_presets):
+    exact edits matching once each, run natively with no exception and no checker
+    ERROR, their counts recorded as for pattern presets.
 """
 
 import ast
@@ -49,10 +52,14 @@ DATA_TAB_MAX = 300 * 1024
 DEFAULT_POLICY = {"live": "pause", "watchdog_ms": 30000}
 DEFAULT_POLICY_SCIPY = {"live": "run", "watchdog_ms": 120000}
 LIVE_VALUES = ("type", "pause", "run")
-PLATE_KEYS = {"live", "watchdog_ms", "strip", "draw_ms", "note"}
+PLATE_KEYS = {"live", "watchdog_ms", "strip", "draw_ms", "note", "presets"}
+PRESET_KEYS = {"id", "label", "hint", "edits"}
+PRESET_WORDS = (2, 4)  # a "Try" chip's label, in words
 NEEDS = ("scipy",)  # Pyodide packages loaded on demand, by import name
 STRIP_MAX = 16       # characters; a longer form name is shortened (see strip_label)
-THUMB_BOX = (176, 112)  # px; shown in a 5rem x 3.25rem box, so 2x on a dense screen
+THUMB_BOX = (176, 112)  # px; shown 4rem (3.5rem on a phone) tall at its own width
+GROUND_SPREAD = 12       # channel std dev (0-255) under which an edge row is one ground
+GROUND_NONE = "#0e151d"  # the page's inlet, for a picture with no plain edge
 # SVG download for a plate: offered when it costs one more draw of a plate that redraws
 # live (not "run") and the file is at most this big (horizon's is 20 MB, quake-globe's
 # 13 MB: every point and band is a path). The size is measured natively at build time.
@@ -254,8 +261,32 @@ def thumb_jpg(jpg):
     im = Image.open(io.BytesIO(jpg)).convert("RGB")
     im.thumbnail(THUMB_BOX, Image.Resampling.LANCZOS)
     out = io.BytesIO()
-    im.save(out, format="JPEG", quality=80, optimize=True, progressive=False)
+    # quality 70: shown at 4rem tall from 112 px, the strip's 14 eager thumbnails cost
+    # 9 KB less of the first view than at 80, with no visible change.
+    im.save(out, format="JPEG", quality=70, optimize=True, progressive=False)
     return out.getvalue(), im.size
+
+
+def ground_of(jpg):
+    """[top, bottom]: the picture's ground at its top and bottom edges, as hex. The page
+    fills the chart panel around a plate with it (a vertical gradient), so a tall or wide
+    page sits on its own ground, not on a mat. An edge is ground when its row of pixels is
+    one colour (no channel's spread over GROUND_SPREAD); a picture that runs to an edge
+    (phase-field's bottom) takes the other edge's ground there, and one that runs to both
+    (relief-map) the page's inlet. atlas.js reads a live draw the same way."""
+    from PIL import Image, ImageStat
+
+    im = Image.open(io.BytesIO(jpg)).convert("RGB")
+    w, h = im.size
+    edges = []
+    for row in (im.crop((0, 0, w, 3)), im.crop((0, h - 3, w, h))):
+        st = ImageStat.Stat(row)
+        flat = max(st.stddev) <= GROUND_SPREAD
+        edges.append("#%02x%02x%02x" % tuple(round(c) for c in st.mean) if flat else None)
+    top, bottom = edges
+    if not top and not bottom:
+        return [GROUND_NONE, GROUND_NONE]
+    return [top or bottom, bottom or top]
 
 
 def npz_listing(path):
@@ -266,6 +297,40 @@ def npz_listing(path):
 
 
 # --------------------------------------------------------------------------- build
+
+def plate_presets(slug, code, rel, data, conf):
+    """The plate's "Try" chips (catalog plates.<slug>.presets): each edit's `old` must
+    match exactly once (count: 1; the browser replaces the first match), edits apply in
+    order, and the edited plate must run natively without an exception or a checker
+    ERROR. Its counts are recorded, as for pattern presets."""
+    from buildlib.entries import apply_edits
+
+    out = []
+    for pr in conf.get("presets") or []:
+        where = f"catalog plates.{slug} preset {pr.get('id')!r}"
+        if set(pr) != PRESET_KEYS:
+            raise BuildError(f"{where}: keys must be {sorted(PRESET_KEYS)}")
+        if not re.fullmatch(r"[a-z0-9-]+", pr["id"]) or pr["id"] in {p["id"] for p in out}:
+            raise BuildError(f"{where}: ids are unique lower-case letters, digits, dashes")
+        n = len(pr["label"].split())
+        if not PRESET_WORDS[0] <= n <= PRESET_WORDS[1]:
+            raise BuildError(f"{where}: label {pr['label']!r} has {n} words, "
+                             f"not {PRESET_WORDS[0]} to {PRESET_WORDS[1]}")
+        if any(ed.get("count") != 1 for ed in pr["edits"]) or not pr["edits"]:
+            raise BuildError(f"{where}: every edit needs count: 1 (the page replaces the first match)")
+        edited = apply_edits(code, pr["edits"], where)
+        try:
+            r = render_native(slug, edited, rel, data)
+        except BuildError as err:
+            raise BuildError(f"{where}: {err}") from None
+        if r["counts"]["ERROR"]:
+            raise BuildError(f"{where}: checker ERRORs: " + "; ".join(
+                i["message"] for i in r["issues"] if i["severity"] == "ERROR"))
+        out.append({"id": pr["id"], "label": pr["label"], "hint": pr["hint"],
+                    "edits": [{"old": x["old"], "new": x["new"]} for x in pr["edits"]],
+                    "counts": r["counts"]})
+    return out
+
 
 def policy(ctx, slug, needs):
     conf = (ctx.catalog.get("plates") or {}).get(slug) or {}
@@ -373,12 +438,12 @@ def build(ctx):
             "svg": pol["live"] != "run" and len(r["files"]["svg"]) <= PLATE_SVG_MAX,
             "svg_bytes": len(r["files"]["svg"]),
             "fonts": r["fonts"],
-            "thumb": thumb, "thumb_size": list(tsize),
+            "thumb": thumb, "thumb_size": list(tsize), "ground": ground_of(jpg),
             "variants": {"skill": {
                 "script": script, "prerender": pre, "size_px": [w, h],
                 "counts": r["counts"], "issues": r["issues"], "alt": r["alt"],
             }},
-            "presets": [],
+            "presets": plate_presets(slug, code, rel, data, conf),
         }
         if tab == "listing":
             rec["npz_listing"] = npz_listing(REPO / main["repo_path"])

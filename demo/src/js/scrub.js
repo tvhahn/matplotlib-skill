@@ -377,22 +377,24 @@
     return v && /^#[0-9a-f]{6}$/i.test(v) ? v : "#000000";
   }
   let picking = false;
+  let alpha = ""; // an 8-digit hex keeps its alpha: the native picker has none
   function pickColour(h) {
     const sp = ed.spanOf(h);
     const r = (sp || chip).getBoundingClientRect();
     colorInput.style.setProperty("left", `${Math.round(r.left)}px`);
     colorInput.style.setProperty("top", `${Math.round(r.bottom)}px`);
     colorInput.value = hex6(h.css);
+    alpha = /^#[0-9a-f]{8}$/i.test(h.text) ? h.text.slice(7) : "";
     beginPreview(h);
     picking = true;
     hideChip();
     try { colorInput.showPicker(); } catch { colorInput.click(); }
   }
-  colorInput.addEventListener("input", () => { if (picking && pv) previewTo(colorInput.value); });
+  colorInput.addEventListener("input", () => { if (picking && pv) previewTo(colorInput.value + alpha); });
   colorInput.addEventListener("change", () => {
     if (!picking) return;
     picking = false;
-    if (pv) previewTo(colorInput.value);
+    if (pv) previewTo(colorInput.value + alpha);
     finishPreview();
   });
   // A picker closed without "change" leaves a preview: settle it on the next touch of the

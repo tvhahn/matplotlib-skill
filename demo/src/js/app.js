@@ -65,6 +65,10 @@
 //     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
 //     "text"   { entry, file, value, source }   source: edit, api, scrub, preset, reset
 //   Playground.editor             the DemoEditor instance (editor.js)
+//   Playground.proof()            Promise: the skill's proof sheet (scripts/proof.py) of
+//                                 the chart on view, drawn live: { ok, png, size_px,
+//                                 numbers, saved_mm, smallest_pt, ms, name, issues,
+//                                 counts } or { ok: false, error }. proof.js.
 //
 // Atlas plates (manifest entries with kind "plate"; contract in demo/README.md): the
 // editor holds the plate file byte for byte (its tab is named <slug>.py) and the worker
@@ -814,8 +818,11 @@
       const item = { opts: { ...opts, script, reason }, entry: state.entry, resolve };
       sched.queue = sched.queue.filter((q) => {
         if (q.entry !== item.entry || q.opts.script !== script) return true;
-        // Keep the stronger flags of the request it replaces (a press of Run stays loud).
+        // Keep the stronger flags of the request it replaces (a press of Run stays loud;
+        // a checked run stays checked: a scrub's last run, queued behind a slow frame,
+        // must not become the fast draw a "pause" plate's typing timer asks for).
         if (!q.opts.quiet && LOUD.has(q.opts.reason) && !LOUD.has(reason)) item.opts.reason = q.opts.reason;
+        if (!q.opts.fast) item.opts.fast = false;
         q.resolve({ superseded: true });
         return false;
       });
@@ -1014,6 +1021,25 @@
     return true;
   }
 
+  // ------------------------------------------------------------------ proof sheet
+  // The worker keeps the figure of each successful draw (the open entry's only); a proof
+  // reads the one on view. A chart shown from an earlier visit, or from before a Python
+  // restart, is drawn again first (as Run would), then proofed.
+  async function proofSheet() {
+    const entry = state.entry, script = state.script, rec = entryRec();
+    const shown = () => state.live && state.results[entry] && state.results[entry][script];
+    if (!shown()) return { ok: false, error: { message: "Run the chart first: the proof sheet is made from a live draw." } };
+    const ask = () => call({ type: "proof", key: `${entry}/${isPlate(rec) ? "skill" : script}` }, watchdog(rec) + 60000);
+    let res = await ask();
+    if (!res.ok && res.error && res.error.type === "NoFigure") {
+      const r = await run({ script, reason: "run" });
+      if (!r.ok) return { ok: false, error: r.error || { message: "The chart was not drawn again." } };
+      res = await ask();
+    }
+    const live = shown() || {};
+    return { ...res, name: isPlate(rec) ? entry : `${entry}-${script === "skill" ? "skill" : "plain"}`, issues: live.issues, counts: live.counts };
+  }
+
   // ------------------------------------------------------------------ public API
   // Documented at the top of this file.
   window.Playground = Object.freeze({
@@ -1029,6 +1055,7 @@
     eager: () => onDemandEdit,
     run: (opts = {}) => run(opts),
     ensureLive: (reason) => ensureLive(reason || "api"),
+    proof: () => proofSheet(),
     isLive: () => state.live,
     on(event, fn) {
       if (!listeners[event]) throw new Error(`Playground.on: unknown event ${event}`);
