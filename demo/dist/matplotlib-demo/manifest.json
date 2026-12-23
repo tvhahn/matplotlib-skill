@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-165f4defd1",
+ "build_id": "24d5cf8-3bca6c3ca1",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -8893,7 +8893,7 @@
   "img/thumbs/streamgraph.webp": "e3bbe05b8a27c21d78036c28cc1025265f240358b7dde522f4a41b56d59466b2",
   "img/thumbs/unit-chart.webp": "449e0e466c9fcccd3c337e76e60bafa442c3e0833b3f097ec28c61dac419b680",
   "img/thumbs/winter-sky.webp": "4756917ac64bc4b433ab8d7948d045c6ca02d74aafaaca812378738d4f6339ce",
-  "index.html": "be8811e1e21a9910468aec4bed5f50314aff4fc421e8a88016a488342a694416",
+  "index.html": "116cebc6e3ccb5268ec3208658262cf07bfe173bcd3633e511cee8361b47dbc3",
   "owndata.js": "9014c82a34c7eff97a924c08b2c15c48cfc1d6aa905e83c973392cf7ce45d94d",
   "page.js": "688fc36cd80b9d12809f2d514baf362887ad79f66cb768e8d359536e1bc6da46",
   "proof-sheet.js": "f2d37d60e38f8997a43e3fe25d359bcf192ff0367d4debf5290f631f3dc08374",
@@ -9007,8 +9007,8 @@
   "py/proof.py": "d7143cf205ebd2d88c9b8804a1014221a5e9cca7c6dc3b51f3ff416769c5ac87",
   "py/runtime.py": "d15ce133274c14bf7ea39fbe4a948960ed8e44b1ec4f06f9af44c4743e8b1390",
   "scrub.js": "04f9bc883a65ca9aa827ee294b79ac3476b31112c050b05660bc232c88eda689",
-  "share.js": "8134ddcc1cbc81caaed2343ff0b06fc830eb7678a4959f5e959c61f8a1b68f26",
-  "site.css": "18d26936349147eea8490ac21a925fb4b538e0bcc25efd1be57cc2f26576f057",
+  "share.js": "b2e55b4dd7d96eae780bc64931952e1098c2374164996f6f2afe8ae68f3628c5",
+  "site.css": "ad8c36ef23836446309ef1051ac14f227d30a957968e919d5097a2b5acebc53a",
   "sw.js": "26a0e05cb57d9202808b05e09a0c89f4f998c2ae121aa31328076ecd64405d73",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
   "worker.js": "78e219ac86e2b6d4a6a581ec00ef7bb83ca56ac528807ec8131466e13da46b3d"

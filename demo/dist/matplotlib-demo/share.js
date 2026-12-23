@@ -229,6 +229,7 @@
     if (!rec) { dropHash(); return false; }
     linkTarget = rec.id;
     const edits = FILES.some((f) => fileApplies(rec, f) && typeof st.files[f] === "string");
+    const wasHeld = P.untrusted(rec.id);
     try {
       if (edits) P.distrust(rec.id);
       if (P.entry().id !== rec.id && !(await P.selectEntry(rec.id))) return false;
@@ -242,7 +243,7 @@
         if (typeof v === "string" && v !== orig[f]) had[f] = v;
       }
       const differs = Object.keys(had).some((f) => had[f] !== (st.files[f] ?? orig[f]));
-      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(kept && kept.link ? { link: true } : {}) });
+      if (differs) store.set(`prior:${rec.id}`, { v: 1, files: had, ...(wasHeld || (kept && kept.link) ? { link: true } : {}) });
       for (const f of FILES) {
         if (!fileApplies(rec, f)) continue;
         const want = st.files[f] ?? orig[f];

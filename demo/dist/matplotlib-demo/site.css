@@ -1278,7 +1278,7 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 @media (max-width: 899px) {
 #playground .bench {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "fig" "use" "row" "code-foot" "code" "issues" "timing" "err" "stdout";
+    grid-template-areas: "fig" "use" "row" "issues" "code-foot" "code" "timing" "err" "stdout";
   }
   #playground .out-foot { display: contents; }
   #playground .pg-use { grid-area: use; }
