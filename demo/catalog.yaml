@@ -167,12 +167,18 @@ plates:
           - old: '    return R0 + (R100 - R0) * np.asarray(share)'
             new: '    return R0 + (R100 - R0) * (np.asarray(share) - 0.5) / 0.5'
             count: 1
+          - old: 'one calendar date; its length is "'
+            new: 'one calendar date; its tip marks "'
+            count: 1
       - id: by-date
         label: Average by date
         hint: 'Moving holidays measured by calendar date instead of on the day itself: Thanksgiving''s dip shrinks from 40% to 9% and Labor Day turns into a gain.'
         edits:
           - old: '    share = on_the_day.get(name, ratio[span].mean())'
             new: '    share = ratio[span].mean()'
+            count: 1
+          - old: 'the dark bar shows births on the holiday itself.'
+            new: 'here the dark bar and the number average those dates.'
             count: 1
   bump:
     live: type
@@ -193,6 +199,9 @@ plates:
           - old: 'def ease(rank, per_year=12, width=0.75):'
             new: 'def ease(rank, per_year=12, width=0.04):'
             count: 1
+          - old: 'ranks are eased, and'
+            new: 'ranks are barely eased, and'
+            count: 1
   calendar-tiles:
     live: type
     watchdog_ms: 20000
@@ -207,7 +216,7 @@ plates:
             new: EDGES = [0, 12, 24, 36, 48, np.inf]
             count: 1
           - old: '    names = ["dry", "under 2", "2 to 5", "5 to 10", "10 to 25", "25+ mm"]'
-            new: '    names = ["dry", "under 12", "12 to 24", "24 to 36", "36 to 48", "48+ mm"]'
+            new: '    names = ["dry", "under 12", "12–24", "24–36", "36–48", "48+ mm"]'
             count: 1
       - id: no-zero-class
         label: No class for zero
@@ -238,6 +247,9 @@ plates:
           - old: '    ax.add_collection(LineCollection('
             new: '    0 and ax.add_collection(LineCollection('
             count: 1
+          - old: 'Each stripe is a year; each small tick is a month warmer than its year. '
+            new: 'Each stripe is a year. '
+            count: 1
   connected-path:
     live: type
     watchdog_ms: 20000
@@ -245,8 +257,11 @@ plates:
     presets:
       - id: linear
         label: Linear spending axis
-        hint: On a linear axis the 1970s and 1980s crowd into the left edge, the recent years take most of the width, and the pandemic tail now runs into the 2019 label.
+        hint: On a linear axis the 1970s and 1980s crowd into the left edge and the recent years take most of the width, so the 2019 label moves above its dot to clear the pandemic tail.
         edits:
+          - old: '            yr, us.loc[yr], (7, -14), textcoords="offset points", fontsize=12,'
+            new: "            yr, us.loc[yr], (7, -14) if yr < MARK else (-8, 12),\n            ha=\"left\" if yr < MARK else \"right\", textcoords=\"offset points\", fontsize=12,"
+            count: 1
           - old: '    ax.set_xscale("log")'
             new: '    ax.set_xscale("linear")'
             count: 1
@@ -266,6 +281,9 @@ plates:
           - old: 'MARK = 2019  # compare within this year: the last one before the pandemic'
             new: 'MARK = 2005  # compare within this year'
             count: 1
+          - old: 'Lines thicken toward the present, "'
+            new: 'Lines thicken up to {MARK}, "'
+            count: 1
       - id: even-width
         label: Even line width
         hint: 'With one width from start to end the paths lose their direction: nothing tells 1970 from 2019 without the year labels.'
@@ -275,6 +293,9 @@ plates:
             count: 1
           - old: path(ax, df[df["Country"] == "USA"], US, 2.0, 7.0, zorder=14)
             new: path(ax, df[df["Country"] == "USA"], US, 4.5, 4.5, zorder=14)
+            count: 1
+          - old: "Lines thicken toward the present, \"\n        \"and gaps are"
+            new: "Gaps are\"\n        \""
             count: 1
   cycle-plot:
     live: type
@@ -293,6 +314,9 @@ plates:
             count: 1
           - old: i + 0.5, Y0 + 47, name
             new: i + 0.5, Y0 * 1.22, name
+            count: 1
+          - old: '{mean[''Jul'']:.0f} thousand."'
+            new: '{mean[''Jul'']:.0f} thousand. Log scale."'
             count: 1
       - id: translucent
         label: Translucent trails
@@ -450,10 +474,13 @@ plates:
     presets:
       - id: cutoff-03
         label: Cut-off at 0.3
-        hint: A stricter R² cut-off moves the dashed line in f and g and pulls every dot in d and e to the left; Standard plus Weibull still leads for MSE on PRONOSTIA.
+        hint: A stricter R² cut-off moves the dashed line in f and g and pulls every dot in d and e to the left; Standard plus Weibull still leads for MSE on PRONOSTIA, and on IMS it now gains a little, so the title of e says so.
         edits:
           - old: THRESHOLD = 0.2
             new: THRESHOLD = 0.3
+            count: 1
+          - old: '"IMS: no gain; Weibull only fails"'
+            new: '"IMS: little gain; Weibull only fails"'
             count: 1
       - id: cutoff-015
         label: Cut-off at 0.15
@@ -483,6 +510,9 @@ plates:
         edits:
           - old: 'def paint(f, shade=0.2):'
             new: 'def paint(f, shade=0):'
+            count: 1
+          - old: "Each step in the shading is a \"\n    \"doubling of |ζ|."
+            new: "No shading marks the \"\n    \"size of |ζ|."
             count: 1
       - id: tenfold-steps
         label: Steps every tenfold
@@ -650,10 +680,19 @@ plates:
             count: 1
       - id: unweighted
         label: Every country equal
-        hint: Without population weights China and India count once each, and the many small African countries keep a second low hump alive in 2007.
+        hint: Without population weights China and India count once each, and the many small African countries keep a second low hump alive in 2007, so the title can no longer call it nearly one world.
         edits:
           - old: density(g["lifeExp"].to_numpy(), g["pop"].to_numpy())
             new: density(g["lifeExp"].to_numpy(), np.ones(len(g)))
+            count: 1
+          - old: Nearly one by 2007.
+            new: Not yet one in 2007.
+            count: 1
+          - old: share = under50["pop"].sum() / df.loc[df["year"] == 2007, "pop"].sum()
+            new: share = len(under50) / (df["year"] == 2007).sum()
+            count: 1
+          - old: "    47.5,\n    0.47,\n    f\"{share:.0%} still below 50, nearly all in Africa\","
+            new: "    44.5,\n    -0.45,\n    f\"{share:.0%} of countries still below 50, nearly all in Africa\","
             count: 1
           - old: with every country counted by its "
             new: with every country counted once"
@@ -680,6 +719,12 @@ plates:
           - old: 'def light(pick, steps=60):'
             new: 'def light(pick, steps=1):'
             count: 1
+          - old: '" ships, joined day by day."'
+            new: '" ships, a dot a day, not joined."'
+            count: 1
+          - old: 'Days up to {MAX_GAP} apart are joined.'
+            new: 'Drawn: positions with a plausible next one up to {MAX_GAP} days later.'
+            count: 1
   spark-table:
     live: pause
     watchdog_ms: 30000
@@ -692,6 +737,9 @@ plates:
         edits:
           - old: yy = scale(s, 0, s.max(), y - 0.02, y + 0.26)
             new: yy = scale(s, 0, df.co2_per_person.max(), y - 0.02, y + 0.26)
+            count: 1
+          - old: "Each of these lines has its own \"\n    \"height; the bars share one scale."
+            new: "These lines share one \"\n    \"height, and the bars share one scale."
             count: 1
       - id: income-linear
         label: Linear income scale
@@ -708,10 +756,19 @@ plates:
             count: 1
       - id: crisis-2
         label: Falls of 2 years
-        hint: A lower threshold marks smaller dips in life expectancy, so the pandemic year 2021 gets a red circle in the United States, Poland, Mexico, India and others.
+        hint: A lower threshold marks smaller dips in life expectancy, so the pandemic year 2021 gets a red circle in the United States, Poland, Mexico, India and others, and the note below has to name it.
         edits:
           - old: CRISIS = 5
             new: CRISIS = 2
+            count: 1
+          - old: '        spot = x[k] + 0.07, max(yy[k] - 0.05, y - 0.05)  # clear of the rule below'
+            new: "        late = s.index[k] > 2010  # a late mark: its year goes left of the end dot\n        spot = x[k] + (-0.07 if late else 0.07), max(yy[k] - 0.05, y - 0.05)"
+            count: 1
+          - old: '        page.text(*spot, s.index[k], size=8, color=PEAK, va="center")'
+            new: '        page.text(*spot, s.index[k], size=8, color=PEAK, va="center", ha="right" if late else "left")'
+            count: 1
+          - old: 'Rwanda, AIDS in Kenya and South Africa. The life'
+            new: 'Rwanda, AIDS in Kenya and South Africa, the pandemic in 2021. The life'
             count: 1
   spotlight-stack:
     live: type
@@ -720,7 +777,7 @@ plates:
     presets:
       - id: window-2015
         label: Spotlight from 2015
-        hint: Start the window three years later and the claim changes with it; coal was 22% of electricity in 2015, so the title must say 22% and nine years, and the thinner Coal layer needs a smaller label. Where the window starts is part of the claim.
+        hint: 'Start the window three years later and the claim changes with it; coal was 22% of electricity in 2015, so the title must say 22% and nine years and the thinner Coal layer needs a smaller label: where the window starts is part of the claim.'
         edits:
           - old: WINDOW = (2012, 2024)
             new: WINDOW = (2015, 2024)
@@ -807,13 +864,16 @@ plates:
     presets:
       - id: boys-under-15
         label: Boys under 15
-        hint: Widen the boys' bracket by one age band and the wider group only just clears half, so how far "most" reaches depends on where the bracket ends.
+        hint: Widen the boys' bracket by one age band and the title can still say "most", but only just, at 21 of 39, so how far "most" reaches depends on where the bracket ends.
         edits:
           - old: male[male["age"] < 10]
             new: male[male["age"] < 15]
             count: 1
           - old: '"of boys under 10 lived"'
             new: '"of boys under 15 lived"'
+            count: 1
+          - old: Most boys under 10 survived the Titanic.
+            new: Most boys under 15 survived the Titanic.
             count: 1
       - id: women-at-line
         label: Women at the waterline
@@ -840,6 +900,9 @@ plates:
         edits:
           - old: up = stars[stars["alt"] > 0]
             new: up = stars[(stars["alt"] > 0) & (stars["mag"] < 4)]
+            count: 1
+          - old: 'magnitude 6.5, tinted by'
+            new: 'magnitude 4, tinted by'
             count: 1
 
 uncovered:
