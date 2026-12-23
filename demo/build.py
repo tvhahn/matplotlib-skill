@@ -320,9 +320,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=DIST, help="output dir (default demo/dist)")
     ap.add_argument("--check", action="store_true",
-                    help="rebuild into a temp dir and diff against --out")
+                    help="rebuild into a temp dir and diff against --out (implies --no-cache)")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="render every plate natively; neither read nor write demo/.cache/renders")
     args = ap.parse_args()
     out = args.out.resolve()
+    if args.check or args.no_cache:
+        import buildlib
+        buildlib.render_cache = False
     try:
         if args.check:
             with tempfile.TemporaryDirectory() as tmp:

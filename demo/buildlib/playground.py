@@ -79,8 +79,21 @@ def og_image(ctx, hero):
     import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
 
+    from matplotlib import font_manager
+
+    from buildlib.plates import FONTS
+
     inlet, matte = "#0e151d", "#f4f1ea"
     img = mpimg.imread(ctx.native_dir / f"{hero['id']}-skill.png")
+    # Its own look, whatever the native renders before it left behind: matplotlib's
+    # defaults and the skill's Source Sans 3 (a cached build skips those renders).
+    for ttf in sorted(FONTS.glob("*.ttf")):
+        font_manager.fontManager.addfont(ttf)
+    with plt.style.context("default"), plt.rc_context({"font.family": "Source Sans 3"}):
+        return _og_figure(ctx, img, inlet, matte, plt, mpatches)
+
+
+def _og_figure(ctx, img, inlet, matte, plt, mpatches):
     fig = plt.figure(figsize=(12, 6.3), dpi=100, facecolor=inlet)
     fig.text(0.05, 0.5, "A playground\nfor matplotlib.", color="#f8fafc", fontsize=40,
              ha="left", va="center", linespacing=1.15)

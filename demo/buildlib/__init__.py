@@ -17,7 +17,9 @@ Modules write shipped files only through ctx.ship(), and native-only artefacts (
 shipped) only under ctx.native_dir. Nothing else may write outside ctx.out.
 """
 
+import base64
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -153,6 +155,78 @@ def bundled_fonts_only():
         fm.fontManager.afmlist = [f for f in fm.fontManager.afmlist
                                   if str(Path(f.fname).resolve()).startswith(data)]
         fm.fontManager._findfont_cached.cache_clear()
+
+
+# Native render cache (plates and plate presets; buildlib.plates.render_native): one JSON
+# file per render under RENDER_CACHE, named by a sha256 over every input that decides the
+# result. build.py turns it off (no read, no write) for --check and --no-cache, so --check
+# compares dist/ with renders made in that run. Nothing prunes it: rm -r demo/.cache/renders.
+RENDER_CACHE = CACHE / "renders"
+RENDER_SCHEMA = "plates-1"
+render_cache = True
+_env_key = None
+
+
+def _env_digest():
+    """sha256 of what decides every render besides its own code and data: runtime.py,
+    the skill's scripts and fonts, this module and plates.py, Python and every installed
+    package version (contourpy, kiwisolver and fonttools too, not just the pinned ones)."""
+    global _env_key
+    if _env_key is None:
+        import importlib.metadata as md
+        import platform
+
+        h = hashlib.sha256(RENDER_SCHEMA.encode())
+        files = [SRC / "runtime.py", Path(__file__), Path(__file__).with_name("plates.py"),
+                 *sorted((SKILL / "scripts").glob("*.py")), *sorted((SKILL / "fonts").iterdir())]
+        for p in files:
+            if p.is_file():
+                h.update(f"\0{p.relative_to(REPO).as_posix()}\0{sha256(p.read_bytes())}".encode())
+        dists = sorted({f"{(d.metadata['Name'] or '').lower()}=={d.version}"
+                        for d in md.distributions()})
+        h.update("\0".join([sys.version, platform.machine(), *dists]).encode())
+        _env_key = h.hexdigest()
+    return _env_key
+
+
+def render_key(*parts):
+    """Cache key: the environment digest plus each part (str or bytes), length-prefixed."""
+    h = hashlib.sha256(_env_digest().encode())
+    for p in parts:
+        b = p.encode() if isinstance(p, str) else p
+        h.update(len(b).to_bytes(8, "big") + b)
+    return h.hexdigest()
+
+
+def cache_get(key):
+    """The cached result for key, or None (cache off, missing, unreadable or not ours)."""
+    if not render_cache:
+        return None
+    try:
+        rec = json.loads((RENDER_CACHE / f"{key}.json").read_bytes())
+        if rec["schema"] != RENDER_SCHEMA or rec["key"] != key:
+            return None
+        res = rec["result"]
+        if res.get("png") is not None:
+            res["png"] = base64.b64decode(res["png"], validate=True)
+            if sha256(res["png"]) != rec["png_sha256"]:
+                return None
+        return res
+    except Exception:
+        return None
+
+
+def cache_put(key, result):
+    """Store a JSON-able result (bytes only under "png"); insertion order kept, since the
+    result's dicts reach the manifest as they are. Atomic; same result, same bytes."""
+    if not render_cache:
+        return
+    png = result.get("png")
+    rec = {"schema": RENDER_SCHEMA, "key": key,
+           "png_sha256": sha256(png) if png is not None else None,
+           "result": dict(result, png=base64.b64encode(png).decode() if png is not None else None)}
+    atomic_write(RENDER_CACHE / f"{key}.json",
+                 json.dumps(rec, ensure_ascii=False, separators=(",", ":")).encode())
 
 
 def render_native(code, data_src, data_as, name):

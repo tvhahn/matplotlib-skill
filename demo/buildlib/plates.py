@@ -29,13 +29,16 @@ What the build does per plate (contract in demo/README.md, "Plate entries"):
 import ast
 import atexit
 import io
+import json
 import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
-from buildlib import REPO, SKILL, BuildError, atomic_write, runtime
+from buildlib import (
+    REPO, SKILL, BuildError, atomic_write, cache_get, cache_put, render_key, runtime,
+)
 
 ATLAS = SKILL / "atlas"
 FONTS = SKILL / "fonts"
@@ -207,7 +210,37 @@ def mirror_root():
     return _mirror
 
 
-def render_native(slug, code, rel, data, formats=("png",)):
+def render_native(slug, code, rel, data, formats=("png",), png=False):
+    """What the build uses of a plate's native run (_run_native), cached by content.
+
+    Returns {"opened", "counts", "issues", "alt", "size_px", "fonts", "svg_bytes" (the
+    SVG's length, or None), "png" (the script's PNG when png=True, else None)}. The key
+    (buildlib.render_key) covers the code, rel, formats, png, each data file's path and
+    bytes, and the environment (runtime.py, the skill's scripts and fonts, buildlib's
+    __init__.py and this file, Python and package versions). A hit and a fresh run give
+    equal values: a fresh result goes through the same JSON round trip. Failures are
+    never cached.
+    """
+    parts = [code, rel, ",".join(formats), str(png)]
+    for p in data:
+        parts += [p, (REPO / p).read_bytes()]
+    key = render_key(*parts)
+    hit = cache_get(key)
+    if hit is not None:
+        return hit
+    r = _run_native(slug, code, rel, data, formats)
+    out = {"opened": r["opened"], "counts": r["counts"], "issues": r["issues"],
+           "alt": r["alt"], "size_px": r["size_px"], "fonts": r["fonts"],
+           "svg_bytes": len(r["files"]["svg"]) if "svg" in r["files"] else None}
+    out = json.loads(json.dumps(out))
+    out["png"] = r["files"]["png"] if png else None
+    cache_put(key, out)
+    return out
+
+
+
+
+def _run_native(slug, code, rel, data, formats):
     """Run a plate in the mirror of the repo, holding only the fonts and `data`.
 
     Returns runtime.render_plate's result plus "opened" (repo-relative data files the
@@ -381,7 +414,7 @@ def build(ctx):
         data = data_paths(code, rel)
 
         # Run as written, natively, in a mirror holding only what the reading found.
-        r = render_native(slug, code, rel, data, formats=("png", "svg"))
+        r = render_native(slug, code, rel, data, formats=("png", "svg"), png=True)
         missed = sorted(set(r["opened"]) - set(data))
         unused = sorted(set(data) - set(r["opened"]))
         if missed or unused:
@@ -390,7 +423,7 @@ def build(ctx):
         if r["counts"]["ERROR"]:
             raise BuildError(f"{rel}: checker ERRORs: " + "; ".join(
                 i["message"] for i in r["issues"] if i["severity"] == "ERROR"))
-        atomic_write(ctx.native_dir / f"{slug}-skill.png", r["files"]["png"])
+        atomic_write(ctx.native_dir / f"{slug}-skill.png", r["png"])
 
         # The script, byte for byte.
         script = ctx.ship(f"py/atlas/{slug}.py", raw)
@@ -434,9 +467,9 @@ def build(ctx):
             "needs": needs,
             "live": pol["live"], "watchdog_ms": pol["watchdog_ms"], "draw_ms": conf.get("draw_ms"),
             "policy_measured": pol["measured"],
-            "png": {"size_px": r["size_px"], "bytes": len(r["files"]["png"])},
-            "svg": pol["live"] != "run" and len(r["files"]["svg"]) <= PLATE_SVG_MAX,
-            "svg_bytes": len(r["files"]["svg"]),
+            "png": {"size_px": r["size_px"], "bytes": len(r["png"])},
+            "svg": pol["live"] != "run" and r["svg_bytes"] <= PLATE_SVG_MAX,
+            "svg_bytes": r["svg_bytes"],
             "fonts": r["fonts"],
             "thumb": thumb, "thumb_size": list(tsize), "ground": ground_of(jpg),
             "variants": {"skill": {
