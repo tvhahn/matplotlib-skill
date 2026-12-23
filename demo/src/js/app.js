@@ -430,6 +430,7 @@
     clearPendingError();
     clearTimeout(liveTimer); liveTimer = null;
     if ($("run-state").dataset.state === "pending") runState("", "ready");
+    if (sched.inflight && sched.inflight.entry !== id) stopDraw("leave");
     state.entry = id;
     try { await loadTexts(rec); } catch (err) { runState(`Could not load the code: ${err.message}`); return false; }
     if (state.entry !== id) return false;
@@ -699,11 +700,15 @@
     });
   }
 
-  async function restartPython() {
+  // cancelled: the restart stops a draw the visitor no longer wants (stopDraw); the run
+  // it ends resolves { cancelled: true } and shows no error.
+  async function restartPython(cancelled = false) {
     if (worker) worker.terminate();
     worker = null;
     loaded.clear();
-    rejectAll(new Error("Python restarted"));
+    const err = new Error("Python restarted");
+    if (cancelled) err.cancelled = true;
+    rejectAll(err);
     state.live = false;
     setStatus("Restarting Python…");
     showLoader("Restarting Python");
@@ -879,6 +884,7 @@
       r = await callRender(script, null, !fast);
     } catch (err) {
       $("out").classList.remove("running");
+      if (err.cancelled) return { ok: false, cancelled: true }; // stopDraw: no error to show
       const error = err.timeout
         ? { message: `Stopped: ${fileName(script)} ran for more than ${Math.round(watchdog(entryRec()) / 1000)} s.`, traceback: "Python was restarted. An endless loop is the usual cause.", line: null }
         : { message: `The worker failed: ${err.message}`, traceback: "", line: null };
@@ -953,7 +959,41 @@
     window.__demo.lastError = { script, ...err };
   }
 
-  $("run").addEventListener("click", () => run({ reason: "run" }));
+  // ------------------------------------------------------------------ stop a long draw
+  // Python in a worker cannot be interrupted, so a long draw (a "run" plate: 7 to 35 s)
+  // that the visitor leaves (opens another chart) or stops (Run reads "■ 12 s" while it
+  // draws, and a press stops it) ends by terminating the worker and starting a fresh one,
+  // whose files come from the HTTP and service-worker caches. What was queued is dropped;
+  // the old worker can post nothing more, so no stale result lands. The fresh worker
+  // keeps no figure, so a proof draws the chart again first (as after any restart). When
+  // it is up, the open chart is drawn as opening it would (a "run" plate only if a Run or
+  // preset was pressed meanwhile); a Stop leaves the chart as it was ("stopped").
+  let restarting = null;
+  const longDraw = (item) => !!item && policy(entryRec(item.entry)) === "run";
+  const stoppable = () => !restarting && longDraw(sched.inflight);
+  function stopDraw(why) {
+    const item = sched.inflight;
+    if (!stoppable()) return false;
+    for (const q of sched.queue.splice(0)) q.resolve({ dropped: true });
+    clearTimeout(liveTimer); liveTimer = null;
+    clearPendingError();
+    restarting = restartPython(true).then(async (ok) => {
+      restarting = null;
+      if (!ok) return;
+      const entry = state.entry, rec = entryRec();
+      const asked = runAsked === entry;
+      runAsked = null;
+      if (asked) { await run({ reason: "run" }); return; }
+      if (why === "stop" && entry === item.entry) { runState("Stopped.", "stopped"); setStatus("Stopped."); return; }
+      if (policy(rec) !== "run") await drawEntry(entry);
+      else runState("", "ready");
+    });
+    return true;
+  }
+  $("run").addEventListener("click", () => {
+    if (stoppable() && sched.inflight.entry === state.entry) { stopDraw("stop"); return; }
+    run({ reason: "run" });
+  });
 
   // ------------------------------------------------------------------ start Python
   window.__demo = { results: {} };
@@ -1071,6 +1111,8 @@
     run: (opts = {}) => run(opts),
     ensureLive: (reason) => ensureLive(reason || "api"),
     proof: () => proofSheet(),
+    stop: () => stopDraw("stop"),
+    stoppable: () => stoppable(),
     isLive: () => state.live,
     on(event, fn) {
       if (!listeners[event]) throw new Error(`Playground.on: unknown event ${event}`);

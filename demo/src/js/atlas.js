@@ -15,8 +15,11 @@
 //            button shows the picture at its pixel size (at least twice the fit) around
 //            that point; drag or scroll to move. Before Python: the skill's 1100 px jpg.
 //   drawing  a draw with draw_ms >= 1.5 s fills a lamp line along the panel's foot
-//            (#out.drawing, --p); a loud draw of a "run" plate counts seconds in Run's
-//            label, and a "run" plate shows its expected time beside Run (.run-est).
+//            (#out.drawing, --p): 80 % at the expected time, then on toward the end
+//            without ever stopping (a busy machine is slower; the bar says so by moving
+//            on, not by parking). A loud draw of a "run" plate turns Run into Stop: its
+//            label counts seconds ("■ 12 s", aria-label "Stop"), a press stops the draw
+//            (app.js stopDraw). A "run" plate shows its expected time beside Run (.run-est).
 "use strict";
 
 (() => {
@@ -268,11 +271,16 @@
   const SCIPY_MS = 8000; // the first draw of a plate that needs scipy loads it first
   const draw = { on: false, t0: 0, est: 0, ticker: null, label: null, labelText: "", counts: false };
   const paint = (p) => bar.style.setProperty("--p", p.toFixed(4));
+  // 1 - e^(-1.6 t/est) up to the expected time (0.8 there), then 1 - 0.2 est/t: the
+  // two meet at t = est, and the bar keeps moving, ever slower, for as long as it runs.
+  const share = (t, est) => (t <= est ? 1 - Math.exp(-1.6 * t / est) : 1 - (1 - Math.exp(-1.6)) * est / t);
   function tick() {
     const t = performance.now() - draw.t0;
-    // Toward the expected time, never past 95 % until it ends.
-    paint(Math.min(0.95, 1 - Math.exp(-1.6 * t / draw.est)));
-    if (draw.counts && draw.label && !runBtn.classList.contains("loading")) draw.label.textContent = `▶ ${Math.floor(t / 1000)} s`;
+    paint(share(t, draw.est));
+    if (draw.counts && draw.label && !runBtn.classList.contains("loading")) {
+      draw.label.textContent = `■ ${Math.floor(t / 1000)} s`;
+      if (runBtn.getAttribute("aria-label") !== "Stop") runBtn.setAttribute("aria-label", "Stop");
+    }
   }
   function startDraw() {
     const rec = P.entry();
@@ -297,7 +305,10 @@
     paint(1);
     out.classList.remove("drawing");
     runBtn.classList.remove("drawing");
-    if (draw.counts && draw.label && /^▶ \d+ s$/.test(draw.label.textContent)) draw.label.textContent = draw.labelText;
+    if (draw.counts && draw.label && /^■ \d+ s$/.test(draw.label.textContent)) {
+      draw.label.textContent = draw.labelText;
+      if (!runBtn.classList.contains("loading")) runBtn.removeAttribute("aria-label");
+    }
     setTimeout(() => { if (!draw.on) paint(0); }, 400);
   }
   new MutationObserver(() => {
