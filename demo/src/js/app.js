@@ -3,7 +3,8 @@
 // on desktop when the playground comes within one viewport height (at load, since it is
 // at the top of the page), on phones and Save-Data behind a Start button, and anywhere
 // on a press of Run. Every Run redraws the chart and re-runs the skill's checker.
-// #run-state carries data-state (loading, ready, running, ok, error, restarted, failed)
+// #run-state carries data-state (loading, ready, running, ok, error, restarted, stopped,
+// failed)
 // so tests read the state, not the wording.
 //
 // Public API: window.Playground, for feature scripts (scrub.js and the like). build.py
@@ -39,7 +40,8 @@
 //   Playground.run({ script, reason, quiet, fast })
 //                                 Promise of the outcome: { ok, result } | { ok: false,
 //                                 error } | { superseded: true } | { dropped: true } |
-//                                 { notLive: true } | { held: true } (a "run" plate, below).
+//                                 { notLive: true } | { held: true } (a "run" plate, below) |
+//                                 { ok: false, cancelled: true } (stopped, see stop()).
 //                                 Latest wins: one render is in flight;
 //                                 a newer request for the same entry and script replaces a
 //                                 queued one (which resolves superseded and never runs). A
@@ -65,6 +67,12 @@
 //     "live"   { versions, pyodide }   after Python is live and the open entry is drawn
 //     "text"   { entry, file, value, source }   source: edit, api, scrub, preset, reset
 //   Playground.editor             the DemoEditor instance (editor.js)
+//   Playground.stop()             stop a long draw (a "run" plate's), as Run does while one
+//                                 draws: the worker is terminated and a fresh one started;
+//                                 the draw resolves { cancelled: true } and the run state
+//                                 becomes "stopped". false when no such draw is in flight.
+//                                 Opening another chart during one stops it the same way.
+//   Playground.stoppable()        true while such a draw is in flight
 //   Playground.proof()            Promise: the skill's proof sheet (scripts/proof.py) of
 //                                 the chart on view, drawn live: { ok, png, size_px,
 //                                 numbers, saved_mm, smallest_pt, ms, name, issues,
@@ -855,6 +863,7 @@
     if (!item) return;
     if (item.entry !== state.entry || !state.live) { item.resolve({ dropped: true }); pump(); return; }
     sched.inflight = item;
+    item.t0 = performance.now();
     let res;
     try { res = await runOnce(item.opts); } catch (err) { res = { ok: false, error: { message: String(err && err.message || err) } }; }
     sched.inflight = null;
@@ -994,8 +1003,14 @@
     });
     return true;
   }
+  // A press in the first STOP_GRACE_MS of a draw is the second click of a double click,
+  // not a Stop (which would cost a restart): it does nothing.
+  const STOP_GRACE_MS = 600;
   $("run").addEventListener("click", () => {
-    if (stoppable() && sched.inflight.entry === state.entry) { stopDraw("stop"); return; }
+    if (stoppable() && sched.inflight.entry === state.entry) {
+      if (performance.now() - sched.inflight.t0 >= STOP_GRACE_MS) stopDraw("stop");
+      return;
+    }
     run({ reason: "run" });
   });
 
