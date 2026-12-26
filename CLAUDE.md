@@ -112,15 +112,11 @@ grep 'dpi=' skills/matplotlib/patterns/*.md
 | `/variation-analysis-all [P1,P3,P5]` | Sweep multiple patterns | Per-pattern subagent isolation |
 | `/autoresearch <tag>` | Fully autonomous loop | Branch `autoresearch/<tag>`, keep/revert per experiment |
 
-**Guardrails:** max 5 rounds, no pattern deletions, `sns.set_theme` and `sns.despine` immutable inside the patterns. These commands were written for the pattern-only skill and tune the classic look.
+**Guardrails:** max 5 rounds, no pattern deletions; `sns.set_theme` and `sns.despine` apply to legacy classic patterns only (v3 house/showpiece figures follow `style-reference.md`).
 
 **Autoresearch scoring (v2):** compliance (0/1 gate), visual (10-check tiered rubric with worst-of-3 floor), refinement (5-check graded 0–3), adaptiveness (5-check graded 0–3). Composite = compliance × (0.50 × visual + 0.25 × refinement + 0.25 × adaptiveness) × signature_penalty (quadratic). Evaluation delegated to Agent subagents for context efficiency. See `docs/specs/autoresearch-v2/` for full spec and `.claude/commands/autoresearch.md` for implementation.
 
 **Circuit breakers:** 10 consecutive discards → next pattern; Docker failure → halt; pattern above 0.90 → skip (diminishing returns); all above threshold → patrol mode.
-
-## Plan Verification — MANDATORY
-
-**When implementing a plan that includes a "Verification" section, you MUST execute every verification step before considering the work complete.** This is non-negotiable. Do not skip verification because the code "looks right" or because you "just wrote it." Run the commands, check the output, and confirm each expected result. If a verification step fails, fix the issue and re-verify. Unverified work is unfinished work.
 
 ## Future Work
 
