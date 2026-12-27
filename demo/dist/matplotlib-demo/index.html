@@ -4,22 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' blob: data:; worker-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>A playground for matplotlib</title>
+<title>A playground for matplotlib · Tim von Hahn</title>
 <meta name="description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <link rel="canonical" href="https://www.tvhahn.com/matplotlib-demo/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#111827">
-<meta name="build-id" content="24d5cf8-74e42830c6">
-<meta name="files-digest" content="03626c36e9b7c3c13211793c408f31c224c7a62944fb8019030ab73e0c00fdff">
+<link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml">
+<meta name="build-id" content="24d5cf8-2b07ffabbf">
+<meta name="files-digest" content="6803c4cc4d7163b79ebcb52840d5e5b8a061fcdd83348b4b462da4213ab9274e">
 <meta property="og:title" content="A playground for matplotlib">
 <meta property="og:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <meta property="og:url" content="https://www.tvhahn.com/matplotlib-demo/">
 <meta property="og:site_name" content="Tim von Hahn">
 <meta property="og:type" content="website">
+<meta name="twitter:title" content="A playground for matplotlib">
+<meta name="twitter:description" content="Pick a matplotlib chart, edit its code and run it in your browser, starting from my matplotlib skill for coding agents.">
 <meta property="og:image" content="https://www.tvhahn.com/matplotlib-demo/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="“A playground for matplotlib.” beside a beeswarm chart from the skill&#x27;s atlas: most planets we have measured are a size our solar system does not have.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.tvhahn.com/matplotlib-demo/img/og.png">
+<meta name="twitter:image:alt" content="“A playground for matplotlib.” beside a beeswarm chart from the skill&#x27;s atlas: most planets we have measured are a size our solar system does not have.">
+<meta name="tdm-reservation" content="0">
+<link rel="llms-txt" href="/llms.txt">
+<link rel="llms-full-txt" href="/llms-full.txt">
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script src="page.js" defer></script>
@@ -43,14 +55,15 @@
         <li><a href="https://www.tvhahn.com/projects">Projects</a></li>
         <li class="site-divider" aria-hidden="true"><span></span></li>
         <li><a class="site-icon" href="https://github.com/tvhahn" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a></li>
+        <li><a class="site-search" href="https://www.tvhahn.com/posts/" aria-label="Search"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></a></li>
       </ul>
       <div class="site-phone">
         <a class="site-icon" href="https://github.com/tvhahn" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
-        <span class="site-phone-slot" aria-hidden="true"></span>
+        <a class="site-icon site-search" href="https://www.tvhahn.com/posts/" aria-label="Search"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></a>
         <details class="nav-menu">
-          <summary aria-label="Menu"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+          <summary aria-label="Toggle menu"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
           <div class="nav-panel">
-            <div class="nav-panel-top"><span class="nav-close" aria-hidden="true"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></span></div>
+            <div class="nav-panel-top"><button type="button" class="nav-close" aria-label="Close menu"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button></div>
             <ul>
               <li><a href="https://www.tvhahn.com/">Home</a></li>
               <li><a href="https://www.tvhahn.com/posts">Posts</a></li>
@@ -79,7 +92,7 @@
       <label class="shelf-opt"><input type="radio" name="shelf" value="everyday" autocomplete="off"><span>Everyday</span></label>
     </fieldset>
     <div class="strip-wrap">
-      <div id="pg-pattern" class="strip" role="group" aria-label="Chart type">
+      <div id="pg-pattern" class="strip" role="group" aria-label="Chart type" tabindex="-1">
 <button type="button" class="thumb" data-group="alluvial" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/alluvial.webp" width="143" height="112" alt="" decoding="async"></span><span class="thumb-label">Alluvial</span></button>
 <button type="button" class="thumb" data-group="arc-histogram" aria-pressed="false" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/arc-histogram.webp" width="101" height="112" alt="" decoding="async"></span><span class="thumb-label">Arc histogram</span></button>
 <button type="button" class="thumb" data-group="beeswarm" aria-pressed="true" data-shelf="atlas"><span class="thumb-img"><img src="img/thumbs/beeswarm.webp" width="149" height="112" alt="" decoding="async"></span><span class="thumb-label">Beeswarm</span></button>
@@ -114,7 +127,6 @@
 <button type="button" class="thumb" data-group="P3-time-series" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P3-time-series.png" width="240" height="129" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Time series</span></button>
 <button type="button" class="thumb" data-group="P4-violin-strip" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P4-violin-strip.png" width="240" height="141" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Violins</span></button>
 <button type="button" class="thumb" data-group="P5-lollipop" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P5-lollipop.png" width="222" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Lollipop</span></button>
-<button type="button" class="thumb" data-group="P6-decision-boundary" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P6-decision-boundary.png" width="240" height="82" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Boundary</span></button>
 <button type="button" class="thumb" data-group="P7-heatmap" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P7-heatmap.png" width="195" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Heatmap</span></button>
 <button type="button" class="thumb" data-group="P8-multi-panel" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P8-multi-panel.png" width="230" height="150" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">Multiples</span></button>
 <button type="button" class="thumb" data-group="P9-pr-roc" aria-pressed="false" data-shelf="everyday"><span class="thumb-img"><img src="img/thumbs/P9-pr-roc.png" width="240" height="118" alt="" loading="lazy" decoding="async"></span><span class="thumb-label">PR and ROC</span></button>
@@ -137,8 +149,8 @@
     <div class="code-block pg-code">
       <div class="code-strip pg-strip">
         <div class="tabs" role="tablist" aria-label="Files">
-          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor">beeswarm.py</button>
-          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1" hidden>plain.py</button>
+          <button type="button" role="tab" id="tab-skill" class="tab" data-file="skill" aria-selected="true" aria-controls="editor"><span class="tab-name">beeswarm</span><span class="tab-py">.py</span></button>
+          <button type="button" role="tab" id="tab-before" class="tab" data-file="before" aria-selected="false" aria-controls="editor" tabindex="-1" hidden><span class="tab-name">plain</span><span class="tab-py">.py</span></button>
           <button type="button" role="tab" id="tab-data" class="tab" data-file="data" aria-selected="false" aria-controls="editor" tabindex="-1" title="beeswarm.csv" aria-label="beeswarm.csv"><span class="tab-stem">beeswarm</span><span class="tab-ext">.csv</span></button>
         </div>
         <span class="strip-actions">
@@ -405,12 +417,13 @@ for ext in (&quot;png&quot;, &quot;pdf&quot;):
         <img id="out-img" src="img/prerender/beeswarm.webp" width="1100" height="825" alt="Beeswarm: most planets we have measured are a size our solar system does not have" fetchpriority="high">
         <span class="draw-bar" aria-hidden="true"></span>
         <p id="out-msg" class="out-msg" aria-hidden="true" hidden></p>
+        <p id="out-why" class="out-why" aria-hidden="true" hidden></p>
         <p class="out-gone" aria-hidden="true" hidden></p>
       </div>
       <figcaption class="visually-hidden">Output of <span id="out-label">beeswarm.py</span></figcaption>
     </figure>
     <div class="out-foot">
-      <p class="pg-use" tabindex="0" title="Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.">Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</p>
+      <p class="pg-use" tabindex="0" title="Use when: 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.">Use when: 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</p>
       <div class="out-row">
         <button type="button" class="full-open" aria-haspopup="dialog" aria-label="Full size" title="Full size"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9"/></svg></button>
         <span class="pg-form" title="Beeswarm">Beeswarm</span>
@@ -448,34 +461,38 @@ for ext in (&quot;png&quot;, &quot;pdf&quot;):
 
   <dialog class="pg-full" aria-labelledby="full-name">
     <div class="full-bar">
-      <p class="full-text"><span class="full-name" id="full-name">Beeswarm</span> <span class="full-use">Use when 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</span></p>
+      <p class="full-text"><span class="full-name" id="full-name">Beeswarm</span> <span class="full-use">Use when: 100 to 5,000 individuals on one value axis, where each one is a real thing a reader might look for, and the shape of the crowd is the finding.</span></p>
       <button type="button" class="full-btn full-zoom" aria-pressed="false" aria-label="Actual size" title="Actual size"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3M5 7h4M7 5v4"/></svg></button>
       <button type="button" class="full-btn full-close" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <div class="full-scroll" tabindex="0" role="region" aria-label="Figure at full size">
-      <img class="full-img" alt="" width="1100" height="825" decoding="async">
+      <img class="full-img" alt="" width="1100" height="825" decoding="async" draggable="false">
     </div>
   </dialog>
 
   <noscript><p class="failed">JavaScript is off, so Python can't run here. The chart and code above were pre-rendered at build time.</p></noscript>
-  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"beeswarm"}</script>
+  <script type="application/json" id="config">{"pyodide_cdn":"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/","hero":"beeswarm","everyday":"P3-temp"}</script>
 </section>
 <section id="install" class="install" aria-labelledby="install-h">
   <div class="install-row">
     <h2 id="install-h" class="install-h">Install the skill</h2>
-    <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">GitHub</a> <a class="ps-link" href="https://www.tvhahn.com/posts/building-a-claude-code-skill/">How it was built</a></p>
+    <p class="install-links"><a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill">GitHub</a> <a class="ps-link" href="https://github.com/tvhahn/matplotlib-skill#how-it-works">How it works</a></p>
   </div>
   <div class="code-block install-code">
     <div class="code-strip"><button type="button" class="code-strip-btn copy" data-copy-target="install-cmds"><span class="copy-label" aria-live="polite">Copy</span></button></div>
     <pre id="install-cmds" tabindex="0" aria-label="Install commands"><code>git clone https://github.com/tvhahn/matplotlib-skill.git
 
-# Codex, and most agents that read ~/.agents/skills
+# Codex and other agents that read ~/.agents/skills
 mkdir -p ~/.agents/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.agents/skills/matplotlib
 
 # Claude Code
-mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib</code></pre>
+mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplotlib" ~/.claude/skills/matplotlib
+
+# Or, typed inside Claude Code, as a plugin:
+# /plugin marketplace add tvhahn/matplotlib-skill
+# /plugin install matplotlib@matplotlib-skill</code></pre>
   </div>
-  <p class="install-meta">Nothing you type leaves your browser. Skill 24d5cf8, build 24d5cf8-74e42830c6.</p>
+  <p class="install-meta">Nothing you type leaves your browser. Skill 24d5cf8, build 24d5cf8-2b07ffabbf.</p>
 </section>
 </main>
 <footer class="site-footer">
@@ -491,7 +508,7 @@ mkdir -p ~/.claude/skills &amp;&amp; ln -s "$PWD/matplotlib-skill/skills/matplot
           <li><a class="footer-link" href="https://www.tvhahn.com/posts">Blog Posts</a></li>
           <li><a class="footer-link" href="https://www.tvhahn.com/projects">Projects</a></li>
           <li><a class="footer-link" href="https://www.tvhahn.com/about">About Me</a></li>
-          <li><a class="footer-link footer-rss" href="https://www.tvhahn.com/rss.xml"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>RSS Feed</a></li>
+          <li><a class="footer-link footer-rss" href="https://www.tvhahn.com/feed/"><svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44m0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z"/></svg>RSS Feed</a></li>
         </ul>
       </div>
       <div>

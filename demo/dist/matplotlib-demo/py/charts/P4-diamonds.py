@@ -3,7 +3,7 @@
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data ---
-df = pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"}).dropna(subset=["value", "category"])  # demo: column names from catalog
+df = pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"}).assign(category=lambda d: "Colour " + d["category"]).dropna(subset=["value", "category"])  # demo: column names from catalog; grades named as colours
 medians = df.groupby("category")["value"].median().sort_values(ascending=False)
 order = medians.index.tolist()  # one explicit order shared by every layer
 n_cats = len(order)

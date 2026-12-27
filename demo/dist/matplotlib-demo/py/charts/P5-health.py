@@ -37,7 +37,7 @@ ax.set_ylabel("")
 best, widest = df.iloc[-1], df.loc[(df["max"] - df["min"]).idxmax()]
 ax.set_title("Health Spending per Person, 1970 to 2020: Min, Average and Max", loc="left", fontsize=14, color="dimgrey",  # demo: title from catalog
              weight="semibold", pad=46)
-ax.annotate(f'{best["name"]} has the best average; {widest["name"]} varies most '
+ax.annotate(f'{best["name"]} has the highest average; {widest["name"]} varies most '  # demo: spending is highest, not best
             f'({widest["max"] - widest["min"]:{fmt}} from min to max)',
             xy=(0, 1), xycoords="axes fraction", xytext=(0, 28), textcoords="offset points",
             ha="left", va="bottom", fontsize=10.5, color="dimgrey")

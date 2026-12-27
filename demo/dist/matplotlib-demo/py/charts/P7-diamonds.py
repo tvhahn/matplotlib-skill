@@ -2,7 +2,7 @@
 # run on raw/precomputed/p7/diamonds.csv. Lines marked '# demo:' are the only changes.
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
-corr = pd.read_csv("data.csv", index_col=0)
+SIZES = {"x": "length_mm", "y": "width_mm", "z": "depth_mm", "depth": "depth_pct"}; corr = pd.read_csv("data.csv", index_col=0).rename(index=SIZES, columns=SIZES)  # demo: x, y and z are the stone's size in mm ("related to x" named nothing)
 # Lower triangle without the diagonal: drop the first row and last column, mask the rest
 tri = corr.iloc[1:, :-1]
 mask = np.triu(np.ones_like(tri, dtype=bool), k=1)

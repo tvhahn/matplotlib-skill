@@ -1,5 +1,5 @@
 {
- "build_id": "24d5cf8-74e42830c6",
+ "build_id": "24d5cf8-2b07ffabbf",
  "skill_commit": "24d5cf8d32e987ca6c3b9324112bd323f9e8d073",
  "pyodide": "314.0.8",
  "pyodide_cdn": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
@@ -4002,7 +4002,7 @@
   {
    "id": "P1-femto",
    "pattern": "P1",
-   "hero": true,
+   "hero": false,
    "label": "FEMTO loss functions",
    "pattern_file": "P1-horizontal-bar.md",
    "group": "P1-horizontal-bar",
@@ -4429,7 +4429,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "Average Horsepower by Number of Cylinders. 8.0 averages 2.0x 4.0"
+     "alt": "Average Horsepower by Number of Cylinders. 8 cylinders averages 2.0x 4 cylinders"
     }
    },
    "roles": {
@@ -4621,7 +4621,7 @@
   {
    "id": "P3-temp",
    "pattern": "P3",
-   "hero": false,
+   "hero": true,
    "label": "Global temperature",
    "pattern_file": "P3-time-series.md",
    "group": "P3-time-series",
@@ -5048,7 +5048,7 @@
      "script": "py/charts/P4-diamonds.py",
      "prerender": "img/prerender/P4-diamonds-skill.png",
      "size_px": [
-      1333,
+      1415,
       1440
      ],
      "counts": {
@@ -5057,7 +5057,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "Diamond Price by Colour Grade. I median is 1,412 USD above E"
+     "alt": "Diamond Price by Colour Grade. Colour I median is 1,412 USD above Colour E"
     }
    },
    "roles": {
@@ -5432,7 +5432,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "Health Spending per Person, 1970 to 2020: Min, Average and Max. USA has the best average; USA varies most (11,532 from min to max)"
+     "alt": "Health Spending per Person, 1970 to 2020: Min, Average and Max. USA has the highest average; USA varies most (11,532 from min to max)"
     }
    },
    "roles": {
@@ -5735,7 +5735,7 @@
      "script": "py/charts/P5-diamonds.py",
      "prerender": "img/prerender/P5-diamonds-skill.svg",
      "size_px": [
-      1247,
+      1328,
       1113
      ],
      "counts": {
@@ -5744,7 +5744,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone. I has the best average; I varies most (18,401 from min to max)"
+     "alt": "Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone. Colour I has the highest average; Colour I varies most (18,401 from min to max)"
     }
    },
    "roles": {
@@ -5882,7 +5882,7 @@
    "source": "derived from public/penguins.csv (KNN k=15)",
    "license": "CC0",
    "description": "KNN decision boundary for penguin species (bill length vs depth)",
-   "playground": true,
+   "playground": false,
    "gallery": true,
    "featured": false,
    "new": false,
@@ -5989,7 +5989,7 @@
    "source": "derived from public/iris.csv (KNN k=15)",
    "license": "public-domain",
    "description": "KNN decision boundary for iris species (petal length vs width)",
-   "playground": true,
+   "playground": false,
    "gallery": true,
    "featured": false,
    "new": false,
@@ -6100,7 +6100,7 @@
    "source": "derived from public/breast_cancer.csv (KNN k=15)",
    "license": "CC-BY-4.0",
    "description": "KNN decision boundary for breast cancer (mean radius vs mean texture)",
-   "playground": true,
+   "playground": false,
    "gallery": true,
    "featured": false,
    "new": false,
@@ -6406,7 +6406,7 @@
      "prerender": "img/prerender/P7-diamonds-skill.svg",
      "size_px": [
       1062,
-      975
+      1006
      ],
      "counts": {
       "ERROR": 0,
@@ -6414,7 +6414,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "How Diamond Attributes Correlate. carat is most strongly related to x (r = 0.97)"
+     "alt": "How Diamond Attributes Correlate. carat is most strongly related to length_mm (r = 0.97)"
     }
    },
    "roles": {
@@ -7553,7 +7553,7 @@
       "STYLE": 0
      },
      "issues": [],
-     "alt": "Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (x = 6); bands = 95% CI of the mean across 14 subjects"
+     "alt": "Parietal BOLD Signal After Stimulus and Cue. stim peaks at 0.283 (at 6 s); bands = 95% CI of the mean across 14 subjects"
     }
    },
    "roles": {
@@ -8016,6 +8016,12 @@
       "new": "\"<value>\"",
       "count": 1,
       "note": "axis label from your columns"
+     },
+     {
+      "old": "ax.grid(axis=\"x\", visible=False)",
+      "new": "ax.grid(axis=\"x\", visible=False)\nimport matplotlib.dates as mdates\nax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))",
+      "count": 1,
+      "note": "short date labels that fit any span of your dates"
      }
     ],
     "script": "py/own/other-charts-0.py"
@@ -8093,6 +8099,12 @@
       "new": "\"<value>\"",
       "count": 1,
       "note": "axis label from your columns"
+     },
+     {
+      "old": "ax.grid(axis=\"x\", visible=False)",
+      "new": "ax.grid(axis=\"x\", visible=False)\nimport matplotlib.dates as mdates\nax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))",
+      "count": 1,
+      "note": "short date labels that fit any span of your dates"
      }
     ],
     "script": "py/own/other-charts-0.py"
@@ -8231,6 +8243,12 @@
       "new": "\"<value>\"",
       "count": 1,
       "note": "axis label from your columns"
+     },
+     {
+      "old": "med = values.median()",
+      "new": "ax.set_ylim(top=ax.get_ylim()[1] * 1.15)\nmed = values.median()",
+      "count": 1,
+      "note": "headroom so the median label sits clear of the bars"
      }
     ],
     "script": "py/own/other-charts-2.py"
@@ -8675,7 +8693,6 @@
    "P3-time-series",
    "P4-violin-strip",
    "P5-lollipop",
-   "P6-decision-boundary",
    "P7-heatmap",
    "P8-multi-panel",
    "P9-pr-roc",
@@ -8752,8 +8769,8 @@
   "pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"
  },
  "files": {
-  "app.js": "173c0de046a931b82637ee7ec95e630da596ccc87dd7435914d72ad6bc42c59f",
-  "atlas.js": "5ea3ac73841f2bec61aad600b0ef3ce3066bcf4a5c2f73ef800d628339c10efc",
+  "app.js": "e7c6fbdd98dc4db2f95cf67ee9816043cc173b5947a99e94a0cc79f2415e2fd4",
+  "atlas.js": "7eb43590e85eb365713b667e6a4b5ebcb56d07867d8f697ad180902a6483914b",
   "data/P1-crashes/data.csv": "1356af7197e99f74f2249074ac8318ac1571c788d48e0e53abb73acfdc952830",
   "data/P1-femto/data.csv": "d92ba82194d82dcc126c36247f15b413ff23e2049349aa5b9bad26529fb6cec6",
   "data/P1-ims/data.csv": "1d7a19b2e3f6cba78536fef1ab3b48b94c3745406f64e7f39ee7598b28f862f8",
@@ -8847,7 +8864,7 @@
   "img/prerender/P11-seattle-stacked-before.svg": "b1094368941e7d27fb948f47da01589e7c3721ecefa8ddcbfcc27d56b2ddc020",
   "img/prerender/P11-seattle-stacked-skill.svg": "eef802f0f4cf46b1fc370dcb7ea44d6e59b2cc9c4f1457a1bdff92f98dfdc059",
   "img/prerender/P12-fmri-before.svg": "6d574e0a32f3d031989fa5ad8f5cfe798d815b90741ea0cb65037bc1f26a0e74",
-  "img/prerender/P12-fmri-skill.svg": "6ea970150433adc18b5dc92bf7ca4958cecfbe87235a455313d5da3ce6110b15",
+  "img/prerender/P12-fmri-skill.svg": "956a30c612384a2b36b395560c0d5e739234f2f6e949441d165434e13c1c113d",
   "img/prerender/P12-iowa-before.svg": "46873ef2af636eb4e62d51455492e70d49f3445ba46fcb2be036617089f91ea1",
   "img/prerender/P12-iowa-skill.svg": "b2c200b90f0ec24c97665a350325033507dafb096fc1143d47bf9d6abae51f49",
   "img/prerender/P13-cancer-before.svg": "90be0ae66207e025ff1b99a85bec96600a77d9cd00218d13ab7437a89f88fd1f",
@@ -8856,23 +8873,23 @@
   "img/prerender/P13-penguins-skill.svg": "5db8b160c10fc8a7d7a250a7519daba88296f034e92fa79b3dcd5761fab11f30",
   "img/prerender/P2-diamonds-skill.svg": "922a84f59518d438c62c989755d9ff84dec755e44b57f127c0d1e25b540ce0c7",
   "img/prerender/P2-iowa-skill.svg": "7adeb931003b4d7cb613e41c825cd091d0ba3ea8539511a09dc2a3e3b5d227e8",
-  "img/prerender/P2-mpg-skill.svg": "829c03600c78bae4f65f8755fb2e79303b2b7621492ae9ddb1485d2ca81263ca",
-  "img/prerender/P3-co2-skill.svg": "51e80efac4558ea27037fa47708979f7cb6a015a1af4a298955316b759d9fc5d",
-  "img/prerender/P3-dow-skill.svg": "e6379b096d3dad8d6b8f877c228410326cede2c6a661342387916ea12950cdcc",
+  "img/prerender/P2-mpg-skill.svg": "3b010807dee7866556b33ceb446f141335694e55ed1773cadf7c2e4ebb19ffce",
+  "img/prerender/P3-co2-skill.svg": "1643567150701fcc53265b3da6b00b445deac46ad4c77f47364b2d26f7176cb7",
+  "img/prerender/P3-dow-skill.svg": "b9f390b2f6669ee67f16b02560e0ebc0ae5cd04035b78f9367f8a1ba08cb1cda",
   "img/prerender/P3-temp-before.svg": "d3f20b42f6f48a03853b73eb813ec75953118d567ae0e64d798514ce81ef5db7",
   "img/prerender/P3-temp-skill.svg": "7fbda9a76068d0aa9a8394167a6580e0d87f79ebfe9820f100a372e122f41660",
-  "img/prerender/P4-diamonds-skill.png": "e5728c98e36388ef9e7e7cb587606376f5da724f81583784c454128645d4ff6e",
+  "img/prerender/P4-diamonds-skill.png": "76c66ebc415fb61cc365232880790e0f0eacc46bdd83ceb8ef452fb85ef611ef",
   "img/prerender/P4-penguins-skill.svg": "d6e7cdde8ea3b263713f0686fa5437c0f631f5c17d8dbd76ab194e1b522412b3",
   "img/prerender/P4-tips-skill.svg": "213de86d4adffa7b9a1081b3d7165147ada9b2180c250228949033755d6a2ad0",
   "img/prerender/P5-classifiers-before.svg": "ad561426145de3214aa588f19a2b2ab5bb1c989a766953468b40261e0a9a7717",
   "img/prerender/P5-classifiers-skill.svg": "b1662888e88b623082df424759d3e2ee3f91239774d9d933a9c1dcc3722dbe75",
-  "img/prerender/P5-diamonds-skill.svg": "fc594d9eca3164a4f9a252e0fc13e67bdefd026c4072eee3b0984b66b6dbf5c5",
+  "img/prerender/P5-diamonds-skill.svg": "48dbcefc79de72210a29283a945666dea71e824c3fe329149605ee2c648983b6",
   "img/prerender/P5-glue-skill.svg": "cc0000b31b9e2943a69f3d941bc66c26ed987fbf5420c037b553e8cd312d72dc",
-  "img/prerender/P5-health-skill.svg": "2b11169893d47b5e542166bfba6a2ab7e970935d2bfe980a22912ea4febb3dcc",
+  "img/prerender/P5-health-skill.svg": "cbbc9d73e3ef0ba7a340932a87c3c0848b5641e135c3494356f20025c941a317",
   "img/prerender/P6-cancer-skill.png": "50c7f595c63436fb16ff402a0658c3a0fe4023a7f987d1c2fc270acdb2828f72",
   "img/prerender/P6-iris-skill.png": "011758eb0453da2d521f53fd55cf9064f967b8bcea28901f5a15a4e69c0ccea0",
   "img/prerender/P6-penguins-skill.png": "2dac720cd4d1eaddee8b6439e90c986a819882ac827802e25240ce8ed7ae5e27",
-  "img/prerender/P7-diamonds-skill.svg": "bfee0d96b7529e8d214ac2551beb17a5e653e55fae643895622670837b9ef93c",
+  "img/prerender/P7-diamonds-skill.svg": "8c838caeb016160a2c93e1d580f8b440ae3c8fb2f88b5ac971cf382352d706e7",
   "img/prerender/P7-mpg-skill.svg": "07f69480e91409357f398b53cd5989683d2969fa6d15fdc9a2e216b33bd34947",
   "img/prerender/P7-penguins-before.svg": "0269d839c00d28bd326c7bda3254c6538981f7fe390178564d4d84fa60a76f2e",
   "img/prerender/P7-penguins-skill.svg": "6b2cb51899cc97067b3f599035507bb85a7ed31eb13da03d744a7d95d41b6061",
@@ -8923,13 +8940,12 @@
   "img/thumbs/P1-horizontal-bar.png": "d2d1d4d53f44bd5af837af7e158c64c0c59803023ac35ddbfb7e5fbe789d2235",
   "img/thumbs/P10-slope-dumbbell.png": "37a01fa578b6326f4e4ca8dafa151674209c853a0301602708cf703f9981a1fa",
   "img/thumbs/P11-stacked-bar.png": "9b42fe61edf48545b67b46a94722e0f959549805bd7740fcc89a00623656ad10",
-  "img/thumbs/P12-area-band.png": "cca809e00624707ef4c3a4139ea62a848b2b368b2fe3ec756551a7dee16a4945",
+  "img/thumbs/P12-area-band.png": "e2c4b952d60273bc4f3ce3d37a2849bf6cd78e98a7b0261b987eb2125414e902",
   "img/thumbs/P13-confusion-calibration.png": "a87f364fa42f0668e75ff57f3884b201862e0f39499a043b666fdfe8eaf2768e",
-  "img/thumbs/P2-vertical-bar.png": "116c0ad5d3132a535085d1f12f4f33a9520107efc26661b39591a41279a66005",
+  "img/thumbs/P2-vertical-bar.png": "5e5406ef1301dc4336ef4a0bf507eb84d4af7d97bc3002d26e164d090f85e472",
   "img/thumbs/P3-time-series.png": "ab1e56d582d6d03f41653aea15df21c23679f9095bf19d5244e31e558ec2bf76",
   "img/thumbs/P4-violin-strip.png": "667a378cf74a624db7a09a94ae8f126d847b458641cda6787fbadf2a60300ac7",
   "img/thumbs/P5-lollipop.png": "e0bcea94d36698c200d84ade06b4508558f1a1ba00262c4df66507f4fbbd6c57",
-  "img/thumbs/P6-decision-boundary.png": "44176dc4bf65894657bc475556e245b8e2d421e9e633cf8097a6978b213b63ed",
   "img/thumbs/P7-heatmap.png": "d843a328e7883036393f599a05d3018ba6e5b4c31d164c02364208b72106bdab",
   "img/thumbs/P8-multi-panel.png": "3a8a30b54560d618f1ba5dad89c2aa9bb597dbc613c043aa234ee5fbb36a41bd",
   "img/thumbs/P9-pr-roc.png": "5a984508f8b84b674b7b6f0e4ecfbd7113eb7b15e9292ef804287d2021e7aa76",
@@ -8963,9 +8979,9 @@
   "img/thumbs/streamgraph.webp": "e3bbe05b8a27c21d78036c28cc1025265f240358b7dde522f4a41b56d59466b2",
   "img/thumbs/unit-chart.webp": "449e0e466c9fcccd3c337e76e60bafa442c3e0833b3f097ec28c61dac419b680",
   "img/thumbs/winter-sky.webp": "4756917ac64bc4b433ab8d7948d045c6ca02d74aafaaca812378738d4f6339ce",
-  "index.html": "889f4fdc5b9033a0ab955823a08cb487eff8ccd492bc0ef7c694a4d3cd88b687",
-  "owndata.js": "3441859063136a32b9090b853700821bdc90d50300c89b5413ee40c9fefa9b8a",
-  "page.js": "688fc36cd80b9d12809f2d514baf362887ad79f66cb768e8d359536e1bc6da46",
+  "index.html": "53d837eabc40c1b2aaae74ef88758fe16b319c2a546ee551a30558c998f99554",
+  "owndata.js": "e45a4d8518600dc3c96cc48c12ab0e08edd1d420ce49f938edef715fd73f0eab",
+  "page.js": "45571684b110ae1fbc5ca66179f7da9f3763043f9fb7acbf431c20fc5656ce06",
   "proof-sheet.js": "d64af9c40c9e782c14a988c7cdbd096994195a596e533d0b778befd06a1c0538",
   "proof.js": "09aa6d1ff114babb0519cd838517d8d34033903e2aca508c313cecea3142e59f",
   "py/atlas/alluvial.py": "99cfabc9ff06020d433635ed82ce26429fce8c6ccd0a6d78328c6e92b16649ce",
@@ -9017,27 +9033,27 @@
   "py/charts/P10-gapminder-dumbbell.py": "586841ad375c97a6a85d230c19ba5fb6bb7b410816230ad2641e5963575814a6",
   "py/charts/P10-health-slope.py": "df9300469c7ed5b2f1017a3b9c7525833f3309806eaa0547fc2a4c3f33fcee47",
   "py/charts/P11-seattle-stacked.py": "e5449571db3fd649bf7bc6c6410c7b157c158cd8b1a9b3a1cee1f4f4fb09261b",
-  "py/charts/P12-fmri.py": "91b31899875aa20a631a60db3afb533182a1140e35fb2b8462898b6eee2c8f40",
+  "py/charts/P12-fmri.py": "b0ae45c44014f793853e44ff524c708a6c5af0b11c725f121d798db84a5da775",
   "py/charts/P12-iowa.py": "41df0d896eefa9b148e4cd9880fa179a98c00d2baf0c0d7cb398377c2deabab0",
   "py/charts/P13-cancer.py": "aac404bd0fcab0048ce593fac2253d325337aee288f5b1b48f0b832cbbedb1d6",
   "py/charts/P13-penguins.py": "7f02147963cad6b9b5f2ce6558de8ffcd181b6d752d815a6de6aaf606176786c",
   "py/charts/P2-diamonds.py": "12892071a9d6d3993d8f6a39268517f6afc030f81fab62c8fde56f4de3a73f63",
   "py/charts/P2-iowa.py": "9c9ed34e32a7a3b487a7403e5258182ba6ccb7fe7de0efbdf981c228da12f355",
-  "py/charts/P2-mpg.py": "0bc99f310532014f085fb71a572dd34775e461953d9eaff3b6b3f51bc626f510",
-  "py/charts/P3-co2.py": "5a502d0438585c8680e2baecee0f9c29ba68dce9a4d0c0884191f7589632c280",
-  "py/charts/P3-dow.py": "429ec01a06f8ca6e69da79d5cdedad5bb5912adcb69207ef01ac764bcebfc536",
+  "py/charts/P2-mpg.py": "0224bc5f13828d6c2fc3e02fbe46219d2a2b071a4cc393475a0745feb838b114",
+  "py/charts/P3-co2.py": "5a6e4ffcf373f0ff278cec2e0020f944b2f9085a51cf2b719f0836be0c66a358",
+  "py/charts/P3-dow.py": "7ee4f1079fb38de733517a537d55916e64e6bd17e22d726c71edbe523d177590",
   "py/charts/P3-temp.py": "e6830c281bf17f958af87549cb89cf655f5d4938e702cc99a72fbbf06ccd81e9",
-  "py/charts/P4-diamonds.py": "fd8080b5a0bde1d7004c9eaaa60b60262ac103d85d28f2f3790524eccc9ad26f",
+  "py/charts/P4-diamonds.py": "3ac46de612f500eed7b3f64c64fcc6eed8f097f4b72d74c66f8b173fe62ad9a8",
   "py/charts/P4-penguins.py": "3e6d5f761c40224303b8a95efe629969d69876138bcda0791082b4786c812964",
   "py/charts/P4-tips.py": "2c474ca168e1e5b486952ce6600c920ea9762334900d93833b0973c90129c412",
   "py/charts/P5-classifiers.py": "48858c01637751e085902a92b5ea4a65591206533e7d0b2608821ef25b4df8c7",
-  "py/charts/P5-diamonds.py": "c6e65e0b372a1de320eb8d4a4ef73cd2ed0afe6791204d86b0f69f6a0bc8fd4b",
+  "py/charts/P5-diamonds.py": "fde8c552ce88a132a0890a5ead12d3c9d4a25c3fb0d4d79a8d8d282efed52014",
   "py/charts/P5-glue.py": "db7ca58136461747f641c5875ded762d7e71ca576256066ce76d60268a932098",
-  "py/charts/P5-health.py": "7c4abdd7c477a005c6d8ae7b9469bd3102c0609612a09f7ab53628a173d66434",
+  "py/charts/P5-health.py": "b7ea2c3db5ec538d67e17824375574580a9634763036e31d9bd72646637ed6c2",
   "py/charts/P6-cancer.py": "e140811b32a109b7c4290fdb539c93b8d827b7f7d2685f7bac99b7077d734baf",
   "py/charts/P6-iris.py": "ac5fa787347263b8fafe42a26c8d15676a9010b62f15f2a7704f7a830e8081ad",
   "py/charts/P6-penguins.py": "29cf597f959172b86a09d263b8f4c6a883addda8838c3a15bab7d7994ddaced2",
-  "py/charts/P7-diamonds.py": "2b99eb83add41827b433dc3a81d3b5fc28bd630c0f6bdf933e94bb8ac4323745",
+  "py/charts/P7-diamonds.py": "73c38c9dd02959336c2cad8ac730fcb879c0a0272dbbc2e725240f4da0c8ccbf",
   "py/charts/P7-mpg.py": "beb472c0adf3c7fdd0ae088c2d697b3d4be84905177b756db10f5942fe0350f9",
   "py/charts/P7-penguins.py": "e13893e872dde34fa85d0594d3244ebf75e76b156bfd7ea67c84483e5d26de78",
   "py/charts/P7-wine.py": "108b25dc444d19b9dba819a9f4a36aa371106e273c269677f9362922e8735dba",
@@ -9077,10 +9093,10 @@
   "py/proof.py": "d7143cf205ebd2d88c9b8804a1014221a5e9cca7c6dc3b51f3ff416769c5ac87",
   "py/runtime.py": "d15ce133274c14bf7ea39fbe4a948960ed8e44b1ec4f06f9af44c4743e8b1390",
   "scrub.js": "9753cc2964fb26e06b525ffea3c0953d7fd8cbfdec6953c8c03a3dbc0e377622",
-  "share.js": "bfeea8a261fb84c1dc9341ae4f464918f615fd9ec46cee260c4dc324bf50a8fc",
-  "site.css": "fc20f35056bf1ae4e81d0ac49bd2d9051aea371061bf813915ddafb361c36df4",
+  "share.js": "77b4d62fa390f6c279c64f34c5029e686381b184729046033bce554b8d3a2500",
+  "site.css": "fd50077692cfb8cbdf1f1748403d394532decb90e6d95aec97a2dff069b3ddc8",
   "sw.js": "26a0e05cb57d9202808b05e09a0c89f4f998c2ae121aa31328076ecd64405d73",
   "wheels/seaborn-0.13.2-py3-none-any.json": "3d2c3a04fe64524fa45f430d7a728f2f34e6bc275305281e4b66658b6f68936a",
-  "worker.js": "d027e8962469b04a543ec33805b0d5ccbb5e278eb59f847263c36a0930462155"
+  "worker.js": "62c1b6ee453452202fc63894c2d86261e5f491334cc3e779e3a36ade8f638b0d"
  }
 }

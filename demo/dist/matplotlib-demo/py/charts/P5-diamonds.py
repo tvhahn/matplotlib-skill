@@ -3,7 +3,7 @@
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 
 # --- Data: best average on top ---
-df = pd.read_csv("data.csv").dropna(subset=["name", "min", "max", "avg"])
+df = pd.read_csv("data.csv").dropna(subset=["name", "min", "max", "avg"]).assign(name=lambda d: "Colour " + d["name"])  # demo: grades named as colours (a bare "I" read as the pronoun)
 df = df.sort_values("avg", ascending=True).reset_index(drop=True)
 
 pal = sns.cubehelix_palette(6, rot=-0.25, light=0.7)
@@ -37,7 +37,7 @@ ax.set_ylabel("")
 best, widest = df.iloc[-1], df.loc[(df["max"] - df["min"]).idxmax()]
 ax.set_title("Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone", loc="left", fontsize=14, color="dimgrey",  # demo: title from catalog
              weight="semibold", pad=46)
-ax.annotate(f'{best["name"]} has the best average; {widest["name"]} varies most '
+ax.annotate(f'{best["name"]} has the highest average; {widest["name"]} varies most '  # demo: a price is highest, not best
             f'({widest["max"] - widest["min"]:{fmt}} from min to max)',
             xy=(0, 1), xycoords="axes fraction", xytext=(0, 28), textcoords="offset points",
             ha="left", va="bottom", fontsize=10.5, color="dimgrey")

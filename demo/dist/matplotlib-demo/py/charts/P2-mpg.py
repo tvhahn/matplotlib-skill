@@ -2,6 +2,7 @@
 # run on raw/public/mpg.csv. Lines marked '# demo:' are the only changes.
 # --- demo: data adapter (from catalog.yaml) ---
 raw = pd.read_csv("data.csv").rename(columns={"cylinders": "category", "horsepower": "value"})
+raw["category"] = raw["category"].astype(int).astype(str) + " cylinders"
 
 sns.set_theme(font_scale=1.0, style="whitegrid", font="DejaVu Sans")
 

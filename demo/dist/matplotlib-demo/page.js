@@ -50,6 +50,30 @@
     }
   });
 
+  var menu = document.querySelector(".nav-menu");
+  if (menu) {
+    var toggle = menu.querySelector("summary");
+    var closer = menu.querySelector(".nav-close");
+    var shut = function () {
+      menu.open = false;
+      toggle.focus({ preventScroll: true });
+    };
+    menu.addEventListener("toggle", function () {
+      if (menu.open && closer) closer.focus({ preventScroll: true });
+    });
+    if (closer) closer.addEventListener("click", shut);
+    document.addEventListener("keydown", function (e) {
+      if (!menu.open) return;
+      if (e.key === "Escape") { e.preventDefault(); shut(); return; }
+      if (e.key !== "Tab") return;
+      var stops = Array.prototype.slice.call(menu.querySelectorAll(".nav-close, .nav-panel a[href]"));
+      if (!stops.length) return;
+      var first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || stops.indexOf(at) < 0)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || stops.indexOf(at) < 0)) { e.preventDefault(); first.focus(); }
+    });
+  }
+
   window.addEventListener("pageswap", function (e) {
     var vt = e.viewTransition;
     if (!vt || !e.activation) return;

@@ -42,7 +42,7 @@ top = st[st["series"] == order[0]].set_index("x")["mean"]
 lo_n, hi_n = st["count"].min(), st["count"].max()
 n_txt = f"{lo_n}" if lo_n == hi_n else f"{lo_n}–{hi_n}"
 ax.set_title("Parietal BOLD Signal After Stimulus and Cue", loc="left", fontsize=14, color="dimgrey", weight="semibold", pad=26)  # demo: title from catalog
-ax.annotate(f"{order[0]} peaks at {top.max():.3g} (x = {top.idxmax():g}); "
+ax.annotate(f"{order[0]} peaks at {top.max():.3g} (at {top.idxmax():g} s); "  # demo: the peak's time, in the axis's unit
             f"bands = 95% CI of the mean across {n_txt} {n_label}",
             xy=(0, 1), xycoords="axes fraction", xytext=(0, 8), textcoords="offset points",
             ha="left", va="bottom", fontsize=10.5, color="dimgrey")

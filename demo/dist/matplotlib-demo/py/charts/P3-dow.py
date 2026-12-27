@@ -22,7 +22,7 @@ ax.axhline(y=reference, color="lightgrey", linewidth=0.8, zorder=1)
 
 # --- Annotate the record at the data ---
 rec = df.loc[df["value"].idxmax()]
-ax.annotate(f'Record: {rec["value"]:+.2f} ({int(rec["year"])})',
+ax.annotate(f'Record: {rec["value"]:,.0f} ({int(rec["year"])})',  # demo: a level in points, not a change (no plus sign)
             xy=(rec["year"], rec["value"]), xytext=(-12, 8), textcoords="offset points",
             ha="right", va="bottom", fontsize=10, color="dimgrey",
             arrowprops=dict(arrowstyle="-", color="dimgrey", lw=0.8))

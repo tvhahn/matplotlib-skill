@@ -92,7 +92,7 @@
     const table = { text, sep, decimal, names, cols, rows: body.length };
     table.profile = profile(table);
     if (!table.profile.some((p) => p.type !== "empty")) return { error: "junk" };
-    if (width === 1 && table.profile[0].type === "text" && table.profile[0].levels > 0.9 * body.length) return { error: "junk" };
+    if (width === 1 && table.profile[0].type === "text" && table.profile[0].levels > 0.9 * body.length) return { error: "nochart" };
     return table;
   }
 
@@ -147,7 +147,7 @@
         p.binary = integer && min >= 0 && max <= 1 && p.levels <= 2;
         p.unit = min >= 0 && max <= 1;
         let steps = 0;
-        if (integer && p.levels === n && n > 5) {
+        if (integer && p.levels === n && n > 5 && table.cols.length > 1) {
           for (let k = 1; k < n; k++) if (toNum(vals[k].trim(), table.decimal) - toNum(vals[k - 1].trim(), table.decimal) === 1) steps++;
         }
         p.id = steps >= 0.95 * (n - 1) && n > 5 || /^(id|index|unnamed: \d+|row|#)$/i.test(c.name);
@@ -166,10 +166,12 @@
   }
 
   const distinct = (p) => p.levels >= p.rows - p.missing;
+  const isCode = (p) => p.type === "number" && p.integer && !p.id && !UNIT.test(p.name) &&
+    p.levels <= Math.max(2, 0.5 * (p.rows - p.missing));
   function typeOk(word, p) {
     switch (word) {
       case "number": return p.type === "number" && !p.id;
-      case "label": return p.type === "text" || p.type === "bool" || (p.type === "number" && p.integer && !p.id && !distinct(p));
+      case "label": return p.type === "text" || p.type === "bool" || isCode(p);
       case "year": return p.type === "number" && p.year;
       case "step": return p.type === "number" && p.integer && !p.id && p.levels >= 3 && p.levels <= 0.5 * (p.rows - p.missing);
       case "date": return p.type === "date";
@@ -246,6 +248,13 @@
     const held = (x) => Object.prototype.hasOwnProperty.call(prefs, x.f) && x.cands &&
       [...x.cands, ...extraOf(x.spec)].includes(prefs[x.f]);
     const used = new Set(all.filter((x) => held(x) && prefs[x.f] != null && prefs[x.f] !== "count").map((x) => prefs[x.f]));
+    const splits = (f, spec) => {
+      if (!spec.optional || !roles.agg || !roles.agg.by.includes(f)) return true;
+      const others = roles.agg.by.filter((g) => g !== f && fields[g] && fields[g].col != null && fields[g].col !== "count");
+      if (!others.length) return true;
+      const rows = mappedRows(table, Object.fromEntries(others.map((g) => [g, fields[g].col])));
+      return new Set(rows.map((o) => keyOf(o, others))).size < rows.length;
+    };
     for (const { f, spec, cands } of all) {
       if (spec.many) {
         const cols = prof.filter((p) => score(spec, p) >= 0 && !p.year).map((p) => p.name);
@@ -257,7 +266,7 @@
       let col;
       if (held({ f, spec, cands })) col = prefs[f];
       else {
-        col = cands.find((c) => !used.has(c)) ?? null;
+        col = splits(f, spec) ? cands.find((c) => !used.has(c)) ?? null : null;
         if (col == null && spec.optional) col = spec.optional === "count" ? "count" : null;
         if (col != null && col !== "count") used.add(col);
       }
@@ -353,16 +362,17 @@
     entries.forEach((e, k) => {
       const pl = fits.get(e.id);
       if (!pl || !pl.ok) return;
-      let used = 0, named = false;
+      let used = 0, named = false, dated = false;
       for (const x of Object.values(pl.fields)) {
         if (x.many) { used += x.col.length; continue; }
         if (x.col == null || x.col === "count") continue;
         const p = prof(x.col);
         if (x.spec.optional && String(x.spec.type).split("|").includes("label") && p && distinct(p)) continue;
         if (names.has(x.col)) named = true;
+        if (p && p.type === "date") dated = true;
         used++;
       }
-      const s = (byName && named ? 100000 : 0) + used * 100 - k;
+      const s = (byName && named ? 100000 : 0) + (dated ? 50000 : 0) + used * 100 - k;
       if (s > topScore) { topScore = s; top = e; }
     });
     return top;
@@ -471,6 +481,7 @@
       L.push(`p0, p1 = periods[0], periods[-1]`);
       L.push(`df = df[df[${py(f)}].isin([p0, p1])]  # the first and last ${f}`);
     }
+    let grouped = false;
     if (r.agg) {
       const by = r.agg.by.filter((f) => pl.pick[f] != null || pl.fields[f]);
       const outs = Object.entries(r.agg).filter(([k]) => !["by", "always", "where"].includes(k));
@@ -485,8 +496,11 @@
           ? `# Several rows per ${what}: the ${outs.map(([, v]) => fn(v)).join(", ").replace(/, ([^,]*)$/, " and $1")} of each.`
           : `# Several rows per ${what}: the ${fn(outs[0][1])} of each (or ${ALT[fn(outs[0][1])] || '"mean"'}).`);
         L.push(`df = df.groupby(${by.length > 1 ? `[${by.map(py).join(", ")}]` : py(by[0])}, as_index=False).agg(${named})`);
+        grouped = true;
       }
     }
+    const dated = Object.entries(pl.fields).find(([, x]) => !x.many && x.col != null && x.col !== "count" && String(x.spec.type).split("|")[0] === "date");
+    if (dated && !grouped) L.push(`df = df.sort_values(${py(dated[0])})  # in date order: a line joins its rows as they come`);
     if (r.wide) {
       const item = Object.keys(pl.fields).find((f) => f !== r.ends && f !== "value");
       L.push(`df = df.pivot(index=${py(item)}, columns=${py(r.ends)}, values="value").dropna().reset_index()`);
@@ -658,6 +672,7 @@
   const ERRORS = {
     large: "Over 2 MB: try a smaller file.",
     junk: "No header and rows found.",
+    nochart: "No chart here can draw this file.",   // the words land() failing says
     ragged: "Some rows have more cells than the header.",
     unreadable: "Could not read that file.",
   };

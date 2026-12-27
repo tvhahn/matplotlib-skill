@@ -48,6 +48,8 @@
 
   const lastOpen = { atlas: null, everyday: null };
   lastOpen[section.dataset.shelf] = config.hero;
+  if (!lastOpen.everyday && config.everyday) lastOpen.everyday = config.everyday;
+  let pressed = false; // the visitor pressed a shelf
   function setShelf(name, how) {
     for (const r of radios) r.checked = r.value === name;
     if (section.dataset.shelf === name) return;
@@ -64,6 +66,7 @@
   for (const r of radios) {
     r.addEventListener("change", () => {
       if (!r.checked) return;
+      pressed = true;
       setShelf(r.value, "user");
       const id = lastOpen[r.value];
       if (id) P.selectEntry(id);
@@ -159,7 +162,7 @@
     form.title = form.textContent;
     form.hidden = !plate;
     fullName.textContent = plate ? rec.form || rec.label || "" : rec.label || "";
-    fullUse.textContent = plate && rec.use_when ? `Use when ${rec.use_when}` : "";
+    fullUse.textContent = plate && rec.use_when ? `Use when: ${rec.use_when}` : "";
     use.textContent = fullUse.textContent;
     use.title = fullUse.textContent;
     use.hidden = !use.textContent;
@@ -172,10 +175,10 @@
       runBtn.dataset.est = estEl.textContent;
     } else if (estEl) { estEl.remove(); delete runBtn.dataset.est; }
   }
-  P.on("entry", ({ id, rec }) => {
+  P.on("entry", ({ id, rec, first }) => {
     const shelf = shelfOf(rec);
     lastOpen[shelf] = id;
-    if (section.dataset.shelf !== shelf) setShelf(shelf, "moved");
+    if (section.dataset.shelf !== shelf && !(first && pressed)) setShelf(shelf, "moved");
     applyEntry(rec);
   });
   out.dataset.kind = section.dataset.shelf === "atlas" ? "plate" : "pattern";
@@ -244,6 +247,7 @@
     returnTo = null;
   });
   let drag = null;
+  scroller.addEventListener("dragstart", (e) => e.preventDefault());
   scroller.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !zoomed) return;
     drag = { x: e.clientX, y: e.clientY, l: scroller.scrollLeft, t: scroller.scrollTop, moved: false };
