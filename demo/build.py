@@ -39,6 +39,7 @@ sys.dont_write_bytecode = True  # no __pycache__ in src/ or buildlib/: it would 
 import argparse  # noqa: E402
 import filecmp  # noqa: E402
 import hashlib  # noqa: E402
+import html  # noqa: E402
 import importlib  # noqa: E402
 import json  # noqa: E402
 import re  # noqa: E402
@@ -202,12 +203,22 @@ def og_image_meta(ctx):
         raise BuildError(f"{OG_IMAGE} is not a PNG")
     w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
     url = SITE + OG_IMAGE
+    # The card shows the page's title beside the first chart's picture (playground.og_image).
+    first = next((e for e in ctx.entries if e.get("featured")), None)
+    what = ""
+    if first is not None:
+        form = (first.get("form") or first.get("label") or "").lower()
+        claim = first.get("claim") or ""
+        what = f" beside a {form} chart from the skill's atlas" + (f": {claim}" if claim else "")
+    alt = html.escape(f"“A playground for matplotlib.”{what}.", quote=True)
     return "\n".join([
         f'<meta property="og:image" content="{url}">',
         f'<meta property="og:image:width" content="{w}">',
         f'<meta property="og:image:height" content="{h}">',
+        f'<meta property="og:image:alt" content="{alt}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:image" content="{url}">',
+        f'<meta name="twitter:image:alt" content="{alt}">',
     ])
 
 

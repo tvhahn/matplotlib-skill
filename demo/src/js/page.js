@@ -1,5 +1,5 @@
-// Page-wide behaviour that needs no Python: the no-js switch, the Copy buttons and
-// the blog's pageswap guard.
+// Page-wide behaviour that needs no Python: the no-js switch, the Copy buttons, the
+// phone menu's keys and the blog's pageswap guard.
 //
 // Copy buttons (plan 6.6): <button class="copy" data-copy-target="<id>"> anywhere on the
 // page, including ones added later (the gallery dialog), via one delegated listener.
@@ -56,6 +56,34 @@
       fallback(btn, el);
     }
   });
+
+  // The phone menu (header.html, a <details> that opens without JavaScript), as the blog's
+  // MobileMenu.tsx behaves: opening it moves focus to "Close menu"; Escape and "Close
+  // menu" close it and give focus back to "Toggle menu"; Tab and Shift+Tab stay inside
+  // the panel. (A click outside the panel lands on the open summary, which closes it.)
+  var menu = document.querySelector(".nav-menu");
+  if (menu) {
+    var toggle = menu.querySelector("summary");
+    var closer = menu.querySelector(".nav-close");
+    var shut = function () {
+      menu.open = false;
+      toggle.focus({ preventScroll: true });
+    };
+    menu.addEventListener("toggle", function () {
+      if (menu.open && closer) closer.focus({ preventScroll: true });
+    });
+    if (closer) closer.addEventListener("click", shut);
+    document.addEventListener("keydown", function (e) {
+      if (!menu.open) return;
+      if (e.key === "Escape") { e.preventDefault(); shut(); return; }
+      if (e.key !== "Tab") return;
+      var stops = Array.prototype.slice.call(menu.querySelectorAll(".nav-close, .nav-panel a[href]"));
+      if (!stops.length) return;
+      var first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
+      if (e.shiftKey && (at === first || stops.indexOf(at) < 0)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (at === last || stops.indexOf(at) < 0)) { e.preventDefault(); first.focus(); }
+    });
+  }
 
   // The blog's pageswap guard, copied from the site: a navigation to the home page
   // skips the cross-document view transition, as it does on the blog.

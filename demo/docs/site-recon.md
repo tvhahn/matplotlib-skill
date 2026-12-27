@@ -1,12 +1,12 @@
 # Recon answers (Step 0)
 
 Recorded Dec 10, 2026 by the build session on the build VM (Muse). Marlin-side rows
-(R1, R8 part 2, R9) await the Marlin agent's answer; the exact prompt is in the
+(R8 part 2, R9) await the Marlin agent's answer; the exact prompt is in the
 Step 1 report and repeated at the bottom of this file.
 
 | # | Question | Answer | Fallback selected |
 |---|---|---|---|
-| R1 | Site rules: check-dist, deploy workflow, PR push from Marlin | **Pending (Marlin).** | Until answered, G4 lists "check-dist rules" and "og:image" as SKIP, never as PASS. Any rule that needs a site change becomes D7. |
+| R1 | Site rules: check-dist, deploy workflow, PR push from Marlin | **Answered (Dec 23, 2026).** The blog (tvhahn.github.io, `astro/`) deploys from master and runs `astro/scripts/check-dist.mjs` on every pull request: internal links and fragments resolve, share images exist and are raster, one title, description and canonical, no Google Fonts. The page is copied to `astro/public/matplotlib-demo/` by `npm run sync:matplotlib-demo`. | G4 now checks the same rules on `dist/` (its R1 lines); no SKIP left. |
 | R2 | Headless Chromium on this VM? | **Yes**, with two VM-only workarounds. `npx playwright install chromium` (full Chrome for Testing) failed to download; `chromium-headless-shell` 160.0.8195.19 (Playwright 1.66.0) installed and launches. To reach the CDN it needs (a) `tests/proxy-shim.mjs`, a local CONNECT shim adding preemptive proxy auth, and (b) `ignoreHTTPSErrors`, because the egress proxy re-signs TLS with a VM-local CA that Chromium's NSS store doesn't trust. Both are enabled only by `DEMO_PROXY_SHIM=1`. | G5 runs on this VM. Consequence of (b): Chromium does not HTTP-cache responses with certificate errors, so warm-cache timings measured here are not representative (see R7). |
 | R3 | PDF / SVG savefig and in-memory zipfile inside Pyodide 314.0.8 | **All yes** (Node, `headless.mjs --recon`). P1 × FEMTO: SVG 37 KB / 51 KB, PDF 14 KB / 22 KB (`%PDF-` header), zip of chart.py + data.csv + PNG + PDF built with stdlib `zipfile` (48 KB / 79 KB), `testzip()` clean. | None needed: the Step 7 kit can include PNG, PDF and the script. |
 | R4 | Pixel parity, P1 × FEMTO, Pyodide vs native (pinned versions) | **Same dimensions; not pixel-identical.** before 1124×880: mean abs diff 1.43/255, 1.9 % of pixels differ. skill 1196×862: mean 0.17/255, 1.0 %. Differences are rasterisation only (glyph antialiasing and 1-px line snapping; a diff map shows text outlines and spines, nothing else). **SVG output is byte-identical** between Pyodide and native. | G3 thresholds = measured + margin: mean ≤ 2.0/255 and ≤ 3 % of pixels differing, plus SVG byte identity to the shipped pre-render. The page never claims "identical"; static pre-renders (SVG) are replaced by live PNGs after load. |

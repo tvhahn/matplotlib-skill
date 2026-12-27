@@ -14,6 +14,7 @@ never counted as a pass.
 
 import argparse
 import hashlib
+import html
 import json
 import re
 import sys
@@ -42,6 +43,12 @@ NAV_ALLOW = {"../", "https://pyodide.org/", "https://linkedin.com/in/vonhahn",
              "https://x.com/timothyvh"}
 NAV_ALLOW_PREFIX = ("https://www.tvhahn.com/", "https://github.com/tvhahn")
 SITE = "https://www.tvhahn.com/matplotlib-demo/"
+# Root-relative references the page copies from the blog's head (BaseLayout.astro at
+# BLOG_COMMIT): the blog's favicons, feed and LLM files. On tvhahn.com they are the
+# blog's own files; the local preview serves only /matplotlib-demo/, so there they 404
+# (G5 tolerates exactly these). Any other root-relative reference fails.
+BLOG_ROOT = {"/favicon.svg", "/favicon-32.png", "/favicon-16.png", "/apple-touch-icon.png",
+             "/rss.xml", "/llms.txt", "/llms-full.txt"}
 # Binary files are allowed only with these extensions, and only under these folders.
 BINARY_EXT = (".woff2", ".ttf", ".png", ".jpg", ".webp", ".npz", ".gz")
 BINARY_DIRS = ("fonts/", "img/", "data/")
@@ -58,7 +65,7 @@ FONTS = {
 # The blog's theme tokens, recorded from feelit_tim origin/master at BLOG_COMMIT
 # (astro/src/styles/global.css, @theme and :root). theme.css must name the same commit
 # and define each token with exactly this value. A blog theme change: update both.
-BLOG_COMMIT = "1de84bd6fc143ca4d88f8998c82e334c154162c2"
+BLOG_COMMIT = "2d59bc119fdd1720c3de7ab6f920f798276860fe"
 BLOG_TOKENS = {
     "--color-steel-50": "#f8fafc", "--color-steel-100": "#f1f5f9",
     "--color-steel-200": "#e2e8f0", "--color-steel-300": "#cbd5e1",
@@ -130,6 +137,11 @@ class Refs(HTMLParser):
     def __init__(self):
         super().__init__()
         self.resources, self.nav, self.meta, self.title = [], [], {}, None
+        self.refs = []      # (tag, attribute, value) of every href, src and srcset URL
+        self.ids = set()
+        self.titles = 0
+        self.canonicals = []
+        self.descriptions = 0
         self.imgs = []  # (attrs, inside section#playground)
         self.preload = []
         self._in_title = False
@@ -137,11 +149,26 @@ class Refs(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if a.get("id"):
+            self.ids.add(a["id"])
+        for k in ("href", "src"):
+            if a.get(k) is not None:
+                self.refs.append((tag, k, a[k]))
+        if a.get("srcset"):
+            for part in a["srcset"].split(","):
+                if part.strip():
+                    self.refs.append((tag, "srcset", part.split()[0]))
+        if tag == "title":
+            self.titles += 1
+        if tag == "link" and "canonical" in (a.get("rel") or "").split():
+            self.canonicals.append(a.get("href"))
+        if tag == "meta" and a.get("name") == "description":
+            self.descriptions += 1
         if tag in ("img", "script") and a.get("src"):
             self.resources.append(a["src"])
         if tag == "img":
             self.imgs.append((a, any(t == "section" and i == "playground" for t, i in self._stack)))
-        if tag == "link":
+        if tag == "link" and a.get("href") not in BLOG_ROOT:
             (self.nav if a.get("rel") == "canonical" else self.resources).append(a.get("href"))
             if a.get("rel") == "preload":
                 self.preload.append(a)
@@ -306,7 +333,61 @@ def main():
     else:
         skip("og:image present", "no img/og.png shipped (optional, Packet 3); the build emits "
              "the og:image tags only when it is")
-    skip("check-dist rules (R1)", "not yet known: awaits the Marlin recon answer")
+    # --- the blog's rules for a page it ships (R1, answered: docs/site-recon.md)
+    bad = []
+    for tag, attr, ref in refs.refs:
+        if ref.startswith(("data:", "blob:", "mailto:")):
+            continue
+        if re.match(r"https?://", ref):
+            if attr != "href" or not nav_allowed(ref):
+                bad.append(f"{tag} {attr}={ref} (external)")
+        elif ref.startswith("#"):
+            if ref[1:] and ref[1:] not in refs.ids:
+                bad.append(f"{tag} {attr}={ref} (no such id)")
+        elif ref.startswith("/"):
+            if ref not in BLOG_ROOT:
+                bad.append(f"{tag} {attr}={ref} (root-relative, not one of the blog's)")
+        else:
+            target = inside("index.html", ref.split("#")[0] or "index.html")
+            if target is None or not target.is_file():
+                bad.append(f"{tag} {attr}={ref} (not shipped)")
+            frag = ref.split("#", 1)[1] if "#" in ref else ""
+            if frag and ref.split("#")[0] in ("", "index.html", "./") and frag not in refs.ids:
+                bad.append(f"{tag} {attr}={ref} (no such id)")
+    check("R1: every href, src and srcset resolves (shipped file, #id, allowed link or "
+          f"one of the blog's {len(BLOG_ROOT)} root files)", not bad, "; ".join(bad))
+    used_root = {r for _, _, r in refs.refs if r in BLOG_ROOT}
+    check("R1: the blog's root files the page names are exactly the known set",
+          used_root == BLOG_ROOT, ", ".join(sorted(BLOG_ROOT ^ used_root)))
+    check("R1: exactly one <title>, one meta description, one canonical (this page)",
+          refs.titles == 1 and refs.descriptions == 1 and refs.canonicals == [SITE],
+          f"titles {refs.titles}, descriptions {refs.descriptions}, canonicals {refs.canonicals}")
+    raster = []
+    for key in ("og:image", "twitter:image"):
+        url = refs.meta.get(key) or ""
+        f = SHIP / url[len(SITE):] if url.startswith(SITE) else None
+        if not (f and f.is_file() and f.suffix in (".png", ".jpg", ".webp")
+                and f.read_bytes()[:4] in (b"\x89PNG", b"\xff\xd8\xff\xe0", b"\xff\xd8\xff\xe1", b"RIFF")):
+            raster.append(f"{key}={url or 'missing'}")
+    check("R1: og:image and twitter:image are shipped raster files", not raster, ", ".join(raster))
+    alts = [k for k in ("og:image:alt", "twitter:image:alt", "twitter:title", "twitter:description")
+            if not refs.meta.get(k)]
+    check("R1: the blog's share tags (image alt, twitter title and description) present",
+          not alts, ", ".join(alts))
+    # --- the install band says what the skill's public README says (its Install section)
+    readme = (DEMO.parent / "README.md").read_text()
+    sect = readme.split("## Install", 1)[1].split("\n## ", 1)[0] if "## Install" in readme else ""
+    blocks = re.findall(r"```(?:bash)?\n(.*?)```", sect, re.S)
+    want = [ln.strip() for b in blocks for ln in b.splitlines() if ln.strip() and not ln.startswith("#")]
+    m = re.search(r'<pre id="install-cmds"[^>]*><code>(.*?)</code></pre>', page, re.S)
+    band = html.unescape(m.group(1)) if m else ""
+    band_lines = [ln.strip().lstrip("# ").strip() for ln in band.splitlines()]
+    lost = [w for w in want if w not in band_lines]
+    check("the install band carries every command of the README's Install section",
+          bool(want) and not lost, "; ".join(lost) or ("no commands found" if not want else ""))
+    css_gf = [rel[p] for p in files if p.suffix in (".html", ".css")
+              and re.search(r"fonts\.(googleapis|gstatic)\.com", p.read_text())]
+    check("R1: no Google Fonts in HTML or CSS", not css_gf, ", ".join(css_gf))
 
     # --- theme: tokens equal to the blog's, from the recorded commit
     theme_src = (DEMO / "src" / "css" / "theme.css").read_text()

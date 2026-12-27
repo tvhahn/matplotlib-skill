@@ -270,10 +270,29 @@ main > section[id] {
 .site-header .site-phone .site-icon {
   padding: 0.625rem;
 }
-/* Where the blog's phone search button sits: kept empty so the icons hold their places. */
-.site-header .site-phone-slot {
-  width: 2.5rem;
-  height: 2.5rem;
+/* Search (Header.astro): a link to the posts list, as the blog's is without JavaScript.
+   On desktop its box is the blog's (an icon, then the "/" key hint, 66 x 38 px, the right
+   padding taken back by a margin): the hint is left out here, its room kept, so the bar
+   stands 71 px tall and the links sit where the blog's do. On a phone it is a 40 px icon. */
+.site-header .site-search {
+  display: flex;
+  align-items: center;
+  color: var(--color-steel-300);
+  transition: color 150ms;
+}
+.site-header .site-search:hover {
+  color: var(--color-steel-50);
+}
+.site-header .site-search svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.site-header .site-links .site-search {
+  box-sizing: border-box;
+  min-width: 4.125rem;
+  min-height: 2.375rem;
+  padding: 0.5rem;
+  margin-right: -0.5rem;
 }
 @media (min-width: 768px) {
   .site-header .site-nav-row {
@@ -291,6 +310,12 @@ main > section[id] {
 }
 /* Touch screens at tablet width: 40 px tall targets, padding taken back by margins. */
 @media (pointer: coarse) {
+  /* The blog hides the key hint on touch screens: a 40 px icon. */
+  .site-header .site-links .site-search {
+    min-width: 0;
+    min-height: 0;
+    padding: 0.625rem;
+  }
   .site-header .site-name {
     margin-block: -0.375rem;
     padding-block: 0.375rem;
@@ -377,7 +402,8 @@ main > section[id] {
   width: 1.5rem;
   height: 1.5rem;
 }
-.nav-menu[open]:has(summary:focus-visible) .nav-close {
+.nav-menu[open]:has(summary:focus-visible) .nav-close,
+.site-header .nav-close:focus-visible {
   outline: 2px solid var(--color-lamp);
   outline-offset: 4px;
 }
@@ -492,6 +518,11 @@ main > section[id] {
   line-height: 1rem;
   letter-spacing: 0.04em;
   color: var(--color-steel-400);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
 }
 .site-footer .footer-copy a {
   white-space: nowrap;
