@@ -375,3 +375,59 @@ Build `24d5cf8-74e42830c6` (skill at 24d5cf8; `git diff origin/skill/v3 -- skill
 - With several beeswarm constants moved at once a drag can still crowd the figure (see item 8); clamps hold each constant alone.
 - Raincloud's caption still ends in an ellipsis at 1440 and three plates' captions at 390; at rest, raincloud's state counts 99 words at 1440, one under the cap.
 - The lockdown and the enumeration were run in Chromium only, as before.
+
+## Pre-publish sweep
+
+Three checks ran on build `24d5cf8-74e42830c6` before publishing (Dec 23): a fresh review of the page, a run in Firefox and WebKit, and a comparison with the blog's own header, footer and head. They gave 23 items, all handled below. The work stopped at a usage limit on Dec 23 with the fixes uncommitted, and was finished, re-checked and committed on Dec 27. Tests are in `demo/tests/sweep.spec.mjs` unless another file is named.
+
+### From the review
+
+1. **Phone code strip.** On a chart with three tabs "+ csv" covered the data tab at 390 and clipped plain.py at 360. Tabs drop ".py" on a phone, "+ csv" is a plus under 380 px, and what still does not fit scrolls inside the tabs.
+2. **Caption.** "Use when 100 to 5,000 individuals" read wrongly on 11 plates; every caption is now "Use when: …" (phone.spec reads all 29).
+3. **"How it was built"** led to the post on the first version of the skill. The link is now "How it works", to that section of the skill's README.
+4. **Everyday titles and subtitles.** All were read; eight said something odd ("8.0 averages 2.0x 4.0", "Record: +911.00", "I median is", "related to x"). Fixed in `catalog.yaml` with adapters and exact-count substitutions (G2 `test_everyday_subtitles_read_as_sentences`).
+5. **Boundary (P6)** is off the playground: the template clips its own legend (see the notes below).
+6. **Badges.** A warning that shipped code or a chip carries is a grey "2 notes"; amber "2 warn" is for the visitor's own edits or data.
+7. **Python cannot load** (CDN blocked): one plain line in the run line and on the panel, the raw error under the row.
+8. **Slow connections.** The run line names the stage and the megabytes in so far; Run counts "12 s so far", and its bar shows bytes received, never a guess.
+9. **A dimmed picture says why**, on the panel in one column: code from a link, or kept edits after a reload.
+10. **Stale states.** Stop says "Stopping…" then "Stopped."; Reset stops a long draw; no timing beside a traceback; the screen-reader status clears once an error is fixed.
+11. **Small CSV files.** One number column draws a histogram, dates land on a line, and a measure is never taken for the series (775a001, owndata.spec).
+12. **Install band** carries every command of the README's Install section, the plugin included (G4 compares them).
+13. **Everyday opens on global temperature**, not on the FEMTO loss functions.
+
+### From Firefox and WebKit
+
+14. A mouse drag pans the full-size view (the native image drag cancelled it in every engine).
+15. 16 px editor and selects on touch screens, so Safari on iOS does not zoom in and stay zoomed.
+16. Offline, WebKit cannot start Python (its blob worker's `import()` passes the service worker by); the page says so, and the README's contract names Chromium and Firefox only.
+17. The strip's scroller is no extra tab stop in Firefox; a traceback taller than its box takes focus.
+18. The link button hands the clipboard a promise inside the click, so Safari does not refuse it; writeText and the address bar stay as fallbacks.
+19. `crossbrowser.spec.mjs` and `playwright.cross.config.mjs` are committed; the command is in `demo/README.md`.
+
+### Blog parity (blog commit 2d59bc1)
+
+20. Head: favicons, "· Tim von Hahn" in the title, share-image alt text, twitter title and description, feed and LLM links.
+21. Header: Search beside GitHub, a 71 px bar; the phone menu has the blog's labels, closes on Escape and keeps focus.
+22. Footer: the feed link goes to `/feed/`.
+23. G4 checks the blog's own rules on the built page (R1, SKIP until now).
+
+### Found while re-running the checks (Dec 27)
+
+- After a Stop, Run began counting "0 s so far" again and never ended: the worker's last byte count came after its last stage and restarted the counter. A byte count no longer starts it. Tests: sweep.spec item 10, review.spec item 5, plates.spec "a long draw stops".
+- The first press on Everyday put the shelf back on Atlas for a moment, then moved it with a glow: the manifest's arrival announces the opening chart. That announcement no longer moves a shelf the visitor pressed. Test: sweep.spec items 5 and 13.
+- A refused clipboard write was reported as an uncaught error before the fallback ran. Test: review.spec item 13.
+- `playwright.config.mjs` matched `crossbrowser.spec` as `browser.spec`; the pattern is anchored.
+
+### Gates (Dec 27, marlin shared with other heavy work)
+
+- Final build `24d5cf8-2b07ffabbf`: 330 files, 19.9 MB, first view 525 KB. G1 exit 0. G3 PASS on this build.
+- G2 on the final build: 341 passed, one failed, the byte-identical build check among the passes. The failure was a pattern in a new test that matched its own wanted text ("Colour I median"); it was corrected and that group passed on its own.
+- G4: 46 PASS, no SKIP, no FAIL, CSP unchanged.
+- G5 (Chromium): 129 passed (browser 13, owndata, phone, plates, review, second, security, share, sweep), run as groups side by side on `fcb53580aa`. Stale expectations were updated to the new wording, the page title, the Everyday opener and the worker's new function `initStages`. The final build differs by the fade on the phone's file tabs; phone.spec and sweep item 1 were run again on it.
+- Cross-browser on `fcb53580aa`: Firefox desktop and phone passed 39, and the refused-clipboard test failed in both because its mock refused only `writeText`; with `write` refused too, both passed. WebKit desktop and iPhone size passed 41 with one skipped, on a rerun: the first attempt failed at once because the page was being rebuilt under it. No real iPhone was used.
+- Screens: `screens/pub-<state>-<width>.png`. No second fresh review ran on the finished page: two rounds had already been done, and these were looked at by the builder.
+
+### Notes for the skill's owner
+
+`skills/` was not touched. P6's template re-adds its class legend with `ax.add_artist`, which clips it to the axes, so a tight save cuts its right edge on all three datasets; `set_clip_on(False)` on that legend, or `fig.add_artist`, would be the place to look. The checker writes "1 data points". A checker colour hint can name a colour the plate does not use.
