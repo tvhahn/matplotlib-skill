@@ -546,3 +546,42 @@ def test_files_digest_in_the_page_vouches_for_the_manifest():
     assert shipped == set(MANIFEST["files"])
     for rel in shipped - {"index.html"}:
         assert hashlib.sha256((SHIP / rel).read_bytes()).hexdigest() == MANIFEST["files"][rel], rel
+
+
+# Pre-publish sweep (docs/specs/2026-12-22-playground-v3/README.md, item 4): the Everyday
+# titles and subtitles read as sentences. Each fix is the catalog's (an adapter or an
+# exact-count substitution); the skill's templates are unchanged.
+SWEEP_TEXTS = {
+    "P2-mpg": ("8 cylinders averages", r"\d\.0 averages"),
+    "P3-dow": ("Record: 911 (1965)", r"Record: \+"),
+    "P3-co2": ("Record: 411.5 ppm (2019)", r"Record: \+"),
+    "P4-diamonds": ("Colour I median is", r"(^| )I median"),
+    "P5-diamonds": ("Colour I has the highest average", r"best average"),
+    "P5-health": ("has the highest average", r"best average"),
+    "P7-diamonds": ("related to length_mm", r"related to x "),
+    "P12-fmri": ("(at 6 s)", r"\(x = "),
+}
+
+
+@pytest.mark.parametrize("entry_id", list(SWEEP_TEXTS))
+def test_everyday_subtitles_read_as_sentences(entry_id, tmp_path):
+    from matplotlib.text import Text
+    rec = next(e for e in MANIFEST["entries"] if e["id"] == entry_id)
+    code = (SHIP / rec["variants"]["skill"]["script"]).read_text()
+    (tmp_path / rec["data_as"]).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / rec["data_as"]).write_bytes((SHIP / rec["data"]).read_bytes())
+    fig, _, _ = runtime.run_script(code, str(tmp_path), name=f"{entry_id}.py")
+    texts = [" ".join(t.get_text().split()) for t in fig.findobj(Text) if t.get_visible()]
+    matplotlib.pyplot.close("all")
+    want, never = SWEEP_TEXTS[entry_id]
+    import re
+    assert any(want in t for t in texts), texts
+    assert not any(re.search(never, t) for t in texts), texts
+
+
+def test_boundary_is_off_the_playground():
+    # P6's class legend is re-added with ax.add_artist, which clips it to the axes, so a
+    # tight save cuts it (the skill's template; a note for its owner in the spec).
+    p6 = [e for e in CATALOG["entries"] if e["pattern_file"].startswith("P6-")]
+    assert p6 and all(e.get("playground") is False for e in p6)
+    assert "P6-decision-boundary" not in MANIFEST["playground"]["strip"]

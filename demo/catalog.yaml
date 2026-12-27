@@ -1001,7 +1001,6 @@ entries:
       replace:
         - {old: '"Chart Title"', new: '"<Mean><Value> by <Category>"', count: 1, note: title from your columns}
         - {old: 'f"{p.get_width():.1f}%"', new: 'f"{p.get_width():<fmt value>}<pct value>"', count: 1, note: label format from your values}
-    hero: true
     # Three of the nine names contain an embedded newline ("Weibull-MSE\nCombined").
     # Kept, it would also break the computed subtitle onto two lines, so it becomes a space.
     adapter: |
@@ -1116,8 +1115,11 @@ entries:
       replace:
         - {old: '"Chart Title"', new: '"<Mean><Value> by <Category>"', count: 1, note: title from your columns}
         - {old: '"Category label"', new: '"<category>"', count: 1, note: axis label from your columns}
+    # The cylinder count is a label, not a number: as a number the template's subtitle
+    # printed "8.0 averages 2.0x 4.0" (a row of a float frame).
     adapter: |
       raw = pd.read_csv("data.csv").rename(columns={"cylinders": "category", "horsepower": "value"})
+      raw["category"] = raw["category"].astype(int).astype(str) + " cylinders"
     substitutions:
       - old: '"Chart Title"'
         new: '"Average Horsepower by Number of Cylinders"'
@@ -1169,6 +1171,9 @@ entries:
   # ------------------------------------------------------------------ P3 time series
   - id: P3-temp
     label: Global temperature
+    # The Everyday shelf opens here (pre-publish sweep): a chart a stranger reads at once,
+    # with plain.py beside it and two chips. P1-femto (FEMTO loss functions) opened it before.
+    hero: true
     pattern_file: P3-time-series.md
     block: 0
     dataset: precomputed_p3_global_temp
@@ -1226,6 +1231,10 @@ entries:
         new: '"Annual average close (points)"'
         count: 1
         note: axis label from catalog
+      - old: 'Record: {rec["value"]:+.2f}'
+        new: 'Record: {rec["value"]:,.0f}'
+        count: 1
+        note: a level in points, not a change (no plus sign)
 
   - id: P3-co2
     label: Atmospheric CO2
@@ -1243,6 +1252,10 @@ entries:
         new: '"Annual mean CO2 (ppm)"'
         count: 1
         note: axis label from catalog
+      - old: 'Record: {rec["value"]:+.2f} ('
+        new: 'Record: {rec["value"]:.1f} ppm ('
+        count: 1
+        note: a level in ppm, not a change (no plus sign)
 
   # ------------------------------------------------------------------ P4 violin + strip
   - id: P4-penguins
@@ -1287,9 +1300,9 @@ entries:
     roles: *own-p4
     substitutions:
       - old: 'pd.read_csv("data.csv")'
-        new: 'pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"})'
+        new: 'pd.read_csv("data.csv").rename(columns={"price": "value", "color": "category"}).assign(category=lambda d: "Colour " + d["category"])'
         count: 1
-        note: column names from catalog
+        note: column names from catalog; grades named as colours
       - old: '"Chart Title"'
         new: '"Diamond Price by Colour Grade"'
         count: 1
@@ -1402,6 +1415,10 @@ entries:
         new: '"Spending per person (USD)"'
         count: 1
         note: axis label from catalog
+      - old: 'has the best average'
+        new: 'has the highest average'
+        count: 1
+        note: spending is highest, not best
 
   - id: P5-glue
     label: GLUE scores by model
@@ -1432,6 +1449,14 @@ entries:
         new: '"Diamond Price by Colour Grade: Cheapest, Average and Dearest Stone"'
         count: 1
         note: title from catalog
+      - old: '.dropna(subset=["name", "min", "max", "avg"])'
+        new: '.dropna(subset=["name", "min", "max", "avg"]).assign(name=lambda d: "Colour " + d["name"])'
+        count: 1
+        note: grades named as colours (a bare "I" read as the pronoun)
+      - old: 'has the best average'
+        new: 'has the highest average'
+        count: 1
+        note: a price is highest, not best
       - old: '"Score (units)"'
         new: '"Price (USD)"'
         count: 1
@@ -1439,6 +1464,11 @@ entries:
 
   # ------------------------------------------------------------------ P6 decision boundary
   - id: P6-penguins
+    # Not on the playground (pre-publish sweep, Dec 23, 2026): the template's class
+    # legend is re-added with ax.add_artist, which clips it to the axes, so a tight
+    # save (the skill's and the page's) cuts its right edge on every dataset. A note
+    # for the skill's owner is in docs/specs/2026-12-22-playground-v3/README.md.
+    playground: false
     label: Penguin species
     pattern_file: P6-decision-boundary.md
     block: 0
@@ -1459,6 +1489,7 @@ entries:
         note: axis label from catalog
 
   - id: P6-iris
+    playground: false
     label: Iris species
     pattern_file: P6-decision-boundary.md
     block: 0
@@ -1479,6 +1510,7 @@ entries:
         note: axis label from catalog
 
   - id: P6-cancer
+    playground: false
     label: Breast cancer diagnosis
     pattern_file: P6-decision-boundary.md
     block: 0
@@ -1559,6 +1591,10 @@ entries:
         new: '"How Diamond Attributes Correlate"'
         count: 1
         note: title from catalog
+      - old: 'corr = pd.read_csv("data.csv", index_col=0)'
+        new: 'SIZES = {"x": "length_mm", "y": "width_mm", "z": "depth_mm", "depth": "depth_pct"}; corr = pd.read_csv("data.csv", index_col=0).rename(index=SIZES, columns=SIZES)'
+        count: 1
+        note: x, y and z are the stone's size in mm ("related to x" named nothing)
 
   - id: P7-wine
     label: Wine chemistry
@@ -1877,6 +1913,10 @@ entries:
         new: '"Mean signal"'
         count: 1
         note: axis label from catalog
+      - old: '(x = {top.idxmax():g})'
+        new: '(at {top.idxmax():g} s)'
+        count: 1
+        note: the peak's time, in the axis's unit
     before: before/P12-0-before.py
 
   - id: P12-iowa
