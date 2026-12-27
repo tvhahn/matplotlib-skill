@@ -4,6 +4,7 @@
 // are browser.spec's first-paint and phone tests; the error and the word counts in every
 // state (items 3 and 12) plates.spec's "every state".
 //   cd demo && DEMO_PORT=8871 npx playwright test review.spec.mjs
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
@@ -27,7 +28,7 @@ test.describe.configure({ mode: "default" });
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !blogRoot(m)) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }
@@ -97,8 +98,11 @@ test("item 10, 4: one chip lit at a time, a second replaces the first, a lit chi
   await page.evaluate((id) => window.Playground.selectEntry(id), warned.id);
   await page.waitForFunction((id) => window.Playground.entry().id === id, warned.id);
   await settled(page);
-  await expect(page.locator("#check-count")).toHaveText(`${warned.variants.skill.counts.WARN} warn`);
-  await expect(page.locator("#check-count")).toHaveClass(/warned/);
+  // Shipped code: its warnings are notes, in grey (pre-publish sweep, item 6; amber "n
+  // warn" is for the visitor's own edits, sweep.spec).
+  const nw = warned.variants.skill.counts.WARN;
+  await expect(page.locator("#check-count")).toHaveText(`${nw} note${nw === 1 ? "" : "s"}`);
+  await expect(page.locator("#check-count")).toHaveClass(/noted/);
   await expect(page.locator("#issues")).toBeHidden();
   await page.locator("#check-count").focus();
   await expect(page.locator("#issues")).toBeVisible();
@@ -261,11 +265,11 @@ test("item 12, 14: the use caption, proof beside the badge, one-line rows at 144
   await page.goto(PATH);
   await page.evaluate(() => window.Playground.ready());
   const use = page.locator(".pg-use");
-  await expect(use).toHaveText(`Use when ${first.use_when}`);
+  await expect(use).toHaveText(`Use when: ${first.use_when}`);
   // Second review, item 9: two lines tall at 1440 (the row under it stands at one height
   // on every plate; it was one line with an ellipsis); the opener's sentence shows whole.
   expect(await use.evaluate((el) => { const lh = parseFloat(getComputedStyle(el).lineHeight), h = el.getBoundingClientRect().height; return el.getClientRects().length === 1 && h > 1.6 * lh && h < 2.4 * lh && el.scrollHeight <= el.clientHeight + 1; })).toBe(true);
-  expect(await use.getAttribute("title")).toBe(`Use when ${first.use_when}`);
+  expect(await use.getAttribute("title")).toBe(`Use when: ${first.use_when}`);
   // proof sits right after the badge, a button with a border like the full-size one.
   expect(await page.evaluate(() => document.querySelector("#check-count").nextElementSibling.id)).toBe("dl-proof");
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("#dl-proof")).borderTopStyle)).toBe("solid");

@@ -5,6 +5,7 @@
 // phone and caption items phone.spec.mjs, the chooser owndata.spec.mjs, the opener and its
 // clamp plates.spec.mjs and test_demo_parity.py.
 //   cd demo && DEMO_PORT=8880 npx playwright test second.spec.mjs
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
@@ -28,7 +29,7 @@ test.describe.configure({ mode: "default" });
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !blogRoot(m)) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }

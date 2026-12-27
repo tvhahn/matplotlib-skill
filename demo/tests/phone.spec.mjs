@@ -2,6 +2,7 @@
 // after a cold chip tap, the data tab's short name, the use caption's lines, the panel's
 // ground at a gradient figure's edge, and the quiet line for a picture not saved offline.
 //   cd demo && DEMO_PORT=8821 npx playwright test phone.spec.mjs
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -23,7 +24,7 @@ test.describe.configure({ mode: "default" });
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !blogRoot(m)) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }
@@ -57,7 +58,7 @@ test("item 4: a cold chip tap on a phone shows the chart, the lit chip, its hint
   await expect(note).toBeVisible();
   await expect(note).toHaveText(first.presets[0].hint);
   await expect(note).toHaveAttribute("aria-hidden", "true");
-  await expect(page.locator("#run-state")).toHaveText("Loading Python…");
+  await expect(page.locator("#run-state")).toHaveText(/^Loading Python( · |$)/);
   // Beside the hint the caption steps back to one line in the room it had (the words stay
   // under the page's limit; the row under it does not move).
   await expect(page.locator(".pg-use")).toHaveClass(/\buse-short\b/);
@@ -85,7 +86,7 @@ test("item 4: on a phone a portrait plate's panel is capped, and a chip (live) b
   const tall = plates.filter((e) => e.presets && e.presets.length && e.png.size_px[1] > e.png.size_px[0] * 1.3).map((e) => e.id);
   expect(tall).toContain("spark-table");
   await page.evaluate(() => window.Playground.selectEntry("spark-table", { autoRun: false }));
-  await expect(page.locator(".pg-use")).toHaveText(`Use when ${rec("spark-table").use_when}`);
+  await expect(page.locator(".pg-use")).toHaveText(`Use when: ${rec("spark-table").use_when}`);
   const h = await page.locator(".pg-matte").evaluate((m) => m.getBoundingClientRect().height);
   expect(h).toBeLessThanOrEqual(844 * 0.42 + 1);
   // The picture is contained in the capped box, not cut.
@@ -157,7 +158,7 @@ test("item 9: the data tab reads 'data' on a phone with the whole file name as i
     const gaps = new Set();
     for (const e of plates) {
       await page.evaluate((id) => window.Playground.selectEntry(id, { autoRun: false }), e.id);
-      await expect(page.locator(".pg-use")).toHaveText(`Use when ${e.use_when}`);
+      await expect(page.locator(".pg-use")).toHaveText(`Use when: ${e.use_when}`);
       const m = await page.evaluate(() => {
         const u = document.querySelector(".pg-use"), row = document.querySelector(".out-row"), mt = document.querySelector(".pg-matte");
         const r = document.createRange(); r.selectNodeContents(u);

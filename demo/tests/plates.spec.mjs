@@ -2,6 +2,7 @@
 // plates.<slug>.presets), scrubbing their numbers and colours under each live policy, and
 // the proof control (proof.js: the skill's proof.py run on the figure on view).
 //   cd demo && DEMO_PORT=8846 npx playwright test plates.spec.mjs   (DEMO_OUT=<build dir> for another build)
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -25,7 +26,7 @@ const WORD_LIMIT = 100;
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !blogRoot(m)) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }

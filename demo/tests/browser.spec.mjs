@@ -1,4 +1,5 @@
 // G5: the real-browser gate for the page: the intro, the playground and the install band.
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -10,9 +11,9 @@ const OUT = process.env.DEMO_OUT || join(DEMO, "dist");
 const SHOTS = join(DEMO, ".cache", "screens");
 const manifest = JSON.parse(readFileSync(join(OUT, "matplotlib-demo", "manifest.json"), "utf8"));
 // The page opens on `opening` (catalog first_entry: an atlas plate). The pattern tests
-// open `hero`, the first pattern entry (catalog hero: P1-femto), from the strip first.
+// open `hero`, the first pattern entry (P1-femto), from the strip first.
 const opening = manifest.entries.find((e) => e.featured) || manifest.entries.find((e) => e.hero);
-const hero = manifest.entries.find((e) => e.hero);
+const hero = manifest.entries.find((e) => e.id === "P1-femto");
 const PLAYABLE = manifest.entries.filter((e) => e.playground !== false);
 const PATTERNS = PLAYABLE.filter((e) => e.kind !== "plate");
 const PLATES = PLAYABLE.filter((e) => e.kind === "plate");
@@ -41,7 +42,7 @@ function watch(page) {
   page.on("console", (m) => {
     const t = m.text();
     if (/Content Security Policy|Content-Security-Policy/i.test(t)) csp.push(t);
-    else if (m.type() === "error") errors.push(t);
+    else if (m.type() === "error" && !blogRoot(m)) errors.push(t);
   });
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("worker", (w) => w.on("console", (m) => {
@@ -52,11 +53,13 @@ function watch(page) {
   return { errors, csp };
 }
 
-// The checker badge, as the build's badge_text() writes it.
-const badgeText = (c) => {
+// The checker badge, as the build's badge_text() writes it. A warning of shipped code
+// (the entry's text, or it with a chip: everything these tests draw) is a note; on the
+// visitor's own edits it is "n warn" (sweep.spec item 6).
+const badgeText = (c, own = false) => {
   if (c.ERROR === 0 && c.STYLE === 0 && c.WARN === 0) return "✓ clean";
   return [...(c.ERROR ? [`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`] : []), ...(c.STYLE ? [`${c.STYLE} style`] : []),
-    ...(c.WARN ? [`${c.WARN} warn`] : [])].join(" · ");
+    ...(c.WARN ? [own ? `${c.WARN} warn` : `${c.WARN} note${c.WARN === 1 ? "" : "s"}`] : [])].join(" · ");
 };
 
 test.describe.configure({ mode: "serial" });
@@ -573,8 +576,9 @@ test("failure: CDN unreachable keeps the static page and says so", async ({ brow
   await page.goto(PATH);
   await page.locator("#run").click();
   await expect(page.locator("#failed")).toBeVisible({ timeout: 60000 });
-  await expect(page.locator("#failed")).toContainText("pre-rendered");
+  await expect(page.locator("#failed")).toContainText("Details:");
   await expect(page.locator("#run-state")).toHaveAttribute("data-state", "failed");
+  await expect(page.locator("#run-state")).toHaveText("Python could not load (network or blocker). Run tries again.");
   expect(await page.$eval("#out-img", (i) => i.naturalWidth > 0 && !i.src.startsWith("blob:"))).toBe(true);
   await page.screenshot({ path: join(SHOTS, "desktop-failed.png") });
   await ctx.close();
@@ -676,22 +680,23 @@ test("shelves and the full-size view: Atlas first, Everyday holds the patterns, 
   const { ctx, page } = await staticPage(browser, DESKTOP);
   const w = watch(page);
   await page.goto(PATH);
+  const everydayFirst = manifest.entries.find((e) => e.hero);
   const entryId = () => page.evaluate(() => window.Playground.entry().id);
   const shownGroups = () => page.$$eval("#pg-pattern .thumb", (ts) => ts.filter((t) => t.getClientRects().length).map((t) => t.dataset.group));
   // Atlas is the default shelf: its thumbnails show, the patterns' do not.
   await expect(page.locator('.shelf input[value="atlas"]')).toBeChecked();
   expect(await shownGroups()).toEqual(GROUPS.filter((g) => shelfOf(g) === "atlas"));
-  // Everyday: the patterns; the first one opens, with its plain-matplotlib switch.
+  // Everyday: the patterns; the catalog's hero opens (pre-publish sweep, item 13), with its plain-matplotlib switch.
   await page.locator('.shelf input[value="everyday"]').check();
   expect(await shownGroups()).toEqual(GROUPS.filter((g) => shelfOf(g) === "everyday"));
-  await expect.poll(entryId).toBe(PATTERNS[0].id);
-  await expect(page.locator("#switch")).toBeVisible({ visible: !!PATTERNS[0].variants.before });
+  await expect.poll(entryId).toBe(everydayFirst.id);
+  await expect(page.locator("#switch")).toBeVisible({ visible: !!everydayFirst.variants.before });
   // Back to Atlas: the plate that was open comes back. The arrow keys move between shelves.
   await page.locator('.shelf input[value="atlas"]').check();
   await expect.poll(entryId).toBe(opening.id);
   await page.keyboard.press("ArrowDown");
   await expect(page.locator('.shelf input[value="everyday"]')).toBeChecked();
-  await expect.poll(entryId).toBe(PATTERNS[0].id);
+  await expect.poll(entryId).toBe(everydayFirst.id);
   // A chart opened on the other shelf (as a link or your CSV does) moves the switch there.
   await page.evaluate((id) => window.Playground.selectEntry(id), opening.id);
   await expect(page.locator('.shelf input[value="atlas"]')).toBeChecked();

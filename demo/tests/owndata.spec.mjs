@@ -5,6 +5,7 @@
 //   cd demo && DEMO_PORT=8821 npx playwright test owndata.spec.mjs   (DEMO_OUT=<build dir> for another build)
 // OWNDATA_SHOTS=<dir> also writes the review screenshots (overlay, mapper, result at 1440x900
 // and 390x844) there, e.g. docs/specs/2026-12-21-playground-alive/screens.
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -98,13 +99,13 @@ const wordsIn = (page) => page.evaluate((SKIP) => {
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", (m) => { if (m.type() === "error" && !blogRoot(m)) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }
 // The page opens on an atlas plate (catalog first_entry); these tests start from the
-// pattern hero (P1-femto), opened from the strip (no Python).
-const HERO = manifest.entries.find((e) => e.hero);
+// first pattern (P1-femto), opened from the strip (no Python).
+const HERO = manifest.entries.find((e) => e.id === "P1-femto");
 async function toHero(page) {
   if (manifest.entries.find((e) => e.featured)?.id === HERO.id) return;
   // The patterns are on the "everyday" shelf (atlas.js); the page opens on "atlas".
@@ -200,8 +201,9 @@ test("desktop: drop a CSV, mapper, re-map, honest code, dimmed strip, axe, reset
   await expect(map.locator(".od-file")).toHaveText("tips.csv · 244 rows");
   await expect(map.locator('select[data-field="category"]')).toHaveValue("day");
   await expect(map.locator('select[data-field="value"]')).toHaveValue("total_bill");
-  // .npz charts and charts the file cannot fill are dimmed.
-  for (const g of ["P6-decision-boundary", "P9-pr-roc", "P3-time-series"]) {
+  // .npz charts and charts the file cannot fill are dimmed. (P6, the other .npz group,
+  // left the playground in the pre-publish sweep: its template clips its own legend.)
+  for (const g of ["P9-pr-roc", "P3-time-series"]) {
     await expect(page.locator(`#pg-pattern [data-group="${g}"]`)).toHaveClass(/od-off/);
   }
   await expect(page.locator('#pg-pattern [data-group="P1-horizontal-bar"]')).not.toHaveClass(/od-off/);

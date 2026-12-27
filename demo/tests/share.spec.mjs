@@ -2,6 +2,7 @@
 // preload, the loader in the Run button, the strip's keys, and the service worker.
 //   cd demo && DEMO_PORT=8821 npx playwright test share.spec.mjs   (one test also serves DEMO_PORT + 1)
 // Timings and facts go to demo/.cache/share-facts.json.
+import { blogRoot } from "./blog-root.mjs";
 import { test, expect } from "@playwright/test";
 import { cpSync, mkdtempSync, utimesSync, readFileSync, mkdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -42,7 +43,7 @@ test.describe.configure({ mode: "serial" });
 
 function watch(page) {
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error" || /Content Security Policy/i.test(m.text())) errors.push(m.text()); });
+  page.on("console", (m) => { if ((m.type() === "error" && !blogRoot(m)) || /Content Security Policy/i.test(m.text())) errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   return errors;
 }
@@ -297,7 +298,7 @@ test("loader: the Run button shows progress and seconds; the card stays hidden",
   const t0 = Date.now();
   await page.locator("#run").click();
   await expect(page.locator("#run")).toHaveClass(/loading/);
-  await expect(page.locator("#run .run-label")).toHaveText(/^▶ \d+ s$/);
+  await expect(page.locator("#run .run-label")).toHaveText(/^\d+ s so far$/);
   await expect(page.locator("#loader")).toBeHidden();
   const samples = [];
   let shot = false;

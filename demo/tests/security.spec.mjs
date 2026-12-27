@@ -381,7 +381,7 @@ const KEEP_GLOBAL = [
   [/^(CSS\w+|DOM(Matrix|Point|Quad|Rect)\w*|Path2D|ImageData|ImageBitmap|ImageBitmapRenderingContext|OffscreenCanvas\w*|Canvas\w+|TextMetrics|FontFace|FontFaceSet|WebGL\w*|GPU\w*|WGSLLanguageFeatures|ElementImage|CropTarget|RestrictionTarget|CreateMonitor)$/, "drawing and compute, in this worker only"],
   [/^(Audio\w+|Video\w+|Encoded\w+|Image(Decoder|Track|TrackList)|MediaSource|MediaSourceHandle|SourceBuffer|SourceBufferList|RTCEncoded\w+|RTCRtpScriptTransformer|RTCTransformEvent)$/, "codecs, in this worker only"],
   [/^(Trusted\w+)$/, "Trusted Types"],
-  [/^(cachedBytes|fetchOk|finish|init|load|loadPyodide|proof|render|renderPlate|repoPath|stage|writeFile)$/, "worker.js's own functions and Pyodide's loader, which act only through the names kept above"],
+  [/^(cachedBytes|fetchOk|finish|init|initStages|load|loadPyodide|proof|render|renderPlate|repoPath|stage|writeFile)$/, "worker.js's own functions and Pyodide's loader, which act only through the names kept above"],
 ];
 const KEEP_NAV = /^(appCodeName|appName|appVersion|connection|deviceMemory|gpu|hardwareConcurrency|language|languages|mediaCapabilities|onLine|permissions|platform|product|userAgent|userAgentData|constructor|__proto__|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf|__defineGetter__|__defineSetter__|__lookupGetter__|__lookupSetter__)$/;
 // Removed by the lock (worker.js GLOBAL and NAV): each must be gone.
@@ -473,11 +473,11 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   await ctx.close();
   ({ ctx, page } = await open());
   await page.goto(PATH);
-  await expect(page).toHaveTitle("A playground for matplotlib");
+  await expect(page).toHaveTitle("A playground for matplotlib · Tim von Hahn");
   expect(await page.evaluate(() => typeof window.Playground)).toBe("object");
   await page.locator("#run").click();
   await live(page);
-  await expect(page).toHaveTitle("A playground for matplotlib");
+  await expect(page).toHaveTitle("A playground for matplotlib · Tim von Hahn");
   const cachedApp = await page.evaluate(async (n) => { const r = await (await caches.open(n)).match(location.origin + "/matplotlib-demo/app.js"); return r ? r.text() : null; }, PAGE_CACHE);
   expect(cachedApp === null || !cachedApp.includes("POISONED")).toBe(true);
   const cachedPy = await page.evaluate(async ({ n, url }) => { const r = await (await caches.open(n)).match(url); return r ? r.text() : null; }, { n: PY_CACHE, url: manifest.pyodide_cdn + "pyodide.js" });
@@ -497,11 +497,11 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   await ctx.close();
   ({ ctx, page } = await open(true));
   await page.goto(PATH);
-  await expect(page).toHaveTitle("A playground for matplotlib");
+  await expect(page).toHaveTitle("A playground for matplotlib · Tim von Hahn");
   await page.waitForTimeout(1500);
   // The page came from the service worker's cache (the HTTP cache is empty); the planted
   // app.js did not run and is not in the cache any more, and with no network no app.js ran.
-  await expect(page).toHaveTitle("A playground for matplotlib");
+  await expect(page).toHaveTitle("A playground for matplotlib · Tim von Hahn");
   expect(await page.evaluate(() => typeof window.Playground)).toBe("undefined");
   expect(await page.evaluate(async (n) => { const r = await (await caches.open(n)).match(location.origin + "/matplotlib-demo/app.js"); return r ? (await r.text()).includes("POISONED") : false; }, PAGE_CACHE)).toBe(false);
   await ctx.close();
@@ -520,7 +520,7 @@ test("(c) the service worker serves only bytes this build's manifest vouches for
   const recovers = async () => {
     ({ ctx, page } = await open());
     await page.goto(PATH);
-    await expect(page).toHaveTitle("A playground for matplotlib");
+    await expect(page).toHaveTitle("A playground for matplotlib · Tim von Hahn");
     expect(await page.evaluate(() => typeof window.Playground)).toBe("object");
     await ctx.close();
   };
