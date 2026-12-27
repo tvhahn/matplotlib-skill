@@ -123,6 +123,7 @@
     live: false,
   };
   const blobUrls = new Set();
+  const keptEdits = new Set(); // entries whose kept edits (a reload's) are not drawn yet
   // Cleared texts. The rule is about the text, never the chart's id: a text is posted to
   // the worker only if it is cleared, and callRender checks the exact strings it is about
   // to post (the code and the data text) in the tick it posts them. Per file kind
@@ -309,24 +310,39 @@
 
   // ------------------------------------------------------------------ output
   // Same text as the build's badge_text(): "✓ clean" only with nothing at all, else the
-  // non-zero counts (a warning gets no tick beside it).
-  function countsText(c) {
+  // non-zero counts (a warning gets no tick beside it). A warning on shipped code (the
+  // entry's own text, or it with one of its chips) is a note the skill ships with: "2
+  // notes", in grey; on the visitor's own edits (code or data) it is "2 warn", in amber.
+  function countsText(c, own = ownBench()) {
     if (c.ERROR === 0 && c.STYLE === 0 && c.WARN === 0) return "✓ clean";
     const parts = [];
     if (c.ERROR) parts.push(`${c.ERROR} error${c.ERROR === 1 ? "" : "s"}`);
     if (c.STYLE) parts.push(`${c.STYLE} style`);
-    if (c.WARN) parts.push(`${c.WARN} warn`);
+    if (c.WARN) parts.push(own ? `${c.WARN} warn` : `${c.WARN} note${c.WARN === 1 ? "" : "s"}`);
     return parts.join(" · ");
+  }
+  // The visitor's own edits are on the bench: the script on view is neither shipped nor
+  // shipped plus one chip, or the data is not the shipped data (an edit, your CSV).
+  function ownBench() {
+    const t = texts(), o = state.originals[state.entry], rec = entryRec();
+    if (!t || !o || !rec) return false;
+    const s = state.script;
+    const code = t[s] === o[s] || (s === "skill" && (rec.presets || []).some((p) => t.skill === applyEdits(o.skill, p.edits)));
+    const data = t.data == null || o.data == null || t.data === o.data;
+    return !(code && data);
   }
   let shownCheck = null; // the counts and issues of the picture on view
   function showChecker(counts, issues) {
     shownCheck = { counts, issues };
     const el = $("check-count");
-    el.textContent = countsText(counts);
+    const own = ownBench();
+    el.textContent = countsText(counts, own);
     const clean = counts.ERROR === 0 && counts.STYLE === 0 && counts.WARN === 0;
+    const warnOnly = !clean && !(counts.ERROR > 0 || counts.STYLE > 0);
     el.classList.toggle("clean", clean);
     el.classList.toggle("dirty", counts.ERROR > 0 || counts.STYLE > 0);
-    el.classList.toggle("warned", !clean && !(counts.ERROR > 0 || counts.STYLE > 0));
+    el.classList.toggle("warned", warnOnly && own);
+    el.classList.toggle("noted", warnOnly && !own);
     const ul = $("issues");
     ul.replaceChildren();
     ul.hidden = !issues.length;
@@ -414,6 +430,7 @@
     }
     $("out").classList.remove("stale");
     errorOn = false;
+    $("timing").classList.remove("on-error");
     $("out-msg").hidden = true;
     $("run-error").hidden = true;
     $("dl-png").disabled = !live;
@@ -450,10 +467,16 @@
     const badge = $("check-count");
     if (behind) {
       badge.textContent = "";
-      badge.classList.remove("clean", "dirty", "warned");
+      badge.classList.remove("clean", "dirty", "warned", "noted");
       badge.removeAttribute("tabindex");
       $("issues").hidden = true;
     } else if (was && !errorOn && shownCheck) showChecker(shownCheck.counts, shownCheck.issues);
+    // A dimmed picture has its reason in view: on the panel too (CSS shows it on one
+    // column only, where the run line sits under the chips, off the figure).
+    const why = !behind ? "" : benchHeld() ? LINK_HELD : keptEdits.has(e) && !state.live ? KEPT : "";
+    $("out-why").textContent = why;
+    $("out-why").hidden = !why;
+    if (!state.live && why === KEPT && /^(idle)$/.test($("run-state").dataset.state || "") && !chipHint) restLine();
   }
 
   // ------------------------------------------------------------------ entries
@@ -549,7 +572,12 @@
     const before = hasBefore(rec);
     $("tab-before").hidden = !before;
     $("switch").hidden = !before;
-    $("tab-skill").textContent = skillName(rec);
+    // On a phone ".py" is visually hidden (CSS), so the file tabs, "+ csv", Reset and Run
+    // fit one strip; the tab's text, and so its name, stays the whole file name.
+    const sn = skillName(rec), name = document.createElement("span"), py = document.createElement("span");
+    name.className = "tab-name"; name.textContent = sn.replace(/\.py$/, "");
+    py.className = "tab-py"; py.textContent = ".py";
+    $("tab-skill").replaceChildren(name, py);
     $("out-label").textContent = skillName(rec);
     // On a phone the stem and extension are visually hidden and the tab reads "data" (CSS
     // ::after), so both tabs fit the strip beside Reset and Run; its name (aria-label),
@@ -699,6 +727,9 @@
   $("reset").addEventListener("click", needs(() => {
     const o = state.originals[state.entry];
     if (!o) return;
+    // A long draw of the code being reset is stopped (the worker restarts), and the
+    // shipped code is drawn once Python is back, as opening the chart would.
+    const halted = !!sched.inflight && sched.inflight.entry === state.entry && stopDraw("reset");
     state.texts[state.entry] = { ...o };
     for (const f of FILES) put(f, o[f], "shipped");
     chipHint = "";
@@ -712,7 +743,8 @@
     syncHold();
     syncStale();
     for (const f of ["skill", "before", "data"]) emit("text", { entry: state.entry, file: f, value: o[f], source: "reset" });
-    if (state.live) run({ script: currentScript(), reason: "reset" });
+    keptEdits.delete(state.entry);
+    if (state.live && !halted) run({ script: currentScript(), reason: "reset" });
   }));
 
   // An entry's shipped texts (loads them, like opening it would; no Python).
@@ -748,6 +780,8 @@
     // source makes it from the text it replaces; any other call clears nothing.
     const how = opts.origin || (opts.source === "edit" || opts.source === "scrub" ? "derived" : "none");
     put(file, value, how, opts.from);
+    // Edits a reload brought back (share.js "session") wait for Run: the run line says so.
+    if (opts.source === "session") keptEdits.add(state.entry);
     if (file === state.file || (!t && file === "skill")) {
       if (opts.preview) editor.preview(value, marks || []);
       else {
@@ -827,24 +861,58 @@
     clearInterval(ticker);
     ticker = setInterval(() => { $("loader-time").textContent = `${((performance.now() - tStart) / 1000).toFixed(0)} s`; }, 250);
   }
+  // While Python loads the run line names the stage and the megabytes in so far, from
+  // the worker's own resource timings (sizes of the files it has fetched, "bytes"
+  // messages): "Loading Python · numpy, pandas and matplotlib · 17 of 28 MB". The total is
+  // PY_MB (below), or what came in when that was more. A Stop's restart (stopDraw) loads
+  // quietly: its run line says "Stopping…" until "Stopped.".
+  const STAGE_WORDS = { runtime: "the Python runtime", packages: "numpy, pandas and matplotlib", seaborn: "seaborn", code: "the skill's checker", fonts: "fonts and imports" };
+  const load = { key: "", bytes: 0 };
+  const MB = 1e6;
+  function loadLine() {
+    if (stopping) return;
+    const parts = ["Loading Python"];
+    if (STAGE_WORDS[load.key]) parts.push(STAGE_WORDS[load.key]);
+    if (load.bytes > 0) {
+      const total = Math.max(PY_MB, Math.ceil(load.bytes / MB));
+      parts.push(`${Math.min(total, Math.round(load.bytes / MB))} of ${total} MB`);
+    }
+    runState(parts.join(" · "), "loading");
+  }
   function progress(msg) {
     emit("progress", { key: msg.key, label: msg.label, state: msg.state, step: STAGES.indexOf(msg.key) + (msg.state === "done" ? 1 : 0), steps: STAGES.length, ms: msg.ms });
     if (msg.state === "start") {
-      setStatus(`Loading: ${msg.label}`);
-      runState("Loading Python…", "loading");
+      if (!stopping) setStatus(`Loading: ${msg.label}`);
+      load.key = msg.key;
+      if (!stopping) loadLine();
     } else {
       $("loader-bar").value = STAGES.indexOf(msg.key) + 1;
     }
   }
+  function loadBytes(msg) {
+    load.bytes = Math.max(load.bytes, Number(msg.bytes) || 0);
+    emit("progress", { key: "bytes", state: "bytes", bytes: load.bytes, total: Math.max(PY_MB, Math.ceil(load.bytes / MB)) * MB, step: STAGES.indexOf(load.key), steps: STAGES.length });
+    if (!stopping && $("run-state").dataset.state === "loading") loadLine();
+  }
   function hideLoader() { clearInterval(ticker); loader.hidden = true; }
 
+  // A start that fails (the CDN blocked, offline, a timeout) says so in plain words where
+  // the eye is, in the run line and on the chart panel; the browser's own message stays in
+  // #failed under the row, for whoever wants it.
+  // Offline, WebKit does not route Pyodide's import() of pyodide.asm.mjs (from the blob:
+  // worker) through the service worker, so Python cannot start there without a network
+  // (Chromium and Firefox start it from the cache): said as such.
+  const FAIL_LINE = "Python could not load (network or blocker). Run tries again.";
+  const OFFLINE_LINE = "Offline: in this browser Python needs a connection to start.";
   function fail(reason) {
     hideLoader();
     const p = $("failed");
     p.hidden = false;
-    p.textContent = `Python could not start here (${reason}). The chart is pre-rendered; Run tries again.`;
-    setStatus("Pre-rendered (live unavailable)");
-    runState("", "failed");
+    p.textContent = `Details: ${reason}`;
+    const line = !navigator.onLine && /import|module|asm\.mjs/i.test(String(reason)) ? OFFLINE_LINE : FAIL_LINE;
+    setStatus(line);
+    runState(line, "failed");
+    if (!errorOn) { $("out-msg").textContent = line; $("out-msg").hidden = false; }
   }
 
   // ------------------------------------------------------------------ worker
@@ -875,12 +943,14 @@
     fonts: ((manifest.plates && manifest.plates.fonts && manifest.plates.fonts.files) || []).filter((f) => /\.ttf$/i.test(f.repo_path)),
   });
   async function startWorker() {
+    Object.assign(load, { key: "", bytes: 0 });
     const w = await makeWorker();
     let readyResolve, readyReject;
     const ready = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
     w.onmessage = (e) => {
       const m = e.data;
       if (m.type === "progress") progress(m);
+      else if (m.type === "bytes") loadBytes(m);
       else if (m.type === "ready") readyResolve(m);
       else if (m.type === "error" && m.stage === "init") readyReject(new Error(m.message));
       else if (m.id && pending.has(m.id)) {
@@ -1177,6 +1247,7 @@
       return { ok: false, error: r.error };
     }
     if (pendingError && pendingError.script === script) clearPendingError();
+    keptEdits.delete(entry);
     lastDrawn[`${entry}/${script}`] = r.key || drawnKey;
     const blob = new Blob([r.files.png], { type: "image/png" });
     const url = URL.createObjectURL(blob);
@@ -1202,7 +1273,9 @@
     out.hidden = !r.stdout;
     $("stdout").textContent = r.stdout || "";
     if (!offView) runState("", "ok");
-    if (!opts.quiet && loud) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
+    // The live region says the error is gone once a draw lands after one (a quiet,
+    // typed fix included), not only after a loud run.
+    if ((!opts.quiet && loud) || (!offView && /^Error in /.test(status.textContent))) setStatus(`${fileName(script)} ran. Checker: ${countsText(counts)}.`);
     if (rec && checked) window.__demo.last = { entry, script, counts, size_px: r.size_px };
     const result = { entry, script, reason: opts.reason, checked, counts, issues, size_px: r.size_px, ms: r.ms, url };
     emit("result", result);
@@ -1223,6 +1296,8 @@
   function showError(script, err, stdout) {
     showOutput(script);
     errorOn = true;
+    // The timing ("live · n ms") is the last good chart's: not beside a traceback.
+    $("timing").classList.add("on-error");
     $("out").classList.remove("behind");
     $("timing").classList.remove("behind");
     // Keep the last good chart, dimmed, and put the error on it and under the code.
@@ -1237,12 +1312,17 @@
     // No badge beside an error: its counts are the last good chart's.
     const badge = $("check-count");
     badge.textContent = "";
-    badge.classList.remove("clean", "dirty", "warned");
+    badge.classList.remove("clean", "dirty", "warned", "noted");
     $("issues").hidden = true;
     $("run-error").hidden = false;
     $("err-head").textContent = err.line ? `${err.message} (line ${err.line} of ${fileName(script)})` : err.message;
     $("err-tb").textContent = err.traceback || "";
     $("err-tb").hidden = !err.traceback;
+    // A traceback taller than its box scrolls: then it takes focus, so a keyboard reaches it.
+    requestAnimationFrame(() => {
+      const tb = $("err-tb");
+      if (tb.scrollHeight > tb.clientHeight + 1) tb.tabIndex = 0; else tb.removeAttribute("tabindex");
+    });
     if (stdout) { $("stdout-box").hidden = false; $("stdout").textContent = stdout; }
     runState(line, "error");
     setStatus(`Error in ${fileName(script)}: ${err.message}`);
@@ -1312,6 +1392,7 @@
   // it is up, the open chart is drawn as opening it would (a "run" plate only if a Run or
   // preset was pressed meanwhile); a Stop leaves the chart as it was ("stopped").
   let restarting = null;
+  let stopping = false; // a Stop's restart is under way: the run line says "Stopping…"
   const longDraw = (item) => !!item && policy(entryRec(item.entry)) === "run";
   const stoppable = () => !restarting && !!sched.inflight
     && (longDraw(sched.inflight) || performance.now() - sched.inflight.t0 >= DRAW_SLOW_MS);
@@ -1321,8 +1402,11 @@
     for (const q of sched.queue.splice(0)) q.resolve({ dropped: true });
     clearTimeout(liveTimer); liveTimer = null;
     clearPendingError();
+    stopping = true;
+    runState("Stopping…");
     restarting = restartPython(true).then(async (ok) => {
       restarting = null;
+      stopping = false;
       if (!ok) return;
       const entry = state.entry, rec = entryRec();
       const asked = runAsked === entry;
@@ -1359,8 +1443,10 @@
   // adds more (the review measured 37 MB with scipy; not measured apart here). On desktop the pointer resting on the code (or focus in it) loads
   // Python too (share.js intent), so the line says so there.
   const PY_MB = 28;
+  const KEPT = "Your edits are kept: Run draws them.";
   function restLine() {
     if (state.live) runState("", "ready");
+    else if (keptEdits.has(state.entry) && $("out").classList.contains("behind")) runState(KEPT, "idle");
     else runState(onDemandEdit ? `Pointing at the code loads Python · ${PY_MB} MB` : `Run loads Python · ${PY_MB} MB`, "idle");
   }
 
@@ -1385,6 +1471,7 @@
   async function goLive() {
     showLoader();
     $("failed").hidden = true;
+    if (!errorOn) $("out-msg").hidden = true;
     try { info = await startWorker(); } catch (err) {
       fail(String(err.message || err));
       livePromise = null; // the next Run (or edit) tries again
@@ -1453,7 +1540,7 @@
     updateDirty();
     bootDone = true;
     syncHold();
-    emit("entry", { id: rec.id, rec });
+    emit("entry", { id: rec.id, rec, first: true }); // the chart the page opened on
     return true;
   }
 

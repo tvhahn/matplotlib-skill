@@ -20,6 +20,14 @@
 #playground .od-pick:hover { color: var(--pg-ink); }
 /* In use: brighter ink, not the lamp (the mapper's file dot carries the accent). */
 html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
+/* A phone: tighter; under 380 px the plus alone (its word, "csv", stays its name), so
+   three file tabs, the edited dot, Reset and Run fit 360 px (playground.css). */
+@media (max-width: 599px) {
+  #playground .od-pick { padding: 0 0.5rem; gap: 0.3125rem; }
+}
+@media (max-width: 379px) {
+  #playground .od-pick { font-size: 0; gap: 0; }
+}
 #playground .od-input {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -60,7 +68,8 @@ html[data-owndata] #playground .od-pick { color: var(--pg-ink); }
 #playground .od-msg { color: var(--color-steel-300, #cbd5e1); }
 #playground .od-msg:empty { display: none; }
 @media (pointer: coarse) {
-  #playground .od-sel { min-height: 2.25rem; }
+  /* 16 px: Safari on iOS zooms into a focused select under 16 px (playground.css). */
+  #playground .od-sel { min-height: 2.25rem; font-size: 16px; }
 }
 
 /* --- a plate open while a file is in use: "sample data" after its name, quietly ------ */

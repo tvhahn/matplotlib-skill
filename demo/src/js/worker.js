@@ -8,7 +8,9 @@
 // files to REPO/<path> before each of its draws (fetched once, kept in dataCache; an
 // edited main data file is written as its text instead), and the plate itself to
 // REPO/<run_path> by runtime.render_plate. Messages:
-//   init   { base, pyodide_cdn, seaborn, fonts: [{ url, repo_path }] }
+//   init   { base, pyodide_cdn, seaborn, fonts: [{ url, repo_path }] }; while it runs the
+//          worker posts { type: "progress", key, label, state } per stage and { type:
+//          "bytes", bytes } (the sizes of the files it has fetched so far)
 //   load   { packages }  loads Pyodide packages (scipy) once; replies { type: "loaded" }
 //   render { entry, variant, code, ... }  a pattern: data_text or data, data_as
 //          { kind: "plate", entry, code, run_path, files: [{ url, repo_path }], data_as,
@@ -160,6 +162,21 @@ async function init(msg) {
   const cdn = msg.pyodide_cdn;
   LOCK.allowScripts(cdn);
   const t0 = now();
+  // How much has come in: the sizes of the files this worker fetched (resource timing;
+  // jsDelivr sends Timing-Allow-Origin, so its sizes are readable), posted every 400 ms
+  // while init runs. Only finished fetches count, so the number never runs ahead.
+  const fetched = () => {
+    let b = 0;
+    for (const e of performance.getEntriesByType("resource")) b += e.decodedBodySize || e.encodedBodySize || 0;
+    return b;
+  };
+  const meter = setInterval(() => post({ type: "bytes", bytes: fetched() }), 400);
+  try { await initStages(msg, cdn); } finally { clearInterval(meter); post({ type: "bytes", bytes: fetched() }); }
+  const versions = pyodide.runPython("import json, runtime; json.dumps(runtime.versions())");
+  post({ type: "ready", versions: JSON.parse(versions), pyodide: pyodide.version, ms: Math.round(now() - t0) });
+}
+
+async function initStages(msg, cdn) {
   // The fonts download while Pyodide loads; they are written once Python is up.
   const fonts = Promise.all((msg.fonts || []).map(async (f) => [f.repo_path, await cachedBytes(f.url)]));
   fonts.catch(() => {}); // awaited below; this only keeps an early failure from going unhandled
@@ -190,8 +207,6 @@ async function init(msg) {
     pyodide.FS.mkdirTree(`${REPO}/figures`); // the repo has it; some plates save without mkdir
     await pyodide.runPythonAsync("runtime.warmup()");
   });
-  const versions = pyodide.runPython("import json, runtime; json.dumps(runtime.versions())");
-  post({ type: "ready", versions: JSON.parse(versions), pyodide: pyodide.version, ms: Math.round(now() - t0) });
 }
 
 async function load(msg) {

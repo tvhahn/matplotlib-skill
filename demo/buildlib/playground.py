@@ -64,7 +64,7 @@ def badge_class(c):
     """The badge's colour class, as app.js showChecker sets it."""
     if c["ERROR"] or c["STYLE"]:
         return " dirty"
-    return " warned" if c["WARN"] else " clean"
+    return " noted" if c["WARN"] else " clean"
 
 
 def data_name(e):
@@ -242,10 +242,16 @@ def build(ctx):
     plate = is_plate(hero)
     values = {
         "HERO_ID": hero["id"],
+        # The chart the Everyday shelf opens on until another was open there: the
+        # catalog's hero pattern entry (a chart a stranger reads at once).
+        "EVERYDAY_ID": next((e["id"] for e in playground_entries(entries) if e.get("hero")), ""),
         # The editor's first adaptable line (1-based): a plate's adapt_line, else line 1.
         "HERO_ADAPT_LINE": hero.get("adapt_line", 1) if plate else 1,
         "SKILL_SRC": s_src, "SKILL_W": s_w, "SKILL_H": s_h,
         "SKILL_TAB": esc(f"{hero['id']}.py" if plate else "skill.py"),
+        # The skill tab's name in two parts: on a phone ".py" is visually hidden (app.js
+        # entryChrome does the same on every chart), so three tabs fit the strip.
+        "SKILL_STEM": esc(hero["id"] if plate else "skill"),
         "BEFORE_HIDDEN": "" if before else " hidden",
         "ENTRY_HIDDEN": "" if len(members) > 1 else " hidden",
         "SKILL_ALT": esc(("" if plate else "With the skill: ") + skill.get("alt", "")),
@@ -279,6 +285,6 @@ def build(ctx):
         "HERO_GROUND": " ".join(ground_of(hero)),
         "HERO_FORM": esc(hero.get("form") or hero.get("label") or ""),
         "HERO_FORM_HIDDEN": "" if plate else " hidden",
-        "HERO_USE": esc(f"Use when {hero['use_when']}" if plate and hero.get("use_when") else ""),
+        "HERO_USE": esc(f"Use when: {hero['use_when']}" if plate and hero.get("use_when") else ""),
     }
     return {"values": values, "manifest": {"strip": list(groups), "palettes": palettes()}}

@@ -82,6 +82,10 @@
   // ---------------------------------------------------------------- shelves
   const lastOpen = { atlas: null, everyday: null };
   lastOpen[section.dataset.shelf] = config.hero;
+  // The Everyday shelf opens on the catalog's hero pattern entry until another chart was
+  // open there (global temperature: a chart a stranger reads at once).
+  if (!lastOpen.everyday && config.everyday) lastOpen.everyday = config.everyday;
+  let pressed = false; // the visitor pressed a shelf
   function setShelf(name, how) {
     for (const r of radios) r.checked = r.value === name;
     if (section.dataset.shelf === name) return;
@@ -98,6 +102,7 @@
   for (const r of radios) {
     r.addEventListener("change", () => {
       if (!r.checked) return;
+      pressed = true;
       setShelf(r.value, "user");
       const id = lastOpen[r.value];
       if (id) P.selectEntry(id);
@@ -202,7 +207,7 @@
     form.title = form.textContent;
     form.hidden = !plate;
     fullName.textContent = plate ? rec.form || rec.label || "" : rec.label || "";
-    fullUse.textContent = plate && rec.use_when ? `Use when ${rec.use_when}` : "";
+    fullUse.textContent = plate && rec.use_when ? `Use when: ${rec.use_when}` : "";
     // The same sentence under the panel: one line (all of it as its title and on focus).
     use.textContent = fullUse.textContent;
     use.title = fullUse.textContent;
@@ -217,10 +222,13 @@
       runBtn.dataset.est = estEl.textContent;
     } else if (estEl) { estEl.remove(); delete runBtn.dataset.est; }
   }
-  P.on("entry", ({ id, rec }) => {
+  // `first` announces the chart the page opened on, once the manifest is in. A visitor's
+  // press on a shelf is what loads it, so the shelf they pressed stands: it must not jump
+  // back to the opening chart's for the moment until theirs opens.
+  P.on("entry", ({ id, rec, first }) => {
     const shelf = shelfOf(rec);
     lastOpen[shelf] = id;
-    if (section.dataset.shelf !== shelf) setShelf(shelf, "moved");
+    if (section.dataset.shelf !== shelf && !(first && pressed)) setShelf(shelf, "moved");
     applyEntry(rec);
   });
   // The first chart, before the manifest: the markup's.
@@ -294,8 +302,11 @@
     if (returnTo && returnTo.isConnected) returnTo.focus({ preventScroll: true });
     returnTo = null;
   });
-  // Click or tap: zoom in at that point, or back to fit. A mouse drag pans instead.
+  // Click or tap: zoom in at that point, or back to fit. A mouse drag pans instead. The
+  // picture is not draggable (draggable=false, CSS user-drag): every engine otherwise
+  // starts a native image drag on the press, which cancels the pan's pointer events.
   let drag = null;
+  scroller.addEventListener("dragstart", (e) => e.preventDefault());
   scroller.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !zoomed) return;
     drag = { x: e.clientX, y: e.clientY, l: scroller.scrollLeft, t: scroller.scrollTop, moved: false };

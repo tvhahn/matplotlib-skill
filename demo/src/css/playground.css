@@ -147,6 +147,13 @@ html:not(.no-js) #playground[data-shelf="everyday"] .thumb[data-shelf="atlas"] {
   white-space: pre; overflow-wrap: normal; word-break: normal;
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
+/* Touch screens: 16 px, or Safari on iOS zooms into a focused field under 16 px and stays
+   zoomed. The three layers change together, so they stay metrically identical; lines do
+   not wrap, and the code scrolls sideways inside the editor. */
+@media (pointer: coarse) {
+  #playground .gutter, #playground .hl, #playground .code { font-size: 16px; }
+  #playground .pg-entry, #playground select, #playground input:not([type="radio"]):not([type="color"]), #playground textarea { font-size: 16px; }
+}
 #playground .gutter {
   flex: none; min-width: 3.2em; padding-right: 0.75rem; text-align: right;
   color: var(--pg-faint); border-right: 1px solid var(--pg-hair-soft);
@@ -289,6 +296,8 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
    gone, until that code is drawn. */
 #playground .out.behind .pg-matte img:not(.ghost) { opacity: 0.45; }
 #playground .timing.behind { visibility: hidden; }
+/* Beside a traceback the timing would be the last good chart's (app.js showError). */
+#playground .timing.on-error { visibility: hidden; }
 /* A failed draw names itself on the panel, over the dimmed last good chart (app.js
    showError); the traceback stays under the row. */
 #playground .out-msg {
@@ -297,6 +306,18 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
   font-family: var(--pg-mono); font-size: 0.8125rem; line-height: 1.4;
 }
 #playground .run-state[data-state="error"] { color: var(--pg-err); }
+/* A failed start says so on the panel in the run line's colour, not an error's. */
+#playground .run-state[data-state="failed"] { color: var(--pg-lamp); }
+#playground:has(.run-state[data-state="failed"]) .out-msg { color: var(--pg-lamp); }
+/* Why the picture is dimmed (app.js syncStale: a link's code, kept edits), on the panel
+   where the run line is off the figure: one column only (wide, the run line is beside
+   the panel). */
+#playground .out-why {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0.5rem 0.875rem;
+  background: rgb(14 21 29 / 0.88); color: var(--pg-lamp);
+  font-family: var(--pg-mono); font-size: 0.8125rem; line-height: 1.4;
+}
+@media (min-width: 900px) { #playground .out-why { display: none; } }
 
 /* At 1440 the row holds the switch, the badge, proof and the downloads on one line
    (measured: 585 of 593 px on an Everyday chart with the switch); it wraps only on
@@ -318,6 +339,8 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
 #playground .count { flex: none; white-space: nowrap; font-family: var(--pg-mono); font-size: 0.75rem; color: var(--pg-ok); }
 #playground .count.dirty { color: var(--pg-err); }
 #playground .count.warned { color: var(--pg-warn); }
+/* A warning the shipped code carries (the visitor has not edited it): a note, in grey. */
+#playground .count.noted { color: var(--pg-dim); }
 /* Warnings alone show their lines while the badge is pointed at or focused. */
 #playground .issues.on-ask { display: none; }
 #playground:has(#check-count:hover, #check-count:focus) .issues.on-ask { display: block; }
@@ -393,11 +416,15 @@ html.pg-scrubbing, html.pg-scrubbing * { cursor: ew-resize !important; user-sele
   #playground .strip { margin: -6px 0; padding: 6px 1rem; scroll-padding-inline: 1rem; }
   #playground { --thumb-h: 3.5rem; }
   #playground .pg-entry { max-width: none; width: 100%; min-height: 2.5rem; }
-  #playground .pg-strip { letter-spacing: 0.06em; }
-  #playground .tab { position: relative; padding: 0 0.5rem; }
+  /* Three file tabs, "+ csv", the edited dot, Reset and Run fit 360 px: the tabs drop
+     ".py" (and the data tab its name, below), everything is a little tighter, and what
+     still does not fit scrolls inside the tabs, never under the buttons. */
+  #playground .pg-strip { letter-spacing: 0.04em; }
+  #playground .tab { position: relative; padding: 0 0.4375rem; }
+  #playground .strip-actions .dirty { margin: 0 0.375rem; }
   /* The data tab reads "data": with the whole file name, both file tabs, Reset and Run
      did not fit 390 px. The name stays its text, its title and its aria-label. */
-  #playground .tab-stem, #playground .tab-ext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #playground .tab-stem, #playground .tab-ext, #playground .tab-py { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #playground #tab-data::after { content: "data"; }
   #playground .strip-actions { padding-right: 0.25rem; }
   #playground .strip-btn { padding: 0 0.375rem; }

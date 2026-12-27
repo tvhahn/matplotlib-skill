@@ -391,14 +391,33 @@
     if (res.noData) return "code only";
     return res.withData && ownData() ? "with your data" : "";
   }
+  // Safari drops the click's user activation while the link is compressed (an await),
+  // and then refuses writeText. A ClipboardItem built at once around the promise of the
+  // text keeps it: the write starts in the click, the text arrives when it is ready.
+  // Where ClipboardItem takes no promise (or is missing), writeText after the await.
+  const itemWrite = typeof ClipboardItem === "function" && !!navigator.clipboard && typeof navigator.clipboard.write === "function"
+    && (typeof ClipboardItem.supports !== "function" || ClipboardItem.supports("text/plain"));
   linkBtn.addEventListener("click", async () => {
-    let res;
-    try { res = await shareUrl(); } catch { res = null; }
+    const asked = shareUrl().catch(() => null);
+    let written = null;
+    if (itemWrite) {
+      const text = asked.then((r) => {
+        if (!r || r.tooLong) throw new Error("no link");
+        return new Blob([r.url], { type: "text/plain" });
+      });
+      try { written = navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]); } catch { written = null; }
+      // Handled from the start: a refusal can come before the link is ready, and it is only
+      // the fallback's cue (below), not an uncaught error.
+      if (written) written.catch(() => {});
+    }
+    const res = await asked;
     if (!res) { flash("no link"); return; }
     if (res.tooLong) { flash("too long"); return; }
     linkBtn.dataset.url = res.url; // for tests and for a copy by hand
     try {
-      await navigator.clipboard.writeText(res.url);
+      if (written) {
+        try { await written; } catch { await navigator.clipboard.writeText(res.url); }
+      } else await navigator.clipboard.writeText(res.url);
       flash(["copied", carried(res)].filter(Boolean).join(", "), true);
     } catch {
       // No clipboard (plain http): the address bar holds it. The tab notes that this hash
@@ -438,8 +457,10 @@
   }
 
   // ---------------------------------------------------------------- loader in Run
-  // Each stage's share of the bar, roughly by bytes and time on a first visit.
-  const SPAN = { boot: [0, 0.05], runtime: [0.05, 0.45], packages: [0.45, 0.86], seaborn: [0.86, 0.9], code: [0.9, 0.93], fonts: [0.93, 1] };
+  // The bar is what has come in: the bytes the worker has fetched over the total (app.js
+  // "bytes" progress), or, before any size is known (a cache without sizes), the stages
+  // done over the stages. It never moves on its own. The label counts the seconds so far
+  // ("12 s so far"), which cannot be read as the time left.
   const label = document.createElement("span");
   label.className = "run-label";
   label.textContent = run.textContent.trim() || "▶ Run";
@@ -452,16 +473,14 @@
   sr.className = "run-sr visually-hidden";
   run.replaceChildren(sr, label, bar);
   const runText = label.textContent;
-  const load = { on: false, t0: 0, frac: 0, hi: 0, ticker: null };
+  const load = { on: false, t0: 0, frac: 0, bytes: false, ticker: null };
   const paint = () => bar.style.setProperty("--p", load.frac.toFixed(4));
   function tick() {
-    load.frac += Math.max(0, load.hi - 0.004 - load.frac) * 0.05; // creep toward the stage's end
-    paint();
-    label.textContent = `▶ ${Math.floor((performance.now() - load.t0) / 1000)} s`;
+    label.textContent = `${Math.floor((performance.now() - load.t0) / 1000)} s so far`;
   }
   function startLoad() {
     if (load.on) return;
-    Object.assign(load, { on: true, t0: performance.now(), frac: 0, hi: SPAN.boot[1] });
+    Object.assign(load, { on: true, t0: performance.now(), frac: 0, bytes: false });
     run.classList.add("loading");
     run.classList.remove("nudge");
     sr.textContent = "Loading Python, ";
@@ -482,11 +501,14 @@
     label.textContent = runText;
     run.dataset.loadMs = String(Math.round(performance.now() - load.t0));
   }
-  P.on("progress", ({ key, state, step, steps }) => {
+  P.on("progress", ({ key, state, step, steps, bytes, total }) => {
+    // The worker's last byte count comes after its last stage: it must not start the
+    // counter again (after a Stop's restart nothing would end it).
+    if (state === "bytes" && !load.on) return;
     startLoad();
-    const span = SPAN[key] || [load.frac, load.frac];
-    if (state === "start") load.hi = span[1];
-    else load.frac = Math.max(load.frac, span[1]);
+    if (state === "bytes") {
+      if (bytes > 0 && total > 0) { load.bytes = true; load.frac = Math.max(load.frac, Math.min(1, bytes / total)); }
+    } else if (state === "done" && !load.bytes) load.frac = Math.max(load.frac, step / steps);
     paint();
     if (state === "done" && step >= steps) endLoad(true);
   });

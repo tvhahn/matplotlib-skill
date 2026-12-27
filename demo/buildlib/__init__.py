@@ -272,14 +272,16 @@ def fill(template, values):
     return VALUE_RE.sub(rep, template)
 
 
-def badge_text(c):
+def badge_text(c, own=False):
     """The checker badge: "✓ clean" only when there is nothing at all; else the non-zero
-    counts ("2 warn", "1 error · 2 style · 1 warn"), with no tick beside a warning."""
+    counts, with no tick beside a warning. A warning of shipped code is a note ("2
+    notes", grey); of the visitor's own edits a warning ("2 warn", amber; app.js)."""
     if c["ERROR"] == 0 and c["STYLE"] == 0 and c["WARN"] == 0:
         return "✓ clean"
     parts = [f"{c['ERROR']} error{'s' * (c['ERROR'] != 1)}"] if c["ERROR"] else []
     parts += [f"{c['STYLE']} style"] if c["STYLE"] else []
-    parts += [f"{c['WARN']} warn"] if c["WARN"] else []
+    if c["WARN"]:
+        parts.append(f"{c['WARN']} warn" if own else f"{c['WARN']} note{'s' * (c['WARN'] != 1)}")
     return " · ".join(parts)
 
 
