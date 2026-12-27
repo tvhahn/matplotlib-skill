@@ -555,7 +555,7 @@ SWEEP_TEXTS = {
     "P2-mpg": ("8 cylinders averages", r"\d\.0 averages"),
     "P3-dow": ("Record: 911 (1965)", r"Record: \+"),
     "P3-co2": ("Record: 411.5 ppm (2019)", r"Record: \+"),
-    "P4-diamonds": ("Colour I median is", r"(^| )I median"),
+    "P4-diamonds": ("Colour I median is", r"(?<!Colour )\bI median"),
     "P5-diamonds": ("Colour I has the highest average", r"best average"),
     "P5-health": ("has the highest average", r"best average"),
     "P7-diamonds": ("related to length_mm", r"related to x "),
